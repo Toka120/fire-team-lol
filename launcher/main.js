@@ -269,6 +269,30 @@ function launch(exe, args) {
 const mb = (n) => (n / 1048576).toFixed(n > 104857600 ? 0 : 1).replace('.', ',') + ' Mo';
 const pctTxt = (t, pct, got, total) => t + (pct != null ? ` ${Math.round(pct)} %` : '') + (total ? `  (${mb(got)} / ${mb(total)})` : '');
 
+// Version Store : Windows range dans le paquet du launcher ce qu'il installe sous AppData (FIRE Team y compris).
+// Le raccourci « FIRE Team » que l'installeur pose sur le bureau viserait alors un dossier invisible hors du launcher :
+// on le remplace par un raccourci qui ouvre FIRE Launcher (bouton Jouer). Un FIRE Team installé avant reste intact.
+function storePkgDir() {
+  try { const base = path.join(LOCAL, 'Packages'); const d = fs.readdirSync(base).find((n) => /^Toks42o\.FIRELoL_/i.test(n)); return d ? path.join(base, d) : ''; } catch (e) { return ''; }
+}
+function storeFixShortcut() {
+  if (!STORE || process.platform !== 'win32') return;
+  const pkg = storePkgDir();
+  if (!pkg) return;
+  let desk; try { desk = app.getPath('desktop'); } catch (e) { return; }
+  for (const n of ['FIRE Team.lnk', 'FIRE LoL.lnk']) {
+    const lnk = path.join(desk, n);
+    let cur; try { cur = shell.readShortcutLink(lnk); } catch (e) { continue; }
+    if (/explorer\.exe$/i.test(cur.target || '')) continue; // déjà remplacé
+    const rel = path.relative(LOCAL, cur.target || '');
+    if (!rel || rel.startsWith('..') || path.isAbsolute(rel)) continue;
+    const priv = path.join(pkg, 'LocalCache', 'Local', rel);
+    if (!fs.existsSync(priv)) continue; // installation « normale » de Windows : le raccourci marche déjà
+    try {
+      shell.writeShortcutLink(lnk, 'replace', { target: path.join(process.env.SystemRoot || 'C:\\Windows', 'explorer.exe'), args: 'shell:AppsFolder\\' + path.basename(pkg) + '!FIRELoL', icon: priv, iconIndex: 0, description: 'Ouvrir FIRE Launcher' });
+    } catch (e) { /* raccourci laissé tel quel */ }
+  }
+}
 async function playTeam(P, opts) {
   P('Vérification de FIRE Team…');
   const latest = await teamLatest(true);
@@ -288,6 +312,7 @@ async function playTeam(P, opts) {
     if (latest && inst.version && newer(latest, inst.version)) throw new Error(`la mise à jour n'a pas pris (version ${inst.version} au lieu de ${latest}) : réessaie`);
   }
   if (!inst) throw new Error('FIRE Team est introuvable');
+  if (need) storeFixShortcut();
   P('Lancement de FIRE Team…');
   launch(inst.exe, ['--from-launcher']);
   return { ok: true, already: isRun && !need, updated: need };
@@ -452,6 +477,6 @@ else {
   if (process.platform === 'win32') app.setAppUserModelId('lol.fire.launcher');
   app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(); win.show(); win.focus(); } });
   Menu.setApplicationMenu(null);
-  app.whenReady().then(() => { createWindow(); selfUpdate(); });
+  app.whenReady().then(() => { createWindow(); selfUpdate(); setTimeout(storeFixShortcut, 4000); });
   app.on('window-all-closed', () => app.quit());
 }

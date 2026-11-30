@@ -1,18 +1,17 @@
-// Version Microsoft Store de FIRE Launcher : le launcher installe FIRE Team, FIRE Kiting et FIRE Listen comme des programmes
-// normaux de Windows. Sans ces réglages, Windows « enfermerait » ces installations dans le paquet du Store (dossiers et registre
-// virtualisés) : FIRE Team serait invisible hors du launcher. Capacité restreinte « unvirtualizedResources » (Windows 10 2004+).
-// À lancer depuis le dossier launcher/, après npm install et avant electron-builder --win appx.
+// Version Microsoft Store de FIRE Launcher. Microsoft a refusé la capacité restreinte « unvirtualizedResources »
+// (certification du 19/11/2026, règle 10.6.3) : le paquet Store garde le fonctionnement normal de Windows (dossiers
+// AppData et registre virtualisés pour le paquet). FIRE Team, FIRE Kiting et FIRE Listen s'installent et se lancent
+// depuis le launcher ; main.js remplace le raccourci « FIRE Team » du bureau par un raccourci vers le launcher.
+// Ce script vérifie seulement que le modèle d'electron-builder ne demande aucune capacité restreinte en plus de runFullTrust.
 const fs = require('fs');
 const f = require.resolve('app-builder-lib/templates/appx/appxmanifest.xml');
 let s = fs.readFileSync(f, 'utf8');
-if (!s.includes('desktop6:')) {
-  s = s.replace('xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities">',
-    'xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"\n   xmlns:desktop6="http://schemas.microsoft.com/appx/manifest/desktop/windows10/6"\n   IgnorableNamespaces="desktop6">');
-  s = s.replace('    <Logo>${logo}</Logo>\n  </Properties>',
-    '    <Logo>${logo}</Logo>\n    <desktop6:FileSystemWriteVirtualization>disabled</desktop6:FileSystemWriteVirtualization>\n    <desktop6:RegistryWriteVirtualization>disabled</desktop6:RegistryWriteVirtualization>\n  </Properties>');
-  s = s.replace('<rescap:Capability Name="runFullTrust"/>', '<rescap:Capability Name="runFullTrust"/>\n    <rescap:Capability Name="unvirtualizedResources"/>');
-  fs.writeFileSync(f, s);
-}
-const ok = ['desktop6:FileSystemWriteVirtualization', 'desktop6:RegistryWriteVirtualization', 'unvirtualizedResources', 'IgnorableNamespaces'].every((k) => s.includes(k));
-console.log(ok ? 'manifeste Store prêt' : 'ECHEC manifeste Store');
-if (!ok) process.exit(1);
+// Un ancien passage du script (version 2.0.12 et avant) a pu modifier le modèle dans node_modules : on le remet d'origine.
+s = s.replace(/\n\s*<rescap:Capability Name="unvirtualizedResources"\/>/g, '')
+  .replace(/\n\s*<desktop6:FileSystemWriteVirtualization>disabled<\/desktop6:FileSystemWriteVirtualization>/g, '')
+  .replace(/\n\s*<desktop6:RegistryWriteVirtualization>disabled<\/desktop6:RegistryWriteVirtualization>/g, '')
+  .replace(/\n\s*xmlns:desktop6="[^"]*"\n\s*IgnorableNamespaces="desktop6">/, '>');
+fs.writeFileSync(f, s);
+const bad = ['unvirtualizedResources', 'FileSystemWriteVirtualization', 'RegistryWriteVirtualization'].filter((k) => s.includes(k));
+console.log(bad.length ? 'ECHEC manifeste Store : ' + bad.join(', ') : 'manifeste Store prêt (sans capacité refusée)');
+if (bad.length) process.exit(1);
