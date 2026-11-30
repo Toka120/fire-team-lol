@@ -1,6 +1,17 @@
 {
   "versions": [
     {
+      "v": "2.0.39",
+      "date": "2026-11-30",
+      "titre": "Rappel d’entraînement à la minute près",
+      "items": [
+        [
+          "fix",
+          "Le rappel « Entraînement » en haut et le widget « Prochain rendez-vous » affichent l’heure précise (20h30 au lieu de 20h)."
+        ]
+      ]
+    },
+    {
       "v": "2.0.38",
       "date": "2026-11-30",
       "titre": "Coach de plusieurs équipes",

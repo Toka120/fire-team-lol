@@ -788,7 +788,7 @@
     el.className = 'rdv-pill' + (live ? ' live' : left <= rdvPrefs().avant * 60000 ? ' soon' : left <= 3600000 ? ' near' : '');
     el.title = `${next.title} ${rdvDay(next)}: ${next.what}. Clique pour ouvrir le planning.`;
     el.onclick = () => rdvOpen(next);
-    el.replaceChildren(h('span', { class: 'rdv-ico' }, next.ico), h('span', { class: 'rdv-t' }, `${next.short} ${rdvDay(next)}${rdvH(new Date(next.at).getHours())}`),
+    el.replaceChildren(h('span', { class: 'rdv-ico' }, next.ico), h('span', { class: 'rdv-t' }, `${next.short} ${rdvDay(next)}${fmtMin(new Date(next.at).getHours() * 60 + new Date(next.at).getMinutes())}`),
       h('span', { class: 'rdv-in' }, live ? 'en cours' : rdvIn(left)));
   }
   function rdvChime() {
@@ -3862,7 +3862,7 @@
     // Prochain rendez-vous
     const nx = rdvList().find((x) => x.end > Date.now() && x.at - Date.now() < 7 * 86400000);
     if (!nx && !hid.has('rdv')) ws.push(tile('planning', '⏰', 'Prochain rendez-vous', h('span', { class: 'muted' }, 'Rien de prévu cette semaine'), h('small', null, 'Voir le planning')));
-    if (nx && !hid.has('rdv')) ws.push(tile('planning', nx.ico, 'Prochain rendez-vous', h('b', null, `${nx.short} ${rdvDay(nx)}${rdvH(new Date(nx.at).getHours())}`), h('small', null, (nx.at <= Date.now() ? 'En cours · ' : rdvIn(nx.at - Date.now()) + ' · ') + nx.what), nx.at - Date.now() < 3600000 ? 'hot' : '', () => rdvOpen(nx)));
+    if (nx && !hid.has('rdv')) ws.push(tile('planning', nx.ico, 'Prochain rendez-vous', h('b', null, `${nx.short} ${rdvDay(nx)}${fmtMin(new Date(nx.at).getHours() * 60 + new Date(nx.at).getMinutes())}`), h('small', null, (nx.at <= Date.now() ? 'En cours · ' : rdvIn(nx.at - Date.now()) + ' · ') + nx.what), nx.at - Date.now() < 3600000 ? 'hot' : '', () => rdvOpen(nx)));
     // Discussion
     const meV = vocalMe();
     const un = chatUnread();
