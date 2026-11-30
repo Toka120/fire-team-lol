@@ -678,7 +678,7 @@
   // Empreinte des jours de jeu à venir, pour voir si le coach a changé le planning.
   function planSig() {
     const t = todayYmd(), j = (S.plan && S.plan.jours) || {};
-    return JSON.stringify(Object.keys(j).filter((d) => d >= t).sort().map((d) => [d, (j[d].heures || []).slice().sort((a, b) => a - b), j[d].type || '', j[d].note || '']));
+    return JSON.stringify(Object.keys(j).filter((d) => d >= t).sort().map((d) => [d, (j[d].heures || []).slice().sort((a, b) => a - b), j[d].type || '', j[d].note || '', ...(j[d].plages ? [JSON.stringify(j[d].plages)] : [])]));
   }
   // Les coachs ne jouent pas les sessions d'équipe : pas de notification ni de pastille pour le planning de base.
   const isCoachUser = () => !!(S.moi && coachOf(S.moi));
@@ -743,6 +743,7 @@
   const RDV = { cards: new Map(), snooze: {}, timer: null };
   const rdvAt = (d, hr) => { const [y, m, j] = d.split('-').map(Number); return new Date(y, m - 1, j, hr, 0, 0, 0).getTime(); };
   const rdvH = (x) => (x % 24) + 'h';
+  const rdvAtM = (d, min) => { const [y, m, j] = d.split('-').map(Number); return new Date(y, m - 1, j, 0, min, 0, 0).getTime(); };
   function rdvList() {
     if (!S.plan) return [];
     const p = rdvPrefs(), t = todayYmd(), from = addDays(t, -1), lim = addDays(t, 2), out = [];
@@ -751,10 +752,8 @@
       const mine = S.moi ? ((S.plan.reponses || {})[d] || {})[S.moi] : null;
       if (mine && mine.statut === 'absent') continue;
       const type = PLAN_TYPES.find((x) => x[0] === j.type);
-      const blocks = [];
-      for (const x of (j.heures || []).slice().sort((a, b) => a - b)) { const l = blocks[blocks.length - 1]; if (l && l[1] === x) l[1] = x + 1; else blocks.push([x, x + 1]); }
-      for (const [a, b] of blocks) out.push({ key: `t|${d}|${a}`, kind: 'team', d, at: rdvAt(d, a), end: rdvAt(d, b), ico: '🗓️', title: 'Entraînement d’équipe', short: 'Entraînement',
-        what: `${rdvH(a)} – ${rdvH(b)}` + (type ? ' · ' + type[1] : '') + (j.note ? ' · ' + j.note : ''), unsure: !SUB() && !!S.moi && !isCoachUser() && !mine, tab: 'equipe' });
+      for (const [a, b] of dayRanges(j)) out.push({ key: `t|${d}|${a % 60 ? fmtMin(a) : a / 60}`, kind: 'team', d, at: rdvAtM(d, a), end: rdvAtM(d, b), ico: '🗓️', title: 'Entraînement d’équipe', short: 'Entraînement',
+        what: `${fmtMin(a)} – ${fmtMin(b)}` + (type ? ' · ' + type[1] : '') + (j.note ? ' · ' + j.note : ''), unsure: !SUB() && !!S.moi && !isCoachUser() && !mine, tab: 'equipe' });
     }
     if (p.coach && S.moi) for (const x of resaList()) {
       if (x.st !== 'ok' || (x.s !== S.moi && x.c !== S.moi)) continue;
@@ -3944,7 +3943,7 @@
     roster.forEach((p) => { const r = rep[p.slug]; cnt[r ? r.statut : 'none']++; });
     return h('div', { class: 'card tp-card', tabindex: '0', title: 'Voir le planning de la semaine', onclick: goPlan, onkeydown: (e) => { if (e.key === 'Enter') goPlan(); } },
       h('div', { class: 'tp-main' },
-        h('div', { class: 'tp-head' }, h('b', null, '📅 Aujourd’hui'), h('span', { class: 'plan-hours' }, '🕒 ', hourBlocks(j.heures)), h('span', { class: 'plan-type' }, type[1]),
+        h('div', { class: 'tp-head' }, h('b', null, '📅 Aujourd’hui'), h('span', { class: 'plan-hours' }, '🕒 ', rangesTxt(j)), h('span', { class: 'plan-type' }, type[1]),
           j.note ? h('span', { class: 'plan-note' }, '📝 ' + j.note) : null,
           h('span', { class: 'tp-count' }, h('span', { class: 'st-ok' }, `✅ ${cnt.present}`), h('span', { class: 'st-warn' }, `❔ ${cnt.incertain}`), h('span', { class: 'st-bad' }, `❌ ${cnt.absent}`), cnt.none ? h('span', { class: 'muted' }, `⏳ ${cnt.none}`) : null,
             h('span', { class: cnt.present >= 5 ? 'plan-five ok' : 'plan-five' }, cnt.present >= 5 ? '5 joueurs ✓' : `${cnt.present}/5`))),
@@ -10652,6 +10651,17 @@
       h('div', { class: 'row' }, inp, h('button', { class: 'btn-ghost', onclick: goChef }, 'Activer'), err));
   }
 
+  // Horaires précis : plages en minutes depuis minuit ({ de: 930, a: 1125 } → « 15h30 – 18h45 »). Sans plages, on part des heures cochées.
+  const fmtMin = (m) => { m = ((Math.round(m) % 1440) + 1440) % 1440; const mm = m % 60; return Math.floor(m / 60) + 'h' + (mm ? String(mm).padStart(2, '0') : ''); };
+  function dayRanges(j) {
+    const pl = j && Array.isArray(j.plages) ? j.plages.filter((x) => x && x.a > x.de) : [];
+    if (pl.length) return pl.map((x) => [x.de, x.a]).sort((a, b) => a[0] - b[0]);
+    const out = [];
+    for (const x of ((j && j.heures) || []).slice().sort((a, b) => a - b)) { const l = out[out.length - 1]; if (l && l[1] === x * 60) l[1] += 60; else out.push([x * 60, x * 60 + 60]); }
+    return out;
+  }
+  const rangesTxt = (j) => dayRanges(j).map(([a, b]) => `${fmtMin(a)} – ${fmtMin(b)}`).join(' · ');
+  const hmToMin = (v) => { const m = /^(\d{1,2})[:h](\d{2})$/.exec(String(v || '').trim()); return m && +m[1] < 24 && +m[2] < 60 ? +m[1] * 60 + +m[2] : null; };
   // Heures cochées → plages lisibles : [20,21,22] → « 20h – 23h ».
   function hourBlocks(hs) {
     const out = [];
@@ -10811,7 +10821,7 @@
           h('div', null, h('div', { class: 'plan-date' }, cap(dayFr(d)), d === t ? h('span', { class: 'plan-tag' }, "aujourd'hui") : null,
               // La note du coach, en gros à côté de la date : c'est l'info importante du jour.
               j.note ? h('span', { class: 'plan-note' }, '📝 ' + j.note) : null),
-            h('div', { class: 'plan-hours' }, '🕒 ', hourBlocks(j.heures), h('span', { class: 'plan-type' }, type[1]))),
+            h('div', { class: 'plan-hours' }, '🕒 ', rangesTxt(j), h('span', { class: 'plan-type' }, type[1]))),
           h('div', { class: 'plan-count' },
             h('span', { class: 'st-ok' }, `✅ ${cnt.present}`), h('span', { class: 'st-warn' }, `❔ ${cnt.incertain}`), h('span', { class: 'st-bad' }, `❌ ${cnt.absent}`),
             cnt.none ? h('span', { class: 'muted' }, `⏳ ${cnt.none}`) : null,
@@ -10919,7 +10929,7 @@
     const jours = {};
     for (const d of weekDays(mon)) {
       const j = S.plan && (coach ? (S.plan.coachs[d] || {})[coach] : S.plan.jours[d]);
-      jours[d] = { heures: j ? j.heures.slice() : [], type: j && j.type ? j.type : 'flex', note: j ? j.note || '' : '' };
+      jours[d] = { heures: j ? j.heures.slice() : [], plages: !coach && j && Array.isArray(j.plages) ? j.plages.map((x) => ({ de: x.de, a: x.a })) : [], type: j && j.type ? j.type : 'flex', note: j ? j.note || '' : '' };
     }
     S.planEdit = { mon, jours, busy: false, err: '', coach: coach || null };
     render();
@@ -10933,23 +10943,39 @@
     const stop = () => { paint = null; };
     window.addEventListener('mouseup', stop, { once: true });
     const setCell = (cell, d, hr, on) => {
+      if (e.jours[d].plages && e.jours[d].plages.length) { e.jours[d].plages = []; render(); } // la grille repasse en heures pleines
       const hs = e.jours[d].heures;
       const i = hs.indexOf(hr);
       if (on && i < 0) hs.push(hr); else if (!on && i >= 0) hs.splice(i, 1);
       cell.classList.toggle('on', on);
       const lab = view.querySelector(`[data-sum="${d}"]`);
-      if (lab) lab.textContent = hs.length ? hourBlocks(hs) : '—';
+      if (lab) lab.textContent = hs.length ? rangesTxt(e.jours[d]) : '—';
     };
     const grid = h('table', { class: 'plan-grid' },
       h('thead', null, h('tr', null, h('th', null, ''), days.map((d) => h('th', { class: d === t ? 'today' : null },
         h('div', null, cap(dayFr(d, { weekday: 'short' }))), h('div', { class: 'muted small' }, dayFr(d, { day: 'numeric', month: 'short' })))))),
       h('tbody', null, PLAN_HOURS.map((hr) => h('tr', { class: hr < 8 ? 'night' : null, 'data-hr': hr }, h('th', { class: 'plan-hr' }, (hr < 8 ? '🌙 ' : '') + hr + 'h'), days.map((d) => {
-        const cell = h('td', { class: 'plan-cell' + (e.jours[d].heures.includes(hr) ? ' on' : '') + (d < t ? ' past' : '') });
+        const part = (e.jours[d].plages || []).length && e.jours[d].heures.includes(hr) && !e.jours[d].plages.some((x) => x.de <= hr * 60 && x.a >= hr * 60 + 60);
+        const cell = h('td', { class: 'plan-cell' + (e.jours[d].heures.includes(hr) ? ' on' : '') + (part ? ' part' : '') + (d < t ? ' past' : '') });
         cell.addEventListener('mousedown', (ev) => { ev.preventDefault(); paint = !cell.classList.contains('on'); setCell(cell, d, hr, paint); window.addEventListener('mouseup', stop, { once: true }); });
         cell.addEventListener('mouseenter', () => { if (paint !== null) setCell(cell, d, hr, paint); });
         return cell;
       })))));
-    const quick = (d, a, b) => () => { e.jours[d].heures = []; for (let x = a; x < b; x++) e.jours[d].heures.push(x); render(); };
+    const quick = (d, a, b) => () => { e.jours[d].plages = []; e.jours[d].heures = []; for (let x = a; x < b; x++) e.jours[d].heures.push(x); render(); };
+    // Horaire précis : on garde les plages déjà là (ou les heures cochées), on ajoute la nouvelle et on fusionne.
+    const setPlages = (d, list) => {
+      const m = list.slice().sort((x, y) => x[0] - y[0]).reduce((acc, r) => { const l = acc[acc.length - 1]; if (l && r[0] <= l[1]) l[1] = Math.max(l[1], r[1]); else acc.push(r.slice()); return acc; }, []);
+      const j = e.jours[d]; j.plages = m.map(([de, a]) => ({ de, a }));
+      const hs = new Set(); for (const [de, a] of m) for (let hr = Math.floor(de / 60); hr * 60 < a && hr <= 23; hr++) hs.add(hr);
+      j.heures = [...hs].sort((x, y) => x - y);
+    };
+    const addRange = (d, deV, aV, err) => {
+      const de = hmToMin(deV), a0 = hmToMin(aV);
+      if (de == null || a0 == null) { err.textContent = 'Mets une heure de début et de fin.'; return; }
+      if (a0 === de) { err.textContent = 'Le début et la fin sont identiques.'; return; }
+      const a = a0 > de ? a0 : a0 + 1440; // fin après minuit
+      setPlages(d, [...dayRanges(e.jours[d]), [de, a]]); render();
+    };
     const rows = days.map((d) => {
       const j = e.jours[d];
       const type = e.coach ? null : h('select', null, PLAN_TYPES.map(([k, v]) => h('option', { value: k }, v)));
@@ -10957,13 +10983,21 @@
       if (type) type.addEventListener('change', () => { j.type = type.value; });
       const note = h('input', { class: 'inp', placeholder: 'Note (facultatif)', maxlength: 200, value: j.note });
       note.addEventListener('input', () => { j.note = note.value; });
+      const err = h('small', { class: 'bad' });
+      const deI = h('input', { class: 'inp plan-time', type: 'time', step: 60, value: '', 'aria-label': 'Début' });
+      const aI = h('input', { class: 'inp plan-time', type: 'time', step: 60, value: '', 'aria-label': 'Fin' });
+      const precise = e.coach ? null : h('div', { class: 'plan-prec' },
+        h('span', { class: 'muted small' }, '⏱️ Horaire précis :'), deI, h('span', { class: 'muted small' }, 'à'), aI,
+        h('button', { class: 'btn-ghost small-btn', onclick: () => addRange(d, deI.value, aI.value, err) }, '➕ Ajouter'),
+        (j.plages || []).map((x, i) => h('span', { class: 'chip plan-pl' }, `${fmtMin(x.de)} – ${fmtMin(x.a)}`,
+          h('button', { class: 'plan-plx', title: 'Retirer cette plage', onclick: () => { setPlages(d, dayRanges(j).filter((_, k) => k !== i)); render(); } }, '✕'))), err);
       return h('div', { class: 'plan-erow' },
         h('b', { class: 'plan-eday' }, cap(dayFr(d, { weekday: 'long', day: 'numeric' }))),
-        h('span', { class: 'plan-esum', 'data-sum': d }, j.heures.length ? hourBlocks(j.heures) : '—'),
+        h('span', { class: 'plan-esum', 'data-sum': d }, j.heures.length ? rangesTxt(j) : '—'),
         h('button', { class: 'chip', onclick: quick(d, 20, 23) }, '20h–23h'),
         h('button', { class: 'chip', onclick: quick(d, 14, 18) }, '14h–18h'),
         h('button', { class: 'chip', onclick: quick(d, 0, 0) }, 'Vider'),
-        type, note);
+        type, note, precise);
     });
     const save = h('button', { class: 'btn-fire small-btn', disabled: e.busy ? true : null, onclick: async () => {
       e.busy = true; e.err = ''; render();
@@ -10990,7 +11024,7 @@
       h('header', { class: 'sec-hero' }, h('div', { class: 'sec-ico' }, e.coach ? '🎓' : '✏️'), h('div', null, h('h1', { class: 'title' }, e.coach ? `Dispos de ${vocalName(e.coach)}` : 'Jours et heures de jeu'),
         h('p', { class: 'muted' }, `Semaine du ${dayFr(days[0], { day: 'numeric', month: 'long' })}. ` + (e.coach
           ? 'Clique (ou glisse) sur les cases pour cocher les heures où tu es disponible : chaque heure devient un créneau que les joueurs peuvent demander.'
-          : "Clique (ou glisse) sur les cases pour cocher les heures où l'équipe joue.")))),
+          : "Clique (ou glisse) sur les cases pour cocher les heures pleines, ou mets un horaire précis sous la grille (15h30, 18h45…).")))),
       asked ? h('p', { class: 'muted small' }, '⚠ Si tu retires une heure déjà demandée par un joueur, sa demande disparaît.') : null,
       wrap,
       h('div', { class: 'card plan-edays' }, rows),
@@ -13055,7 +13089,7 @@
       ...(planned.length ? planned.map((d) => { const j = S.plan.jours[d]; const type = PLAN_TYPES.find((x) => x[0] === j.type) || PLAN_TYPES[0];
         return h('div', { class: 'card plan-day' + (d < t ? ' past' : '') + (d === t ? ' today' : '') }, h('div', { class: 'plan-head' }, h('div', null,
           h('div', { class: 'plan-date' }, cap(dayFr(d)), d === t ? h('span', { class: 'plan-tag' }, "aujourd'hui") : null, j.note ? h('span', { class: 'plan-note' }, '📝 ' + j.note) : null),
-          h('div', { class: 'plan-hours' }, '🕒 ', hourBlocks(j.heures), h('span', { class: 'plan-type' }, type[1]))))); })
+          h('div', { class: 'plan-hours' }, '🕒 ', rangesTxt(j), h('span', { class: 'plan-type' }, type[1]))))); })
         : [h('div', { class: 'card plan-empty' }, h('p', { class: 'muted' }, 'Rien de prévu cette semaine.'))]));
   }
   // Titulaire : envoie le paquet des remplaçants à ceux qui ont FIRE ouvert.
@@ -13064,7 +13098,7 @@
     const subs = subSlugs().filter((x) => x !== vocalMe());
     if (!subs.length) return;
     const t = addDays(todayYmd(), -7), jours = {};
-    for (const [d, j] of Object.entries(S.plan.jours || {})) if (d >= t) jours[d] = { heures: j.heures, type: j.type, note: j.note || '' };
+    for (const [d, j] of Object.entries(S.plan.jours || {})) if (d >= t) jours[d] = { heures: j.heures, ...(j.plages ? { plages: j.plages } : {}), type: j.type, note: j.note || '' };
     const box = await window.fire.staff.rempSeal({ at: Date.now(), planning: { jours } }).catch(() => null);
     if (!box) return;
     for (const x of subs) FV().hallSend(x, { t: 'remp', box }).catch(() => {});

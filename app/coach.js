@@ -736,10 +736,23 @@ function mergePlanning(d, dc) {
 const isYmd = (d) => /^\d{4}-\d{2}-\d{2}$/.test(String(d || ''));
 const STATUTS = ['present', 'absent', 'incertain'];
 
-function cleanJour(j) {
-  const heures = [...new Set((Array.isArray(j && j.heures) ? j.heures : []).map((x) => parseInt(x, 10)).filter((x) => x >= 0 && x <= 23))].sort((a, b) => a - b);
+// Horaires précis (15h30, 18h45…) : plages en minutes depuis minuit (« a » peut dépasser 24h). Les heures pleines
+// touchées restent dans « heures » pour les anciennes versions de FIRE.
+function cleanPlages(p) {
+  const out = [];
+  for (const x of Array.isArray(p) ? p : []) {
+    const de = Math.round(Number(x && x.de)), a = Math.round(Number(x && x.a));
+    if (de >= 0 && de < 1440 && a > de && a - de <= 1440) out.push({ de, a });
+  }
+  return out.sort((x, y) => x.de - y.de).slice(0, 6);
+}
+function cleanJour(j, plages = true) {
+  const pl = plages ? cleanPlages(j && j.plages) : [];
+  let heures;
+  if (pl.length) { const s = new Set(); for (const { de, a } of pl) for (let hr = Math.floor(de / 60); hr * 60 < a && hr <= 23; hr++) s.add(hr); heures = [...s].sort((a, b) => a - b); }
+  else heures = [...new Set((Array.isArray(j && j.heures) ? j.heures : []).map((x) => parseInt(x, 10)).filter((x) => x >= 0 && x <= 23))].sort((a, b) => a - b);
   const type = ['flex', '5c5', 'scrim', 'review', 'autre'].includes(j && j.type) ? j.type : 'flex';
-  return { heures, type, note: str(j && j.note, 200), maj: Date.now() };
+  return { heures, ...(pl.length ? { plages: pl } : {}), type, note: str(j && j.note, 200), maj: Date.now() };
 }
 
 // Second panel : chaque coach coche ses dispos (heure par heure), un joueur demande un créneau, le coach valide ou refuse.
@@ -840,7 +853,7 @@ async function savePlanning(action) {
         for (let k = 0; k < 7; k++) {
           const day = new Date(t0 + k * 864e5).toISOString().slice(0, 10);
           const j = action.jours && action.jours[day];
-          const cj = j ? cleanJour(j) : null;
+          const cj = j ? cleanJour(j, false) : null;
           d.coachs[day] = d.coachs[day] || {};
           if (cj && cj.heures.length) d.coachs[day][action.coach] = { heures: cj.heures, note: cj.note, maj: cj.maj };
           else delete d.coachs[day][action.coach];
