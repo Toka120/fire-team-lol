@@ -106,8 +106,20 @@ function unwrapTeamKey(coachCode, w) {
 async function unlock(code) {
   const n0 = norm(code);
   if (!n0) return { ok: false };
-  // Le code d'une autre équipe (Bravo…) bascule ce PC sur elle ; un code d'Alpha le ramène sur Alpha.
   const raw = getRaw() || {};
+  // Un coach d'Alpha (ou le créateur) qui entre le code coach d'une autre équipe la garde en plus d'Alpha :
+  // il passe de l'une à l'autre dans Stats et Planning, sans quitter Alpha.
+  if (!activeTeam() && (coachState().coach || adminOn())) {
+    for (const [id, t] of Object.entries(raw.equipes || {})) {
+      try {
+        if (!(t.coach_scrypt && t.fiches_cle_coach && await matches(n0, t.coach_scrypt))) continue;
+        const k = await unwrapTeamKey(n0, t.fiches_cle_coach);
+        writeSecret('coachteams.bin', { ...(readSecret('coachteams.bin') || {}), [id]: k.toString('hex') });
+        return { ok: true, extraTeam: id, name: t.equipe || id };
+      } catch (e) { /* équipe suivante */ }
+    }
+  }
+  // Le code d'une autre équipe (Bravo…) bascule ce PC sur elle ; un code d'Alpha le ramène sur Alpha.
   let target = null;
   for (const [id, t] of Object.entries(raw.equipes || {})) { try { if (await matches(n0, t.code_scrypt) || (t.coach_scrypt && await matches(n0, t.coach_scrypt))) { target = id; break; } } catch (e) { /* */ } }
   if (target === null && activeTeam()) {
@@ -2138,13 +2150,31 @@ async function teamsInfo() {
   return { ok: true, teams: out, current: getConfig().team_id || '' };
 }
 // Le créateur (FIRE en équipe Alpha) lit le planning d'une autre équipe activée, en lecture seule.
+// Clés des autres équipes sur ce PC : celles que le créateur a activées, et celles des codes coach entrés en plus d'Alpha.
+function otherKeys() {
+  if (getConfig().team_id) return {};
+  return { ...(coachState().coach ? readSecret('coachteams.bin') || {} : {}), ...(adminOn() ? teamKeys() : {}) };
+}
+// Autres équipes visibles depuis ce PC (créateur ou coach de plusieurs équipes), avec leurs membres.
+async function teamsMine() {
+  const keys = otherKeys(), dr = getConfig().data_repo || null, out = [];
+  if (!dr) return { ok: true, teams: [] };
+  const tok = await teamToken().catch(() => null);
+  for (const [id, hex] of Object.entries(keys)) {
+    const t = (getRaw().equipes || {})[id];
+    if (!t) continue;
+    let membres = null;
+    try { const b = await readPublic('equipes/' + id + '/' + MEMBRES, dr, tok); const d = b ? openWith(Buffer.from(hex, 'hex'), b) : null; membres = (d && Array.isArray(d.membres) ? d.membres : []).map(cleanMembre).filter(Boolean); } catch (e) { membres = null; }
+    out.push({ id, name: t.equipe || id, membres, key: true });
+  }
+  return { ok: true, teams: out };
+}
 async function planningOf(id) {
-  if (!adminOn()) return { ok: false, error: 'réservé au créateur' };
   if (getConfig().team_id) return { ok: false, error: 'fais-le depuis ton FIRE en équipe Alpha' };
   const t = (getRaw().equipes || {})[id];
   if (!t) return { ok: false, error: 'équipe inconnue' };
-  const hex = teamKeys()[id];
-  if (!hex) return { ok: false, error: "active d'abord cette équipe dans Admin › Équipes FIRE (avec son code d'équipe)" };
+  const hex = otherKeys()[id];
+  if (!hex) return { ok: false, error: adminOn() ? "active d'abord cette équipe dans Admin › Équipes FIRE (avec son code d'équipe)" : 'entre le code coach de cette équipe avec le bouton 🔑 CODE' };
   const dr = getConfig().data_repo || null;
   if (!dr) return { ok: false, error: "FIRE Team n'est pas connecté au dépôt de l'équipe" };
   const key = Buffer.from(hex, 'hex');
@@ -2548,4 +2578,4 @@ async function appsRelay() {
 const appsRelay0 = appsRelay;
 appsRelay = async function () { const r = await appsRelay0(); try { await launcherRelay(); } catch (e) { /* */ } return r; };
 
-module.exports = { teamMembre, devKeyMake, devSet, devClear, planningOf, coachsList, coachsAdd, maintGet, rwRemoteGet, rwRemotePost, rwPush, rwBoard, teamsInfo, teamActivate, activeTeam, publicGet, publicPost, publicOptin, publicOptins, planKeyMake, planGet, planSet, planClear, appSelfKey, appKeysList, appKeyMake, appKeyRevoke, appsRelay, _apps: { canonJ, appCert, relayOne, outboxDir }, appCfgGet, appCfgPost, appAssetPut, appAssetGet, clipShare, clipFeed, clipThumb, clipOp, clipFetch, _clipCrypto: { sealBuf, openBuf }, forumGet, forumOp, bugReply, bugReplies, annonceGet, annoncePost, annonceLu, annonceLus, puzzleBank, puzzleRequest, puzzleGenerate, statsPush, statsGet, revues, revueGet, revueShare, revueNote, revueShots, revueIa, scrims, scrimSave, rempSeal, rempOpen, chat, chatSend, chatDelete, membres, membreDemande, membreDecision, salons, salonsSave, adminSetup, roles, rolesSave, activityPush, activityAll, staffNotes, staffNoteSave, sendBug, listBugs, closeBug, pools, savePools, planning, savePlanning, champions, init, unlock, isUnlocked, coachState, coachUnlock, coachLeave, chefUnlock, chefLeave, coachSave, generate, publish, unpublish, list, message, _test: { pickJson, cleanFiche, cleanSvg, scrypt, norm } };
+module.exports = { teamsMine, teamMembre, devKeyMake, devSet, devClear, planningOf, coachsList, coachsAdd, maintGet, rwRemoteGet, rwRemotePost, rwPush, rwBoard, teamsInfo, teamActivate, activeTeam, publicGet, publicPost, publicOptin, publicOptins, planKeyMake, planGet, planSet, planClear, appSelfKey, appKeysList, appKeyMake, appKeyRevoke, appsRelay, _apps: { canonJ, appCert, relayOne, outboxDir }, appCfgGet, appCfgPost, appAssetPut, appAssetGet, clipShare, clipFeed, clipThumb, clipOp, clipFetch, _clipCrypto: { sealBuf, openBuf }, forumGet, forumOp, bugReply, bugReplies, annonceGet, annoncePost, annonceLu, annonceLus, puzzleBank, puzzleRequest, puzzleGenerate, statsPush, statsGet, revues, revueGet, revueShare, revueNote, revueShots, revueIa, scrims, scrimSave, rempSeal, rempOpen, chat, chatSend, chatDelete, membres, membreDemande, membreDecision, salons, salonsSave, adminSetup, roles, rolesSave, activityPush, activityAll, staffNotes, staffNoteSave, sendBug, listBugs, closeBug, pools, savePools, planning, savePlanning, champions, init, unlock, isUnlocked, coachState, coachUnlock, coachLeave, chefUnlock, chefLeave, coachSave, generate, publish, unpublish, list, message, _test: { pickJson, cleanFiche, cleanSvg, scrypt, norm } };

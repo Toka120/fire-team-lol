@@ -1,6 +1,21 @@
 {
   "versions": [
     {
+      "v": "2.0.38",
+      "date": "2026-11-30",
+      "titre": "Coach de plusieurs équipes",
+      "items": [
+        [
+          "new",
+          "Un coach d’Alpha qui coache aussi Bravo entre le code coach de Bravo avec 🔑 CODE : il garde Alpha et voit Bravo en plus."
+        ],
+        [
+          "new",
+          "Stats des joueurs et Planning : la barre « Alpha / Bravo » s’affiche aussi pour ce coach (Bravo en lecture seule)."
+        ]
+      ]
+    },
+    {
       "v": "2.0.37",
       "date": "2026-11-30",
       "titre": "Planning : horaires précis",

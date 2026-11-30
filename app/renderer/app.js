@@ -3581,10 +3581,17 @@
 
   // ----- Accueil équipe -----
   // ----- Stats des joueurs des autres équipes (Bravo…), vues par le créateur depuis Alpha -----
-  const statsTeamsOk = () => isCreator() && !(S.cfg && S.cfg.team_id) && !SUB() && !!(window.fire.teams && window.fire.teams.info);
+  // Créateur, ou coach d'Alpha qui a aussi entré le code coach d'une autre équipe : il passe d'une équipe à l'autre.
+  const multiTeamOk = () => !(S.cfg && S.cfg.team_id) && !SUB() && !!(S.coachState && (S.coachState.coach || isCreator())) && !!(window.fire.teams && window.fire.teams.mine);
+  const statsTeamsOk = () => multiTeamOk();
+  function teamsMineLoad(force) {
+    if (S.planTeams && !force) return;
+    S.planTeams = S.planTeams || [];
+    window.fire.teams.mine().then((r) => { S.planTeams = r && r.ok ? r.teams : []; if (['planning', 'stats'].includes(S.section) && !S.planEdit && !typing()) render(); }).catch(() => {});
+  }
   function statsTeamBar() {
     if (!statsTeamsOk()) return null;
-    if (!S.planTeams) { S.planTeams = []; window.fire.teams.info().then((r) => { S.planTeams = r && r.ok ? r.teams : []; if (S.section === 'stats' && !typing()) render(); }).catch(() => {}); }
+    teamsMineLoad();
     if (!S.planTeams.length) return null;
     const cur = S.statsTeam || '';
     const btn = (id, label) => h('button', { class: 'plan-tab', 'aria-pressed': String(cur === id), onclick: () => { S.statsTeam = id; S.view = 'hub'; S.player = null; if (id) statsOtherLoad(id); render(); } }, label);
@@ -3593,12 +3600,12 @@
   }
   async function statsOtherLoad(id) {
     S.statsOther = { id, name: id, players: [], loading: true };
-    let r; try { r = await window.fire.teams.info(); } catch (e) { r = null; }
+    let r; try { r = await window.fire.teams.mine(); } catch (e) { r = null; }
     if (S.statsTeam !== id) return;
     if (r && r.ok) S.planTeams = r.teams;
     const t = ((r && r.teams) || []).find((x) => x.id === id);
     const players = ((t && t.membres) || []).filter((m) => m.statut === 'ok').map((m) => ({ slug: m.slug, pseudo: m.pseudo, role: m.role, role_id: roleIdOf(m.role) }));
-    S.statsOther = { id, name: (t && t.name) || id, players, loading: false, err: t && !t.membres ? 'Active d’abord cette équipe dans Admin › Équipes FIRE pour lire ses membres.' : '' };
+    S.statsOther = { id, name: (t && t.name) || id, players, loading: false, err: !t ? 'Cette équipe n’est plus disponible sur ce PC.' : !t.membres ? 'Membres illisibles pour le moment : réessaie dans un instant.' : '' };
     if (S.section === 'stats' && !typing()) render();
     statsOtherFetch(false);
   }
@@ -3638,7 +3645,7 @@
     if (oth) {
       view.replaceChildren(...[
         h('header', { class: 'sec-hero' }, h('div', { class: 'sec-ico' }, '🛡️'), h('div', null, h('h1', { class: 'title' }, S.statsOther.name),
-          h('p', { class: 'muted' }, `Classé Solo/Duo · ${periodLabel()} · vue créateur : les joueurs acceptés dans ${S.statsOther.name}.`))),
+          h('p', { class: 'muted' }, `Classé Solo/Duo · ${periodLabel()} · ${isCreator() ? 'vue créateur' : 'vue coach'} : les joueurs acceptés dans ${S.statsOther.name}.`))),
         statsTeamBar(),
         h('div', { class: 'row' }, h('button', { class: 'btn-ghost small-btn', disabled: S.statsOther.loading ? true : null, onclick: () => statsOtherFetch(true) }, S.statsOther.loading ? 'Lecture des stats…' : '⟳ Mettre à jour leurs stats')),
         S.players.length ? null : h('div', { class: 'card plan-empty' }, h('p', { class: 'muted' }, 'Aucun joueur accepté dans cette équipe pour le moment.')),
@@ -4941,6 +4948,11 @@
         }
         // 2. Code d'équipe, de remplaçant ou de coach (il peut aussi faire passer ce PC sur une autre équipe, comme Bravo)
         const u = await window.fire.unlock(v).catch(() => null);
+        if (u && u.ok && u.extraTeam) {
+          S.planTeams = null; teamsMineLoad(true);
+          say(`🎓 Code coach de ${u.name} ajouté : dans Stats des joueurs et Planning, passe d’Alpha à ${u.name} avec la barre du haut.`, 'ok');
+          setTimeout(close, 2600); return;
+        }
         if (u && u.ok) {
           save('fire.basique', false);
           say(u.coach ? '🎓 Code coach accepté : FIRE redémarre en mode coach…' : u.remplacant ? '🔁 Code remplaçant accepté : FIRE redémarre…' : '✅ Code d’équipe accepté : FIRE redémarre…', 'ok');
@@ -10711,10 +10723,10 @@
   }
 
   // Créateur (FIRE en équipe Alpha) : il peut regarder le planning des autres équipes, sans rien y changer.
-  const planTeamsOk = () => isCreator() && !(S.cfg && S.cfg.team_id) && !!(window.fire.teams && window.fire.teams.planning);
+  const planTeamsOk = () => multiTeamOk() && !!window.fire.teams.planning;
   function planTeamBar() {
     if (!planTeamsOk()) return null;
-    if (!S.planTeams) { S.planTeams = []; window.fire.teams.info().then((r) => { S.planTeams = r && r.ok ? r.teams : []; if (S.section === 'planning' && !S.planEdit && !typing()) render(); }).catch(() => {}); }
+    teamsMineLoad();
     if (!S.planTeams.length) return null;
     const cur = S.planTeam || '';
     const btn = (id, label) => h('button', { class: 'plan-tab', 'aria-pressed': String(cur === id), onclick: () => { if (cur === id && !id) return; S.planTeam = id; if (id) planOtherLoad(id); render(); } }, label);
@@ -10737,7 +10749,7 @@
     const o = S.planOther;
     if (!o || o.id !== S.planTeam || o.loading || o.err) {
       if (!o || o.id !== S.planTeam) planOtherLoad(S.planTeam);
-      view.replaceChildren(h('header', { class: 'sec-hero' }, h('div', { class: 'sec-ico' }, '🗓️'), h('div', null, h('h1', { class: 'title' }, 'Planning'), h('p', { class: 'muted' }, 'Vue créateur, en lecture seule.'))),
+      view.replaceChildren(h('header', { class: 'sec-hero' }, h('div', { class: 'sec-ico' }, '🗓️'), h('div', null, h('h1', { class: 'title' }, 'Planning'), h('p', { class: 'muted' }, isCreator() ? 'Vue créateur, en lecture seule.' : 'Vue coach, en lecture seule.'))),
         planTeamBar(), h('div', { class: 'card plan-empty' }, h('p', { class: o && o.err ? 'bad' : 'muted' }, o && o.err ? '⚠ ' + o.err : 'Chargement du planning…')));
       return;
     }
@@ -10764,14 +10776,14 @@
     const pend = coachPending();
     const nodes = [h('header', { class: 'sec-hero' }, h('div', { class: 'sec-ico' }, tabC ? '🎓' : '🗓️'),
       h('div', null, h('h1', { class: 'title' }, 'Planning'),
-        h('p', { class: 'muted' }, other ? 'Vue créateur : tu vois le planning et les dispos des coachs de cette équipe, sans pouvoir les modifier.' : tabC ? (S.coachState.coach ? 'Coche tes dispos, puis valide ou refuse les créneaux que les joueurs demandent.' : 'Les coachs mettent leurs dispos : demande un créneau, le coach le valide.')
+        h('p', { class: 'muted' }, other ? (isCreator() ? 'Vue créateur' : 'Vue coach') + ' : tu vois le planning et les dispos des coachs de cette équipe, sans pouvoir les modifier.' : tabC ? (S.coachState.coach ? 'Coche tes dispos, puis valide ou refuse les créneaux que les joueurs demandent.' : 'Les coachs mettent leurs dispos : demande un créneau, le coach le valide.')
           : coach ? 'Coche les jours et heures de jeu, puis regarde qui sera là.' : 'Dis au coach si tu seras là : ✅ présent · ❔ incertain · ❌ absent.'))),
       h('div', { class: 'row plan-tabs' },
         h('button', { class: 'plan-tab', 'aria-pressed': String(!tabC), onclick: () => { S.planTab = 'equipe'; render(); } }, '🗓️ Planning d’équipe'),
         h('button', { class: 'plan-tab', 'aria-pressed': String(tabC), onclick: () => { S.planTab = 'coachs'; render(); } }, '🎓 Dispos des coachs', pend ? h('span', { class: 'plan-tab-n' }, String(pend)) : null))];
     const bar = planTeamBar();
     if (bar) nodes.splice(1, 0, bar);
-    if (other) nodes.push(h('p', { class: 'plan-ro' }, `👁️ Planning de ${S.planOther.name} · lecture seule (vue créateur). `,
+    if (other) nodes.push(h('p', { class: 'plan-ro' }, `👁️ Planning de ${S.planOther.name} · lecture seule (${isCreator() ? 'vue créateur' : 'vue coach'}). `,
       h('button', { class: 'linkbtn', onclick: () => planOtherLoad(S.planTeam) }, '↻ Actualiser')));
     const chefBox = other ? null : chefAccess();
     if (chefBox) nodes.push(chefBox);
