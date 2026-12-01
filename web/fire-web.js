@@ -73,6 +73,7 @@ window.fire = {
   maint: async () => ({ team: null }),
   coachs: { list: async () => ({ ok: false, coachs: [] }), add: async () => ({ ok: false, error: 'disponible dans FIRE Team sur PC' }) },
   rw: { push: async () => ({ ok: false }), board: async () => ({ ok: false }), remote: async () => ({ ok: true, gifts: [], events: [] }), publish: async () => ({ ok: false, error: 'disponible dans FIRE Team sur PC' }) },
+  codes: { list: async () => ({ ok: false, error: 'disponible dans FIRE Team sur PC' }), make: async () => ({ ok: false, error: 'disponible dans FIRE Team sur PC' }), revoke: async () => ({ ok: false, error: 'disponible dans FIRE Team sur PC' }) },
   multi: { state: async () => ({ ok: true, multi: false, teams: [] }), switch: async () => ({ ok: false, error: 'disponible dans FIRE Team sur PC' }) },
   teams: { info: async () => ({ ok: false, error: 'disponible dans FIRE Team sur PC' }), activate: async () => ({ ok: false, error: 'disponible dans FIRE Team sur PC' }), planning: async () => ({ ok: false, error: 'disponible dans FIRE Team sur PC' }), membre: async () => ({ ok: false, error: 'disponible dans FIRE Team sur PC' }), mine: async () => ({ ok: true, teams: [] }) },
   fiches: () => coach.list(),

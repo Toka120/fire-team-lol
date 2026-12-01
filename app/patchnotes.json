@@ -1,6 +1,29 @@
 {
   "versions": [
     {
+      "v": "2.0.41",
+      "date": "2026-12-01",
+      "titre": "Admin › Codes",
+      "items": [
+        [
+          "new",
+          "Créateur : nouvelle rubrique Admin › 🔐 Codes avec tous les codes des équipes (d’équipe, coach, chef, remplaçant, coach de toutes les équipes)."
+        ],
+        [
+          "new",
+          "Créer un nouveau code pour Alpha, Bravo ou toutes les équipes, en un clic, et le copier pour l’envoyer."
+        ],
+        [
+          "new",
+          "Retirer un code (ou le rétablir) : il ne marche plus, et les PC qui l’avaient utilisé perdent ce qu’il donnait en quelques minutes."
+        ],
+        [
+          "new",
+          "Un code chef créé ici ouvre directement l’équipe en chef, sans entrer d’abord le code d’équipe."
+        ]
+      ]
+    },
+    {
       "v": "2.0.40",
       "date": "2026-12-01",
       "titre": "Un code coach pour les deux équipes",

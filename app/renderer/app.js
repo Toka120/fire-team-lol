@@ -12621,6 +12621,61 @@
       m.statut === 'attente' ? [h('button', { class: 'btn-fire small-btn', disabled: busy(m) ? true : null, onclick: () => act(m, true) }, 'Accepter'), h('button', { class: 'btn-ghost small-btn', disabled: busy(m) ? true : null, onclick: () => act(m, false) }, 'Refuser')]
         : h('button', { class: 'linkbtn small', disabled: busy(m) ? true : null, onclick: () => act(m, 'retirer') }, 'Retirer'))));
   }
+  // ----- Admin › Codes : tous les codes des équipes, en créer de nouveaux, en retirer -----
+  const CD = { list: null, teams: [], busy: false, msg: '', last: null, team: 'alpha', role: 'coach', who: '' };
+  const CD_ROLE = { equipe: '👥 Code d’équipe', coach: '🎓 Code coach', chef: '👑 Code chef', remplacant: '🔁 Code remplaçant', multi: '🎓 Coach de toutes les équipes' };
+  function cdLoad() { CD.list = CD.list || []; window.fire.codes.list().then((r) => { if (r && r.ok) { CD.list = r.codes; CD.teams = r.teams; } else CD.msg = '⚠ ' + ((r && r.error) || 'liste indisponible'); if (S.section === 'admin' && ADM.tab === 'codes') renderAdmin(); }).catch(() => {}); }
+  const cdCopy = (c) => { try { navigator.clipboard.writeText(c); CD.msg = '📋 Code copié : envoie-le en message privé.'; } catch (e) { CD.msg = '⚠ Copie impossible : sélectionne le code à la main.'; } renderAdmin(); };
+  function codesAdminTab() {
+    if (!window.fire.codes) return h('div', { class: 'adm-sec' }, h('p', { class: 'muted' }, 'Disponible dans FIRE Team sur PC.'));
+    if (CD.list === null) cdLoad();
+    const revoke = async (c, on) => {
+      const what = `${CD_ROLE[c.role]} · ${c.teamName}${c.label ? ' (' + c.label + ')' : ''}`;
+      const warn = c.role === 'equipe' && c.builtin ? '\n\n⚠ C’est le code d’équipe d’origine : tous ceux qui l’ont utilisé perdent l’accès à l’équipe (sauf toi). Donne-leur un nouveau code avant.' : '';
+      if (on && !confirm(`Retirer ce code ?\n${what}\n\nIl ne marchera plus, et les PC qui l’ont utilisé perdent ce qu’il donnait d’ici quelques minutes.${warn}`)) return;
+      CD.busy = true; CD.msg = ''; renderAdmin();
+      const r = await window.fire.codes.revoke(c.key, on).catch((e) => ({ ok: false, error: String(e) }));
+      CD.busy = false;
+      if (r && r.ok) { CD.list = r.codes; CD.msg = on ? '🚫 Code retiré.' : '↺ Code rétabli.'; } else CD.msg = '⚠ ' + ((r && r.error) || 'impossible');
+      renderAdmin();
+    };
+    const make = async () => {
+      if (CD.role !== 'multi' && !CD.team) return;
+      if (!CD.who.trim()) { CD.msg = '⚠ Indique pour qui est le code (pour t’en souvenir).'; renderAdmin(); return; }
+      CD.busy = true; CD.msg = 'Création du code…'; renderAdmin();
+      const r = await window.fire.codes.make(CD.team, CD.role, CD.who.trim()).catch((e) => ({ ok: false, error: String(e) }));
+      CD.busy = false;
+      if (r && r.ok) { CD.last = { code: r.code, role: CD.role, team: CD.role === 'multi' ? 'Alpha + autres équipes' : (CD.teams.find((t) => t.id === CD.team) || {}).name, who: CD.who.trim() }; CD.who = ''; CD.msg = '✅ Code créé.'; CD.list = null; cdLoad(); }
+      else CD.msg = '⚠ ' + ((r && r.error) || 'création impossible');
+      renderAdmin();
+    };
+    const groups = [...CD.teams.map((t) => [t.id, t.name]), ['*', 'Toutes les équipes']];
+    return h('div', { class: 'adm-sec' },
+      h('p', { class: 'muted small' }, 'Tous les codes de FIRE. Les codes d’origine restent dans ton fichier de codes privés ; ceux créés ici s’affichent et se copient. Un code retiré ne marche plus, et les PC qui l’ont utilisé perdent ce qu’il donnait (ton PC garde toujours tout).'),
+      h('div', { class: 'card adm-grp' }, h('b', null, '➕ Nouveau code'),
+        h('div', { class: 'row' },
+          h('select', { class: 'inp', style: 'max-width:240px', onchange: (e) => { CD.role = e.target.value; renderAdmin(); } }, ['equipe', 'coach', 'chef', 'multi'].map((k) => h('option', { value: k, selected: CD.role === k ? true : null }, CD_ROLE[k]))),
+          CD.role === 'multi' ? null : h('select', { class: 'inp', style: 'max-width:180px', onchange: (e) => { CD.team = e.target.value; } }, CD.teams.map((t) => h('option', { value: t.id, selected: CD.team === t.id ? true : null }, t.name))),
+          h('input', { class: 'inp', placeholder: 'Pour qui ? (pseudo)', maxlength: 40, value: CD.who, style: 'max-width:220px', oninput: (e) => { CD.who = e.target.value; } }),
+          h('button', { class: 'btn-fire small-btn', disabled: CD.busy ? true : null, onclick: make }, '🔐 Créer le code')),
+        h('p', { class: 'muted small' }, CD.role === 'equipe' ? 'Ouvre l’espace de l’équipe, comme le code d’équipe d’origine.' : CD.role === 'coach' ? 'Ouvre l’équipe en mode coach.' : CD.role === 'chef' ? 'Ouvre l’équipe en chef d’équipe (accepter les membres, rôles, planning), sans passer par le code d’équipe.' : 'Mode coach complet dans toutes les équipes, avec le bouton ⇄ pour passer de l’une à l’autre.')),
+      CD.last ? h('div', { class: 'card adm-grp' }, h('b', null, `${CD_ROLE[CD.last.role]} · ${CD.last.team} · pour ${CD.last.who}`),
+        h('div', { class: 'row' }, h('code', { class: 'cd-code' }, CD.last.code), h('button', { class: 'btn-fire small-btn', onclick: () => cdCopy(CD.last.code) }, '📋 Copier')),
+        h('p', { class: 'muted small' }, 'À entrer avec le bouton 🔑 CODE de FIRE Team (version 2.0.41 ou plus récente).')) : null,
+      CD.msg ? h('p', { class: 'small' }, CD.msg) : null,
+      (CD.list || []).length ? groups.map(([id, name]) => {
+        const l = CD.list.filter((c) => c.team === id); if (!l.length) return null;
+        return h('div', { class: 'card adm-grp' }, h('b', null, (id === '*' ? '🌐 ' : '👥 ') + name),
+          h('div', { class: 'tm-list' }, l.map((c) => h('div', { class: 'tm-row' + (c.revoked ? ' refus' : '') },
+            h('span', null, CD_ROLE[c.role] || c.role),
+            c.builtin ? h('span', { class: 'muted small' }, 'code d’origine') : h('span', { class: 'muted small' }, (c.label ? 'pour ' + c.label + ' · ' : '') + (c.at ? new Date(c.at).toLocaleDateString('fr-FR') : '')),
+            c.code ? h('code', { class: 'cd-code' }, c.code) : null,
+            c.revoked ? h('span', { class: 'bad small' }, 'retiré') : null,
+            h('span', { class: 'spacer' }),
+            c.code && !c.revoked ? h('button', { class: 'linkbtn small', onclick: () => cdCopy(c.code) }, '📋 Copier') : null,
+            h('button', { class: 'linkbtn small', disabled: CD.busy ? true : null, onclick: () => revoke(c, !c.revoked) }, c.revoked ? '↺ Rétablir' : '🚫 Retirer')))));
+      }) : h('p', { class: 'muted' }, CD.list === null ? 'Chargement…' : 'Chargement des codes…'));
+  }
   function teamsAdminTab() {
     if (TA.list === null && window.fire.teams) { TA.list = []; window.fire.teams.info().then((r) => { TA.list = r && r.ok ? r.teams : []; if (!(r && r.ok)) TA.msg = '⚠ ' + ((r && r.error) || 'liste indisponible'); if (S.section === 'admin' && ADM.tab === 'teams') renderAdmin(); }).catch(() => {}); }
     const activate = async (t) => {
@@ -12731,8 +12786,8 @@
     admOpen();
     const D = ADM.draft;
     const set = (patch) => { Object.assign(D, patch); if (ADM.preview) { ADM.preview = clone(D); appCfgApply(); renderNav(); } renderAdmin(); };
-    const tabs = [['look', '🎨 Apparence'], ['switch', '🔧 Interrupteurs'], ['menu', '🗂️ Menu et catégories'], ['pages', '📄 Pages'], ['texts', '✍️ Textes'], ['home', '🏠 Accueil'], ['team', '👥 Équipe'], ['shop', '🛍️ Boutique'], ['apps', '🔑 Clés et codes'], ['pub', '🌐 Page publique'], ['rw', '🎁 Récompenses'], ['teams', '👥 Équipes FIRE'], ['css', '🧪 CSS avancé']]
-      .filter(([k]) => isCreator() || !['apps', 'teams'].includes(k));
+    const tabs = [['look', '🎨 Apparence'], ['switch', '🔧 Interrupteurs'], ['menu', '🗂️ Menu et catégories'], ['pages', '📄 Pages'], ['texts', '✍️ Textes'], ['home', '🏠 Accueil'], ['team', '👥 Équipe'], ['shop', '🛍️ Boutique'], ['apps', '🔑 Clés et codes'], ['pub', '🌐 Page publique'], ['rw', '🎁 Récompenses'], ['teams', '👥 Équipes FIRE'], ['codes', '🔐 Codes'], ['css', '🧪 CSS avancé']]
+      .filter(([k]) => isCreator() || !['apps', 'teams', 'codes'].includes(k));
     if (!tabs.some(([k]) => k === ADM.tab)) ADM.tab = 'look';
     const field = (label, help, el) => h('label', { class: 'adm-f' }, h('b', null, label), help ? h('small', { class: 'muted' }, help) : null, el);
     let body;
@@ -12900,6 +12955,8 @@
       body = appKeysTab();
     } else if (ADM.tab === 'pub') {
       body = pubAdminTab();
+    } else if (ADM.tab === 'codes') {
+      body = codesAdminTab();
     } else if (ADM.tab === 'teams') {
       body = teamsAdminTab();
     } else if (ADM.tab === 'rw') {

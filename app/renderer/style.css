@@ -3802,3 +3802,6 @@ html[data-calm] .gift-box, html[data-calm] .gift-open { animation: none; }
 .plan-plx { border: 0; background: none; color: var(--muted); cursor: pointer; padding: 0 2px; font-size: 12px; }
 .plan-plx:hover { color: var(--bad, #ff6b6b); }
 .plan-cell.on.part { background: linear-gradient(135deg, rgba(255, 140, 60, .55) 50%, rgba(255, 140, 60, .18) 50%); }
+
+/* Admin › Codes */
+.cd-code { font-family: ui-monospace, Consolas, monospace; font-size: 13px; padding: 3px 8px; border-radius: 6px; background: rgba(255, 255, 255, .06); border: 1px solid var(--line); user-select: all; }

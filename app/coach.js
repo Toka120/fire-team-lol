@@ -88,7 +88,7 @@ const nsPath = (p) => { const t = getConfig().team_id; return t && !GLOBAL_P.tes
 
 function teamKey() {
   const s = readSecret('equipe.bin');
-  return s && s.key && s.salt === (getConfig().fiches_salt || '') ? Buffer.from(s.key, 'hex') : null;
+  return s && s.key && s.salt === (getConfig().fiches_salt || '') && viaOk(s, 'equipe') ? Buffer.from(s.key, 'hex') : null;
 }
 
 const sha256 = (t) => crypto.createHash('sha256').update(t).digest('hex');
@@ -108,14 +108,23 @@ async function unlock(code) {
   if (!n0) return { ok: false };
   const raw = getRaw() || {};
   // Code coach « toutes les équipes » (joueurs.json → coach_multi) : coach d'Alpha et de Bravo, il passe de l'une à l'autre.
+  await codesGet().catch(() => {});
+  for (const e of codesNow().codes) {
+    let ok = false; try { ok = await matches(n0, e.scrypt); } catch (er) { ok = false; }
+    if (ok) return isRevoked(e.id) ? { ok: false, error: 'ce code a été retiré par le créateur' } : extraUnlock(n0, e);
+  }
   const M = raw.coach_multi;
-  if (M && M.scrypt && M.cles) { let ok = false; try { ok = await matches(n0, M.scrypt); } catch (e) { ok = false; } if (ok) return multiUnlock(n0, M); }
+  if (M && M.scrypt && M.cles) {
+    let ok = false; try { ok = await matches(n0, M.scrypt); } catch (e) { ok = false; }
+    if (ok) return isRevoked('b:multi') ? { ok: false, error: 'ce code a été retiré par le créateur' } : multiUnlock(n0, M, 'b:multi');
+  }
   // Un coach d'Alpha (ou le créateur) qui entre le code coach d'une autre équipe la garde en plus d'Alpha :
   // il passe de l'une à l'autre dans Stats et Planning, sans quitter Alpha.
   if (!activeTeam() && (coachState().coach || adminOn())) {
     for (const [id, t] of Object.entries(raw.equipes || {})) {
       try {
         if (!(t.coach_scrypt && t.fiches_cle_coach && await matches(n0, t.coach_scrypt))) continue;
+        if (isRevoked('b:' + id + ':coach')) return { ok: false, error: 'ce code a été retiré par le créateur' };
         const k = await unwrapTeamKey(n0, t.fiches_cle_coach);
         writeSecret('coachteams.bin', { ...(readSecret('coachteams.bin') || {}), [id]: k.toString('hex') });
         return { ok: true, extraTeam: id, name: t.equipe || id };
@@ -139,16 +148,18 @@ async function unlock(code) {
   if (!team && !isCoach && cfg.remplacant_scrypt) {
     let sub = false;
     try { sub = await matches(n, cfg.remplacant_scrypt); } catch (e) { err = err || e; }
+    if (sub && isRevoked(builtinKey('remplacant'))) return { ok: false, error: 'ce code a été retiré par le créateur' };
     if (sub) {
       try {
         const k = await scrypt(n, cfg.remplacant_salt);
-        writeSecret('remp.bin', { key: k.toString('hex'), hash: cfg.remplacant_scrypt.hash });
+        writeSecret('remp.bin', { key: k.toString('hex'), hash: cfg.remplacant_scrypt.hash, via: builtinKey('remplacant') });
         removeFile('equipe.bin'); removeFile('coach.bin'); removeFile('chef.bin');
       } catch (e) { return { ok: false, error: "impossible d'enregistrer le code sur cet ordinateur : " + ((e && e.message) || e) }; }
       return { ok: true, remplacant: true };
     }
   }
   if (!team && !isCoach) return { ok: false, error: err ? String((err && err.message) || err) : null };
+  if (isRevoked(builtinKey(isCoach ? 'coach' : 'equipe'))) return { ok: false, error: 'ce code a été retiré par le créateur' };
   removeFile('remp.bin');
   let key = null;
   try {
@@ -156,8 +167,9 @@ async function unlock(code) {
     else if (isCoach && cfg.fiches_cle_coach) key = await unwrapTeamKey(n, cfg.fiches_cle_coach);
   } catch (e) { key = null; }
   try {
-    writeSecret('equipe.bin', { key: key ? key.toString('hex') : '', salt: cfg.fiches_salt || '', hash: (cfg.code_scrypt && cfg.code_scrypt.hash) || '' });
-    if (isCoach) writeSecret('coach.bin', { ...(readSecret('coach.bin') || {}), hash: cfg.coach_scrypt.hash });
+    const via = builtinKey(isCoach ? 'coach' : 'equipe');
+    writeSecret('equipe.bin', { key: key ? key.toString('hex') : '', salt: cfg.fiches_salt || '', hash: (cfg.code_scrypt && cfg.code_scrypt.hash) || '', via });
+    if (isCoach) writeSecret('coach.bin', { ...(readSecret('coach.bin') || {}), hash: cfg.coach_scrypt.hash, via });
   } catch (e) {
     return { ok: false, error: "impossible d'enregistrer le code sur cet ordinateur : " + ((e && e.message) || e) };
   }
@@ -167,7 +179,7 @@ async function unlock(code) {
 function rempOn() {
   const cfg = getConfig();
   const r = readSecret('remp.bin');
-  return !!(r && cfg.remplacant_scrypt && r.hash === cfg.remplacant_scrypt.hash && r.key);
+  return !!(r && cfg.remplacant_scrypt && r.hash === cfg.remplacant_scrypt.hash && r.key && viaOk(r, 'remplacant'));
 }
 // Clé des remplaçants : les titulaires la retrouvent avec la clé de l'équipe, les remplaçants avec leur code.
 function rempKey() {
@@ -206,7 +218,7 @@ function isUnlocked() {
   if (!cfg.code_scrypt) return true;
   if (rempOn()) return true;
   const s = readSecret('equipe.bin');
-  return !!(s && s.hash === cfg.code_scrypt.hash && (!cfg.fiches_salt || s.salt === cfg.fiches_salt));
+  return !!(s && s.hash === cfg.code_scrypt.hash && (!cfg.fiches_salt || s.salt === cfg.fiches_salt) && viaOk(s, 'equipe'));
 }
 
 function seal(obj, id) {
@@ -244,7 +256,7 @@ function open(box) {
 function chefOn() {
   const c = readSecret('chef.bin') || {};
   const cfg = getConfig();
-  return !!(c.hash && cfg.chef_scrypt && c.hash === cfg.chef_scrypt.hash);
+  return !!(c.hash && cfg.chef_scrypt && c.hash === cfg.chef_scrypt.hash && viaOk(c, 'chef'));
 }
 // ---------- Créateur (admin) : tous les droits, seulement sur SON ordinateur ----------
 // Une clé privée créée sur ce PC et gardée chiffrée par Windows (on ne peut pas la copier sur un autre PC).
@@ -283,7 +295,7 @@ function adminSetup() {
 function coachState() {
   const c = readSecret('coach.bin') || {};
   const cfg = getConfig();
-  const on = !!(c.hash && cfg.coach_scrypt && c.hash === cfg.coach_scrypt.hash);
+  const on = !!(c.hash && cfg.coach_scrypt && c.hash === cfg.coach_scrypt.hash && viaOk(c, 'coach'));
   const admin = adminOn();
   // Le créateur a les droits du coach et du chef d'équipe (les clés Claude/GitHub restent celles du coach).
   const remplacant = !teamKey() && rempOn();
@@ -301,7 +313,8 @@ async function chefUnlock(code) {
   let ok = false;
   try { ok = await matches(code, cfg.chef_scrypt); } catch (e) { return { ok: false, error: String((e && e.message) || e) }; }
   if (!ok) return { ok: false };
-  writeSecret('chef.bin', { hash: cfg.chef_scrypt.hash });
+  if (isRevoked(builtinKey('chef'))) return { ok: false, error: 'ce code a été retiré par le créateur' };
+  writeSecret('chef.bin', { hash: cfg.chef_scrypt.hash, via: builtinKey('chef') });
   return { ok: true, ...coachState() };
 }
 function chefLeave() { removeFile('chef.bin'); return coachState(); }
@@ -311,13 +324,14 @@ async function coachUnlock(code) {
   let ok = false;
   try { ok = await matches(code, cfg.coach_scrypt); } catch (e) { return { ok: false, error: String((e && e.message) || e) }; }
   if (!ok) return { ok: false };
+  if (isRevoked(builtinKey('coach'))) return { ok: false, error: 'ce code a été retiré par le créateur' };
   const c = readSecret('coach.bin') || {};
-  writeSecret('coach.bin', { ...c, hash: cfg.coach_scrypt.hash });
+  writeSecret('coach.bin', { ...c, hash: cfg.coach_scrypt.hash, via: builtinKey('coach') });
   // Si la clé des fiches manque (ordinateur ouvert avec un ancien code), le code coach la retrouve.
   if (!teamKey() && cfg.fiches_cle_coach) {
     try {
       const key = await unwrapTeamKey(code, cfg.fiches_cle_coach);
-      writeSecret('equipe.bin', { key: key.toString('hex'), salt: cfg.fiches_salt || '', hash: (cfg.code_scrypt && cfg.code_scrypt.hash) || '' });
+      writeSecret('equipe.bin', { key: key.toString('hex'), salt: cfg.fiches_salt || '', hash: (cfg.code_scrypt && cfg.code_scrypt.hash) || '', via: builtinKey('coach') });
     } catch (e) { /* facultatif */ }
   }
   return { ok: true, ...coachState() };
@@ -329,9 +343,12 @@ function coachLeave() { removeFile('coach.bin'); removeFile('multi.bin'); return
 // à l'autre en mode coach complet : stats, pools, planning, discussion, coaching… Retirer coach_multi du fichier coupe le passage.
 function multiOn() {
   const m = readSecret('multi.bin'); const M = (getRaw() || {}).coach_multi;
-  return m && m.teams && M && M.scrypt && m.hash === M.scrypt.hash ? m : null;
+  if (!m || !m.teams || !viaOk(m, 'b:multi')) return null;
+  const via = m.via || 'b:multi';
+  const known = via === 'b:multi' ? !!(M && M.scrypt && m.hash === M.scrypt.hash) : codesNow().codes.some((e) => e.id === via && e.scrypt.hash === m.hash);
+  return known ? m : null;
 }
-async function multiUnlock(n, M) {
+async function multiUnlock(n, M, via) {
   const teams = {};
   for (const [id, w] of Object.entries(M.cles || {})) {
     const tid = id === 'alpha' ? '' : id;
@@ -339,7 +356,7 @@ async function multiUnlock(n, M) {
     try { teams[tid] = (await unwrapTeamKey(n, w)).toString('hex'); } catch (e) { /* équipe suivante */ }
   }
   if (!Object.keys(teams).length) return { ok: false, error: 'code coach illisible' };
-  try { writeSecret('multi.bin', { hash: M.scrypt.hash, teams }); } catch (e) { return { ok: false, error: "impossible d'enregistrer le code sur cet ordinateur" }; }
+  try { writeSecret('multi.bin', { hash: M.scrypt.hash, teams, via: via || 'b:multi' }); } catch (e) { return { ok: false, error: "impossible d'enregistrer le code sur cet ordinateur" }; }
   const cur = activeTeam();
   const r = multiApply(cur in teams ? cur : '' in teams ? '' : Object.keys(teams)[0]);
   return r.ok ? { ok: true, coach: true, multi: true } : r;
@@ -351,8 +368,8 @@ function multiApply(id) {
   const t = id ? (raw.equipes || {})[id] : raw;
   if (!t || !t.coach_scrypt) return { ok: false, error: 'équipe inconnue' };
   if (id !== activeTeam()) { removeFile('chef.bin'); removeFile('remp.bin'); setTeam(id); }
-  writeSecret('equipe.bin', { key: m.teams[id], salt: t.fiches_salt || '', hash: (t.code_scrypt && t.code_scrypt.hash) || '' });
-  writeSecret('coach.bin', { ...(readSecret('coach.bin') || {}), hash: t.coach_scrypt.hash });
+  writeSecret('equipe.bin', { key: m.teams[id], salt: t.fiches_salt || '', hash: (t.code_scrypt && t.code_scrypt.hash) || '', via: m.via || 'b:multi' });
+  writeSecret('coach.bin', { ...(readSecret('coach.bin') || {}), hash: t.coach_scrypt.hash, via: m.via || 'b:multi' });
   return { ok: true, team: id };
 }
 function multiState() {
@@ -363,6 +380,136 @@ function multiState() {
   return { ok: true, multi: true, teams, current: activeTeam() };
 }
 function multiSwitch(id) { return multiApply(String(id || '')); }
+
+// ---------- Codes gérés par le créateur (Admin › Codes) ----------
+// public/codes.json (dépôt de données), signé par le créateur : les codes créés depuis FIRE (empreinte scrypt + clé de
+// l'équipe chiffrée avec le code) et la liste des codes retirés, y compris ceux d'origine de joueurs.json (« b:<équipe>:<rôle> »).
+// Un code retiré n'ouvre plus rien, et les PC qui l'avaient utilisé perdent ce qu'il donnait (sauf le PC du créateur).
+const CODES_FILE = 'public/codes.json';
+const CODE_ROLES = ['equipe', 'coach', 'chef', 'multi'];
+const codesPath = () => path.join(dir(), 'fiches', 'codes-publics.json');
+let codesMem = null, codesAt = 0;
+function codesClean(p) {
+  p = p && typeof p === 'object' ? p : {};
+  const codes = (Array.isArray(p.codes) ? p.codes : []).filter((e) => e && /^cd_[0-9a-f]{10}$/.test(e.id) && CODE_ROLES.includes(e.role) && e.scrypt && /^[0-9a-f]{32}$/.test(String(e.scrypt.salt)) && /^[0-9a-f]{64}$/.test(String(e.scrypt.hash)) && e.cles && typeof e.cles === 'object')
+    .map((e) => ({ id: e.id, team: String(e.team || 'alpha').slice(0, 40), role: e.role, scrypt: { salt: e.scrypt.salt, hash: e.scrypt.hash }, cles: e.cles, at: Number(e.at) || 0 }));
+  return { codes, revoked: [...new Set((Array.isArray(p.revoked) ? p.revoked : []).map(String).filter((x) => /^(cd_[0-9a-f]{10}|b:[\w-]*:\w+|b:multi)$/.test(x)))] };
+}
+function codesNow() {
+  if (!codesMem) { try { codesMem = codesClean(JSON.parse(fs.readFileSync(codesPath(), 'utf8'))); } catch (e) { codesMem = { codes: [], revoked: [] }; } }
+  return codesMem;
+}
+function codesKeep(p) { codesMem = codesClean(p); codesAt = Date.now(); try { fs.mkdirSync(path.dirname(codesPath()), { recursive: true }); fs.writeFileSync(codesPath(), JSON.stringify(codesMem)); } catch (e) { /* cache facultatif */ } adminCache = null; devMemo = { at: 0, v: null }; }
+async function codesGet(fresh) {
+  if (!fresh && codesMem && Date.now() - codesAt < 300000) return codesMem;
+  const dr = (getRaw() || {}).data_repo || getConfig().data_repo || null;
+  try {
+    const f = dr ? await readPublic(CODES_FILE, dr, null) : null;
+    if (f && f.payload && f.sig && byAdmin(f.sig, canonJ(f.payload))) codesKeep(f.payload);
+    else if (!f) codesKeep({});
+    else codesAt = Date.now();
+  } catch (e) { codesAt = Date.now(); /* hors ligne : dernière liste connue */ }
+  return codesNow();
+}
+const isRevoked = (k) => codesNow().revoked.includes(k);
+const builtinKey = (role) => 'b:' + activeTeam() + ':' + role;
+// Le code qui a ouvert ce droit sur ce PC est-il retiré ? (anciens PC sans repère : le code d'origine du rôle)
+function viaOk(s, role) {
+  const v = (s && s.via) || (String(role).startsWith('b:') ? role : builtinKey(role));
+  if (!isRevoked(v)) return true;
+  try { return adminOn(); } catch (e) { return false; }
+}
+async function extraUnlock(n, e) {
+  if (e.role === 'multi') return multiUnlock(n, { scrypt: e.scrypt, cles: e.cles }, e.id);
+  const T = e.team === 'alpha' ? '' : e.team;
+  const raw = getRaw() || {};
+  const t = T ? (raw.equipes || {})[T] : raw;
+  if (!t) return { ok: false, error: 'équipe inconnue' };
+  let key; try { key = await unwrapTeamKey(n, e.cles[e.team]); } catch (er) { return { ok: false, error: 'code illisible' }; }
+  if (T !== activeTeam()) { removeFile('equipe.bin'); removeFile('coach.bin'); removeFile('chef.bin'); removeFile('remp.bin'); setTeam(T); } else removeFile('remp.bin');
+  writeSecret('equipe.bin', { key: key.toString('hex'), salt: t.fiches_salt || '', hash: (t.code_scrypt && t.code_scrypt.hash) || '', via: e.id });
+  if (e.role === 'coach' && t.coach_scrypt) writeSecret('coach.bin', { ...(readSecret('coach.bin') || {}), hash: t.coach_scrypt.hash, via: e.id });
+  if (e.role === 'chef' && t.chef_scrypt) writeSecret('chef.bin', { hash: t.chef_scrypt.hash, via: e.id });
+  return { ok: true, coach: e.role === 'coach', chef: e.role === 'chef', team: T };
+}
+function wrapKeyWith(code, key) {
+  const salt = crypto.randomBytes(16).toString('hex');
+  return scrypt(norm(code), salt).then((k) => {
+    const iv = crypto.randomBytes(12); const c = crypto.createCipheriv('aes-256-gcm', k, iv); c.setAAD(Buffer.from('fire-cle-equipe'));
+    const data = Buffer.concat([c.update(key), c.final()]);
+    return { salt, iv: iv.toString('base64'), tag: c.getAuthTag().toString('base64'), data: data.toString('base64') };
+  });
+}
+function teamKeyOf(id) {
+  if (id === 'alpha') { const s = readSecret('equipe.bin'); return !activeTeam() && s && s.key && s.salt === ((getRaw() || {}).fiches_salt || '') ? Buffer.from(s.key, 'hex') : null; }
+  const h = teamKeys()[id]; return h ? Buffer.from(h, 'hex') : null;
+}
+async function codesWrite(fn, label) {
+  const dr = getConfig().data_repo || null;
+  const tok = dr ? await teamToken() : null;
+  if (!dr || !tok) throw new Error("FIRE Team n'est pas connecté à l'équipe");
+  const k = adminKey();
+  for (let i = 0; i < 4; i++) {
+    const cur = await ghGet(tok, CODES_FILE, dr);
+    const base = cur && cur.json && cur.json.payload && byAdmin(cur.json.sig, canonJ(cur.json.payload)) ? codesClean(cur.json.payload) : { codes: [], revoked: [] };
+    const payload = { v: 1, at: Date.now(), ...fn(base) };
+    const file = { payload, sig: b64u(crypto.sign('sha256', Buffer.from(canonJ(payload)), p1363(crypto.createPrivateKey(k.priv)))) };
+    const r = await ghPut(tok, CODES_FILE, file, cur && cur.sha, label, dr);
+    if (r.ok) { codesKeep(payload); return; }
+  }
+  throw new Error('la liste des codes a changé pendant l’envoi, réessaie');
+}
+const ROLE_PFX = { equipe: '', coach: 'COACH', chef: 'CHEF', multi: 'COACHX' };
+async function codeMake(team, role, label) {
+  if (!adminOn()) return { ok: false, error: 'réservé au créateur' };
+  if (getConfig().team_id) return { ok: false, error: 'fais-le depuis ton FIRE en équipe Alpha' };
+  if (!CODE_ROLES.includes(role)) return { ok: false, error: 'type de code inconnu' };
+  const raw = getRaw() || {};
+  team = role === 'multi' ? '*' : String(team || 'alpha');
+  if (team !== '*' && team !== 'alpha' && !(raw.equipes || {})[team]) return { ok: false, error: 'équipe inconnue' };
+  const t = team === 'alpha' ? raw : team === '*' ? null : raw.equipes[team];
+  if (role === 'chef' && !(t && t.chef_scrypt)) return { ok: false, error: 'cette équipe n’a pas de rôle chef' };
+  if (role === 'coach' && !(t && t.coach_scrypt)) return { ok: false, error: 'cette équipe n’a pas de mode coach' };
+  const AL = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  const part = () => Array.from(crypto.randomBytes(4), (b) => AL[b % AL.length]).join('');
+  const letter = team === 'alpha' || team === '*' ? '' : team[0].toUpperCase();
+  const pfx = role === 'equipe' ? (team === 'alpha' ? 'FIRE' : String((t && t.equipe) || team).toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8) || 'EQUIPE') : ROLE_PFX[role] + letter;
+  const code = pfx + '-' + part() + '-' + part();
+  const ids = team === '*' ? ['alpha', ...Object.keys(raw.equipes || {})] : [team];
+  const cles = {};
+  for (const id of ids) {
+    const k = teamKeyOf(id);
+    if (!k) return { ok: false, error: (id === 'alpha' ? 'Alpha' : ((raw.equipes || {})[id] || {}).equipe || id) + ' : clé de l’équipe absente sur ce PC (active-la dans Admin › Équipes FIRE)' };
+    cles[id] = await wrapKeyWith(code, k);
+  }
+  const salt = crypto.randomBytes(16).toString('hex');
+  const entry = { id: 'cd_' + crypto.randomBytes(5).toString('hex'), team, role, scrypt: { salt, hash: (await scrypt(norm(code), salt)).toString('hex') }, cles, at: Date.now() };
+  try { await codesWrite((p) => ({ codes: p.codes.concat([entry]), revoked: p.revoked }), 'Codes : nouveau code'); } catch (e) { return { ok: false, error: String((e && e.message) || e) }; }
+  writeSecret('codesmine.bin', { ...(readSecret('codesmine.bin') || {}), [entry.id]: { code, label: str(label, 40) } });
+  return { ok: true, id: entry.id, code };
+}
+async function codeRevoke(key, on) {
+  if (!adminOn()) return { ok: false, error: 'réservé au créateur' };
+  key = String(key || '');
+  if (!/^(cd_[0-9a-f]{10}|b:[\w-]*:\w+|b:multi)$/.test(key)) return { ok: false, error: 'code inconnu' };
+  try { await codesWrite((p) => ({ codes: p.codes, revoked: on ? [...new Set(p.revoked.concat([key]))] : p.revoked.filter((x) => x !== key) }), on ? 'Codes : code retiré' : 'Codes : code rétabli'); }
+  catch (e) { return { ok: false, error: String((e && e.message) || e) }; }
+  return codesList();
+}
+async function codesList() {
+  if (!adminOn()) return { ok: false, error: 'réservé au créateur' };
+  await codesGet(true);
+  const raw = getRaw() || {}, C = codesNow(), mine = readSecret('codesmine.bin') || {};
+  const teamName = (id) => (id === 'alpha' ? raw.equipe || 'Alpha' : id === '*' ? 'Alpha + autres équipes' : ((raw.equipes || {})[id] || {}).equipe || id);
+  const out = [];
+  const bi = (id, t) => { const tid = id === 'alpha' ? '' : id;
+    for (const [role, f] of [['equipe', 'code_scrypt'], ['coach', 'coach_scrypt'], ['chef', 'chef_scrypt'], ['remplacant', 'remplacant_scrypt']]) if (t && t[f]) out.push({ key: 'b:' + tid + ':' + role, team: id, teamName: teamName(id), role, builtin: true, revoked: C.revoked.includes('b:' + tid + ':' + role) }); };
+  bi('alpha', raw);
+  for (const [id, t] of Object.entries(raw.equipes || {})) bi(id, t);
+  if (raw.coach_multi) out.push({ key: 'b:multi', team: '*', teamName: teamName('*'), role: 'multi', builtin: true, revoked: C.revoked.includes('b:multi') });
+  for (const e of C.codes) out.push({ key: e.id, team: e.team, teamName: teamName(e.team), role: e.role, at: e.at, code: (mine[e.id] || {}).code || '', label: (mine[e.id] || {}).label || '', revoked: C.revoked.includes(e.id) });
+  return { ok: true, codes: out, teams: [{ id: 'alpha', name: teamName('alpha') }, ...Object.keys(raw.equipes || {}).map((id) => ({ id, name: teamName(id) }))] };
+}
 
 function ghHeaders(token) {
   return { Authorization: 'Bearer ' + token, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28', 'User-Agent': 'FIRE-LoL' };
@@ -2328,6 +2475,7 @@ async function publicPost(page) {
 // ouvert le voit en moins d'une minute et se bloque derrière un écran de maintenance (sauf chez le créateur).
 let maintCache = { at: 0, v: null };
 async function maintGet() {
+  codesGet().catch(() => {}); // codes retirés par le créateur : pris en compte en quelques minutes
   if (maintCache.v && Date.now() - maintCache.at < 40000) return { ...maintCache.v, admin: adminOn() };
   const dr = (getRaw() || {}).data_repo || getConfig().data_repo || 'Toka120/fire-lol-data';
   let v = maintCache.v || { team: null, kiting: null, listen: null, at: 0 };
@@ -2622,4 +2770,4 @@ async function appsRelay() {
 const appsRelay0 = appsRelay;
 appsRelay = async function () { const r = await appsRelay0(); try { await launcherRelay(); } catch (e) { /* */ } return r; };
 
-module.exports = { multiState, multiSwitch, teamsMine, teamMembre, devKeyMake, devSet, devClear, planningOf, coachsList, coachsAdd, maintGet, rwRemoteGet, rwRemotePost, rwPush, rwBoard, teamsInfo, teamActivate, activeTeam, publicGet, publicPost, publicOptin, publicOptins, planKeyMake, planGet, planSet, planClear, appSelfKey, appKeysList, appKeyMake, appKeyRevoke, appsRelay, _apps: { canonJ, appCert, relayOne, outboxDir }, appCfgGet, appCfgPost, appAssetPut, appAssetGet, clipShare, clipFeed, clipThumb, clipOp, clipFetch, _clipCrypto: { sealBuf, openBuf }, forumGet, forumOp, bugReply, bugReplies, annonceGet, annoncePost, annonceLu, annonceLus, puzzleBank, puzzleRequest, puzzleGenerate, statsPush, statsGet, revues, revueGet, revueShare, revueNote, revueShots, revueIa, scrims, scrimSave, rempSeal, rempOpen, chat, chatSend, chatDelete, membres, membreDemande, membreDecision, salons, salonsSave, adminSetup, roles, rolesSave, activityPush, activityAll, staffNotes, staffNoteSave, sendBug, listBugs, closeBug, pools, savePools, planning, savePlanning, champions, init, unlock, isUnlocked, coachState, coachUnlock, coachLeave, chefUnlock, chefLeave, coachSave, generate, publish, unpublish, list, message, _test: { pickJson, cleanFiche, cleanSvg, scrypt, norm } };
+module.exports = { codesList, codeMake, codeRevoke, codesGet, multiState, multiSwitch, teamsMine, teamMembre, devKeyMake, devSet, devClear, planningOf, coachsList, coachsAdd, maintGet, rwRemoteGet, rwRemotePost, rwPush, rwBoard, teamsInfo, teamActivate, activeTeam, publicGet, publicPost, publicOptin, publicOptins, planKeyMake, planGet, planSet, planClear, appSelfKey, appKeysList, appKeyMake, appKeyRevoke, appsRelay, _apps: { canonJ, appCert, relayOne, outboxDir }, appCfgGet, appCfgPost, appAssetPut, appAssetGet, clipShare, clipFeed, clipThumb, clipOp, clipFetch, _clipCrypto: { sealBuf, openBuf }, forumGet, forumOp, bugReply, bugReplies, annonceGet, annoncePost, annonceLu, annonceLus, puzzleBank, puzzleRequest, puzzleGenerate, statsPush, statsGet, revues, revueGet, revueShare, revueNote, revueShots, revueIa, scrims, scrimSave, rempSeal, rempOpen, chat, chatSend, chatDelete, membres, membreDemande, membreDecision, salons, salonsSave, adminSetup, roles, rolesSave, activityPush, activityAll, staffNotes, staffNoteSave, sendBug, listBugs, closeBug, pools, savePools, planning, savePlanning, champions, init, unlock, isUnlocked, coachState, coachUnlock, coachLeave, chefUnlock, chefLeave, coachSave, generate, publish, unpublish, list, message, _test: { pickJson, cleanFiche, cleanSvg, scrypt, norm } };
