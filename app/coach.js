@@ -1474,6 +1474,7 @@ function appCfgClean(c) {
     font: sid(c.font),
     // Interrupteurs : anti capture (pour tous, ou autorisé pour certains membres), compagnons, fonds animés.
     capture: c.capture === 'off' ? 'off' : '',
+    coachCapture: c.coachCapture === 'off' ? 'off' : '',
     captureOk: [...new Set((Array.isArray(c.captureOk) ? c.captureOk : []).map((x) => str(x, 80)).filter(Boolean))].slice(0, 60),
     shopBasic: [...new Set((Array.isArray(c.shopBasic) ? c.shopBasic : []).map((x) => String(x || '').slice(0, 80)).filter((x) => /^(fx|font|grad|deco|plate|card):/.test(x)))].slice(0, 120),
     petsOff: !!c.petsOff,

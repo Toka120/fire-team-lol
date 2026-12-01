@@ -495,7 +495,7 @@
     actInit();
     modInit(); voiceTrayInit();
     loadGuides();
-    window.fire.coach.state().then((c) => { S.coachState = c; try { renderNav(); } catch (e) { /* */ } if (SUB()) { subInit(); renderNav(); if (!SUB_OK.has(S.section)) go('stats'); else if (!typing()) render(); } else if (S.section === 'coach' && !typing()) render(); }).catch(() => {});
+    window.fire.coach.state().then((c) => { S.coachState = c; try { renderNav(); appCapture(); } catch (e) { /* */ } if (SUB()) { subInit(); renderNav(); if (!SUB_OK.has(S.section)) go('stats'); else if (!typing()) render(); } else if (S.section === 'coach' && !typing()) render(); }).catch(() => {});
     loadFiches();
     loadPools();
     loadPlanning();
@@ -12427,8 +12427,11 @@
   }
   // Anti capture : actif pour tous, sauf si le créateur l'a coupé ou l'autorise à ce membre.
   function appCapture() {
-    const c = acfg(); const me = vocalMe();
-    const allow = c.capture === 'off' || (!!me && (c.captureOk || []).includes(me));
+    const c = acfg();
+    // Mes identités : celle de l'équipe ouverte, et celle choisie dans Alpha (un coach qui passe dans Bravo garde ses droits).
+    const ids = [vocalMe(), S.moi, load('fire.moi.t.alpha', '')].filter(Boolean);
+    const coach = !!(S.coachState && (S.coachState.coach || S.coachState.admin));
+    const allow = c.capture === 'off' || (coach && c.coachCapture !== 'off') || ids.some((x) => (c.captureOk || []).includes(x));
     try { if (window.fire.capture) window.fire.capture.protect(!allow); } catch (e) { /* */ }
   }
   // Rubriques : masquées, renommées, pages ajoutées, menu Admin pour le créateur.
@@ -12810,7 +12813,8 @@
       body = h('div', { class: 'adm-sec' },
         sw(D.capture !== 'off', '🛡️ Anti capture d’écran', 'FIRE apparaît noir sur les captures, enregistrements et partages d’écran (PC). Décoche pour l’autoriser à tout le monde.', (v) => set({ capture: v ? '' : 'off' })),
         D.capture !== 'off' ? h('div', { class: 'card adm-grp' }, h('b', null, 'Autoriser la capture à certains membres'), h('p', { class: 'muted small' }, 'Coche ceux qui ont le droit de capturer ou de partager FIRE (pour toi aussi).'),
-          h('div', { class: 'adm-who' }, members.map((p) => h('label', { class: 'adm-chk' }, h('input', { type: 'checkbox', checked: ok.has(p.slug) ? true : null, onchange: (e) => { const l = new Set(D.captureOk || []); if (e.target.checked) l.add(p.slug); else l.delete(p.slug); set({ captureOk: [...l] }); } }), avatarEl(p.slug, 'adm-av'), vocalName(p.slug))))) : null,
+          h('div', { class: 'adm-who' }, members.map((p) => h('label', { class: 'adm-chk' }, h('input', { type: 'checkbox', checked: ok.has(p.slug) ? true : null, onchange: (e) => { const l = new Set(D.captureOk || []); if (e.target.checked) l.add(p.slug); else l.delete(p.slug); set({ captureOk: [...l] }); } }), avatarEl(p.slug, 'adm-av'), vocalName(p.slug)))),
+          h('label', { class: 'adm-chk' }, h('input', { type: 'checkbox', checked: D.coachCapture !== 'off' ? true : null, onchange: (e) => set({ coachCapture: e.target.checked ? '' : 'off' }) }), ' 🎓 Toujours autoriser les coachs (dans toutes les équipes)')) : null,
         sw(!D.petsOff, '🐾 Compagnons', 'Les compagnons en bas à droite de l’app, pour toute l’équipe.', (v) => set({ petsOff: !v })),
         sw(!D.fxOff, '✨ Fonds animés', 'Les effets des thèmes (pétales, neige, braises…). Décoche pour une app plus sobre et plus légère pour tous.', (v) => set({ fxOff: !v })),
         h('p', { class: 'muted small' }, 'Pour masquer une rubrique entière (Boutique, Clips, Détente…), passe par « Menu et catégories ».'));

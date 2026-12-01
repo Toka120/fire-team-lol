@@ -1,6 +1,21 @@
 {
   "versions": [
     {
+      "v": "2.0.43",
+      "date": "2026-12-01",
+      "titre": "Captures d’écran des coachs dans toutes les équipes",
+      "items": [
+        [
+          "fix",
+          "Un coach autorisé à faire des captures dans Alpha voyait FIRE en noir dans Bravo : il garde maintenant son droit de capture en passant d’une équipe à l’autre."
+        ],
+        [
+          "new",
+          "Admin › Interrupteurs › Anti capture : case « Toujours autoriser les coachs (dans toutes les équipes) », cochée par défaut."
+        ]
+      ]
+    },
+    {
       "v": "2.0.42",
       "date": "2026-12-01",
       "titre": "Vocal du coach dans Bravo",
