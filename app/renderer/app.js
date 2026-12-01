@@ -4934,7 +4934,7 @@
       if (!t) return;
       btn.disabled = true; btn.textContent = '⇄ ' + t.name + '…';
       const x = await window.fire.multi.switch(t.id).catch((e) => ({ ok: false, error: String(e) }));
-      if (x && x.ok) { save('fire.basique', false); location.reload(); } else { btn.disabled = false; alert('Impossible : ' + ((x && x.error) || 'erreur')); multiBtn(); }
+      if (x && x.ok) { save('fire.basique', false); save('fire.moi.t.' + (r.current || 'alpha'), S.moi || ''); save('fire.moi', load('fire.moi.t.' + (t.id || 'alpha'), '')); location.reload(); } else { btn.disabled = false; alert('Impossible : ' + ((x && x.error) || 'erreur')); multiBtn(); }
     };
     $('code-btn').before(btn);
   }
@@ -6100,7 +6100,13 @@
   // Un clic ailleurs ferme le menu ⋯ du salon.
   document.addEventListener('click', (e) => { if (VX.more && !e.target.closest('.vm-wrap')) { VX.more = false; VX.invOpen = false; if (S.section === 'vocal') renderVocal(); } });
   const FV = () => window.FireVoice;
-  const vocalMe = () => S.moi || (S.coachState && S.coachState.coach ? 'coach' : null);
+  // Mon identité dans le vocal. Un coach qui passe d'une équipe à l'autre (⇄) garde le pseudo choisi dans la première :
+  // s'il n'existe pas dans l'équipe ouverte, les autres refuseraient sa voix et son partage d'écran. Il passe alors en « coach ».
+  const vocalMe = () => {
+    const coach = !!(S.coachState && S.coachState.coach);
+    if (S.moi && (!coach || vocalIds().includes(S.moi))) return S.moi;
+    return coach ? 'coach' : (S.moi || null);
+  };
   const coachOf = (slug) => (S.coachs || []).find((c) => c.slug === slug) || null;
   // Pseudo choisi par moi pour quelqu'un (« Changer le pseudo », visible seulement par moi).
   const baseName = (slug) => slug === 'coach' ? 'Coach' : coachOf(slug) ? coachOf(slug).pseudo : shortName((S.players.find((p) => p.slug === slug) || {}).pseudo || slug);

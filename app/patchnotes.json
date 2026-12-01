@@ -1,6 +1,21 @@
 {
   "versions": [
     {
+      "v": "2.0.42",
+      "date": "2026-12-01",
+      "titre": "Vocal du coach dans Bravo",
+      "items": [
+        [
+          "fix",
+          "Un coach qui passe d’Alpha à Bravo (⇄) gardait son pseudo d’Alpha dans le vocal : les joueurs de Bravo refusaient sa voix et son partage d’écran. Il est maintenant reconnu comme coach."
+        ],
+        [
+          "fix",
+          "Le bouton ⇄ garde un « Je suis » différent pour chaque équipe."
+        ]
+      ]
+    },
+    {
       "v": "2.0.41",
       "date": "2026-12-01",
       "titre": "Admin › Codes",
