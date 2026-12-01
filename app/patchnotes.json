@@ -1,6 +1,25 @@
 {
   "versions": [
     {
+      "v": "2.0.40",
+      "date": "2026-12-01",
+      "titre": "Un code coach pour les deux équipes",
+      "items": [
+        [
+          "new",
+          "Code coach « Alpha + Bravo » : un seul code donne le mode coach complet dans les deux équipes (stats, pools, planning, discussion, coaching)."
+        ],
+        [
+          "new",
+          "Bouton ⇄ en haut : le coach passe d’Alpha à Bravo et inversement, sans retaper de code."
+        ],
+        [
+          "new",
+          "Depuis Alpha, ce coach voit aussi Bravo dans les barres de Stats des joueurs et de Planning."
+        ]
+      ]
+    },
+    {
       "v": "2.0.39",
       "date": "2026-11-30",
       "titre": "Rappel d’entraînement à la minute près",

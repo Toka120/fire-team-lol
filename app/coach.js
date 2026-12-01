@@ -107,6 +107,9 @@ async function unlock(code) {
   const n0 = norm(code);
   if (!n0) return { ok: false };
   const raw = getRaw() || {};
+  // Code coach « toutes les équipes » (joueurs.json → coach_multi) : coach d'Alpha et de Bravo, il passe de l'une à l'autre.
+  const M = raw.coach_multi;
+  if (M && M.scrypt && M.cles) { let ok = false; try { ok = await matches(n0, M.scrypt); } catch (e) { ok = false; } if (ok) return multiUnlock(n0, M); }
   // Un coach d'Alpha (ou le créateur) qui entre le code coach d'une autre équipe la garde en plus d'Alpha :
   // il passe de l'une à l'autre dans Stats et Planning, sans quitter Alpha.
   if (!activeTeam() && (coachState().coach || adminOn())) {
@@ -320,7 +323,46 @@ async function coachUnlock(code) {
   return { ok: true, ...coachState() };
 }
 
-function coachLeave() { removeFile('coach.bin'); return coachState(); }
+function coachLeave() { removeFile('coach.bin'); removeFile('multi.bin'); return coachState(); }
+// ---------- Coach de toutes les équipes (un seul code, joueurs.json → coach_multi) ----------
+// Le code ouvre la clé de chaque équipe (chiffrée avec ce code). FIRE garde ces clés sur ce PC et passe d'une équipe
+// à l'autre en mode coach complet : stats, pools, planning, discussion, coaching… Retirer coach_multi du fichier coupe le passage.
+function multiOn() {
+  const m = readSecret('multi.bin'); const M = (getRaw() || {}).coach_multi;
+  return m && m.teams && M && M.scrypt && m.hash === M.scrypt.hash ? m : null;
+}
+async function multiUnlock(n, M) {
+  const teams = {};
+  for (const [id, w] of Object.entries(M.cles || {})) {
+    const tid = id === 'alpha' ? '' : id;
+    if (tid && !((getRaw() || {}).equipes || {})[tid]) continue;
+    try { teams[tid] = (await unwrapTeamKey(n, w)).toString('hex'); } catch (e) { /* équipe suivante */ }
+  }
+  if (!Object.keys(teams).length) return { ok: false, error: 'code coach illisible' };
+  try { writeSecret('multi.bin', { hash: M.scrypt.hash, teams }); } catch (e) { return { ok: false, error: "impossible d'enregistrer le code sur cet ordinateur" }; }
+  const cur = activeTeam();
+  const r = multiApply(cur in teams ? cur : '' in teams ? '' : Object.keys(teams)[0]);
+  return r.ok ? { ok: true, coach: true, multi: true } : r;
+}
+function multiApply(id) {
+  const m = multiOn();
+  if (!m || !(id in m.teams)) return { ok: false, error: 'équipe non disponible avec ce code' };
+  const raw = getRaw() || {};
+  const t = id ? (raw.equipes || {})[id] : raw;
+  if (!t || !t.coach_scrypt) return { ok: false, error: 'équipe inconnue' };
+  if (id !== activeTeam()) { removeFile('chef.bin'); removeFile('remp.bin'); setTeam(id); }
+  writeSecret('equipe.bin', { key: m.teams[id], salt: t.fiches_salt || '', hash: (t.code_scrypt && t.code_scrypt.hash) || '' });
+  writeSecret('coach.bin', { ...(readSecret('coach.bin') || {}), hash: t.coach_scrypt.hash });
+  return { ok: true, team: id };
+}
+function multiState() {
+  const m = multiOn();
+  if (!m) return { ok: true, multi: false, teams: [] };
+  const raw = getRaw() || {};
+  const teams = Object.keys(m.teams).map((id) => ({ id, name: id ? ((raw.equipes || {})[id] || {}).equipe || id : raw.equipe || 'Alpha' }));
+  return { ok: true, multi: true, teams, current: activeTeam() };
+}
+function multiSwitch(id) { return multiApply(String(id || '')); }
 
 function ghHeaders(token) {
   return { Authorization: 'Bearer ' + token, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28', 'User-Agent': 'FIRE-LoL' };
@@ -2153,7 +2195,9 @@ async function teamsInfo() {
 // Clés des autres équipes sur ce PC : celles que le créateur a activées, et celles des codes coach entrés en plus d'Alpha.
 function otherKeys() {
   if (getConfig().team_id) return {};
-  return { ...(coachState().coach ? readSecret('coachteams.bin') || {} : {}), ...(adminOn() ? teamKeys() : {}) };
+  const m = multiOn();
+  const mk = m ? Object.fromEntries(Object.entries(m.teams).filter(([k]) => k)) : {};
+  return { ...(coachState().coach ? readSecret('coachteams.bin') || {} : {}), ...mk, ...(adminOn() ? teamKeys() : {}) };
 }
 // Autres équipes visibles depuis ce PC (créateur ou coach de plusieurs équipes), avec leurs membres.
 async function teamsMine() {
@@ -2578,4 +2622,4 @@ async function appsRelay() {
 const appsRelay0 = appsRelay;
 appsRelay = async function () { const r = await appsRelay0(); try { await launcherRelay(); } catch (e) { /* */ } return r; };
 
-module.exports = { teamsMine, teamMembre, devKeyMake, devSet, devClear, planningOf, coachsList, coachsAdd, maintGet, rwRemoteGet, rwRemotePost, rwPush, rwBoard, teamsInfo, teamActivate, activeTeam, publicGet, publicPost, publicOptin, publicOptins, planKeyMake, planGet, planSet, planClear, appSelfKey, appKeysList, appKeyMake, appKeyRevoke, appsRelay, _apps: { canonJ, appCert, relayOne, outboxDir }, appCfgGet, appCfgPost, appAssetPut, appAssetGet, clipShare, clipFeed, clipThumb, clipOp, clipFetch, _clipCrypto: { sealBuf, openBuf }, forumGet, forumOp, bugReply, bugReplies, annonceGet, annoncePost, annonceLu, annonceLus, puzzleBank, puzzleRequest, puzzleGenerate, statsPush, statsGet, revues, revueGet, revueShare, revueNote, revueShots, revueIa, scrims, scrimSave, rempSeal, rempOpen, chat, chatSend, chatDelete, membres, membreDemande, membreDecision, salons, salonsSave, adminSetup, roles, rolesSave, activityPush, activityAll, staffNotes, staffNoteSave, sendBug, listBugs, closeBug, pools, savePools, planning, savePlanning, champions, init, unlock, isUnlocked, coachState, coachUnlock, coachLeave, chefUnlock, chefLeave, coachSave, generate, publish, unpublish, list, message, _test: { pickJson, cleanFiche, cleanSvg, scrypt, norm } };
+module.exports = { multiState, multiSwitch, teamsMine, teamMembre, devKeyMake, devSet, devClear, planningOf, coachsList, coachsAdd, maintGet, rwRemoteGet, rwRemotePost, rwPush, rwBoard, teamsInfo, teamActivate, activeTeam, publicGet, publicPost, publicOptin, publicOptins, planKeyMake, planGet, planSet, planClear, appSelfKey, appKeysList, appKeyMake, appKeyRevoke, appsRelay, _apps: { canonJ, appCert, relayOne, outboxDir }, appCfgGet, appCfgPost, appAssetPut, appAssetGet, clipShare, clipFeed, clipThumb, clipOp, clipFetch, _clipCrypto: { sealBuf, openBuf }, forumGet, forumOp, bugReply, bugReplies, annonceGet, annoncePost, annonceLu, annonceLus, puzzleBank, puzzleRequest, puzzleGenerate, statsPush, statsGet, revues, revueGet, revueShare, revueNote, revueShots, revueIa, scrims, scrimSave, rempSeal, rempOpen, chat, chatSend, chatDelete, membres, membreDemande, membreDecision, salons, salonsSave, adminSetup, roles, rolesSave, activityPush, activityAll, staffNotes, staffNoteSave, sendBug, listBugs, closeBug, pools, savePools, planning, savePlanning, champions, init, unlock, isUnlocked, coachState, coachUnlock, coachLeave, chefUnlock, chefLeave, coachSave, generate, publish, unpublish, list, message, _test: { pickJson, cleanFiche, cleanSvg, scrypt, norm } };

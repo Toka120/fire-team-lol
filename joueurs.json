@@ -10,6 +10,27 @@
     "salt": "7dacbaa696b253c4b238f6d162d45276",
     "hash": "b992d760c0ca3090e678d352bad50db7c8454a91b99def23493b6c7bb948e00c"
   },
+  "coach_multi": {
+    "nom": "Coach Alpha + Bravo",
+    "scrypt": {
+      "salt": "83d3c1051c98c821dfbba2c6be6068b5",
+      "hash": "47166b2c00a623b9294251da636979eeaba3809128f4b2dc02da8225da1d80ef"
+    },
+    "cles": {
+      "alpha": {
+        "salt": "8677c021649481cf331ea3989f6622fe",
+        "iv": "BCRhZYaYazWLxRaA",
+        "tag": "MWCByyT4QVgpYK/+vzbamQ==",
+        "data": "oRLQek8VrOnn2fN9Vo3xGrsJL31cJTpJIOZMHszGFcg="
+      },
+      "bravo": {
+        "salt": "0d94341aaa29d4f54376c187b139a08b",
+        "iv": "MpwtQkQtYe35wbV3",
+        "tag": "UYE6Lw5cqU93bWBT+FrvtQ==",
+        "data": "wgMn7oiu/jalAGULQQaoOrA44sOXMHeFrFvgti/Fb7I="
+      }
+    }
+  },
   "chef_scrypt": {
     "salt": "999a211aa27e40f08b878cb90d87290d",
     "hash": "622949bd90c16d7c96a9cbd14a7abd85ae060ce81f5b511d9bc3e57f01315bb7"

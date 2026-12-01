@@ -564,6 +564,7 @@
     since.onchange = () => { if (since.value && since.validity.valid) { S.since = since.value; S.jour = 'tous'; render(); } };
     $('refresh').onclick = () => refreshContent(true);
     if ($('code-btn')) $('code-btn').onclick = () => codeModal();
+    multiBtn();
     $('back').onclick = () => {
       if (S.section === 'stats') { S.view = 'hub'; S.player = null; } else if (S.section === 'guides') { if (S.theme) S.theme = null; else S.guideCat = null; } else S.ficheId = null;
       render();
@@ -4918,6 +4919,25 @@
     MNT.timer = setInterval(maintCheck, 45000);
   }
   // ----- Bouton « CODE » : un seul endroit pour tous les codes (équipe, remplaçant, coach, chef) et les clés Premium -----
+  // Coach des deux équipes (code COACHX) : un bouton en haut passe FIRE d'Alpha à Bravo et inversement, en mode coach complet.
+  async function multiBtn() {
+    if (!window.fire.multi || !$('code-btn')) return;
+    const r = await window.fire.multi.state().catch(() => null);
+    const old = $('multi-btn'); if (old) old.remove();
+    if (!r || !r.multi || r.teams.length < 2) return;
+    const others = r.teams.filter((t) => t.id !== (r.current || ''));
+    const cur = r.teams.find((t) => t.id === (r.current || ''));
+    const btn = h('button', { id: 'multi-btn', class: 'btn-ghost code-btn', title: `Tu es dans ${cur ? cur.name : 'ton équipe'}. Clique pour passer dans l’autre équipe (mode coach).` },
+      '⇄ ' + others.map((t) => t.name).join(' / '));
+    btn.onclick = async () => {
+      const t = others.length === 1 ? others[0] : others.find((x) => confirm(`Passer dans ${x.name} ?`));
+      if (!t) return;
+      btn.disabled = true; btn.textContent = '⇄ ' + t.name + '…';
+      const x = await window.fire.multi.switch(t.id).catch((e) => ({ ok: false, error: String(e) }));
+      if (x && x.ok) { save('fire.basique', false); location.reload(); } else { btn.disabled = false; alert('Impossible : ' + ((x && x.error) || 'erreur')); multiBtn(); }
+    };
+    $('code-btn').before(btn);
+  }
   function codeModal() {
     const old = document.getElementById('code-modal'); if (old) old.remove();
     const close = () => el.remove();
@@ -4948,6 +4968,11 @@
         }
         // 2. Code d'équipe, de remplaçant ou de coach (il peut aussi faire passer ce PC sur une autre équipe, comme Bravo)
         const u = await window.fire.unlock(v).catch(() => null);
+        if (u && u.ok && u.multi) {
+          save('fire.basique', false);
+          say('🎓 Code coach des deux équipes accepté : FIRE redémarre. Le bouton ⇄ en haut passe d’Alpha à Bravo.', 'ok');
+          setTimeout(() => location.reload(), 1600); return;
+        }
         if (u && u.ok && u.extraTeam) {
           S.planTeams = null; teamsMineLoad(true);
           say(`🎓 Code coach de ${u.name} ajouté : dans Stats des joueurs et Planning, passe d’Alpha à ${u.name} avec la barre du haut.`, 'ok');
@@ -4980,7 +5005,7 @@
         h('ul', { class: 'muted small code-help' },
           h('li', null, '👥 Code d’équipe (Alpha, Bravo…) ou de remplaçant : ouvre l’espace de ton équipe.'),
           h('li', null, '👑 Code chef : à entrer après le code de ton équipe.'),
-          h('li', null, '🎓 Code coach : les outils du coach.'),
+          h('li', null, '🎓 Code coach : les outils du coach (le code COACHX ouvre Alpha et Bravo).'),
           h('li', null, '⭐ Clé Premium (FIREPLAN1…) : Premium Joueur ou Premium Complet, sans équipe.'),
           h('li', null, '🧪 Code dev ou admin (FIREDEV1…) : donné par le créateur.'))));
     document.body.append(el);
