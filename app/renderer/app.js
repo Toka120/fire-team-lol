@@ -473,6 +473,15 @@
 
   function showApp() {
     $('app').hidden = false;
+    // Fenêtre détachée (boîte à idées) : seulement la rubrique, sans vocal, notifications ni minuteurs de l'app principale.
+    if (DETACH) {
+      document.body.classList.add('solo');
+      document.title = 'Boîte à idées · FIRE Team';
+      window.fire.coach.state().then((c) => { S.coachState = c; if (!typing() && !foTyping()) render(); }).catch(() => {});
+      S.section = 'idees';
+      render();
+      return;
+    }
     wire();
     S.upd = { state: 'idle' };
     if (window.fire.update) {
@@ -3561,6 +3570,7 @@
     else if (S.section === 'worlds') renderWorlds();
     else if (S.section === 'patch') renderPatch();
     else if (S.section === 'lolpatch') renderLolPatch();
+    else if (S.section === 'idees') renderIdees();
     else if (S.section === 'train') renderTrain();
     else if (S.section === 'vocal') renderVocal();
     else if (S.section === 'draft') renderDraft();
@@ -3678,7 +3688,7 @@
     ['Jeu', '🎮', 'Avant, pendant et entre les games', ['draft', 'train', 'jeux']],
     ['Apprendre', '🎓', 'Progresser en jouant, à ton rythme', ['parcours', 'apprendre', 'puzzle', 'puzdraft', 'guides', 'coach', 'worlds', 'lolpatch']],
     ['Outils', '🧰', 'Revoir et analyser vos parties', ['revue', 'parties', 'outils', 'reunion', 'annonces', 'carnet']],
-    ['Social', '💬', 'Parler, jouer et regarder ensemble', ['chat', 'vocal', 'clips', 'stream', 'boutique']],
+    ['Social', '💬', 'Parler, jouer et regarder ensemble', ['chat', 'idees', 'vocal', 'clips', 'stream', 'boutique']],
     ['FIRE', '⚙️', 'Nouveautés et réglages', ['patch', 'settings']]];
   const ACC_DESC = {
     boutique: 'Effets de profil, pseudos animés et packs, tout gratuit.',
@@ -3686,6 +3696,7 @@
     scrims: 'Vos scrims : adversaires, résultats, notes.', draft: 'Tier list, matchups, one-tricks et la draft en direct.', train: 'Esquive, skillshots, last hit : ta mécanique.',
     jeux: 'Devine le champion, quiz, League of Listen…', parcours: 'La carte des compétences de macro, étape par étape.', apprendre: 'Lis la wave, le jungler, les trades : des situations de vraies parties.',
     puzzle: 'Une situation par jour, plusieurs bonnes réponses selon ton style.', puzdraft: 'Trouve le meilleur duo contre la compo adverse.', guides: 'Les principes de chaque lane.',
+    idees: 'Propose des idées pour l’équipe ou pour FIRE, vote et commente.',
     coach: 'Les fiches et messages des coachs.', worlds: 'Les compétitions pro, les résultats, les équipes.', lolpatch: 'Les notes de patch officielles, en français.',
     revue: 'Chaque game revue sur la carte, en vidéo, avec l’analyse IA.', parties: 'Les 20 dernières games d’un joueur, décortiquées.', outils: 'Les meilleurs sites pour progresser.',
     reunion: 'Les outils des coachs pour enseigner.', carnet: 'Le suivi et les notes du staff.', annonces: 'Un message à toute l’équipe, avec qui l’a lu.', chat: 'La discussion de l’équipe et les messages privés.', vocal: 'Les salons vocaux, le partage d’écran.',
@@ -6051,15 +6062,18 @@
   }
 
   // ----- Patchs officiels de League of Legends (leagueoflegends.com, en français) -----
-  const LP = { list: null, err: '', cur: null, art: {}, loading: false };
+  const LP = { list: null, err: '', cur: null, art: {}, loading: false, at: 0 };
   const lolUnseen = () => !!(LP.list && LP.list[0] && load('fire.lolpatch.vu', '') !== LP.list[0].url);
   async function loadLolPatch(force) {
-    if (LP.loading || (LP.list && !force)) return;
+    // FIRE reste ouvert des jours : la liste est relue toutes les 30 min (avant, une seule fois par lancement).
+    if (LP.loading || (LP.list && !force && Date.now() - LP.at < 30 * 60000)) return;
     LP.loading = true;
-    try { const r = await window.fire.lolpatch.list(); LP.list = r.items || []; LP.err = r.ok ? '' : (r.error || 'site indisponible'); }
+    const first = LP.list && LP.list[0] && LP.list[0].url;
+    try { const r = await window.fire.lolpatch.list(); LP.list = r.items || []; LP.err = r.ok ? '' : (r.error || 'site indisponible'); if (r.ok) LP.at = Date.now(); }
     catch (e) { LP.err = String(e); if (!LP.list) LP.list = []; }
     LP.loading = false;
-    if (S.section === 'lolpatch') { if (!LP.cur && LP.list[0]) openLolPatch(LP.list[0].url); else render(); }
+    // Un nouveau patch est sorti pendant que l'ancien était ouvert : on affiche le nouveau.
+    if (S.section === 'lolpatch') { if (LP.list[0] && (!LP.cur || (first && LP.cur === first && LP.list[0].url !== first))) openLolPatch(LP.list[0].url); else render(); }
     else if ($('nav').childElementCount) renderNav();
   }
   async function openLolPatch(url) {
@@ -6671,7 +6685,7 @@
         cxCheck('Désactiver la vidéo', camOff, () => { VX.hideCam = VX.hideCam || {}; if (camOff) delete VX.hideCam[slug]; else VX.hideCam[slug] = true; renderVocal(); setTimeout(paint, 50); }),
         cxItem('Changer le pseudo', () => { vctxClose(); const n = prompt(`Pseudo de ${vocalName(slug)} pour toi seulement (vide = pseudo normal) :`, nicks[slug] || ''); if (n != null) { if (n.trim()) nicks[slug] = n.trim().slice(0, 24); else delete nicks[slug]; save('fire.nicks', nicks); render(); } }),
         cxItem('Inviter dans mon salon', () => { vctxClose(); try { FV().invite(slug); vocalToast(`Invitation envoyée à ${vocalName(slug)}`, true); } catch (e) { /* */ } }),
-        staff ? [cxSep(),
+        staff && !isCreatorSlug(slug) ? [cxSep(),
           ...sub('roles', 'Rôles', [cxCheck('Modérateur', isModo(slug), async () => { const set = new Set(STF.modos || []); if (set.has(slug)) set.delete(slug); else set.add(slug);
             const r = await window.fire.staff.rolesSave([...set], me).catch(() => null); if (r && r.ok) { STF.modos = r.modos; save('fire.modos', r.modos); renderNav(); } else vocalToast('Seuls un coach et le créateur choisissent les modérateurs.', false); paint(); })]),
           ...sub('move', 'Déplacer vers', ROOMS.filter((r) => r.id !== there).map((r) => cxItem(`${r.ico} ${r.name}`, async () => { vctxClose(); const ok = await modDo(slug, { a: 'move', room: r.id }, `${vocalName(slug)} déplacé vers ${r.name}`); vocalToast(ok ? `${vocalName(slug)} déplacé vers ${r.name}` : 'Commande pas reçue (FIRE fermé ?)', ok); }))),
@@ -6706,9 +6720,10 @@
   // Les commandes reçues : seulement si elles viennent du créateur, d'un coach ou d'un modérateur.
   const MOD = { me: load('fire.mod', {}) };
   const isStaffSlug = (slug) => !!(coachOf(slug) || slug === 'coach' || (STF.modos || []).includes(slug) || ((S.cfg && S.cfg.admins) || []).some((a) => a.slug === slug));
-  const modBlocked = () => (MOD.me.until || 0) > Date.now();
+  const modBlocked = () => !isCreator() && (MOD.me.until || 0) > Date.now();
   function modReceive(from, c) {
     if (!isStaffSlug(from)) return;
+    if (isCreator() && c.a !== 'speak') { vocalToast(`🛡️ ${vocalName(from)} a voulu te modérer : ignoré (tu es le créateur)`, true); return; }
     const who = vocalName(from);
     let v = null; try { v = FV().state(); } catch (e) { /* */ }
     if (c.a === 'move' && c.room) { const r = roomOf(c.room); if (v && v.on) { FV().leave(); setTimeout(() => vocalJoin(r.id), 600); } VX.room = r.id; save('fire.vocal.room', r.id); vocalToast(`${who} t’a déplacé vers ${r.name}`, true); }
@@ -6769,7 +6784,7 @@
       });
       // Rendu muet ou en sourdine par le staff : on ne peut pas se le retirer soi-même.
       FV().onChange(() => {
-        if (!MOD.me.mute && !MOD.me.deaf && !modBlocked()) return;
+        if (isCreator() || (!MOD.me.mute && !MOD.me.deaf && !modBlocked())) return;
         const v = FV().state();
         if (MOD.me.mute && !v.mute) FV().setMute(true);
         if (MOD.me.deaf && !v.deaf) FV().setDeaf(true);
@@ -8435,7 +8450,7 @@
 
   function renderLolPatch() {
     const view = $('view');
-    if (!LP.list) loadLolPatch();
+    loadLolPatch();
     const list = LP.list || [];
     if (!LP.cur && list[0]) { setTimeout(() => openLolPatch(list[0].url), 0); }
     const a = LP.cur ? LP.art[LP.cur] : null;
@@ -8492,7 +8507,7 @@
     const u = S.upd || {};
     const upd = !u.store && ((u.auto && u.state === 'ready') || (u.latest && newer(u.latest, S.version))) ? '1' : null;
     const items = [['accueil', '🏠', 'Accueil'], ['recompenses', '🎁', 'Récompenses', (() => { try { return rwClaimable() || null; } catch (e) { return null; } })()], ['stats', '📊', 'Stats des joueurs', Object.keys(liveAll()).length ? String(Object.keys(liveAll()).length) : null, Object.keys(liveAll()).length ? 'navlive' : null], ['pool', '🧙', 'POOL', newsCount('pool') || null], ['planning', '📅', 'Planning', planTodo() || null], ['jeux', '🎮', 'Détente', newsCount('jeux') || null], ['train', '🎯', 'Micro'],
-      ['chat', '💬', 'Discussion', chatUnread() || null], ['vocal', '🎙️', 'Vocal', vocalBadge(), vocalLive() ? 'navlive' : null], ['clips', '🎬', 'Clips', cfUnseen() || null], ['boutique', '🛍️', 'Boutique', shopNew() ? 'NEW' : null], ['equipes', '🌐', 'Équipes', pubUnseen() || null], ['stream', '🟣', 'Stream', TWITCH.live ? 'LIVE' : null, TWITCH.live ? 'navlive' : null], ['draft', '⚡', 'Draft', draftBadge()], ['worlds', '🏆', 'E-sport'], ['guides', '📚', 'Lanes et principes', newsCount('guides') || null], ['scrims', '🤝', 'Scrims'], ['parcours', '🗺️', 'Parcours'], ['apprendre', '🎓', 'Apprendre en jouant'], ['puzdraft', '🧩', 'Puzzles de draft', pzDue() ? '!' : null], ['puzzle', '🧩', 'Puzzle du jour', window.FIRE_PUZZLES && !(gpSave().days || {})[gpToday()] ? '!' : null],
+      ['chat', '💬', 'Discussion', chatUnread() || null], ['idees', '💡', 'Boîte à idées'], ['vocal', '🎙️', 'Vocal', vocalBadge(), vocalLive() ? 'navlive' : null], ['clips', '🎬', 'Clips', cfUnseen() || null], ['boutique', '🛍️', 'Boutique', shopNew() ? 'NEW' : null], ['equipes', '🌐', 'Équipes', pubUnseen() || null], ['stream', '🟣', 'Stream', TWITCH.live ? 'LIVE' : null, TWITCH.live ? 'navlive' : null], ['draft', '⚡', 'Draft', draftBadge()], ['worlds', '🏆', 'E-sport'], ['guides', '📚', 'Lanes et principes', newsCount('guides') || null], ['scrims', '🤝', 'Scrims'], ['parcours', '🗺️', 'Parcours'], ['apprendre', '🎓', 'Apprendre en jouant'], ['puzdraft', '🧩', 'Puzzles de draft', pzDue() ? '!' : null], ['puzzle', '🧩', 'Puzzle du jour', window.FIRE_PUZZLES && !(gpSave().days || {})[gpToday()] ? '!' : null],
       ['coach', '📣', 'Parole du coach', n || null], ['revue', '🎞️', 'Revue de parties'], ['parties', '🔬', 'Analyse de parties'], ['outils', '🧰', 'Outils'], ...(meetOk() ? [['reunion', '🧑‍🏫', 'Salle de réunion']] : []), ...(annMine() ? [['annonces', '📢', 'Annonces']] : []), ...(isStaff() ? [['carnet', '📒', 'Carnet de bord', pendingCount() || null]] : []), ['patch', '🆕', 'Patch notes', bugRepUnseen() ? String(bugRepUnseen()) : patchUnseen() ? '!' : null], ['lolpatch', '📜', 'Patchs LoL', lolUnseen() ? '!' : null], ['settings', '⚙️', 'Paramètres', upd]];
     if (SUB()) { const keep = items.filter(([id]) => SUB_OK.has(id)); items.length = 0; items.push(...keep); }
     if (basicView()) { const st = items.find((x) => x[0] === 'stats'); if (st) st[2] = 'Mes stats'; }
@@ -11339,14 +11354,16 @@
   const IDEE = { nouvelle: ['💡', 'Nouvelle'], etude: ['👀', 'À l’étude'], acceptee: ['✅', 'Acceptée'], faite: ['🚀', 'Faite'], refusee: ['❌', 'Refusée'] };
   const staffHere = () => !!(S.coachState && (S.coachState.coach || S.coachState.chef || S.coachState.admin));
   const foId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
-  const foBump = () => { FO.ver++; if (S.section === 'chat') chatPagePaint(); };
+  const foBump = () => { FO.ver++; FO.dirty = false; if (S.section === 'chat') chatPagePaint(); else if (S.section === 'idees') ideesPaint(); };
+  // Un rafraîchissement arrivé pendant la saisie : appliqué quand on quitte le champ.
+  document.addEventListener('focusout', () => { setTimeout(() => { if (FO.dirty && !foTyping()) { FO.keepScroll = true; foBump(); } }, 0); });
   async function forumLoad(conv, force) {
     if (!window.fire.forum || !conv || !conv.startsWith('ch:')) return;
     if (FO.loading[conv] || (!force && FO.at[conv] && Date.now() - FO.at[conv] < 60000)) return;
     FO.loading[conv] = true;
     const r = await window.fire.forum.get(conv.slice(3)).catch(() => null);
     FO.loading[conv] = false; FO.at[conv] = Date.now();
-    if (r && r.ok) { FO.posts[conv] = r.posts || []; FO.keepScroll = true; foBump(); }
+    if (r && r.ok) { FO.posts[conv] = r.posts || []; FO.keepScroll = true; if (foTyping()) FO.dirty = true; else foBump(); }
   }
   async function forumDo(conv, op, done) {
     const me = vocalMe();
@@ -11371,67 +11388,119 @@
     if (S.section === 'chat' && CH.conv === conv) forumLoad(conv, true);
     if (m.k === 'post' && chanType(conv) === 'idees' && staffHere()) notifyDesk('chat', '💡 Nouvelle idée', `${vocalName(from)} : ${String(m.title || '').slice(0, 100)}`, 'chat');
   }
+  // ----- Forum et boîte à idées, façon Reddit : votes ▲▼ à gauche, tri Populaires / Nouvelles / Top, fil de commentaires -----
+  const foAgo = (t) => { const m = Math.max(0, Math.round((Date.now() - t) / 60000)); return m < 1 ? 'à l’instant' : m < 60 ? `il y a ${m} min` : m < 1440 ? `il y a ${Math.round(m / 60)} h` : m < 43200 ? `il y a ${Math.round(m / 1440)} j` : new Date(t).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }); };
+  const foScore = (p) => (p.votes || []).length - (p.down || []).length;
+  const foHot = (p) => foScore(p) / Math.pow((Date.now() - (p.last || p.at)) / 3600e3 + 2, 1.5);
+  // On tape dans le forum : on ne redessine pas (le clavier resterait perdu). Le rafraîchissement attend la fin de la saisie.
+  const foTyping = () => { const a = document.activeElement; return !!(a && ((CHP.list && CHP.list.contains(a)) || (IDP.root && IDP.root.contains(a))) && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)); };
+  // ----- Rubrique « Boîte à idées » (menu de gauche), et sa fenêtre détachée (?solo=idees) -----
+  const IDP = { root: null, timer: null };
+  const DETACH = (() => { try { return new URLSearchParams(location.search).get('solo') || ''; } catch (e) { return ''; } })();
+  function ideesPaint() {
+    if (!IDP.root || !IDP.root.isConnected) return;
+    const sc = document.scrollingElement || document.documentElement, top = (IDP.scroller || sc).scrollTop;
+    IDP.root.replaceChildren(forumView('ch:idees'));
+    if (FO.keepScroll) (IDP.scroller || sc).scrollTop = top;
+    FO.keepScroll = false;
+  }
+  function renderIdees() {
+    const view = $('view');
+    if (FO.open && !(FO.posts['ch:idees'] || []).some((x) => x.id === FO.open)) FO.open = null;
+    IDP.root = h('div', { class: 'idp' });
+    IDP.scroller = view;
+    view.replaceChildren(
+      h('header', { class: 'sec-hero' }, h('div', { class: 'sec-ico' }, '💡'), h('div', null, h('h1', { class: 'title' }, 'Boîte à idées'),
+        h('p', { class: 'muted' }, 'Propose une idée pour l’équipe ou pour FIRE, vote ▲▼ et commente. Le staff donne une suite à chaque idée.')),
+        DETACH ? null : h('button', { class: 'btn-ghost small-btn idp-detach', title: 'Ouvrir la boîte à idées dans sa propre fenêtre', onclick: () => window.fire.solo ? window.fire.solo.open('idees') : null }, '⧉ Détacher')),
+      IDP.root);
+    forumLoad('ch:idees');
+    ideesPaint();
+    // La fenêtre détachée n'a pas le vocal (qui prévient des nouveautés) : elle relit le fil toutes les 30 s.
+    if (DETACH && !IDP.timer) IDP.timer = setInterval(() => { if (!foTyping() && !FO.open) forumLoad('ch:idees', true); }, 30000);
+  }
   function forumView(conv) {
     const me = vocalMe();
-    const idees = chanType(conv) === 'idees';
+    const idees = conv === 'ch:idees' || chanType(conv) === 'idees';
     const all = FO.posts[conv];
     if (!all) { forumLoad(conv); return h('p', { class: 'muted fo-empty' }, 'Chargement…'); }
     const word = idees ? 'idée' : 'sujet';
     const err = FO.err ? h('p', { class: 'bad small' }, '⚠ ' + FO.err) : null;
-    const who = (sl) => h('b', { class: 'chat-who-n', onclick: () => openProfile(sl) }, vocalName(sl));
-    const stChip = (p) => idees ? h('span', { class: 'fo-st st-' + (p.statut || 'nouvelle') }, (IDEE[p.statut] || IDEE.nouvelle).join(' ')) : null;
-    const vote = (p) => { const on = (p.votes || []).includes(me); return h('button', { class: 'fo-vote' + (on ? ' on' : ''), title: on ? 'Retirer mon vote' : 'Je vote pour', disabled: FO.busy || !me ? true : null, onclick: (e) => { e.stopPropagation(); forumDo(conv, { type: 'vote', post: p.id, on: !on }); } }, '▲ ', String((p.votes || []).length)); };
-    // ---- Un sujet ouvert ----
+    const who = (sl) => h('b', { class: 'rd-user', onclick: (e) => { e.stopPropagation(); openProfile(sl); } }, vocalName(sl));
+    const flair = (p) => idees ? h('span', { class: 'rd-flair st-' + (p.statut || 'nouvelle') }, (IDEE[p.statut] || IDEE.nouvelle).join(' ')) : null;
+    const canDel = (by) => by === me || staffHere();
+    // Colonne de votes : ▲ (pour), score, ▼ (contre). Recliquer retire le vote.
+    const votes = (p) => {
+      const up = (p.votes || []).includes(me), dn = (p.down || []).includes(me), sc = foScore(p);
+      const go = (e, dir) => { e.stopPropagation(); if (!me) { askWho(); return; } forumDo(conv, { type: 'vote', post: p.id, dir, on: dir === 1 }); };
+      return h('div', { class: 'rd-votes' + (up ? ' up' : dn ? ' dn' : '') },
+        h('button', { class: 'rd-arrow up', title: up ? 'Retirer mon vote' : 'Bonne idée', disabled: FO.busy ? true : null, onclick: (e) => go(e, up ? 0 : 1) }, '▲'),
+        h('b', { class: 'rd-score' }, String(sc)),
+        h('button', { class: 'rd-arrow dn', title: dn ? 'Retirer mon vote' : 'Pas convaincu', disabled: FO.busy ? true : null, onclick: (e) => go(e, dn ? 0 : -1) }, '▼'));
+    };
+    const meta = (p, big) => h('div', { class: 'rd-meta' }, avatarEl(p.by, 'rd-av'), who(p.by), h('span', { class: 'muted' }, ' · ' + foAgo(p.at)), p.pin ? h('span', { class: 'rd-pin' }, '📌 Épinglé') : null, flair(p), big ? null : null);
+    // ---- Un post ouvert ----
     const p = FO.open && all.find((x) => x.id === FO.open);
     if (p) {
-      const canDel = (by) => by === me || staffHere();
       const sd = FO.statDraft[p.id] || { statut: p.statut || 'nouvelle', reponse: p.reponse || '' };
-      const ta = h('textarea', { class: 'inp fo-in', rows: 3, maxlength: 2000, placeholder: 'Répondre…', oninput: (e) => { FO.reply = e.target.value; } });
+      const ta = h('textarea', { class: 'inp fo-in', rows: 3, maxlength: 2000, placeholder: 'Ajoute un commentaire…', oninput: (e) => { FO.reply = e.target.value; } });
       ta.value = FO.reply || '';
-      return h('div', { class: 'fo' },
+      const nRep = (p.replies || []).length;
+      return h('div', { class: 'fo rd' },
         h('button', { class: 'linkbtn fo-back', onclick: () => { FO.open = null; FO.reply = ''; foBump(); } }, `← Toutes les ${idees ? 'idées' : 'discussions'}`),
-        h('div', { class: 'fo-post big' },
-          h('div', { class: 'fo-top' }, idees ? vote(p) : null, h('div', { class: 'fo-tt' }, h('h2', null, p.pin ? '📌 ' : '', p.title), h('div', { class: 'muted small' }, who(p.by), ' · ', chatDay(p.at), ' à ', hm(p.at), ' ', stChip(p)))),
-          p.text ? h('div', { class: 'fo-text' }, p.text) : null,
-          idees && p.reponse ? h('div', { class: 'fo-rep-staff' }, h('b', null, `Réponse du staff${p.statutPar ? ' (' + vocalName(p.statutPar) + ')' : ''} : `), p.reponse) : null,
-          h('div', { class: 'row fo-acts' },
-            staffHere() ? h('button', { class: 'btn-ghost small-btn', onclick: () => forumDo(conv, { type: 'pin', post: p.id, on: !p.pin }) }, p.pin ? 'Désépingler' : '📌 Épingler') : null,
-            canDel(p.by) ? h('button', { class: 'btn-ghost small-btn', onclick: () => { if (FO.delAsk === p.id) { FO.delAsk = null; forumDo(conv, { type: 'del', post: p.id }, () => { FO.open = null; }); } else { FO.delAsk = p.id; foBump(); } } }, FO.delAsk === p.id ? 'Confirmer la suppression' : `🗑 Supprimer ${idees ? 'l’idée' : 'le sujet'}`) : null)),
-        idees && staffHere() ? h('div', { class: 'fo-staff' }, h('b', null, 'Suite donnée (staff)'),
+        h('div', { class: 'rd-post big' }, votes(p),
+          h('div', { class: 'rd-body' }, meta(p, true),
+            h('h2', { class: 'rd-title' }, p.title),
+            p.text ? h('div', { class: 'fo-text rd-text' }, p.text) : null,
+            idees && p.reponse ? h('div', { class: 'rd-official' }, h('b', null, `🛡️ Réponse du staff${p.statutPar ? ' · ' + vocalName(p.statutPar) : ''}`), h('div', null, p.reponse)) : null,
+            h('div', { class: 'rd-acts' }, h('span', { class: 'rd-act' }, `💬 ${nRep} commentaire${nRep > 1 ? 's' : ''}`),
+              staffHere() ? h('button', { class: 'rd-act', onclick: () => forumDo(conv, { type: 'pin', post: p.id, on: !p.pin }) }, p.pin ? '📌 Désépingler' : '📌 Épingler') : null,
+              canDel(p.by) ? h('button', { class: 'rd-act danger', onclick: () => { if (FO.delAsk === p.id) { FO.delAsk = null; forumDo(conv, { type: 'del', post: p.id }, () => { FO.open = null; }); } else { FO.delAsk = p.id; foBump(); } } }, FO.delAsk === p.id ? '⚠ Confirmer la suppression' : '🗑 Supprimer') : null))),
+        idees && staffHere() ? h('div', { class: 'rd-staff' }, h('b', null, '🛡️ Suite donnée (staff)'),
           h('div', { class: 'sal-chips' }, Object.entries(IDEE).map(([k, [ico, l]]) => h('button', { class: 'chip' + (sd.statut === k ? ' on' : ''), onclick: () => { FO.statDraft[p.id] = { ...sd, statut: k }; foBump(); } }, ico + ' ' + l))),
           h('input', { class: 'inp', maxlength: 500, placeholder: 'Un mot pour expliquer (facultatif)', value: sd.reponse, oninput: (e) => { FO.statDraft[p.id] = { ...(FO.statDraft[p.id] || sd), reponse: e.target.value }; } }),
-          h('button', { class: 'btn-fire small-btn', disabled: FO.busy ? true : null, onclick: () => { const d = FO.statDraft[p.id] || sd; forumDo(conv, { type: 'statut', post: p.id, statut: d.statut, reponse: d.reponse }, () => { delete FO.statDraft[p.id]; }); } }, 'Enregistrer')) : null,
-        h('h3', { class: 'fo-h' }, `${(p.replies || []).length} réponse${(p.replies || []).length > 1 ? 's' : ''}`),
-        (p.replies || []).map((r) => h('div', { class: 'fo-reply' }, h('div', { class: 'muted small' }, who(r.by), ' · ', chatDay(r.at), ' à ', hm(r.at),
-          canDel(r.by) ? h('button', { class: 'chat-del', title: 'Supprimer', onclick: () => forumDo(conv, { type: 'del', post: p.id, reply: r.id }) }, '🗑') : null), h('div', { class: 'fo-text' }, r.text))),
-        me ? h('div', { class: 'fo-new' }, ta, err, h('button', { class: 'btn-fire small-btn', disabled: FO.busy ? true : null, onclick: () => { const t = (FO.reply || '').trim(); if (!t) return; forumDo(conv, { type: 'reply', post: p.id, reply: foId(), text: t }, () => { FO.reply = ''; }); } }, FO.busy ? 'Envoi…' : 'Répondre'))
-          : h('button', { class: 'btn-ghost', onclick: askWho }, '👤 Choisis qui tu es pour répondre'));
+          h('div', null, h('button', { class: 'btn-fire small-btn', disabled: FO.busy ? true : null, onclick: () => { const d = FO.statDraft[p.id] || sd; forumDo(conv, { type: 'statut', post: p.id, statut: d.statut, reponse: d.reponse }, () => { delete FO.statDraft[p.id]; }); } }, 'Enregistrer'))) : null,
+        me ? h('div', { class: 'rd-comment-box' }, ta, err, h('div', { class: 'row' }, h('span', { class: 'spacer' }),
+          h('button', { class: 'btn-fire small-btn', disabled: FO.busy ? true : null, onclick: () => { const t = (FO.reply || '').trim(); if (!t) return; forumDo(conv, { type: 'reply', post: p.id, reply: foId(), text: t }, () => { FO.reply = ''; }); } }, FO.busy ? 'Envoi…' : 'Commenter')))
+          : h('button', { class: 'btn-ghost', onclick: askWho }, '👤 Choisis qui tu es pour commenter'),
+        h('div', { class: 'rd-comments' }, !nRep ? h('p', { class: 'muted small' }, 'Pas encore de commentaire : donne ton avis !') : null,
+          (p.replies || []).map((r) => h('div', { class: 'rd-c' }, avatarEl(r.by, 'rd-av'),
+            h('div', { class: 'rd-c-body' }, h('div', { class: 'rd-meta' }, who(r.by), h('span', { class: 'muted' }, ' · ' + foAgo(r.at)),
+              canDel(r.by) ? h('button', { class: 'rd-act danger mini', title: 'Supprimer', onclick: () => forumDo(conv, { type: 'del', post: p.id, reply: r.id }) }, '🗑') : null),
+              h('div', { class: 'fo-text' }, r.text))))));
     }
-    // ---- La liste ----
-    const sort = FO.sort[conv] || (idees ? 'votes' : 'recent');
+    // ---- Le fil ----
+    const sort = FO.sort[conv] || 'hot';
     let list = all.slice();
+    const counts = {}; for (const x of list) counts[x.statut || 'nouvelle'] = (counts[x.statut || 'nouvelle'] || 0) + 1;
     if (idees && FO.filtre !== 'tous') list = list.filter((x) => (x.statut || 'nouvelle') === FO.filtre);
-    list.sort((a, b) => (b.pin ? 1 : 0) - (a.pin ? 1 : 0) || (sort === 'votes' ? (b.votes || []).length - (a.votes || []).length : 0) || (b.last || b.at) - (a.last || a.at));
+    const key = sort === 'top' ? foScore : sort === 'new' ? (x) => x.at : foHot;
+    list.sort((a, b) => (b.pin ? 1 : 0) - (a.pin ? 1 : 0) || key(b) - key(a) || b.at - a.at);
     const d = FO.draft && FO.draft.conv === conv ? FO.draft : null;
-    const form = d ? h('div', { class: 'fo-new card' },
-      h('input', { class: 'inp', maxlength: 100, placeholder: idees ? 'Ton idée en une phrase' : 'Titre du sujet', value: d.title, oninput: (e) => { d.title = e.target.value; } }),
-      h('textarea', { class: 'inp fo-in', rows: 4, maxlength: 2000, placeholder: idees ? 'Explique-la : pourquoi, comment, pour qui…' : 'Ton message', oninput: (e) => { d.text = e.target.value; } }, d.text || ''),
-      err,
-      h('div', { class: 'row' }, h('button', { class: 'btn-fire small-btn', disabled: FO.busy ? true : null, onclick: () => { if (!String(d.title || '').trim()) { FO.err = 'Donne un titre.'; foBump(); return; } forumDo(conv, { type: 'post', post: foId(), title: d.title, text: d.text || '' }, () => { FO.draft = null; }); } }, FO.busy ? 'Envoi…' : (idees ? 'Proposer l’idée' : 'Publier')),
-        h('button', { class: 'btn-ghost small-btn', onclick: () => { FO.draft = null; FO.err = ''; foBump(); } }, 'Annuler'))) : null;
-    return h('div', { class: 'fo' },
-      h('div', { class: 'row fo-bar' },
-        me ? h('button', { class: 'btn-fire small-btn', onclick: () => { FO.draft = { conv, title: '', text: '' }; FO.err = ''; foBump(); } }, idees ? '💡 Proposer une idée' : '＋ Nouveau sujet') : h('button', { class: 'btn-ghost', onclick: askWho }, '👤 Choisis qui tu es pour écrire'),
-        h('span', { class: 'spacer' }),
-        idees ? h('select', { class: 'inp fo-sel', onchange: (e) => { FO.filtre = e.target.value; foBump(); } }, [['tous', 'Toutes les idées']].concat(Object.entries(IDEE).map(([k, [i, l]]) => [k, i + ' ' + l])).map(([k, l]) => h('option', { value: k, selected: FO.filtre === k ? true : null }, l))) : null,
-        h('select', { class: 'inp fo-sel', onchange: (e) => { FO.sort[conv] = e.target.value; foBump(); } }, [['recent', 'Activité récente'], ['votes', 'Plus de votes']].map(([k, l]) => h('option', { value: k, selected: sort === k ? true : null }, l))),
-        h('button', { class: 'btn-ghost small-btn', title: 'Actualiser', onclick: () => forumLoad(conv, true) }, '⟳')),
-      form,
-      !list.length ? h('p', { class: 'muted fo-empty' }, idees ? 'Aucune idée pour l’instant : propose la première 💡' : 'Aucun sujet pour l’instant : lance le premier.') : null,
-      list.map((x) => h('div', { class: 'fo-post', role: 'button', tabindex: '0', onclick: () => { FO.open = x.id; FO.reply = ''; FO.err = ''; FO.delAsk = null; foBump(); } },
-        h('div', { class: 'fo-top' }, idees ? vote(x) : null,
-          h('div', { class: 'fo-tt' }, h('b', null, x.pin ? '📌 ' : '', x.title), h('div', { class: 'muted small' }, vocalName(x.by), ' · ', chatDay(x.last || x.at), ' · ', `💬 ${(x.replies || []).length}`, ' ', stChip(x))),
-          x.text ? h('p', { class: 'fo-ex muted small' }, x.text.length > 160 ? x.text.slice(0, 160) + '…' : x.text) : null))));
+    const titleIn = h('input', { class: 'inp rd-title-in', maxlength: 100, placeholder: idees ? 'Ton idée en une phrase' : 'Titre', value: d ? d.title : '', oninput: (e) => { d.title = e.target.value; } });
+    const textIn = h('textarea', { class: 'inp fo-in', rows: 4, maxlength: 2000, placeholder: idees ? 'Explique-la : pourquoi, comment, pour qui… (facultatif)' : 'Ton message (facultatif)', oninput: (e) => { d.text = e.target.value; } });
+    if (d) textIn.value = d.text || '';
+    const create = d ? h('div', { class: 'rd-create open' },
+      h('b', null, idees ? '💡 Nouvelle idée' : '＋ Nouveau sujet'), titleIn, textIn, err,
+      h('div', { class: 'row' }, h('span', { class: 'spacer' }),
+        h('button', { class: 'btn-ghost small-btn', onclick: () => { FO.draft = null; FO.err = ''; foBump(); } }, 'Annuler'),
+        h('button', { class: 'btn-fire small-btn', disabled: FO.busy ? true : null, onclick: () => { if (!String(d.title || '').trim()) { FO.err = 'Donne un titre à ton ' + word + '.'; foBump(); return; } forumDo(conv, { type: 'post', post: foId(), title: d.title.trim(), text: (d.text || '').trim() }, () => { FO.draft = null; }); } }, FO.busy ? 'Envoi…' : (idees ? 'Publier l’idée' : 'Publier'))))
+      : h('div', { class: 'rd-create', role: 'button', tabindex: '0', onclick: () => { if (!me) { askWho(); return; } FO.draft = { conv, title: '', text: '' }; FO.err = ''; foBump(); setTimeout(() => { const i = CHP.list && CHP.list.querySelector('.rd-title-in'); if (i) i.focus(); }, 30); } },
+        me ? avatarEl(me, 'rd-av') : h('span', { class: 'rd-av' }, '👤'), h('span', { class: 'rd-fake-in' }, idees ? 'Propose une idée…' : 'Lance une discussion…'), h('span', { class: 'btn-fire small-btn' }, idees ? '💡 Proposer' : '＋ Créer'));
+    const tab = (k, l) => h('button', { class: 'rd-tab' + (sort === k ? ' on' : ''), onclick: () => { FO.sort[conv] = k; foBump(); } }, l);
+    return h('div', { class: 'fo rd' },
+      create,
+      h('div', { class: 'rd-bar' }, tab('hot', '🔥 Populaires'), tab('new', '🆕 Nouvelles'), tab('top', '🏆 Top'), h('span', { class: 'spacer' }),
+        h('button', { class: 'rd-tab', title: 'Actualiser', onclick: () => forumLoad(conv, true) }, '⟳')),
+      idees ? h('div', { class: 'rd-filters' }, [['tous', '✨', 'Toutes', all.length]].concat(Object.entries(IDEE).map(([k, [i, l]]) => [k, i, l, counts[k] || 0])).map(([k, i, l, n]) =>
+        h('button', { class: 'chip' + (FO.filtre === k ? ' on' : ''), onclick: () => { FO.filtre = k; foBump(); } }, `${i} ${l}`, h('span', { class: 'rd-n' }, String(n))))) : null,
+      !list.length ? h('div', { class: 'rd-empty' }, h('div', { class: 'rd-empty-ico' }, idees ? '💡' : '🗂️'), h('p', null, idees ? (FO.filtre !== 'tous' ? 'Aucune idée avec ce statut.' : 'Aucune idée pour l’instant : propose la première !') : 'Aucun sujet pour l’instant : lance le premier.')) : null,
+      list.map((x) => { const n = (x.replies || []).length; return h('div', { class: 'rd-post', role: 'button', tabindex: '0', onclick: () => { FO.open = x.id; FO.reply = ''; FO.err = ''; FO.delAsk = null; foBump(); } },
+        votes(x),
+        h('div', { class: 'rd-body' }, meta(x), h('div', { class: 'rd-title' }, x.title),
+          x.text ? h('p', { class: 'rd-ex' }, x.text) : null,
+          idees && x.reponse ? h('div', { class: 'rd-official mini' }, '🛡️ ', x.reponse.length > 120 ? x.reponse.slice(0, 120) + '…' : x.reponse) : null,
+          h('div', { class: 'rd-acts' }, h('span', { class: 'rd-act' }, `💬 ${n} commentaire${n > 1 ? 's' : ''}`)))); }));
   }
   const chatConvOf = (m, me) => (!m.to ? (m.ch ? (isChan('ch:' + m.ch) ? 'ch:' + m.ch : null) : 'team') : m.from === me ? m.to : m.to === me ? (dmAllowedFrom(m.from) ? m.from : null) : null);
   const chatVisible = (m, me) => chatConvOf(m, me) != null && !isBanned(m.from);
@@ -12333,7 +12402,7 @@
     if (!r || !r.ok) return;
     const sig = JSON.stringify(r.cfg || null);
     if (sig === JSON.stringify(APPCFG || null)) return;
-    APPCFG = r.cfg || null; ADM.at = r.at || 0; save('fire.appcfg', APPCFG);
+    APPCFG = r.cfg || null; ADM.at = r.at || 0; ADM.root = r.root !== false; save('fire.appcfg', APPCFG);
     appCfgApply(); if (!typing()) render();
   }
   function appCfgApply() {
@@ -12346,7 +12415,8 @@
       font ? `:root{--font:'${font}',system-ui,sans-serif} body,button,input,select,textarea,.v2-lab,.title,h1,h2,h3{font-family:'${font}',system-ui,sans-serif!important}` : '',
       c.petsOff ? '#fire-pet{display:none!important}' : '',
       c.fxOff ? '#fire-fx{display:none!important}' : '',
-      c.css || '',
+      // Sécurité du créateur : sur son PC, le CSS avancé publié par un admin délégué n'est pas appliqué.
+      isCreator() && ADM.root === false && !ADM.preview ? '' : (c.css || ''),
     ].join('\n');
     appCapture();
     try { banCheck(); banFilter(); shopRegister(); } catch (e) { /* */ }
@@ -12407,9 +12477,13 @@
   // Le membre banni : son FIRE se verrouille (même s'il change de pseudo sur ce PC), il quitte le vocal.
   // Chez les autres : il disparaît des listes de joueurs et ses messages ne s'affichent plus.
   function banList() { try { return acfg().bans || []; } catch (e) { return []; } }
-  function isBanned(slug) { return !!slug && banList().some((b) => b.slug === slug); }
+  function isBanned(slug) { return !!slug && !isCreatorSlug(slug) && banList().some((b) => b.slug === slug); }
   function banFilter() { try { if (banList().length && !isAdmin()) S.players = S.players.filter((p) => !isBanned(p.slug)); } catch (e) { /* */ } }
+  // Le créateur (« dev suprême ») : jamais banni, exclu ni modéré, quoi qu'en disent les réglages ou un membre du staff.
+  const creatorSlugs = () => ((S.cfg && S.cfg.admins) || []).map((a) => a.slug).filter(Boolean);
+  const isCreatorSlug = (slug) => !!slug && creatorSlugs().includes(slug);
   function banCheck() {
+    if (isCreator()) { save('fire.banned', null); const o = document.getElementById('ban-ovl'); if (o) o.remove(); return; }
     const me = vocalMe();
     let b = banList().find((x) => x.slug === me);
     const was = load('fire.banned', null);
@@ -12630,6 +12704,38 @@
       m.statut === 'attente' ? [h('button', { class: 'btn-fire small-btn', disabled: busy(m) ? true : null, onclick: () => act(m, true) }, 'Accepter'), h('button', { class: 'btn-ghost small-btn', disabled: busy(m) ? true : null, onclick: () => act(m, false) }, 'Refuser')]
         : h('button', { class: 'linkbtn small', disabled: busy(m) ? true : null, onclick: () => act(m, 'retirer') }, 'Retirer'))));
   }
+  // ----- Admin › Discord : les nouveautés de FIRE publiées sur le serveur de l'équipe (webhook) -----
+  const DC = { st: null, url: '', busy: false, msg: '' };
+  const DC_OPTS = [['patch', '📜 Patch notes de FIRE Team', 'Dès qu’une nouvelle version est annoncée aux joueurs'], ['launcher', '🚀 Nouvelle version du launcher', 'Quand FIRE Launcher se met à jour'],
+    ['annonces', '📢 Annonces publiques', 'Celles que tu publies depuis FIRE (pas les privées)'], ['events', '🎁 Événements de récompenses', 'Les nouveaux événements à Braises'], ['idees', '💡 Idées acceptées ou faites', 'Quand tu donnes une suite à une idée de la boîte à idées']];
+  function dcLoad() { DC.st = DC.st || { loading: true }; window.fire.discord.state().then((r) => { DC.st = r && r.ok ? r : { on: false, err: (r && r.error) || '' }; if (S.section === 'admin' && ADM.tab === 'discord') renderAdmin(); }).catch(() => {}); }
+  async function dcDo(fn, okMsg) { DC.busy = true; DC.msg = ''; renderAdmin(); const r = await fn().catch((e) => ({ ok: false, error: String(e) })); DC.busy = false; if (r && r.ok) { if (r.on !== undefined) DC.st = r; DC.msg = okMsg; } else DC.msg = '⚠ ' + ((r && r.error) || 'impossible'); renderAdmin(); }
+  function discordAdminTab() {
+    if (!window.fire.discord) return h('div', { class: 'adm-sec' }, h('p', { class: 'muted' }, 'Disponible dans FIRE Team sur PC.'));
+    if (!DC.st) dcLoad();
+    const st = DC.st || {};
+    const help = h('div', { class: 'card adm-grp' }, h('b', null, 'Brancher un salon Discord'),
+      h('ol', { class: 'small dc-steps' },
+        h('li', null, 'Sur Discord, ouvre les paramètres du salon (⚙️ à côté de son nom) › Intégrations › Webhooks.'),
+        h('li', null, '« Nouveau webhook », donne-lui un nom (FIRE Team) puis « Copier l’URL du webhook ».'),
+        h('li', null, 'Colle le lien ici et clique sur « Brancher ». Un message de test arrive dans le salon.')),
+      h('p', { class: 'muted small' }, 'Le lien reste chiffré sur ton PC : il n’est envoyé nulle part ailleurs. Garde-le secret, il permet d’écrire dans le salon.'));
+    if (st.loading) return h('div', { class: 'adm-sec' }, h('p', { class: 'muted' }, 'Chargement…'));
+    if (!st.on) return h('div', { class: 'adm-sec' }, help,
+      h('div', { class: 'row' }, h('input', { class: 'inp', type: 'password', placeholder: 'https://discord.com/api/webhooks/…', value: DC.url, style: 'max-width:520px', oninput: (e) => { DC.url = e.target.value; } }),
+        h('button', { class: 'btn-fire small-btn', disabled: DC.busy ? true : null, onclick: () => !DC.url.trim() ? (DC.msg = '⚠ Colle d’abord le lien du webhook.', renderAdmin()) : dcDo(() => window.fire.discord.set(DC.url.trim(), null), '✅ Discord branché : regarde le salon, un message de test vient d’y arriver.').then(() => { DC.url = ''; }) }, DC.busy ? 'Vérification…' : '🔌 Brancher')),
+      DC.msg ? h('p', { class: 'small' }, DC.msg) : null);
+    return h('div', { class: 'adm-sec' },
+      h('div', { class: 'card adm-grp' }, h('b', null, '✅ Discord branché'), h('p', { class: 'muted small' }, `${st.hook}. Les messages partent de ton PC, quand FIRE Team est ouvert.${st.lastPatch ? ' Dernier patch publié : ' + st.lastPatch + '.' : ''}`),
+        h('div', { class: 'row' },
+          h('button', { class: 'btn-ghost small-btn', disabled: DC.busy ? true : null, onclick: () => dcDo(() => window.fire.discord.test(), '🧪 Message de test envoyé.') }, '🧪 Envoyer un test'),
+          h('button', { class: 'btn-ghost small-btn', disabled: DC.busy ? true : null, onclick: () => dcDo(() => window.fire.discord.patch(), '📜 Patch notes de la dernière version publiées.') }, '📜 Publier le dernier patch'),
+          h('button', { class: 'btn-ghost small-btn', disabled: DC.busy ? true : null, onclick: () => { if (confirm('Débrancher Discord ? FIRE n’y publiera plus rien.')) dcDo(() => window.fire.discord.set('', null), 'Discord débranché.'); } }, '🔌 Débrancher'))),
+      h('div', { class: 'card adm-grp' }, h('b', null, 'Ce qui est publié'),
+        DC_OPTS.map(([k, t, d]) => h('label', { class: 'vs-sw adm-sw' }, h('span', null, h('b', null, t), h('small', null, d)),
+          h('input', { type: 'checkbox', class: 'vs-tog', checked: (st.opts || {})[k] ? true : null, onchange: (e) => dcDo(() => window.fire.discord.set(null, { [k]: e.target.checked }), '✓ Enregistré.') })))),
+      DC.msg ? h('p', { class: 'small' }, DC.msg) : null);
+  }
   // ----- Admin › Codes : tous les codes des équipes, en créer de nouveaux, en retirer -----
   const CD = { list: null, teams: [], busy: false, msg: '', last: null, team: 'alpha', role: 'coach', who: '' };
   const CD_ROLE = { equipe: '👥 Code d’équipe', coach: '🎓 Code coach', chef: '👑 Code chef', remplacant: '🔁 Code remplaçant', multi: '🎓 Coach de toutes les équipes' };
@@ -12795,8 +12901,8 @@
     admOpen();
     const D = ADM.draft;
     const set = (patch) => { Object.assign(D, patch); if (ADM.preview) { ADM.preview = clone(D); appCfgApply(); renderNav(); } renderAdmin(); };
-    const tabs = [['look', '🎨 Apparence'], ['switch', '🔧 Interrupteurs'], ['menu', '🗂️ Menu et catégories'], ['pages', '📄 Pages'], ['texts', '✍️ Textes'], ['home', '🏠 Accueil'], ['team', '👥 Équipe'], ['shop', '🛍️ Boutique'], ['apps', '🔑 Clés et codes'], ['pub', '🌐 Page publique'], ['rw', '🎁 Récompenses'], ['teams', '👥 Équipes FIRE'], ['codes', '🔐 Codes'], ['css', '🧪 CSS avancé']]
-      .filter(([k]) => isCreator() || !['apps', 'teams', 'codes'].includes(k));
+    const tabs = [['look', '🎨 Apparence'], ['switch', '🔧 Interrupteurs'], ['menu', '🗂️ Menu et catégories'], ['pages', '📄 Pages'], ['texts', '✍️ Textes'], ['home', '🏠 Accueil'], ['team', '👥 Équipe'], ['shop', '🛍️ Boutique'], ['apps', '🔑 Clés et codes'], ['pub', '🌐 Page publique'], ['rw', '🎁 Récompenses'], ['teams', '👥 Équipes FIRE'], ['codes', '🔐 Codes'], ['discord', '💬 Discord'], ['css', '🧪 CSS avancé']]
+      .filter(([k]) => isCreator() || !['apps', 'teams', 'codes', 'discord'].includes(k));
     if (!tabs.some(([k]) => k === ADM.tab)) ADM.tab = 'look';
     const field = (label, help, el) => h('label', { class: 'adm-f' }, h('b', null, label), help ? h('small', { class: 'muted' }, help) : null, el);
     let body;
@@ -12896,7 +13002,7 @@
       const banRow = (p) => { const b = B.find((x) => x.slug === p.slug);
         return h('div', { class: 'adm-it' + (b ? ' off' : '') }, avatarEl(p.slug, 'adm-av'), h('b', { class: 'adm-ptitle' }, vocalName(p.slug)), b ? h('small', { class: 'bad' }, '🚫 banni' + (b.why ? ' · ' + b.why : '')) : null,
           b ? h('button', { class: 'btn-ghost small-btn', onclick: () => set({ bans: B.filter((x) => x.slug !== p.slug) }) }, '↺ Débannir')
-            : p.slug === vocalMe() ? h('small', { class: 'muted' }, 'c’est toi') : h('button', { class: 'btn-ghost small-btn adm-ban', onclick: () => { const why = prompt(`Bannir ${vocalName(p.slug)} ? Raison (facultatif) :`, ''); if (why === null) return; set({ bans: B.concat([{ slug: p.slug, why: String(why).slice(0, 200), at: Date.now() }]) }); } }, '🚫 Bannir')); };
+            : p.slug === vocalMe() ? h('small', { class: 'muted' }, 'c’est toi') : isCreatorSlug(p.slug) ? h('small', { class: 'muted' }, '👑 créateur, intouchable') : h('button', { class: 'btn-ghost small-btn adm-ban', onclick: () => { const why = prompt(`Bannir ${vocalName(p.slug)} ? Raison (facultatif) :`, ''); if (why === null) return; set({ bans: B.concat([{ slug: p.slug, why: String(why).slice(0, 200), at: Date.now() }]) }); } }, '🚫 Bannir')); };
       body = h('div', { class: 'adm-sec' },
         h('div', { class: 'card adm-grp' }, h('b', null, '🚫 Bannir ou débannir'), h('p', { class: 'muted small' }, 'Un membre banni voit son FIRE se verrouiller (même s’il change de pseudo), il quitte le vocal, disparaît des listes et ses messages ne s’affichent plus. Ça s’applique à la publication. Pour une coupure totale, le coach peut aussi changer le code d’équipe.'),
           everyone.map(banRow)),
@@ -12965,6 +13071,8 @@
       body = appKeysTab();
     } else if (ADM.tab === 'pub') {
       body = pubAdminTab();
+    } else if (ADM.tab === 'discord') {
+      body = discordAdminTab();
     } else if (ADM.tab === 'codes') {
       body = codesAdminTab();
     } else if (ADM.tab === 'teams') {
@@ -13065,7 +13173,7 @@
   const PLAN_BASIC = new Set(['equipes', 'accueil', 'recompenses', 'stats', 'draft', 'clips', 'boutique', 'outils', 'worlds', 'lolpatch', 'stream', 'settings', 'web']);
   const PLAN_JOUEUR = new Set([...PLAN_BASIC, 'guides', 'apprendre', 'puzzle', 'puzdraft', 'parcours', 'train', 'jeux', 'patch']);
   // Premium Équipe (Bravo et les autres équipes) : l'espace d'équipe, sans Lanes et principes ni coaching.
-  const PLAN_EQUIPE = new Set([...PLAN_JOUEUR, 'stats', 'pool', 'planning', 'draft', 'scrims', 'chat', 'vocal', 'annonces', 'carnet']);
+  const PLAN_EQUIPE = new Set([...PLAN_JOUEUR, 'stats', 'pool', 'planning', 'draft', 'scrims', 'chat', 'idees', 'vocal', 'annonces', 'carnet']);
   const PLAN_NAMES = { basique: 'Classique', joueur: 'Premium Joueur', complet: 'Premium Complet', equipe: 'Premium Équipe', elite: 'Premium Élite' };
   // Aperçu du créateur : FIRE affiché comme dans une autre formule, sans rien perdre (Admin et Paramètres restent ouverts).
   const PLAN = () => S.planPreview || (S.basic ? (['joueur', 'complet'].includes(S.planKey) || (S.coachState && S.coachState.dev) ? 'joueur' : 'basique') : S.cfg && S.cfg.team_id ? 'equipe' : 'elite');

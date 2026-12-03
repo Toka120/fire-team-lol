@@ -26,6 +26,8 @@ contextBridge.exposeInMainWorld('fire', {
   unlock: call('unlock'),
   unlocked: call('unlocked'),
   multi: { state: call('multi:state'), switch: call('multi:switch') },
+  solo: { open: call('solo:open') },
+  discord: { state: call('discord:state'), set: call('discord:set'), test: call('discord:test'), patch: call('discord:patch') },
   codes: { list: call('codes:list'), make: call('codes:make'), revoke: call('codes:revoke') },
   teams: { info: call('teams:info'), activate: call('teams:activate'), planning: call('teams:planning'), membre: call('teams:membre'), mine: call('teams:mine') },
   maint: call('maint:get'),

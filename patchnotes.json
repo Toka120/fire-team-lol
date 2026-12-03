@@ -1,6 +1,37 @@
 {
   "versions": [
     {
+      "v": "2.0.44",
+      "date": "2026-12-03",
+      "titre": "Boîte à idées façon Reddit, Discord et créateur protégé",
+      "items": [
+        [
+          "new",
+          "Boîte à idées refaite façon Reddit : votes ▲▼ avec un score, tri Populaires / Nouvelles / Top, filtres par statut, commentaires en fil et réponse officielle du staff."
+        ],
+        [
+          "new",
+          "La boîte à idées a sa propre rubrique dans le menu (Social), et le bouton ⧉ Détacher l’ouvre dans sa propre fenêtre."
+        ],
+        [
+          "fix",
+          "Boîte à idées : la page ne se redessine plus pendant qu’on écrit (le texte et le clavier ne sont plus perdus) et la mise en page est corrigée."
+        ],
+        [
+          "new",
+          "Admin › Discord : les patch notes de FIRE Team, les nouvelles versions du launcher, les annonces publiques, les événements et les idées acceptées arrivent sur le serveur Discord de l’équipe."
+        ],
+        [
+          "fix",
+          "Patchs LoL : la liste des patchs officiels est relue toutes les 30 minutes et le nouveau patch s’ouvre tout seul quand il sort."
+        ],
+        [
+          "fix",
+          "Le créateur ne peut plus être banni, exclu, rendu muet ni déconnecté par qui que ce soit, et garde toujours le droit de capture."
+        ]
+      ]
+    },
+    {
       "v": "2.0.43",
       "date": "2026-12-01",
       "titre": "Captures d’écran des coachs dans toutes les équipes",

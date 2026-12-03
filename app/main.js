@@ -540,13 +540,32 @@ ipcMain.handle('coachs:list', () => coach.coachsList());
 ipcMain.handle('coachs:add', (e, pseudo) => coach.coachsAdd(pseudo));
 ipcMain.handle('app:quit', () => { quitting = true; setTimeout(() => app.quit(), 200); return true; });
 ipcMain.handle('rw:remote', (e, ids) => coach.rwRemoteGet(ids));
-ipcMain.handle('rw:publish', (e, data) => coach.rwRemotePost(data));
+ipcMain.handle('rw:publish', async (e, data) => {
+  const r = await coach.rwRemotePost(data);
+  if (r && r.ok && data && Array.isArray(data.events)) coach.discordEvent('events', { events: data.events }).catch(() => {});
+  return r;
+});
 ipcMain.handle('rw:push', (e, slug, c) => coach.rwPush(slug, c));
 ipcMain.handle('rw:board', (e, slugs) => coach.rwBoard(slugs));
 ipcMain.handle('teams:info', () => coach.teamsInfo());
 ipcMain.handle('teams:membre', (e, id, slug, ok, role) => coach.teamMembre(String(id || '').slice(0, 40), String(slug || '').slice(0, 100), ok === 'retirer' ? 'retirer' : !!ok, role));
 ipcMain.handle('teams:mine', () => coach.teamsMine());
 ipcMain.handle('multi:state', () => coach.multiState());
+// Fenêtres détachées (boîte à idées) : la rubrique seule, dans sa propre fenêtre, sur l'écran de son choix.
+const soloWins = {};
+ipcMain.handle('solo:open', (e, sec) => {
+  sec = ['idees'].includes(sec) ? sec : 'idees';
+  const w0 = soloWins[sec];
+  if (w0 && !w0.isDestroyed()) { if (w0.isMinimized()) w0.restore(); w0.show(); w0.focus(); return true; }
+  const w = soloWins[sec] = new BrowserWindow({ width: 820, height: 900, minWidth: 520, minHeight: 500, backgroundColor: '#0B0D10', title: 'Boîte à idées · FIRE Team',
+    icon: path.join(__dirname, 'assets', 'fire.ico'), autoHideMenuBar: true,
+    webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true } });
+  try { w.setContentProtection(captureBlock); } catch (err) { /* */ }
+  w.loadFile(path.join(__dirname, 'renderer', 'index.html'), { query: { solo: sec } });
+  w.webContents.setWindowOpenHandler(({ url }) => { if (/^https:\/\//.test(url)) shell.openExternal(url); return { action: 'deny' }; });
+  w.on('closed', () => { delete soloWins[sec]; });
+  return true;
+});
 ipcMain.handle('codes:list', () => coach.codesList());
 ipcMain.handle('codes:make', (e, team, role, label) => coach.codeMake(String(team || ''), String(role || ''), String(label || '')));
 ipcMain.handle('codes:revoke', (e, key, on) => coach.codeRevoke(String(key || ''), !!on));
@@ -1305,7 +1324,15 @@ ipcMain.handle('appcfg:post', (e, cfg, who) => coach.appCfgPost(cfg, String(who 
 ipcMain.handle('appcfg:assetPut', (e, id, data) => coach.appAssetPut(String(id || ''), String(data || '')));
 ipcMain.handle('appcfg:asset', (e, id, sum) => coach.appAssetGet(String(id || ''), String(sum || '')));
 ipcMain.handle('ann:get', (e, f, moi) => coach.annonceGet(f && typeof f === 'object' ? f : null, String(moi || '')));
-ipcMain.handle('ann:post', (e, texte, who, retirer, to, subs, also) => coach.annoncePost(String(texte || ''), String(who || ''), typeof retirer === 'string' ? retirer.slice(0, 30) : !!retirer, Array.isArray(to) ? to : [], Array.isArray(subs) ? subs : [], Array.isArray(also) ? also.map(String).slice(0, 8) : []));
+ipcMain.handle('ann:post', async (e, texte, who, retirer, to, subs, also) => {
+  const r = await coach.annoncePost(String(texte || ''), String(who || ''), typeof retirer === 'string' ? retirer.slice(0, 30) : !!retirer, Array.isArray(to) ? to : [], Array.isArray(subs) ? subs : [], Array.isArray(also) ? also.map(String).slice(0, 8) : []);
+  // Annonce publique (pas privée, pas un retrait) : aussi sur le Discord de l'équipe, si le créateur l'a branché.
+  if (r && r.ok && !retirer && !(Array.isArray(to) && to.length) && String(texte || '').trim()) {
+    let name = ''; try { name = decodeURIComponent(String(who || '')).split('-')[0].trim(); } catch (er) { name = ''; }
+    coach.discordEvent('annonces', { texte: String(texte), who: name }).catch(() => {});
+  }
+  return r;
+});
 ipcMain.handle('ann:lu', (e, id, slug, at) => coach.annonceLu(id, slug, at));
 ipcMain.handle('ann:lus', (e, slugs) => coach.annonceLus(slugs));
 ipcMain.handle('staff:save', (e, note, who) => coach.staffNoteSave(note, who));
@@ -1333,7 +1360,23 @@ ipcMain.handle('bgvid:set', (e, data, ext) => {
 });
 ipcMain.handle('bgvid:clear', () => { const f = bgVidFile(); try { if (f) fs.unlinkSync(f); } catch (e) { /* */ } return true; });
 ipcMain.handle('forum:get', (e, id) => coach.forumGet(String(id || '')));
-ipcMain.handle('forum:op', (e, id, op) => coach.forumOp(String(id || ''), op && typeof op === 'object' ? op : {}));
+ipcMain.handle('forum:op', async (e, id, op) => {
+  op = op && typeof op === 'object' ? op : {};
+  const r = await coach.forumOp(String(id || ''), op);
+  if (r && r.ok && String(id) === 'idees' && op.type === 'statut' && ['acceptee', 'faite'].includes(op.statut)) {
+    const p = (r.posts || []).find((x) => x.id === op.post);
+    if (p) coach.discordEvent('idees', { title: p.title, statut: op.statut, reponse: p.reponse || '' }).catch(() => {});
+  }
+  return r;
+});
+// Discord (créateur) : branchement du webhook, test, publication du dernier patch, vérification toutes les 10 min.
+const discordPatches = () => remoteJson(PATCH_URL, 'patchnotes.json');
+ipcMain.handle('discord:state', () => coach.discordState());
+ipcMain.handle('discord:set', (e, url, opts) => coach.discordSet(typeof url === 'string' ? url.slice(0, 300) : null, opts && typeof opts === 'object' ? opts : null));
+ipcMain.handle('discord:test', () => coach.discordSend({ content: '🧪 Test de **FIRE Team** : le salon reçoit bien les messages de l’app.' }));
+ipcMain.handle('discord:patch', () => coach.discordTick(discordPatches, 'patch'));
+setTimeout(() => coach.discordTick(discordPatches).catch(() => {}), 90000);
+setInterval(() => coach.discordTick(discordPatches).catch(() => {}), 10 * 60000);
 ipcMain.handle('chat:send', (e, m) => coach.chatSend(m || {}));
 ipcMain.handle('planning:save', (e, action) => coach.savePlanning(action || {}));
 ipcMain.handle('bug:send', (e, b) => coach.sendBug(b || {}));

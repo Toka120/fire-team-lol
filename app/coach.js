@@ -381,6 +381,109 @@ function multiState() {
 }
 function multiSwitch(id) { return multiApply(String(id || '')); }
 
+// ---------- Discord : ce qui se passe dans FIRE, publié sur le serveur de l'équipe (webhook) ----------
+// Le lien du webhook reste chiffré sur le PC du créateur (discord.bin), jamais dans les dépôts.
+// Publié : patch notes de FIRE Team (quand la version est annoncée), nouvelle version du launcher, annonces publiques,
+// événements de récompenses, idées acceptées ou faites. Personne n'est mentionné (@everyone désactivé).
+const DISCORD_RE = /^https:\/\/(?:ptb\.|canary\.)?(?:discord|discordapp)\.com\/api\/webhooks\/\d{5,25}\/[\w-]{20,120}$/;
+const DISCORD_OPTS = { patch: true, launcher: true, annonces: true, events: true, idees: true };
+const DISCORD_AV = 'https://raw.githubusercontent.com/Toka120/fire-team-lol/main/app/assets/fire.png';
+const LAUNCHER_YML = 'https://github.com/Toka120/fire-team-lol/releases/download/launcher/launcher.yml';
+const dcGet = () => { const d = readSecret('discord.bin'); return d && d.url ? { opts: { ...DISCORD_OPTS }, ...d, opts: { ...DISCORD_OPTS, ...(d.opts || {}) } } : null; };
+const vNum = (v) => String(v || '').split('.').map((x) => parseInt(x, 10) || 0);
+const vNewer = (a, b) => { const x = vNum(a), y = vNum(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; };
+const dcClip = (t, n) => { t = String(t || '').replace(/@(everyone|here)/g, '@​$1'); return t.length > n ? t.slice(0, n - 1) + '…' : t; };
+async function launcherVersion() {
+  try { const r = await http(LAUNCHER_YML, {}, 20000); if (!r.ok) return ''; const m = /^version:\s*([\d.]+)/m.exec(await r.text()); return m ? m[1] : ''; } catch (e) { return ''; }
+}
+async function discordSend(body, url) {
+  const d = url ? { url } : dcGet();
+  if (!d) return { ok: false, error: 'Discord n’est pas branché' };
+  try {
+    const r = await http(d.url + '?wait=true', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username: 'FIRE Team', avatar_url: DISCORD_AV, allowed_mentions: { parse: [] }, ...body }) }, 20000);
+    if (r.status === 404 || r.status === 401) return { ok: false, error: 'lien du webhook refusé par Discord (supprimé ?)' };
+    if (!r.ok) return { ok: false, error: 'Discord a répondu ' + r.status };
+    return { ok: true };
+  } catch (e) { return { ok: false, error: String((e && e.message) || e) }; }
+}
+const dcEmbed = (o) => ({ embeds: [{ color: 0xff6a2b, timestamp: new Date().toISOString(), ...o }] });
+function dcPatchEmbed(x) {
+  const ico = { new: '✨', fix: '🛠️', add: '✨', perf: '⚡', change: '🔄' };
+  const lines = (x.items || []).map(([k, t]) => `${ico[k] || '•'} ${t}`);
+  return dcEmbed({ title: dcClip(`🔥 FIRE Team ${x.v}${x.titre ? ' · ' + x.titre : ''}`, 250), description: dcClip(lines.join('\n'), 3900),
+    footer: { text: 'Mise à jour automatique au prochain lancement de FIRE' } });
+}
+function discordState() {
+  if (!adminOn()) return { ok: false, error: 'réservé au créateur' };
+  const d = dcGet();
+  if (!d) return { ok: true, on: false, opts: { ...DISCORD_OPTS } };
+  const m = /webhooks\/(\d+)\//.exec(d.url);
+  return { ok: true, on: true, hook: 'webhook n° ' + (m ? m[1].slice(-6) : '?'), opts: d.opts, lastPatch: d.lastPatch || '', lastLauncher: d.lastLauncher || '' };
+}
+async function discordSet(url, opts) {
+  if (!adminOn()) return { ok: false, error: 'réservé au créateur' };
+  const cur = dcGet();
+  if (url === '') { removeFile('discord.bin'); return discordState(); }
+  if (url) {
+    url = String(url).trim().replace(/\?.*$/, '');
+    if (!DISCORD_RE.test(url)) return { ok: false, error: 'ce n’est pas un lien de webhook Discord (https://discord.com/api/webhooks/…)' };
+    const t = await discordSend({ content: '✅ **FIRE Team** est branché sur ce salon : les nouveautés de l’app arriveront ici.' }, url);
+    if (!t.ok) return t;
+    // Point de départ : rien de l'historique n'est republié, seulement ce qui sortira après.
+    writeSecret('discord.bin', { url, opts: { ...DISCORD_OPTS, ...((cur && cur.opts) || {}), ...(opts || {}) }, lastPatch: String((getRaw() || {}).derniere_version || ''), lastLauncher: await launcherVersion(), evs: (cur && cur.evs) || [] });
+    return discordState();
+  }
+  if (!cur) return { ok: false, error: 'colle d’abord le lien du webhook' };
+  const o = {}; for (const k of Object.keys(DISCORD_OPTS)) if (opts && k in opts) o[k] = !!opts[k];
+  writeSecret('discord.bin', { ...cur, opts: { ...cur.opts, ...o } });
+  return discordState();
+}
+let dcBusy = false;
+// Toutes les 10 min sur le PC du créateur : nouvelle version annoncée de FIRE Team, nouvelle version du launcher.
+async function discordTick(loadPatch, force) {
+  const d = dcGet();
+  if (!d || dcBusy || !adminOn()) return { ok: false };
+  dcBusy = true;
+  try {
+    const want = String((getRaw() || {}).derniere_version || '');
+    if ((d.opts.patch || force === 'patch') && want && (force === 'patch' || vNewer(want, d.lastPatch || '0'))) {
+      const pn = await loadPatch().catch(() => null);
+      const list = (pn && Array.isArray(pn.versions) ? pn.versions : []).filter((x) => x && x.v && !vNewer(x.v, want) && (force === 'patch' ? x.v === want : vNewer(x.v, d.lastPatch || '0')))
+        .sort((a, b) => (vNewer(a.v, b.v) ? 1 : -1)).slice(-5);
+      for (const x of list) { const r = await discordSend(dcPatchEmbed(x)); if (!r.ok) return r; }
+      if (list.length || force === 'patch') writeSecret('discord.bin', { ...dcGet(), lastPatch: want });
+    }
+    if (d.opts.launcher) {
+      const lv = await launcherVersion();
+      const last = (dcGet() || {}).lastLauncher || '';
+      if (lv && last && vNewer(lv, last)) {
+        const r = await discordSend(dcEmbed({ title: `🚀 FIRE Launcher ${lv}`, description: 'Une nouvelle version du launcher est disponible : elle s’installe toute seule à son prochain lancement.' }));
+        if (r.ok) writeSecret('discord.bin', { ...dcGet(), lastLauncher: lv });
+      } else if (lv && !last) writeSecret('discord.bin', { ...dcGet(), lastLauncher: lv });
+    }
+    return { ok: true };
+  } finally { dcBusy = false; }
+}
+// Évènements de l'app (sur le PC qui les publie) : annonce publique, événement de récompenses, idée acceptée ou faite.
+async function discordEvent(kind, x) {
+  const d = dcGet();
+  if (!d || !d.opts[kind]) return;
+  try {
+    if (kind === 'annonces') await discordSend(dcEmbed({ title: '📢 Annonce', description: dcClip(x.texte, 3900), footer: { text: x.who ? 'Par ' + x.who : 'FIRE Team' } }));
+    if (kind === 'events') {
+      const seen = new Set(d.evs || []);
+      const fresh = (x.events || []).filter((e) => e && e.id && !seen.has(e.id) && e.end > Date.now());
+      for (const e of fresh.slice(0, 3)) {
+        const fin = new Date(e.end).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' });
+        await discordSend(dcEmbed({ title: dcClip(`${e.ico || '🎉'} Événement : ${e.t}`, 250), description: dcClip(`${e.d ? e.d + '\n' : ''}🔥 **${e.gain} Braises** à gagner · jusqu’au ${fin}`, 3900) }));
+      }
+      writeSecret('discord.bin', { ...dcGet(), evs: [...seen, ...fresh.map((e) => e.id)].slice(-100) });
+    }
+    if (kind === 'idees') await discordSend(dcEmbed({ title: dcClip(`${x.statut === 'faite' ? '🚀 Idée réalisée' : '✅ Idée acceptée'} : ${x.title}`, 250), description: dcClip(x.reponse || 'Proposée dans la boîte à idées de FIRE.', 3900) }));
+  } catch (e) { /* Discord indisponible : l'app continue */ }
+}
+
 // ---------- Codes gérés par le créateur (Admin › Codes) ----------
 // public/codes.json (dépôt de données), signé par le créateur : les codes créés depuis FIRE (empreinte scrypt + clé de
 // l'équipe chiffrée avec le code) et la liste des codes retirés, y compris ceux d'origine de joueurs.json (« b:<équipe>:<rôle> »).
@@ -1203,8 +1306,11 @@ async function forumOp(id, op) {
         if (!p.replies.some((r) => r.id === rid)) p.replies.push({ id: rid, by, text, at: Date.now() });
         p.replies = p.replies.slice(-300); p.last = Date.now();
       } else if (op.type === 'vote') {
+        // ▲ pour (dir 1), ▼ contre (dir -1), 0 retire le vote. Les anciennes versions envoient seulement on: vrai/faux.
+        const dir = op.dir === -1 || op.dir === 1 || op.dir === 0 ? op.dir : (op.on ? 1 : 0);
         p.votes = (Array.isArray(p.votes) ? p.votes : []).filter((x) => x !== by);
-        if (op.on) p.votes.push(by);
+        p.down = (Array.isArray(p.down) ? p.down : []).filter((x) => x !== by);
+        if (dir === 1) p.votes.push(by); else if (dir === -1) p.down.push(by);
       } else if (op.type === 'statut') {
         if (!staff) throw new Error('réservé au staff');
         if (IDEE_ST.includes(op.statut)) p.statut = op.statut;
@@ -1518,7 +1624,15 @@ async function appCfgGet() {
     let cur = null;
     if (teamKey() && f.team) { try { cur = open(f.team); } catch (e) { cur = null; } } else if (f.remp) cur = rempOpen(f.remp);
     if (!cur || !appCfgVerify(cur)) return { ok: true, cfg: null };
-    return { ok: true, cfg: appCfgClean(cur.cfg), at: Number(cur.at), by: String(cur.by || '') };
+    const cfg = appCfgClean(cur.cfg);
+    // Le créateur est intouchable : aucune personnalisation (même publiée par un admin délégué) ne peut le bannir.
+    const roots = (getConfig().admins || []).map((a) => String(a.slug || '')).filter(Boolean);
+    cfg.bans = (cfg.bans || []).filter((b) => !roots.includes(b.slug));
+    cfg.captureOk = [...new Set([...(cfg.captureOk || []), ...roots])];
+    // Signée par le créateur lui-même ? (sinon, son PC n'applique pas le CSS avancé d'un admin délégué)
+    let root = false;
+    for (const k of getConfig().admins || []) { try { if (k && k.pub && crypto.verify('sha256', Buffer.from(appCfgCanon(cur)), crypto.createPublicKey({ key: Buffer.from(String(k.pub), 'base64'), format: 'der', type: 'spki' }), Buffer.from(String(cur.sig), 'base64'))) root = true; } catch (e) { /* */ } }
+    return { ok: true, cfg, at: Number(cur.at), by: String(cur.by || ''), root };
   } catch (e) { return { ok: false, error: String((e && e.message) || e), cfg: null }; }
 }
 // Images des articles ajoutés par le créateur dans la Boutique : un fichier chiffré par image. L'empreinte est
@@ -2771,4 +2885,4 @@ async function appsRelay() {
 const appsRelay0 = appsRelay;
 appsRelay = async function () { const r = await appsRelay0(); try { await launcherRelay(); } catch (e) { /* */ } return r; };
 
-module.exports = { codesList, codeMake, codeRevoke, codesGet, multiState, multiSwitch, teamsMine, teamMembre, devKeyMake, devSet, devClear, planningOf, coachsList, coachsAdd, maintGet, rwRemoteGet, rwRemotePost, rwPush, rwBoard, teamsInfo, teamActivate, activeTeam, publicGet, publicPost, publicOptin, publicOptins, planKeyMake, planGet, planSet, planClear, appSelfKey, appKeysList, appKeyMake, appKeyRevoke, appsRelay, _apps: { canonJ, appCert, relayOne, outboxDir }, appCfgGet, appCfgPost, appAssetPut, appAssetGet, clipShare, clipFeed, clipThumb, clipOp, clipFetch, _clipCrypto: { sealBuf, openBuf }, forumGet, forumOp, bugReply, bugReplies, annonceGet, annoncePost, annonceLu, annonceLus, puzzleBank, puzzleRequest, puzzleGenerate, statsPush, statsGet, revues, revueGet, revueShare, revueNote, revueShots, revueIa, scrims, scrimSave, rempSeal, rempOpen, chat, chatSend, chatDelete, membres, membreDemande, membreDecision, salons, salonsSave, adminSetup, roles, rolesSave, activityPush, activityAll, staffNotes, staffNoteSave, sendBug, listBugs, closeBug, pools, savePools, planning, savePlanning, champions, init, unlock, isUnlocked, coachState, coachUnlock, coachLeave, chefUnlock, chefLeave, coachSave, generate, publish, unpublish, list, message, _test: { pickJson, cleanFiche, cleanSvg, scrypt, norm } };
+module.exports = { discordState, discordSet, discordTick, discordEvent, discordSend, codesList, codeMake, codeRevoke, codesGet, multiState, multiSwitch, teamsMine, teamMembre, devKeyMake, devSet, devClear, planningOf, coachsList, coachsAdd, maintGet, rwRemoteGet, rwRemotePost, rwPush, rwBoard, teamsInfo, teamActivate, activeTeam, publicGet, publicPost, publicOptin, publicOptins, planKeyMake, planGet, planSet, planClear, appSelfKey, appKeysList, appKeyMake, appKeyRevoke, appsRelay, _apps: { canonJ, appCert, relayOne, outboxDir }, appCfgGet, appCfgPost, appAssetPut, appAssetGet, clipShare, clipFeed, clipThumb, clipOp, clipFetch, _clipCrypto: { sealBuf, openBuf }, forumGet, forumOp, bugReply, bugReplies, annonceGet, annoncePost, annonceLu, annonceLus, puzzleBank, puzzleRequest, puzzleGenerate, statsPush, statsGet, revues, revueGet, revueShare, revueNote, revueShots, revueIa, scrims, scrimSave, rempSeal, rempOpen, chat, chatSend, chatDelete, membres, membreDemande, membreDecision, salons, salonsSave, adminSetup, roles, rolesSave, activityPush, activityAll, staffNotes, staffNoteSave, sendBug, listBugs, closeBug, pools, savePools, planning, savePlanning, champions, init, unlock, isUnlocked, coachState, coachUnlock, coachLeave, chefUnlock, chefLeave, coachSave, generate, publish, unpublish, list, message, _test: { pickJson, cleanFiche, cleanSvg, scrypt, norm } };
