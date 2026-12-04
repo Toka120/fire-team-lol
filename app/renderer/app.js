@@ -6316,6 +6316,7 @@
   }
   function vocalJoin(roomId) {
     if (!vocalMe()) return;
+    if (!QOL_OLD && !load('fire.vocal.teste', 0) && !(FV() && FV().state && FV().state().on)) { micWizard(() => vocalJoin(roomId)); return; }
     if (modBlocked()) { vocalToast(`Tu es exclu du vocal jusqu’à ${hm(MOD.me.until)}.`, false); return; }
     try { rwEventOnce('vocal'); } catch (e) { /* */ }
     actLog('vocal', 'Rejoint le salon vocal ' + roomOf(typeof roomId === 'string' ? roomId : (VX.room || load('fire.vocal.room', 'equipe'))).name);
@@ -12120,6 +12121,9 @@
       it('🐞', 'Signaler un bug', () => openBug()),
       it('❔', 'Aide de cette page', () => helpShow(S.section)),
       it('🧭', 'Revoir la visite guidée', () => onbOpen(true)),
+      it('🆘', 'J’ai un problème', () => sosOpen()),
+      it('📖', 'Lexique', () => lexOpen()),
+      it('🧸', simpleOn() ? 'Mode simple : activé' : 'Mode simple', () => simpleSet(!simpleOn()), simpleOn() ? '✓' : null),
       ME.badges.settings ? it('🔄', 'Mise à jour disponible', set('maj'), '1', 'me-upd') : null].filter(Boolean));
     if (LK.pfx) { const fx = pfxEl(LK.pfx, { tall: true }); fx.classList.add('me-pfx'); m.prepend(fx); }
     // Placé sous le bouton, aligné à droite
@@ -12188,6 +12192,11 @@
     add('🔔', 'Mes notifications', 'Action', () => ncPanel(true));
     add('❔', 'Aide de cette page', 'Action', () => helpShow(S.section));
     add('🧭', 'Revoir la visite guidée', 'Action', () => onbOpen(true));
+    add('🆘', 'J’ai un problème', 'Action · aide', () => sosOpen());
+    add('🎤', 'Tester mon micro et mon casque', 'Action · vocal', () => micWizard());
+    add('📖', 'Lexique (KDA, CS/min, Flex…)', 'Action · aide', () => lexOpen());
+    add('🧸', simpleOn() ? 'Mode simple : désactiver' : 'Mode simple : activer (l’essentiel, en plus grand)', 'Action · affichage', () => simpleSet(!simpleOn()));
+    add('🚀', 'Démarrer FIRE avec Windows', 'Action · réglage', async () => { try { const b2 = await window.fire.background.set({ startup: true, bg: true }); popup(b2 && b2.startup ? '🚀 C’est fait' : '🚀 Pas possible ici', b2 && b2.startup ? 'FIRE démarrera avec Windows (en arrière-plan) : les rappels arrivent toujours.' : 'Cette version de FIRE ne peut pas démarrer avec Windows.', null); } catch (e) { /* */ } });
     add('📋', load('fire.nav.simple', true) ? 'Menu complet (tout afficher)' : 'Menu simplifié (ranger les rubriques jamais ouvertes)', 'Action · menu', () => { save('fire.nav.simple', !load('fire.nav.simple', true)); renderNav(); });
     add('🔄', 'Chercher une mise à jour', 'Action', () => { S.setTab = 'maj'; go('settings'); checkUpdate(); });
     if (S.section && (S.navItems || []).some((x) => x[0] === S.section)) add(navFav().includes(S.section) ? '★' : '☆', (navFav().includes(S.section) ? 'Retirer des favoris : ' : 'Épingler en favori : ') + ((S.navItems.find((x) => x[0] === S.section) || [])[2] || ''), 'Action · menu', () => navPin(S.section));
@@ -13809,6 +13818,7 @@
     const ref = $('code-btn'); if (!ref || !ref.parentNode) return;
     const el = h('div', { id: 'qol-tools', class: 'qol-tools' },
       h('button', { class: 'btn-ghost qol-search', title: 'Tout trouver : pages, joueurs, réglages, actions (Ctrl+K)', onclick: () => qsOpen() }, '🔎', h('span', null, 'Rechercher'), h('kbd', null, 'Ctrl K')),
+      h('button', { class: 'btn-ghost qol-ico qol-sos', title: 'J’ai un problème', 'aria-label': 'J’ai un problème', onclick: () => sosOpen() }, '🆘'),
       h('button', { class: 'btn-ghost qol-ico', title: 'Aide de cette page', 'aria-label': 'Aide de cette page', onclick: () => helpShow(S.section) }, '❔'),
       h('button', { id: 'nc-btn', class: 'btn-ghost qol-ico nc-btn', title: 'Mes notifications', 'aria-label': 'Mes notifications', 'aria-haspopup': 'dialog', onclick: (e) => { e.stopPropagation(); ncPanel(!NC.open); } }, '🔔', h('span', { class: 'nc-n', hidden: true })));
     ref.after(el);
@@ -13881,12 +13891,12 @@
     revue: ['Chaque game revue sur la carte, en vidéo, avec l’analyse.', ['Choisis une partie.', 'Fais défiler la game, mets des notes ou des dessins.', 'Partage-la à l’équipe pour la revoir ensemble.']],
     scrims: ['Vos scrims : adversaires, résultats et notes.', ['« ➕ » ajoute un scrim.', 'Note le résultat et ce qu’il faut retenir.', 'Retrouve l’historique par adversaire.']],
     parties: ['Les 20 dernières games d’un joueur, décortiquées.', ['Choisis un joueur.', 'Ouvre une partie pour l’analyse détaillée.', 'Les tendances sont résumées en haut.']],
-    outils: ['Les meilleurs outils pour progresser, et tes clips.', ['Choisis un outil.', 'Les clips se règlent ici (durée, qualité, touche).', '« 📂 Ouvrir le dossier » montre tes clips sur ton PC.']],
+    outils: ['Les meilleurs outils et sites pour progresser.', ['Ceux marqués « Intégré à FIRE » s’ouvrent directement ici.', 'Les autres sites s’ouvrent dans le navigateur de FIRE.', '« 🔬 Analyse de parties » décortique les games d’un joueur.']],
     reunion: ['Les outils des coachs pour enseigner en direct.', ['Ouvre un tableau ou une carte.', 'Dessine et explique.', 'Partage ton écran dans le vocal.']],
     chat: ['La discussion de l’équipe et tes messages privés.', ['Choisis un salon ou une personne à gauche.', 'Écris en bas, Entrée pour envoyer.', 'La discussion est aussi en bas à gauche, sur toutes les pages.']],
     idees: ['Propose des idées pour l’équipe ou pour FIRE, vote et commente.', ['« Nouvelle idée » en haut.', 'Vote ▲ ▼ pour les idées des autres.', '« ⧉ Détacher » l’ouvre dans sa propre fenêtre.']],
-    vocal: ['Les salons vocaux de l’équipe, avec le partage d’écran.', ['Clique sur un salon pour le rejoindre.', 'Teste ton micro avant (« Tester mon micro »).', 'La petite barre en haut garde le vocal sur toutes les pages.']],
-    clips: ['Tes meilleurs moments, enregistrés tout seuls pendant les games.', ['Pendant une game, la touche de clip garde les dernières secondes.', 'Retrouve tes clips ici, regarde-les, partage-les.', 'Règle la durée et la touche dans Outils.']],
+    vocal: ['Les salons vocaux de l’équipe, avec le partage d’écran.', ['Clique sur un salon pour le rejoindre.', 'Un souci de son ? Ctrl+K puis « micro » lance le test guidé du micro et du casque.', 'La petite barre en haut garde le vocal sur toutes les pages.']],
+    clips: ['Tes meilleurs moments, enregistrés tout seuls pendant les games.', ['Pendant une game, la touche de clip garde les dernières secondes ; tes kills et les objectifs sont gardés tout seuls.', '« 🎬 Mes clips » : regarde-les et partage-les à l’équipe.', 'Règle la durée et la qualité ici ; « 📂 Ouvrir le dossier » les montre sur ton PC.']],
     stream: ['Le live Twitch de Toks42o, directement dans FIRE.', ['Le live s’affiche quand il est en ligne.', 'Une pastille LIVE te prévient.', 'Tu peux continuer à utiliser FIRE en même temps.']],
     boutique: ['Effets de profil, pseudos animés et packs, tout gratuit avec tes Braises.', ['Regarde les articles par catégorie.', 'Achète avec tes Braises (gagnées en jouant et en te connectant).', 'Équipe tes articles dans ton profil.']],
     recompenses: ['Tes Braises, tes défis du jour et les événements.', ['Récupère ta connexion du jour.', 'Fais les défis pour gagner des Braises.', 'Dépense-les dans la Boutique.']],
@@ -13904,7 +13914,7 @@
   }
   function helpCard() {
     const sec = S.section, x = SEC_HELP[sec];
-    if (!x || basicView() || ['admin'].includes(sec)) return;
+    if (!x || basicView() || ['admin', 'stream', 'web'].includes(sec)) return;
     const forced = HELP.force === sec;
     const onb = load('fire.onb', null);
     // Aide automatique pour les nouveaux ; ceux qui connaissent déjà FIRE l'ouvrent avec ❔.
@@ -13916,10 +13926,12 @@
       h('div', { class: 'help-top' }, h('span', { class: 'help-ico' }, forced ? '❔' : '👋'),
         h('div', null, h('small', { class: 'help-kick' }, forced ? 'Aide' : 'Première fois ici ?'), h('b', null, name), h('p', null, x[0])),
         h('button', { class: 'popup-x', title: 'Fermer', 'aria-label': 'Fermer', onclick: () => done(false) }, '✕')),
-      h('ol', { class: 'adm-steps help-steps' }, x[1].map((t, i) => h('li', null, h('span', { class: 'adm-step-n' }, String(i + 1)), h('span', null, t)))),
+      h('ol', { class: 'adm-steps help-steps' }, x[1].map((t, i) => { const tg = (SEC_SPOT[sec] || [])[i];
+        return h('li', tg ? { class: 'help-go', role: 'button', tabindex: 0, title: 'Montre-moi où c’est', onclick: () => spotOn(tg, t), onkeydown: (e) => { if (e.key === 'Enter') spotOn(tg, t); } } : null,
+          h('span', { class: 'adm-step-n' }, String(i + 1)), h('span', null, t, tg ? h('small', { class: 'help-show' }, ' 👆 Montre-moi') : null)); })),
       h('div', { class: 'row help-acts' }, h('button', { class: 'btn-fire small-btn', onclick: () => done(false) }, 'Compris'),
         forced ? null : h('button', { class: 'linkbtn small', onclick: () => done(true) }, 'Ne plus afficher ces aides'),
-        h('span', { class: 'muted small' }, 'Tu peux la revoir avec ❔ en haut.')));
+        h('span', { class: 'muted small' }, 'Tu peux la revoir avec ❔ en haut. Bloqué ? '), h('button', { class: 'linkbtn small', onclick: () => sosOpen() }, '🆘 J’ai un problème')));
     view.prepend(el);
   }
 
@@ -13941,7 +13953,8 @@
     if (ONB.el) ONB.el.remove();
     ONB.step = 0;
     const players = SUB() || basicView() ? [] : S.players.filter((p) => p.slug).map((p) => [p.slug, roleOf(p).ico, String(p.pseudo).split('#')[0]]).concat((S.coachs || []).map((c) => [c.slug, '🎓', c.pseudo + ' (coach)']));
-    const steps = ['hello'].concat(players.length ? ['moi'] : [], ['notifs', 'tour', 'outils']);
+    const steps = ['hello'].concat(players.length ? ['moi'] : [], ['notifs', 'confort', 'tour', 'outils']);
+    let BG = null; if (window.fire.background) window.fire.background.get().then((b2) => { BG = b2; if (ONB.el && steps[ONB.step] === 'confort') paint(); }).catch(() => {});
     const finish = () => { save('fire.onb', { at: Date.now() }); ONB.el.remove(); ONB.el = null; if (!again) go('accueil'); render(); };
     const box = h('div', { class: 'onb-box', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Visite guidée de FIRE' });
     const paint = () => {
@@ -13958,11 +13971,15 @@
               tog(np.on, 'Notifications Windows', 'Même quand FIRE est derrière une autre fenêtre.', (v) => save('fire.notif', { ...notifPrefs(), on: v })),
               tog(rp.team, 'Rappel avant les entraînements', 'Une carte, un petit son et une notification.', (v) => save('fire.rdv', { ...rdvPrefs(), team: v }))),
             rp.team ? h('div', { class: 'onb-row' }, h('span', { class: 'muted small' }, 'Me prévenir'), [5, 10, 15, 30].map((m) => h('button', { class: 'chip-btn' + (rp.avant === m ? ' on' : ''), onclick: () => { save('fire.rdv', { ...rdvPrefs(), avant: m }); paint(); } }, m + ' min')), h('span', { class: 'muted small' }, 'avant')) : null]
+            : k === 'confort' ? [h('div', { class: 'onb-hero' }, '🧸'), h('h2', null, 'Ton confort'), h('p', null, 'Deux réglages qui simplifient la vie. Tu pourras les changer quand tu veux.'),
+              h('div', { class: 'onb-togs' },
+                tog(simpleOn(), 'Mode simple', 'Le menu ne montre que l’essentiel (accueil, planning, discussion, vocal, stats), en plus grand. Parfait pour commencer.', (v) => { save('fire.simple', v); document.documentElement.classList.toggle('mode-simple', v); renderNav(); }),
+                BG && BG.canStartup ? tog(!!BG.startup, 'Démarrer FIRE avec Windows', 'FIRE se lance tout seul (en arrière-plan) : tu reçois les rappels et les messages sans y penser.', async (v) => { try { BG = await window.fire.background.set({ startup: v, bg: v ? true : undefined }); } catch (e) { /* */ } paint(); }) : null)]
             : k === 'tour' ? [h('div', { class: 'onb-hero' }, '🧭'), h('h2', null, 'L’essentiel en 4 rubriques'),
               h('div', { class: 'onb-cards' }, [['🗓️', 'Planning', 'Dis si tu viens : ✅, 🕐 en retard, ❔ ou ❌.'], ['📊', 'Stats des joueurs', 'Tes games et celles de l’équipe.'], ['💬', 'Discussion', 'En bas à gauche, sur toutes les pages.'], ['🎙️', 'Vocal', 'Rejoins le salon de l’équipe en un clic.']]
                 .map(([i, t, d]) => h('div', { class: 'onb-card' }, h('span', null, i), h('b', null, t), h('small', null, d))))]
               : [h('div', { class: 'onb-hero' }, '✨'), h('h2', null, 'Pour te repérer'),
-                h('div', { class: 'onb-cards' }, [['🔎', 'Ctrl+K', 'Tape ce que tu cherches : une page, un joueur, un réglage.'], ['❔', 'Aide', 'En haut : explique la page où tu es.'], ['🔔', 'Notifications', 'Tout ce qui t’a été signalé, gardé.'], ['☆', 'Favoris', 'Survole une rubrique du menu et clique ☆ pour l’épingler en haut.']]
+                h('div', { class: 'onb-cards' }, [['🔎', 'Ctrl+K', 'Tape ce que tu cherches : une page, un joueur, un réglage.'], ['❔', 'Aide', 'Explique la page où tu es, et « 👆 Montre-moi » te montre où cliquer.'], ['🆘', 'J’ai un problème', 'FIRE vérifie et t’aide à régler le souci.'], ['🔔', 'Notifications', 'Tout ce qui t’a été signalé, gardé.']]
                   .map(([i, t, d]) => h('div', { class: 'onb-card' }, h('span', null, i), h('b', null, t), h('small', null, d))))];
       box.replaceChildren(
         h('button', { class: 'popup-x onb-x', title: 'Fermer', 'aria-label': 'Fermer', onclick: finish }, '✕'),
@@ -14029,6 +14046,10 @@
     const simple = load('fire.nav.simple', true), old = Date.now() - load('fire.nav.first', Date.now()) > 7 * 86400000, vis = accVisits();
     const ids = new Set(items.map((x) => x[0]));
     const more = simple && old ? items.filter(([id, , , badge]) => !NAV_CORE.has(id) && !String(id).startsWith('p_') && !(vis[id] > 0) && !badge && id !== S.section && !navFav().includes(id)).map((x) => x[0]) : [];
+    if (simpleOn()) {
+      const rest = items.filter(([id]) => !SIMPLE_SET.has(id) && !navFav().includes(id) && !String(id).startsWith('p_')).map((x) => x[0]);
+      return { fav: navFav().filter((id) => ids.has(id)), more: rest, moreLabel: 'Plus de rubriques', moreOpen: load('fire.nav.more', false), onMore: (v) => { save('fire.nav.more', v); renderNav(); }, onPin: navPin, onAll: () => simpleSet(false), allLabel: 'Quitter le mode simple', info: NAV_INFO };
+    }
     return { fav: navFav().filter((id) => ids.has(id)), more: more.length >= 3 ? more : [], moreOpen: load('fire.nav.more', false), onMore: (v) => { save('fire.nav.more', v); renderNav(); }, onPin: navPin, onAll: () => { save('fire.nav.simple', false); renderNav(); popup('📋 Menu complet', 'Toutes les rubriques sont de nouveau à leur place. Pour revenir au menu simplifié : Ctrl+K puis « Menu simplifié ».', null); }, info: NAV_INFO };
   }
 
@@ -14056,8 +14077,282 @@
     });
   }
   const ERR_Q = { t: null };
-  new MutationObserver(() => { if (ERR_Q.t) return; ERR_Q.t = setTimeout(() => { ERR_Q.t = null; try { errDecorate($('view')); errDecorate($('popups')); errDecorate($('status')); } catch (e) { /* */ } }, 60); })
+  new MutationObserver(() => { if (ERR_Q.t) return; ERR_Q.t = setTimeout(() => { ERR_Q.t = null; try { errDecorate($('view')); errDecorate($('popups')); errDecorate($('status')); } catch (e) { /* */ } try { helpCard(); } catch (e) { /* */ } try { lexAnnotate($('view')); } catch (e) { /* */ } }, 80); })
     .observe(document.body, { childList: true, subtree: true });
+  // ======================= Pour ceux qui n'ont pas l'habitude des PC =======================
+  // ----- « Montre-moi » : une étape de l'aide éclaire le vrai bouton sur la page -----
+  // Cible : un sélecteur CSS, ou « sélecteur|texte » pour choisir le bouton qui contient ce texte.
+  const SEC_SPOT = {
+    accueil: ['.tp-card, .acc-ws-grid', '.acc-cust', '.qol-search'],
+    stats: ['#period-box', '.pcard', '#refresh'],
+    pool: ['.chip|Semaine', '.me-row select, .pj-btn', '.big-cta, .pj-btn.me'],
+    planning: ['.me-row select', '.plan-day .plan-me', '.plan-tab|Dispos'],
+    draft: ['.plan-tab', '.plan-tab|Matchups', '.plan-tab|direct'],
+    train: ['.tr-mode'], jeux: ['.jg-card'], parcours: ['.pc-node.open'], apprendre: ['.jg-card.learn'],
+    puzzle: ['.btn-fire|Jouer'], worlds: ['.chip'], revue: ['.plan-tab|Mes parties', null, '.plan-tab|équipe'],
+    scrims: ['.btn-fire|Nouveau scrim'], parties: ['.chip'],
+    chat: ['.cp-cv', '.chat-send, .chat-in, textarea', '.chat-dock, #chat'],
+    clips: ['.clb-key, .chip|kills', '.plan-tab|Mes clips', 'select.inp'],
+    outils: ['.meet-card.native', '.meet-card:not(.native)', '.btn-fire|Analyse'],
+    idees: ['.btn-fire|idée|Proposer', '.rd-tab', '.idp-detach'],
+    boutique: ['.shop-it', '.rw-chip', null],
+    recompenses: ['.btn-ghost|Y aller', '.btn-ghost|Vérifier', '.btn-ghost|boutique'],
+    patch: [null, '.bug-cta button, button|Signaler un bug', null],
+    settings: [null, null, '.qol-search'],
+  };
+  const isShown = (el) => !!(el && el.getClientRects().length && getComputedStyle(el).visibility !== 'hidden');
+  function spotFind(t) {
+    if (!t) return null;
+    const [sel, ...words] = String(t).split('|');
+    const re = words.length ? new RegExp(words.join('|'), 'i') : null;
+    try { return [...document.querySelectorAll(sel)].find((e) => isShown(e) && (!re || re.test(e.textContent || e.placeholder || ''))) || null; } catch (e) { return null; }
+  }
+  function spotOn(target, text) {
+    const el = spotFind(target);
+    if (!el) { popup('🔎 Pas affiché pour l’instant', 'Ce bouton n’est pas visible en ce moment : fais défiler la page, ou il apparaîtra quand il y aura quelque chose à faire.', null); return; }
+    document.querySelectorAll('.spot').forEach((x) => x.remove());
+    el.scrollIntoView({ block: 'center', behavior: admCalm() ? 'auto' : 'smooth' });
+    setTimeout(() => {
+      const r = el.getBoundingClientRect(), pad = 6;
+      const close = () => { box.remove(); document.removeEventListener('keydown', key, true); };
+      const key = (e) => { if (e.key === 'Escape' || e.key === 'Enter') { e.preventDefault(); close(); } };
+      const hole = h('div', { class: 'spot-hole', style: `left:${r.left - pad}px;top:${r.top - pad}px;width:${r.width + pad * 2}px;height:${r.height + pad * 2}px` });
+      const below = r.bottom + 150 < window.innerHeight;
+      const tip = h('div', { class: 'spot-tip' + (below ? '' : ' up'), style: `left:${Math.max(12, Math.min(window.innerWidth - 332, r.left))}px;${below ? 'top:' + (r.bottom + 16) : 'bottom:' + (window.innerHeight - r.top + 16)}px` },
+        h('b', null, '👆 C’est ici'), h('p', null, text), h('div', { class: 'row' }, h('button', { class: 'btn-fire small-btn', onclick: (e) => { e.stopPropagation(); close(); } }, 'Compris'),
+          h('button', { class: 'btn-ghost small-btn', onclick: (e) => { e.stopPropagation(); close(); el.focus && el.focus(); el.click(); } }, 'Cliquer pour moi')));
+      const box = h('div', { class: 'spot', onclick: (e) => { if (e.target.closest('.spot-tip')) return; const inside = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom; close(); if (inside) el.click(); } }, hole, tip);
+      document.body.append(box);
+      document.addEventListener('keydown', key, true);
+    }, admCalm() ? 0 : 380);
+  }
+
+  // ----- Mode simple : l'essentiel seulement, en plus grand -----
+  const SIMPLE_SET = new Set(['accueil', 'planning', 'stats', 'chat', 'vocal', 'admin', 'annonces', 'carnet', 'patch', 'settings']);
+  const simpleOn = () => !!load('fire.simple', false);
+  function simpleSet(on) {
+    save('fire.simple', !!on);
+    document.documentElement.classList.toggle('mode-simple', !!on);
+    renderNav(); render();
+    popup(on ? '🧸 Mode simple activé' : '🧸 Mode simple désactivé', on ? 'Le menu ne montre que l’essentiel, en plus grand. Tout le reste est dans « Plus de rubriques », en bas du menu.' : 'Toutes les rubriques sont de nouveau dans le menu.', null);
+  }
+  document.documentElement.classList.toggle('mode-simple', simpleOn());
+
+  // ----- Test du micro et du casque, guidé (au premier vocal, et quand on veut) -----
+  const MIC = { el: null, stream: null, ctx: null, raf: 0, osc: null };
+  function micStop() {
+    try { cancelAnimationFrame(MIC.raf); } catch (e) { /* */ }
+    try { if (MIC.stream) MIC.stream.getTracks().forEach((t) => t.stop()); } catch (e) { /* */ }
+    try { if (MIC.osc) MIC.osc.stop(); } catch (e) { /* */ }
+    try { if (MIC.ctx) MIC.ctx.close(); } catch (e) { /* */ }
+    MIC.stream = null; MIC.ctx = null; MIC.osc = null;
+  }
+  async function micWizard(then) {
+    if (MIC.el) MIC.el.remove();
+    micStop();
+    const cfg0 = (FV() && FV().state && FV().state().cfg) || {};
+    const st = { step: 0, mic: cfg0.mic || '', out: cfg0.out || '', heard: false, err: '', devs: { mics: [], outs: [] } };
+    try { st.devs = await FV().devices(); } catch (e) { /* */ }
+    const finish = (ok) => { micStop(); MIC.el.remove(); MIC.el = null; save('fire.vocal.teste', Date.now()); if (ok) { try { FV().setCfg({ mic: st.mic, out: st.out }); } catch (e) { /* */ } popup('✅ Micro et casque réglés', 'FIRE utilisera ces appareils dans le vocal. Tu peux refaire le test quand tu veux (Ctrl+K puis « micro »).', null); } if (then) then(); };
+    const box = h('div', { class: 'onb-box mic-box', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Tester mon micro et mon casque' });
+    const meter = h('div', { class: 'mic-meter' }, h('i'));
+    const said = h('p', { class: 'muted small mic-said' });
+    const sayHeard = () => { said.textContent = st.heard ? '✅ On t’entend bien !' : 'La barre ne bouge pas ? Choisis un autre micro dans la liste.'; said.classList.toggle('ok', st.heard); };
+    async function listen() {
+      micStop(); st.err = '';
+      try {
+        MIC.stream = await navigator.mediaDevices.getUserMedia({ audio: st.mic ? { deviceId: { exact: st.mic } } : true });
+        MIC.ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const an = MIC.ctx.createAnalyser(); an.fftSize = 512; MIC.ctx.createMediaStreamSource(MIC.stream).connect(an);
+        const buf = new Uint8Array(an.fftSize);
+        const tick = () => { an.getByteTimeDomainData(buf); let m = 0; for (const v of buf) m = Math.max(m, Math.abs(v - 128)); const lv = Math.min(1, m / 60); meter.firstChild.style.width = Math.round(lv * 100) + '%'; meter.classList.toggle('hot', lv > 0.15); if (lv > 0.15 && !st.heard) { st.heard = true; sayHeard(); const nx = box.querySelector('.mic-next'); if (nx) nx.textContent = 'Ça bouge ✓ Suivant'; } MIC.raf = requestAnimationFrame(tick); };
+        tick();
+      } catch (e) { st.err = e && e.name === 'NotAllowedError' ? 'Windows bloque le micro pour FIRE. Ouvre Paramètres Windows › Confidentialité et sécurité › Microphone, et active « Autoriser les applications de bureau à accéder au microphone ».' : 'Aucun micro trouvé. Vérifie qu’il est bien branché, puis choisis-le dans la liste.'; }
+      paint();
+    }
+    async function beep() {
+      try {
+        micStop();
+        MIC.ctx = new (window.AudioContext || window.webkitAudioContext)();
+        if (st.out && MIC.ctx.setSinkId) await MIC.ctx.setSinkId(st.out).catch(() => {});
+        const g = MIC.ctx.createGain(); g.gain.value = 0.0001; g.connect(MIC.ctx.destination);
+        MIC.osc = MIC.ctx.createOscillator(); MIC.osc.type = 'sine'; MIC.osc.connect(g);
+        const t = MIC.ctx.currentTime;
+        [[0, 523], [0.25, 659], [0.5, 784]].forEach(([d, f]) => { MIC.osc.frequency.setValueAtTime(f, t + d); g.gain.setValueAtTime(0.0001, t + d); g.gain.exponentialRampToValueAtTime(0.18, t + d + 0.04); g.gain.exponentialRampToValueAtTime(0.0001, t + d + 0.22); });
+        MIC.osc.start(t); MIC.osc.stop(t + 0.8);
+      } catch (e) { /* pas de son */ }
+    }
+    const sel = (list, cur, label, fn) => h('label', { class: 'mic-sel' }, h('span', { class: 'muted small' }, label), h('select', { class: 'inp', onchange: (e) => fn(e.target.value) },
+      h('option', { value: '' }, 'Celui de Windows (par défaut)'), list.map((d, i) => h('option', { value: d.deviceId, selected: d.deviceId === cur ? true : null }, d.label || `Appareil ${i + 1}`))));
+    function paint() {
+      sayHeard();
+      const body = st.step === 0 ? [h('div', { class: 'onb-hero' }, '🎤'), h('h2', null, 'Ton micro'), h('p', null, 'Parle normalement, comme en game. La barre doit bouger quand tu parles.'),
+          meter, st.err ? h('p', { class: 'bad small mic-err' }, st.err) : null,
+          sel(st.devs.mics, st.mic, 'Micro utilisé', (v) => { st.mic = v; st.heard = false; listen(); }),
+          said]
+        : [h('div', { class: 'onb-hero' }, '🎧'), h('h2', null, 'Ton casque'), h('p', null, 'Clique sur « Jouer un son » : tu dois entendre trois petites notes.'),
+          h('button', { class: 'btn-fire', onclick: beep }, '🔊 Jouer un son'),
+          sel(st.devs.outs, st.out, 'Sortie du son', (v) => { st.out = v; beep(); }),
+          h('p', { class: 'muted small' }, 'Rien entendu ? Choisis ton casque dans la liste, puis rejoue le son. Vérifie aussi le volume de Windows.')];
+      box.replaceChildren(h('button', { class: 'popup-x onb-x', title: 'Fermer', 'aria-label': 'Fermer', onclick: () => finish(false) }, '✕'),
+        h('div', { class: 'onb-body' }, ...body),
+        h('div', { class: 'onb-foot' }, h('div', { class: 'onb-dots' }, [0, 1].map((i) => h('i', { class: i === st.step ? 'on' : i < st.step ? 'done' : '' }))), h('span', { class: 'spacer' }),
+          st.step ? h('button', { class: 'btn-ghost small-btn', onclick: () => { st.step = 0; listen(); } }, 'Retour') : h('button', { class: 'linkbtn small', onclick: () => finish(false) }, 'Passer'),
+          st.step === 0 ? h('button', { class: 'btn-fire small-btn mic-next', onclick: () => { micStop(); st.step = 1; paint(); } }, st.heard ? 'Ça bouge ✓ Suivant' : 'Suivant')
+            : h('button', { class: 'btn-fire small-btn', onclick: () => finish(true) }, 'J’entends ✓ Terminé')));
+    }
+    MIC.el = h('div', { class: 'onb' }, box);
+    document.body.append(MIC.el);
+    paint(); listen();
+  }
+
+  // ----- Lexique : les mots de LoL et de FIRE expliqués au survol, et une page pour tout relire -----
+  const LEX = {
+    KDA: 'Kills + assists divisés par les morts. Plus c’est haut, mieux c’est (3 et plus, c’est bien).',
+    'CS/min': 'Les sbires tués par minute. 7 à 8 par minute, c’est un bon objectif.', CS: 'Les sbires (minions) que tu as tués : c’est ton or principal.',
+    KP: 'Participation aux kills : la part des kills de l’équipe où tu étais (kill ou assist).',
+    Winrate: 'Le pourcentage de parties gagnées.', 'Win rate': 'Le pourcentage de parties gagnées.',
+    Flex: 'La file classée où l’on joue à plusieurs (2 à 5) : c’est là que l’équipe s’entraîne ensemble.',
+    '5c5': 'Une partie à 5 contre 5 en équipe complète (souvent en classé Flex).', 'Solo/Duo': 'La file classée seul ou à deux.',
+    Braises: 'La monnaie de FIRE : gagnée en jouant et en te connectant, à dépenser dans la Boutique.',
+    tierlist: 'Le classement de tes champions : obligatoires, maîtrisés, à travailler.', 'Tier list': 'Le classement des champions du moment, du plus fort au moins fort.',
+    Matchup: 'Ton champion contre celui d’en face, sur ta lane.', Matchups: 'Ton champion contre celui d’en face, sur ta lane.',
+    'One-tricks': 'Les joueurs qui ne jouent presque qu’un seul champion : on regarde ce qu’ils font.', OTP: 'One Trick Pony : quelqu’un qui joue presque toujours le même champion.',
+    Draft: 'La sélection des champions avant la partie (choix et bannissements).', Scrim: 'Un match d’entraînement contre une autre équipe.', Scrims: 'Des matchs d’entraînement contre d’autres équipes.',
+    Wave: 'Un groupe de sbires qui avance sur une lane.', Gank: 'Une attaque surprise sur une lane, souvent par le jungler.', Roam: 'Quitter sa lane pour aider ailleurs.',
+    Ward: 'Une balise qui donne la vision d’une zone.', Vision: 'Ce que ton équipe voit sur la carte, grâce aux wards et aux alliés.',
+    Macro: 'Les grandes décisions : où aller, quel objectif prendre, quand.', Recall: 'Rentrer à la base pour acheter des objets et se soigner.',
+    Lane: 'Une des trois routes de la carte (top, mid, bot).', Jungle: 'La zone entre les lanes, avec les monstres neutres.',
+    Baron: 'Le gros monstre de la rivière du haut : il renforce toute l’équipe.', Drake: 'Le dragon de la rivière du bas : chaque dragon donne un bonus.',
+    Pool: 'L’ensemble des champions que tu joues.', Patch: 'Une mise à jour du jeu (champions renforcés ou affaiblis).',
+    Coaching: 'Un moment avec un coach, seul à seul, pour progresser.',
+  };
+  const LEX_QUIET = new Set(['Jungle', 'Lane', 'Draft', 'Pool', 'Patch', 'Coaching', 'Scrim', 'Scrims', 'Matchup', 'Matchups', 'Vision', 'Baron', 'Drake', 'Tier list', 'One-tricks']);
+  const LEX_SKIP = 'input, textarea, select, option, script, style, pre, code, svg, [contenteditable], .md, .ch-msg, .cp-msg, .chat-msg, .bug-text, .lexw, .nc-panel, .onb, .qs, .spot, .lex-pop, .help-card, .acc-fun, .plan-note, .jr-txt';
+  let LEX_RE = null;
+  function lexRe() {
+    if (LEX_RE) return LEX_RE;
+    const keys = Object.keys(LEX).filter((k) => !LEX_QUIET.has(k)).sort((a, b) => b.length - a.length).map((k) => k.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&'));
+    LEX_RE = new RegExp('(?<![\\p{L}\\d/])(' + keys.join('|') + ')(?![\\p{L}\\d])', 'iu');
+    return LEX_RE;
+  }
+  const lexDef = (w) => LEX[w] || LEX[Object.keys(LEX).find((k) => k.toLowerCase() === String(w).toLowerCase())] || '';
+  function lexAnnotate(root) {
+    if (!root || load('fire.lex.off', false)) return;
+    const re = lexRe(), done = new Set([...root.querySelectorAll('.lexw')].map((x) => String(x.dataset.w).toLowerCase()));
+    const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: (t) => (t.textContent.length < 2 || !t.parentElement || t.parentElement.closest(LEX_SKIP) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT) });
+    const hits = [];
+    for (let t = w.nextNode(); t && hits.length < 40; t = w.nextNode()) { const m = t.textContent.match(re); if (m && !done.has(m[1].toLowerCase())) { done.add(m[1].toLowerCase()); hits.push([t, m]); } }
+    for (const [t, m] of hits) {
+      // Dans un bloc en flex/grille, chaque morceau de texte devient une case : on n'y touche pas (ça casserait la ligne).
+      const pd = getComputedStyle(t.parentElement).display;
+      if (/flex|grid/.test(pd)) continue;
+      const i = m.index, word = m[1];
+      const after = t.splitText(i); after.textContent = after.textContent.slice(word.length);
+      t.parentNode.insertBefore(h('span', { class: 'lexw', 'data-w': word, tabindex: 0 }, word), after);
+    }
+  }
+  // Petite bulle au survol (plus rapide et plus lisible que la bulle de Windows).
+  let LEXP = null;
+  document.addEventListener('mouseover', (e) => {
+    const x = e.target.closest && e.target.closest('.lexw');
+    if (!x) { if (LEXP) { LEXP.remove(); LEXP = null; } return; }
+    if (LEXP && LEXP.__w === x) return;
+    if (LEXP) LEXP.remove();
+    const r = x.getBoundingClientRect();
+    LEXP = h('div', { class: 'lex-pop', style: `left:${Math.max(8, Math.min(window.innerWidth - 300, r.left))}px;top:${r.bottom + 8}px` }, h('b', null, x.dataset.w), h('p', null, lexDef(x.dataset.w)), h('small', { class: 'muted' }, 'Tout le lexique : Ctrl+K puis « Lexique »'));
+    LEXP.__w = x; document.body.append(LEXP);
+  });
+  function lexOpen() {
+    document.querySelectorAll('.lex-modal').forEach((x) => x.remove());
+    const list = h('div', { class: 'lex-list' });
+    const paint = (q) => { const n = admNorm(q || '').trim(); list.replaceChildren(...Object.entries(LEX).filter(([k, v]) => !n || admNorm(k + ' ' + v).includes(n)).sort((a, b) => a[0].localeCompare(b[0], 'fr')).map(([k, v]) => h('div', { class: 'lex-it' }, h('b', null, k), h('span', null, v)))); };
+    const close = () => el.remove();
+    const el = h('div', { class: 'onb lex-modal', onclick: (e) => { if (e.target === el) close(); } }, h('div', { class: 'onb-box lex-box', role: 'dialog', 'aria-label': 'Lexique' },
+      h('button', { class: 'popup-x onb-x', title: 'Fermer', 'aria-label': 'Fermer', onclick: close }, '✕'),
+      h('h2', null, '📖 Lexique'), h('p', { class: 'muted small' }, 'Les mots de League of Legends et de FIRE. Dans l’app, ils sont soulignés en pointillés : survole-les pour l’explication.'),
+      h('input', { class: 'inp', type: 'search', placeholder: '🔎 Chercher un mot…', oninput: (e) => paint(e.target.value) }), list,
+      h('label', { class: 'bug-anon' }, h('input', { type: 'checkbox', checked: load('fire.lex.off', false) ? null : true, onchange: (e) => { save('fire.lex.off', !e.target.checked); render(); } }), ' Souligner ces mots dans FIRE')));
+    document.body.append(el); paint('');
+    document.addEventListener('keydown', function k(e) { if (e.key === 'Escape') { close(); document.removeEventListener('keydown', k); } });
+  }
+
+  // ----- « J'ai un problème » : les soucis courants, vérifiés et réglés pas à pas -----
+  const SOS = { el: null };
+  const SOS_LIST = [
+    ['vocal', '🎙️', 'Je n’entends personne, ou on ne m’entend pas', 'Vocal, micro, casque'],
+    ['stats', '📊', 'Mes stats ne bougent pas', 'Parties qui n’apparaissent pas'],
+    ['equipe', '👥', 'Je ne vois pas le planning ou mon équipe', 'Code d’équipe, « Qui es-tu ? »'],
+    ['notifs', '🔔', 'Je ne reçois pas les rappels ou les notifications', 'Rappels d’entraînement, messages'],
+    ['lent', '🐢', 'FIRE est lent ou reste bloqué', 'Fenêtre figée, chargement long'],
+    ['maj', '🔄', 'FIRE ne se met pas à jour', 'Ancienne version'],
+    ['autre', '🐞', 'Autre chose', 'Écrire au staff'],
+  ];
+  function sosOpen(k) {
+    if (SOS.el) SOS.el.remove();
+    const box = h('div', { class: 'onb-box sos-box', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'J’ai un problème' });
+    const close = () => { SOS.el.remove(); SOS.el = null; };
+    const notes = [];
+    const row = (ok, txt, btn) => h('div', { class: 'sos-ck ' + (ok === true ? 'ok' : ok === false ? 'ko' : 'info') }, h('span', null, ok === true ? '✅' : ok === false ? '⚠️' : '👉'), h('span', null, txt), btn || null);
+    const act = (label, fn, fire) => h('button', { class: (fire ? 'btn-fire' : 'btn-ghost') + ' small-btn', onclick: fn }, label);
+    const staff = (what) => { close(); S.bug.texte = `Problème : ${what}.\nCe que j’ai vérifié : ${notes.join(' · ') || 'rien'}.\nCe qui se passe : `; openBug(); };
+    async function flow(id) {
+      const p = SOS_LIST.find((x) => x[0] === id); notes.length = 0;
+      const out = [];
+      if (id === 'autre') { staff('autre chose'); return; }
+      if (id === 'vocal') {
+        const v = (FV() && FV().state && FV().state()) || {};
+        let mic = null; try { const s2 = await navigator.mediaDevices.getUserMedia({ audio: true }); s2.getTracks().forEach((t) => t.stop()); mic = true; } catch (e) { mic = e && e.name === 'NotAllowedError' ? 'bloque' : false; }
+        notes.push('micro ' + (mic === true ? 'ok' : mic));
+        out.push(row(mic === true, mic === true ? 'Windows laisse FIRE utiliser ton micro.' : mic === 'bloque' ? 'Windows bloque ton micro pour FIRE : Paramètres Windows › Confidentialité et sécurité › Microphone › active l’accès pour les applications de bureau.' : 'Aucun micro trouvé : vérifie qu’il est bien branché.'));
+        out.push(row(!v.mute, v.mute ? 'Ton micro est coupé dans FIRE.' : 'Ton micro n’est pas coupé dans FIRE.', v.mute ? act('🎤 Réactiver mon micro', () => { try { FV().setMute(false); } catch (e) { /* */ } flow(id); }) : null));
+        out.push(row(!v.deaf, v.deaf ? 'Ton casque est coupé dans FIRE (tu n’entends personne).' : 'Ton casque n’est pas coupé dans FIRE.', v.deaf ? act('🎧 Réactiver le son', () => { try { FV().setDeaf(false); } catch (e) { /* */ } flow(id); }) : null));
+        out.push(row(null, 'Teste ton micro et ton casque, et choisis les bons appareils.', act('🎤 Lancer le test', () => { close(); micWizard(); }, true)));
+      } else if (id === 'stats') {
+        const st = ($('status') || {}).textContent || '';
+        notes.push('état : ' + st.slice(0, 80));
+        out.push(row(null, 'Les stats viennent de dpm.lol, qui met souvent 10 à 20 minutes à voir une nouvelle partie. Une game qui vient de finir peut ne pas encore apparaître.'));
+        out.push(row(!/n'a pas répondu|injoignable|erreur/i.test(st), st ? 'Dernière mise à jour : ' + st.slice(0, 140) : 'Pas encore de mise à jour.', act('⟳ Mettre à jour maintenant', () => { refreshContent(true); notes.push('mise à jour relancée'); flow(id); }, true)));
+        out.push(row(!!S.moi, S.moi ? `Tu es « ${vocalName(S.moi)} » : vérifie que c’est bien ton compte.` : 'FIRE ne sait pas qui tu es.', S.moi ? null : act('🙋 Dire qui je suis', () => { close(); askWho(); })));
+      } else if (id === 'equipe') {
+        notes.push(basicView() ? 'sans code d’équipe' : 'code ok', S.moi ? 'moi ok' : 'moi absent', S.planErr ? 'planning : ' + S.planErr : 'planning ok');
+        out.push(row(!basicView(), basicView() ? 'FIRE est ouvert sans code d’équipe : tu ne vois que la version Basique.' : 'Ton code d’équipe est bien sur ce PC.', basicView() ? act('🔑 Entrer mon code', () => { close(); codeModal(); }, true) : null));
+        out.push(row(!!S.moi, S.moi ? `FIRE sait que tu es ${vocalName(S.moi)}.` : 'FIRE ne sait pas qui tu es : choisis ton pseudo.', S.moi ? null : act('🙋 Choisir mon pseudo', () => { close(); askWho(); }, true)));
+        out.push(row(!S.planErr, S.planErr ? 'Le planning n’a pas pu être lu : ' + S.planErr : 'Le planning est bien lu.', act('⟳ Réessayer', () => { loadPlanning(); setTimeout(() => flow(id), 1500); })));
+      } else if (id === 'notifs') {
+        const np = notifPrefs(), rp = rdvPrefs();
+        let bg = null; try { bg = window.fire.background ? await window.fire.background.get() : null; } catch (e) { bg = null; }
+        notes.push(`popups ${np.app ? 'oui' : 'non'}, Windows ${np.on ? 'oui' : 'non'}, rappels ${rp.team ? rp.avant + ' min' : 'non'}`);
+        out.push(row(np.on, np.on ? 'Les notifications Windows sont activées dans FIRE.' : 'Les notifications Windows sont coupées dans FIRE.', np.on ? null : act('🔔 Les activer', () => { save('fire.notif', { ...notifPrefs(), on: true }); flow(id); }, true)));
+        out.push(row(rp.team, rp.team ? `Rappel ${rp.avant} min avant les entraînements.` : 'Les rappels d’entraînement sont coupés.', rp.team ? null : act('⏰ Les activer', () => { save('fire.rdv', { ...rdvPrefs(), team: true }); flow(id); }, true)));
+        if (bg && bg.canStartup) out.push(row(!!bg.startup, bg.startup ? 'FIRE démarre avec Windows : les rappels arrivent même si tu ne l’ouvres pas.' : 'FIRE ne démarre pas avec Windows : s’il est fermé, il ne peut pas te prévenir.', bg.startup ? null : act('🚀 Démarrer FIRE avec Windows', async () => { try { await window.fire.background.set({ startup: true, bg: true }); } catch (e) { /* */ } flow(id); })));
+        out.push(row(null, 'Envoie-toi une notification de test : si elle n’apparaît pas, regarde si le mode « Ne pas déranger » (ou « Concentration ») de Windows est activé.', act('🧪 Notification de test', () => { deskNotify({ title: '🔥 FIRE Team', body: 'Les notifications fonctionnent ✓', section: 'settings', force: true }).catch(() => {}); })));
+      } else if (id === 'lent') {
+        notes.push('lenteur');
+        out.push(row(null, 'Ferme les rubriques lourdes que tu n’utilises pas (stream, revue vidéo) : elles prennent de la mémoire.'));
+        if (window.fire.adv && window.fire.adv.clearCache) out.push(row(null, 'Vider le cache de FIRE (les images et vidéos gardées) : sans risque, rien de perso n’est effacé.', act('🧹 Vider le cache', async () => { try { await window.fire.adv.clearCache(); popup('🧹 Cache vidé', 'FIRE va recharger ce dont il a besoin.', null); notes.push('cache vidé'); } catch (e) { /* */ } })));
+        if (window.fire.adv && window.fire.adv.restart) out.push(row(null, 'Redémarrer FIRE règle la plupart des lenteurs.', act('🔁 Redémarrer FIRE', () => window.fire.adv.restart(), true)));
+      } else if (id === 'maj') {
+        const L = (S.upd && S.upd.latest) || (S.cfg && S.cfg.derniere_version) || '';
+        const old = L && newer(L, S.version);
+        notes.push(`v${S.version} / dernière v${L}`);
+        out.push(row(!old, old ? `Tu as la version ${S.version}, la dernière est la ${L}.` : `Tu as la dernière version (${S.version}).`, old ? act('🔄 Chercher la mise à jour', () => { close(); S.setTab = 'maj'; go('settings'); checkUpdate(); }, true) : null));
+        out.push(row(null, 'La mise à jour s’installe quand tu fermes FIRE. Pour la faire tout de suite : Paramètres › Mises à jour › « Redémarrer et installer ».'));
+      }
+      box.replaceChildren(h('button', { class: 'popup-x onb-x', title: 'Fermer', 'aria-label': 'Fermer', onclick: close }, '✕'),
+        h('div', { class: 'sos-head' }, h('button', { class: 'linkbtn small', onclick: () => paintList() }, '← Autre problème'), h('h2', null, p[1] + ' ' + p[2])),
+        h('div', { class: 'sos-cks' }, out),
+        h('div', { class: 'sos-end' }, h('b', null, 'Ça marche maintenant ?'), act('👍 Oui, merci', close, true), act('👎 Non, prévenir le staff', () => staff(p[2]))));
+    }
+    function paintList() {
+      box.replaceChildren(h('button', { class: 'popup-x onb-x', title: 'Fermer', 'aria-label': 'Fermer', onclick: close }, '✕'),
+        h('div', { class: 'onb-hero' }, '🆘'), h('h2', null, 'Qu’est-ce qui ne va pas ?'), h('p', { class: 'muted' }, 'Choisis ce qui ressemble le plus à ton problème : FIRE vérifie et t’aide à le régler.'),
+        h('div', { class: 'sos-list' }, SOS_LIST.map(([id, ico, t, sub]) => h('button', { class: 'sos-it', onclick: () => flow(id) }, h('span', { class: 'sos-ico' }, ico), h('span', null, h('b', null, t), h('small', { class: 'muted' }, sub)), h('span', { class: 'acc-go' }, '→')))));
+    }
+    SOS.el = h('div', { class: 'onb', onclick: (e) => { if (e.target === SOS.el) close(); } }, box);
+    document.body.append(SOS.el);
+    if (k) flow(k); else paintList();
+  }
   const MOBILE = !!window.FIRE_MOBILE;
   const MOBILE_OFF = new Set(['train', 'clips', 'parties', 'reunion', 'lolpatch', 'web']);
   // ===== Équipes : la page publique, pour les fans (et tout le monde) =====

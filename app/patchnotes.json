@@ -1,6 +1,41 @@
 {
   "versions": [
     {
+      "v": "2.0.49",
+      "date": "2026-12-04",
+      "titre": "FIRE plus facile : « Montre-moi », « J’ai un problème », mode simple",
+      "items": [
+        [
+          "new",
+          "« 👆 Montre-moi » : dans l’aide d’une rubrique (❔), clique sur une étape et FIRE éclaire le vrai bouton sur la page, avec « Cliquer pour moi »."
+        ],
+        [
+          "new",
+          "Bouton 🆘 « J’ai un problème » en haut : choisis ton souci (vocal, stats, planning, notifications, lenteur, mise à jour). FIRE vérifie, propose de régler en un clic, et sinon prévient le staff avec ce qui a été vérifié."
+        ],
+        [
+          "new",
+          "Mode simple 🧸 : le menu ne montre que l’essentiel (Accueil, Stats, Planning, Discussion, Vocal), en plus grand ; le reste est dans « Plus de rubriques ». Proposé dans la visite guidée, et dans le menu de ton profil."
+        ],
+        [
+          "new",
+          "Test guidé du micro et du casque : la barre bouge quand tu parles, trois notes pour vérifier le son, et le choix des bons appareils. Proposé tout seul au premier vocal, et à refaire quand tu veux (Ctrl+K puis « micro »)."
+        ],
+        [
+          "new",
+          "Lexique 📖 : KDA, CS/min, Flex, 5c5, Braises, gank, ward… sont soulignés en pointillés : survole-les pour l’explication. Toute la liste avec Ctrl+K puis « Lexique »."
+        ],
+        [
+          "improve",
+          "Démarrer FIRE avec Windows est proposé dans la visite guidée (et dans « J’ai un problème » si tu ne reçois pas les rappels)."
+        ],
+        [
+          "fix",
+          "Les aides d’Outils et de Clips décrivaient la mauvaise page ; l’aide s’affiche aussi sur les rubriques qui se chargent en deux temps (Draft, Clips, Revue, Scrims…)."
+        ]
+      ]
+    },
+    {
       "v": "2.0.48",
       "date": "2026-12-04",
       "titre": "Prise en main : recherche, aide, visite guidée, notifications",

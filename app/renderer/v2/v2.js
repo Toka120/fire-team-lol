@@ -56,7 +56,7 @@
     // Favoris en haut, rubriques jamais ouvertes dans « Plus » : chaque rubrique n'apparaît qu'une fois.
     const fav = (opts.fav || []).filter((id) => by[id]), more = (opts.more || []).filter((id) => by[id] && !fav.includes(id));
     const moved = new Set([...fav, ...more]);
-    G = G.map(([t, ids]) => [t, ids.filter((id) => !moved.has(id) || (!t && !fav.includes(id) && !more.includes(id)))]).filter(([t, ids]) => ids.length || !t);
+    G = G.map(([t, ids]) => [t, ids.filter((id) => by[id] && !moved.has(id))]).filter(([t, ids]) => ids.length || !t);
     if (fav.length) G.unshift(['★ Favoris', fav, 'fav']);
     if (more.length) G.splice(G.length - 1, 0, ['Plus', more, 'more']);
     const groups = G.map(([title, ids, kind]) => {
@@ -65,7 +65,7 @@
       if (kind === 'more') {
         const open = !!opts.moreOpen;
         const t = document.createElement('button'); t.className = 'v2-group-t v2-more-t'; t.type = 'button';
-        t.textContent = (open ? '▾ ' : '▸ ') + 'Plus (' + ids.length + ')'; t.title = 'Les rubriques que tu n’as encore jamais ouvertes';
+        t.textContent = (open ? '▾ ' : '▸ ') + (opts.moreLabel || 'Plus') + ' (' + ids.length + ')'; t.title = 'Les rubriques que tu n’as encore jamais ouvertes';
         t.addEventListener('click', () => opts.onMore && opts.onMore(!open));
         g.append(t);
         if (!open) return g;
@@ -93,7 +93,7 @@
         }
         g.append(b);
       }
-      if (kind === 'more' && opts.onAll) { const a = document.createElement('button'); a.type = 'button'; a.className = 'v2-more-all'; a.textContent = 'Tout remettre dans le menu'; a.addEventListener('click', () => opts.onAll()); g.append(a); }
+      if (kind === 'more' && opts.onAll) { const a = document.createElement('button'); a.type = 'button'; a.className = 'v2-more-all'; a.textContent = opts.allLabel || 'Tout remettre dans le menu'; a.addEventListener('click', () => opts.onAll()); g.append(a); }
       return g;
     });
     box.replaceChildren(...groups);
