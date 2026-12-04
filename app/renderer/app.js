@@ -206,6 +206,7 @@
   };
   function notifMuted() { return (UX.dnd && typeof LIVE !== 'undefined' && LIVE.mine) || inQuiet() || UX.status === 'busy'; }
   function deskNotify(o) {
+    try { if (o && o.title) ncPush(o.title, o.body, o.section); } catch (e) { /* */ }
     if (!window.fire.notify || (!o.force && notifMuted())) return Promise.resolve(false);
     const m = { ...o };
     if (streamerOn()) m.body = 'Ouvre FIRE pour voir le détail (mode streamer).';
@@ -493,8 +494,11 @@
     if (window.fire.background) window.fire.background.get().then((b) => { S.bg = b; if (S.section === 'settings' && !typing()) renderSettings(); }).catch(() => {});
     renderUpdate();
     // Page d'ouverture choisie dans Paramètres (ou la dernière page ouverte).
-    { const st = load('fire.start', 'accueil'); const sec = st === 'last' ? load('fire.lastSection', 'stats') : st;
+    try { renderNav(); } catch (e) { /* */ }
+    let restored = false; try { restored = lastStateRestore(); } catch (e) { restored = false; }
+    if (!restored) { const st = load('fire.start', 'last'); const sec = st === 'last' ? load('fire.lastSection', 'accueil') : st;
       if (sec && sec !== 'stats' && START_PAGES.some(([k]) => k === sec)) go(sec); }
+    setTimeout(() => { try { qolTools(); onbStart(); } catch (e) { console.error(e); } }, 400);
     render();
     // Récompenses : la connexion du jour (et au passage de minuit si FIRE reste ouvert).
     setTimeout(() => { try { rwLogin(); } catch (e) { console.error(e); } try { rwRemoteLoad(); } catch (e) { /* */ } }, 4000);
@@ -661,6 +665,7 @@
   }
   // Pop-up dans FIRE : descend du haut de la fenêtre et reste jusqu'à ce qu'on clique sur la croix.
   function popup(title, body, section) {
+    if (section) ncPush(title, body, section);
     let zone = document.getElementById('popups');
     if (!zone) { zone = h('div', { id: 'popups', 'aria-live': 'polite' }); document.body.append(zone); }
     const close = () => { el.classList.add('out'); setTimeout(() => el.remove(), 300); };
@@ -1010,7 +1015,7 @@
       window.fire.win.displays().then((r) => { SCR.list = r.list || []; SCR.current = r.current || 'last'; SCR.here = r.here; }).catch(() => { SCR.list = []; })
         .finally(() => { SCR.loading = false; if (S.section === 'settings' && !typing()) renderSettings(); });
     }
-    const st = load('fire.start', 'accueil');
+    const st = load('fire.start', 'last');
     const setScr = (id) => { SCR.current = id; window.fire.win.setDisplay(id).then(() => window.fire.win.displays()).then((r) => { SCR.here = r.here; renderSettings(); }).catch(() => {}); renderSettings(); };
     const screens = SCR.list || [];
     return h('div', { class: 'card settings-card' },
@@ -3589,6 +3594,8 @@
     else renderHub();
     try { worksBanner(); } catch (e) { /* */ }
     try { lensRibbon(); } catch (e) { /* */ }
+    try { helpCard(); } catch (e) { /* */ }
+    try { lastStateSave(); } catch (e) { /* */ }
   }
   async function poolOtherLoad(id) {
     S.poolOther = { id, loading: true };
@@ -8639,7 +8646,8 @@
     try { meBtn(items); } catch (e) { console.error(e); }
     const shownNav = $('me-btn') ? items.filter(([id]) => id !== 'settings' && id !== 'patch') : items;
     // V2 (aperçu) : barre latérale en groupes, icônes Lucide. Sinon : la barre du haut habituelle.
-    if (window.FIREV2 && window.FIREV2.on) { window.FIREV2.nav($('nav'), shownNav.map(([id, ico, label, badge, cls]) => ({ id, ico, label, badge, cls })), S.section, go, (acfg().groups || []).length ? acfg().groups : null); return; }
+    try { qolTools(); } catch (e) { /* */ }
+    if (window.FIREV2 && window.FIREV2.on) { const o = navOpts(shownNav); window.FIREV2.nav($('nav'), shownNav.map(([id, ico, label, badge, cls]) => ({ id, ico, label, badge, cls, soft: !!badge && NAV_INFO.has(id) && badge !== 'LIVE' })), S.section, go, (acfg().groups || []).length ? acfg().groups : null, o); return; }
     $('nav').replaceChildren(...shownNav.map(([id, ico, label, badge, cls]) => b(id, ico + ' ' + label, badge, cls)));
   }
 
@@ -12110,6 +12118,8 @@
       it('⚙️', 'Tous les paramètres', () => go('settings'), ME.badges.settings),
       it('🆕', 'Patch notes', () => go('patch'), ME.badges.patch),
       it('🐞', 'Signaler un bug', () => openBug()),
+      it('❔', 'Aide de cette page', () => helpShow(S.section)),
+      it('🧭', 'Revoir la visite guidée', () => onbOpen(true)),
       ME.badges.settings ? it('🔄', 'Mise à jour disponible', set('maj'), '1', 'me-upd') : null].filter(Boolean));
     if (LK.pfx) { const fx = pfxEl(LK.pfx, { tall: true }); fx.classList.add('me-pfx'); m.prepend(fx); }
     // Placé sous le bouton, aligné à droite
@@ -12165,7 +12175,30 @@
   function qsItems() {
     const out = [];
     const add = (ico, label, sub, run) => out.push({ ico, label, sub, run });
-    document.querySelectorAll('.navbtn').forEach((b) => { const id = b.dataset.sec || b.getAttribute('data-id'); const t = (b.querySelector('.v2-lab') || b).textContent.replace(/\d+$/, '').trim(); if (t) add('📄', t, 'Page', () => b.click()); });
+    // Toutes les rubriques (même celles rangées dans « Plus »), avec leur description pour trouver par le sens.
+    const seen = new Set();
+    for (const [id, ico, label] of (S.navItems || []).concat([['settings', '⚙️', 'Paramètres'], ['patch', '🆕', 'Patch notes']])) {
+      if (seen.has(id)) continue; seen.add(id);
+      out.push({ ico: ico || '📄', label, sub: 'Page', q: ACC_DESC[id] || '', id, run: () => go(id) });
+    }
+    // Actions courantes.
+    add('🐞', 'Signaler un bug', 'Action', () => openBug());
+    add('🔑', 'Entrer un code ou une clé', 'Action', () => codeModal());
+    if (!SUB() && S.moi) add('🕐', 'Je serai en retard', 'Action · planning', () => { go('planning'); const d = Object.keys((S.plan && S.plan.jours) || {}).filter((x) => x >= todayYmd()).sort()[0]; if (d) { S.retardFor = d; render(); } });
+    add('🔔', 'Mes notifications', 'Action', () => ncPanel(true));
+    add('❔', 'Aide de cette page', 'Action', () => helpShow(S.section));
+    add('🧭', 'Revoir la visite guidée', 'Action', () => onbOpen(true));
+    add('📋', load('fire.nav.simple', true) ? 'Menu complet (tout afficher)' : 'Menu simplifié (ranger les rubriques jamais ouvertes)', 'Action · menu', () => { save('fire.nav.simple', !load('fire.nav.simple', true)); renderNav(); });
+    add('🔄', 'Chercher une mise à jour', 'Action', () => { S.setTab = 'maj'; go('settings'); checkUpdate(); });
+    if (S.section && (S.navItems || []).some((x) => x[0] === S.section)) add(navFav().includes(S.section) ? '★' : '☆', (navFav().includes(S.section) ? 'Retirer des favoris : ' : 'Épingler en favori : ') + ((S.navItems.find((x) => x[0] === S.section) || [])[2] || ''), 'Action · menu', () => navPin(S.section));
+    // Centre de contrôle (admins).
+    if (isAdmin()) for (const [k, x] of Object.entries(ADM_TAB)) if (isCreator() || !ADM_ROOT.includes(k)) out.push({ ico: x[0], label: x[1], sub: 'Centre de contrôle', q: x[2] + ' ' + x[5], run: () => { go('admin'); admGo(k); } });
+    // Autres équipes (créateur, coachs de plusieurs équipes).
+    if (multiTeamOk()) for (const t of S.planTeams || []) {
+      out.push({ ico: '🛡️', label: 'Voir ' + t.name, sub: 'Équipe', q: 'equipe planning stats pool', run: () => lensSet(t.id) });
+      for (const [k, v] of Object.entries(LENS_SEC)) out.push({ ico: v[0], label: v[1] + ' de ' + t.name, sub: 'Équipe', run: () => { lensSet(t.id, true); go(k); } });
+      for (const m of (t.membres || []).filter((x) => x.statut === 'ok')) out.push({ ico: '🛡️', label: String(m.pseudo || m.slug).split('#')[0], sub: 'Stats · ' + t.name, run: () => { lensSet(t.id, true); go('stats'); setTimeout(() => { if (S.statsOther && S.statsOther.players.some((p) => p.slug === m.slug)) openPlayer(m.slug); }, 900); } });
+    }
     S.players.filter((p) => p.slug).forEach((p) => add(roleOf(p).ico, String(p.pseudo).split('#')[0], 'Stats du joueur', () => { go('stats'); openPlayer(p.slug); }));
     S.players.concat(S.coachs || []).filter((p) => p.slug && p.slug !== vocalMe()).forEach((p) => add('💬', 'Message à ' + String(p.pseudo).split('#')[0], 'Message privé', () => { CH.conv = p.slug; go('chat'); }));
     CHANNELS.forEach(([id, ico, l]) => add(ico, '#' + l, 'Salon de discussion', () => { CH.conv = id; go('chat'); }));
@@ -12184,14 +12217,22 @@
     const items = qsItems();
     const paint = () => {
       const q = norm(QS.q);
-      const res = (q ? items.filter((x) => norm(x.label + ' ' + x.sub).includes(q)) : items.filter((x) => x.sub === 'Page')).slice(0, 12);
+      // Chaque mot tapé doit se trouver quelque part ; le nom compte plus que la description.
+      const words = q.split(/\s+/).filter(Boolean);
+      const score = (x) => { const l = norm(x.label), all = norm(x.label + ' ' + x.sub + ' ' + (x.q || ''));
+        if (!words.every((w) => all.includes(w))) return -1;
+        return (l.startsWith(q) ? 100 : 0) + (l.includes(q) ? 50 : 0) + words.filter((w) => l.includes(w)).length * 10 + (x.sub === 'Page' ? 5 : x.sub.startsWith('Action') ? 3 : 0); };
+      const vis = accVisits();
+      const res = (q ? items.map((x) => [x, score(x)]).filter(([, n]) => n >= 0).sort((a, b) => b[1] - a[1]).map(([x]) => x)
+        : items.filter((x) => x.sub === 'Page' && x.id && x.id !== S.section).sort((a, b) => (vis[b.id] || 0) - (vis[a.id] || 0)).slice(0, 6).map((x) => ({ ...x, sub: 'Souvent ouvert' }))
+          .concat(items.filter((x) => x.sub.startsWith('Action')))).slice(0, 14);
       QS.res = res; QS.i = Math.min(QS.i, Math.max(0, res.length - 1));
       list.replaceChildren(...(res.length ? res.map((x, i) => h('button', { class: 'qs-it' + (i === QS.i ? ' on' : ''), onmouseenter: () => { QS.i = i; paint(); }, onclick: () => pickIt(x) },
         h('span', { class: 'qs-ico' }, x.ico), h('b', null, x.label), h('small', { class: 'muted' }, x.sub))) : [h('p', { class: 'muted small qs-none' }, 'Rien trouvé.')]));
     };
     const close = () => { if (QS.el) QS.el.remove(); QS.el = null; };
     const pickIt = (x) => { close(); try { x.run(); } catch (e) { console.error(e); } };
-    const inp = h('input', { class: 'inp qs-inp', placeholder: 'Où veux-tu aller ? Une page, un joueur, un jeu, un réglage…', oninput: (e) => { QS.q = e.target.value; QS.i = 0; paint(); } });
+    const inp = h('input', { class: 'inp qs-inp', placeholder: 'Où veux-tu aller ? Une page, un joueur, un réglage, une action…', oninput: (e) => { QS.q = e.target.value; QS.i = 0; paint(); } });
     inp.addEventListener('keydown', (e) => {
       e.stopPropagation();
       if (e.key === 'Escape') { e.preventDefault(); close(); }
@@ -13309,6 +13350,7 @@
       PA.msg ? h('p', { class: 'small' }, PA.msg) : null);
   }
   function renderAdmin() {
+    try { lastStateSave(); } catch (e) { /* */ }
     const view = $('view');
     if (!isAdmin()) { view.replaceChildren(h('div', { class: 'card' }, h('p', null, '🛠️ Le menu Admin est réservé au créateur de FIRE, sur son PC.'))); return; }
     admOpen();
@@ -13760,6 +13802,262 @@
       h('p', { class: 'muted small' }, '↶ « Revenir à avant » existe pour la personnalisation (thème, menu, pages, textes, bannissements, boutique, options). Une copie signée de chaque état est gardée à chaque publication.')];
   }
 
+  // ======================= Confort et prise en main =======================
+  // Les outils du haut de FIRE : 🔎 recherche (Ctrl+K), ❔ aide de la page, 🔔 notifications.
+  function qolTools() {
+    if ($('qol-tools')) { ncBell(); return; }
+    const ref = $('code-btn'); if (!ref || !ref.parentNode) return;
+    const el = h('div', { id: 'qol-tools', class: 'qol-tools' },
+      h('button', { class: 'btn-ghost qol-search', title: 'Tout trouver : pages, joueurs, réglages, actions (Ctrl+K)', onclick: () => qsOpen() }, '🔎', h('span', null, 'Rechercher'), h('kbd', null, 'Ctrl K')),
+      h('button', { class: 'btn-ghost qol-ico', title: 'Aide de cette page', 'aria-label': 'Aide de cette page', onclick: () => helpShow(S.section) }, '❔'),
+      h('button', { id: 'nc-btn', class: 'btn-ghost qol-ico nc-btn', title: 'Mes notifications', 'aria-label': 'Mes notifications', 'aria-haspopup': 'dialog', onclick: (e) => { e.stopPropagation(); ncPanel(!NC.open); } }, '🔔', h('span', { class: 'nc-n', hidden: true })));
+    ref.after(el);
+    ncBell();
+  }
+
+  // ----- Centre de notifications : ce qui t'a été signalé reste là (popups qui mènent à une page, notifications Windows) -----
+  const NC = { list: load('fire.nc', []), open: false };
+  function ncPush(title, body, section) {
+    try {
+      const t = String(title || '').slice(0, 140), b = String(body || '').slice(0, 320);
+      if (!t) return;
+      const dup = NC.list.find((x) => x.t === t && x.b === b && Date.now() - x.at < 20000);
+      if (dup) return;
+      NC.list.unshift({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), at: Date.now(), t, b, s: section || '', lu: false });
+      NC.list = NC.list.filter((x) => Date.now() - x.at < 14 * 86400000).slice(0, 80);
+      save('fire.nc', NC.list); ncBell(); if (NC.open) ncPanel(true);
+    } catch (e) { /* le centre de notifications ne doit jamais casser FIRE */ }
+  }
+  const ncUnread = () => NC.list.filter((x) => !x.lu).length;
+  function ncBell() {
+    const n = ncUnread(), el = document.querySelector('#nc-btn .nc-n');
+    if (!el) return;
+    el.hidden = !n; el.textContent = n > 9 ? '9+' : String(n);
+    $('nc-btn').classList.toggle('has', !!n);
+  }
+  function ncPanel(on) {
+    NC.open = !!on;
+    let m = $('nc-panel');
+    if (!NC.open) { if (m) m.remove(); return; }
+    const fresh = new Set(NC.list.filter((x) => !x.lu).map((x) => x.id));
+    if (fresh.size) { NC.list.forEach((x) => { x.lu = true; }); save('fire.nc', NC.list); ncBell(); }
+    if (!m) {
+      m = h('div', { id: 'nc-panel', class: 'nc-panel', role: 'dialog', 'aria-label': 'Mes notifications' }); document.body.append(m);
+      setTimeout(() => document.addEventListener('click', function off(e) { if (!NC.open) { document.removeEventListener('click', off); return; } if (!e.target.closest('#nc-panel, #nc-btn')) { ncPanel(false); document.removeEventListener('click', off); } }), 0);
+    }
+    const day = (t) => { const d = new Date(t), n = new Date(); return d.toDateString() === n.toDateString() ? 'Aujourd’hui' : new Date(n - 86400000).toDateString() === d.toDateString() ? 'Hier' : d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }); };
+    let cur = '';
+    m.replaceChildren(
+      h('div', { class: 'nc-head' }, h('b', null, '🔔 Mes notifications'), h('span', { class: 'spacer' }),
+        NC.list.length ? h('button', { class: 'linkbtn small', onclick: () => { NC.list = []; save('fire.nc', NC.list); ncBell(); ncPanel(true); } }, 'Tout effacer') : null,
+        h('button', { class: 'popup-x', title: 'Fermer', 'aria-label': 'Fermer', onclick: () => ncPanel(false) }, '✕')),
+      NC.list.length ? h('div', { class: 'nc-list' }, NC.list.map((x) => {
+        const d = day(x.at), head = d !== cur ? h('div', { class: 'nc-day' }, cap(d)) : null; cur = d;
+        return [head, h('button', { class: 'nc-it' + (fresh.has(x.id) ? ' new' : ''), onclick: () => { ncPanel(false); if (x.s) go(x.s); } },
+          h('div', { class: 'nc-t' }, h('b', null, x.t), h('small', { class: 'muted' }, new Date(x.at).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }))),
+          x.b ? h('p', null, x.b) : null, x.s ? h('span', { class: 'nc-go' }, 'Ouvrir →') : null)];
+      })) : h('p', { class: 'muted nc-empty' }, 'Rien pour l’instant. Les annonces, réponses du coach, rappels, retards, cadeaux et messages importants s’afficheront ici, même si tu as fermé le popup.'));
+    const b = $('nc-btn'); if (b) { const r = b.getBoundingClientRect(); m.style.top = Math.round(r.bottom + 8) + 'px'; m.style.right = Math.max(8, Math.round(window.innerWidth - r.right - 40)) + 'px'; }
+  }
+  document.addEventListener('keydown', (e) => { if (NC.open && e.key === 'Escape') ncPanel(false); });
+
+  // ----- Aide à la première visite de chaque rubrique (« ❔ » en haut pour la revoir) -----
+  const SEC_HELP = {
+    accueil: ['Ta page de départ : la journée de l’équipe, ce qui t’attend et tes raccourcis.', ['Regarde le planning du jour et tes rendez-vous en haut.', '« ✏️ Personnaliser » choisit les blocs affichés et tes rubriques épinglées.', 'Le menu de gauche ouvre tout le reste ; Ctrl+K trouve n’importe quoi.']],
+    stats: ['Les stats de chaque joueur et de l’équipe, et qui est en game en ce moment.', ['Choisis la période en haut (7 jours, 30 jours…).', 'Clique sur un joueur pour tout son détail : champions, jour par jour, points forts.', '« ⟳ » en haut met les stats à jour tout de suite.']],
+    pool: ['Les champions de chacun pour la semaine : obligatoires, maîtrisés, à travailler.', ['Choisis la semaine avec les pastilles.', 'Dis qui tu es (« Je suis »), puis « ✏️ Faire ma tierlist ».', 'Les 🎯 obligatoires comptent pour l’objectif de la semaine.']],
+    planning: ['Qui joue quand, et les créneaux de coaching individuel.', ['Choisis ton pseudo dans « Je suis ».', 'Pour chaque jour : ✅ Présent, 🕐 En retard, ❔ Incertain ou ❌ Absent.', '« 🎓 Dispos des coachs » pour demander un coaching individuel.']],
+    draft: ['Tout pour la sélection des champions : tier list, matchups, one-tricks, draft en direct.', ['Choisis un onglet en haut.', 'Matchups : tape ton champion et celui d’en face.', 'Pendant une partie, la draft en direct suit ta sélection toute seule.']],
+    train: ['Des exercices de mécanique : esquive, skillshots, last hit.', ['Choisis un exercice.', 'Joue quelques manches : ton score est gardé.', 'Reviens chaque jour, quelques minutes suffisent.']],
+    jeux: ['Des jeux pour se détendre entre deux games : devine le champion, quiz…', ['Choisis un jeu.', 'Une nouvelle partie chaque jour pour certains jeux.', 'Compare tes scores avec l’équipe.']],
+    parcours: ['La carte des compétences de macro, étape par étape.', ['Commence par la première étape débloquée.', 'Chaque étape : une explication et un petit exercice.', 'Tu avances à ton rythme : ta progression est gardée.']],
+    apprendre: ['Des situations de vraies parties pour apprendre à lire le jeu.', ['Choisis un thème (wave, jungler, trades…).', 'Réponds, puis lis l’explication.', 'Reviens souvent : les situations changent.']],
+    puzzle: ['Une situation par jour, avec plusieurs bonnes réponses selon ton style.', ['Lis la situation.', 'Choisis ta réponse et compare avec l’équipe.', 'Un nouveau puzzle chaque jour.']],
+    puzdraft: ['Trouve le meilleur duo de champions contre la compo adverse.', ['Regarde la compo en face.', 'Choisis ton duo.', 'Lis pourquoi c’est (ou non) un bon choix.']],
+    guides: ['Les principes de chaque lane, expliqués simplement.', ['Choisis ta lane.', 'Ouvre un thème.', 'Les points « À retenir » résument l’essentiel.']],
+    coach: ['Les fiches et les messages des coachs.', ['Les nouveautés sont en haut.', 'Ouvre une fiche pour la lire en entier.', 'Une pastille te prévient quand il y a du nouveau.']],
+    worlds: ['Les compétitions pro : résultats, équipes, prochains matchs.', ['Choisis une compétition.', 'Regarde les résultats et le classement.', 'Les prochains matchs sont en haut.']],
+    lolpatch: ['Les notes de patch officielles de League of Legends, en français.', ['Le dernier patch est en haut.', 'Ouvre un patch pour voir les changements par champion.', 'Une pastille te prévient d’un nouveau patch.']],
+    revue: ['Chaque game revue sur la carte, en vidéo, avec l’analyse.', ['Choisis une partie.', 'Fais défiler la game, mets des notes ou des dessins.', 'Partage-la à l’équipe pour la revoir ensemble.']],
+    scrims: ['Vos scrims : adversaires, résultats et notes.', ['« ➕ » ajoute un scrim.', 'Note le résultat et ce qu’il faut retenir.', 'Retrouve l’historique par adversaire.']],
+    parties: ['Les 20 dernières games d’un joueur, décortiquées.', ['Choisis un joueur.', 'Ouvre une partie pour l’analyse détaillée.', 'Les tendances sont résumées en haut.']],
+    outils: ['Les meilleurs outils pour progresser, et tes clips.', ['Choisis un outil.', 'Les clips se règlent ici (durée, qualité, touche).', '« 📂 Ouvrir le dossier » montre tes clips sur ton PC.']],
+    reunion: ['Les outils des coachs pour enseigner en direct.', ['Ouvre un tableau ou une carte.', 'Dessine et explique.', 'Partage ton écran dans le vocal.']],
+    chat: ['La discussion de l’équipe et tes messages privés.', ['Choisis un salon ou une personne à gauche.', 'Écris en bas, Entrée pour envoyer.', 'La discussion est aussi en bas à gauche, sur toutes les pages.']],
+    idees: ['Propose des idées pour l’équipe ou pour FIRE, vote et commente.', ['« Nouvelle idée » en haut.', 'Vote ▲ ▼ pour les idées des autres.', '« ⧉ Détacher » l’ouvre dans sa propre fenêtre.']],
+    vocal: ['Les salons vocaux de l’équipe, avec le partage d’écran.', ['Clique sur un salon pour le rejoindre.', 'Teste ton micro avant (« Tester mon micro »).', 'La petite barre en haut garde le vocal sur toutes les pages.']],
+    clips: ['Tes meilleurs moments, enregistrés tout seuls pendant les games.', ['Pendant une game, la touche de clip garde les dernières secondes.', 'Retrouve tes clips ici, regarde-les, partage-les.', 'Règle la durée et la touche dans Outils.']],
+    stream: ['Le live Twitch de Toks42o, directement dans FIRE.', ['Le live s’affiche quand il est en ligne.', 'Une pastille LIVE te prévient.', 'Tu peux continuer à utiliser FIRE en même temps.']],
+    boutique: ['Effets de profil, pseudos animés et packs, tout gratuit avec tes Braises.', ['Regarde les articles par catégorie.', 'Achète avec tes Braises (gagnées en jouant et en te connectant).', 'Équipe tes articles dans ton profil.']],
+    recompenses: ['Tes Braises, tes défis du jour et les événements.', ['Récupère ta connexion du jour.', 'Fais les défis pour gagner des Braises.', 'Dépense-les dans la Boutique.']],
+    equipes: ['Les pages publiques des équipes FIRE.', ['Choisis une équipe.', 'Matchs, actus et clips de l’équipe.', 'Tu peux apparaître sur la page de ton équipe (option dans ton profil).']],
+    carnet: ['Le suivi de l’équipe pour le staff : activité, notes, rôles, modération.', ['« Demandes » : accepte les nouveaux membres.', '« Activité » : ce que fait chacun dans FIRE.', '« Notes » : les notes du staff sur chaque joueur.']],
+    annonces: ['Un message à toute l’équipe, avec qui l’a lu.', ['Écris ton annonce.', 'Choisis toute l’équipe ou quelques personnes.', 'Regarde qui l’a lue en dessous.']],
+    patch: ['Les nouveautés de FIRE, et l’endroit pour signaler un bug.', ['La dernière version est en haut.', '« 🐞 Signaler un bug » si quelque chose ne marche pas.', 'Les réponses du staff à tes rapports arrivent ici.']],
+    settings: ['Ton compte, l’apparence, la voix, les notifications.', ['Choisis une catégorie à gauche.', 'Les changements s’appliquent tout de suite.', 'Ctrl+K trouve un réglage par son nom.']],
+  };
+  const HELP = { force: null };
+  const helpSeen = () => load('fire.help.vu', []);
+  function helpShow(sec) {
+    if (!SEC_HELP[sec]) { popup('❔ Aide', 'Pas d’aide écrite pour cette page. Ctrl+K pour chercher, ou 🐞 Signaler un bug si quelque chose bloque.', null); return; }
+    HELP.force = sec; render(); window.scrollTo(0, 0);
+  }
+  function helpCard() {
+    const sec = S.section, x = SEC_HELP[sec];
+    if (!x || basicView() || ['admin'].includes(sec)) return;
+    const forced = HELP.force === sec;
+    const onb = load('fire.onb', null);
+    // Aide automatique pour les nouveaux ; ceux qui connaissent déjà FIRE l'ouvrent avec ❔.
+    if (!forced && (load('fire.help.off', false) || helpSeen().includes(sec) || !onb || onb.ancien)) return;
+    const view = $('view'); if (!view || view.querySelector('.help-card')) return;
+    const name = ((S.navItems || []).find((it) => it[0] === sec) || [])[2] || PAGE_NAMES[sec] || sec;
+    const done = (all) => { HELP.force = null; save('fire.help.vu', [...new Set([...helpSeen(), sec])]); if (all) save('fire.help.off', true); el.classList.add('out'); setTimeout(() => el.remove(), 250); };
+    const el = h('div', { class: 'help-card' },
+      h('div', { class: 'help-top' }, h('span', { class: 'help-ico' }, forced ? '❔' : '👋'),
+        h('div', null, h('small', { class: 'help-kick' }, forced ? 'Aide' : 'Première fois ici ?'), h('b', null, name), h('p', null, x[0])),
+        h('button', { class: 'popup-x', title: 'Fermer', 'aria-label': 'Fermer', onclick: () => done(false) }, '✕')),
+      h('ol', { class: 'adm-steps help-steps' }, x[1].map((t, i) => h('li', null, h('span', { class: 'adm-step-n' }, String(i + 1)), h('span', null, t)))),
+      h('div', { class: 'row help-acts' }, h('button', { class: 'btn-fire small-btn', onclick: () => done(false) }, 'Compris'),
+        forced ? null : h('button', { class: 'linkbtn small', onclick: () => done(true) }, 'Ne plus afficher ces aides'),
+        h('span', { class: 'muted small' }, 'Tu peux la revoir avec ❔ en haut.')));
+    view.prepend(el);
+  }
+
+  // ----- Premier lancement guidé (et « Revoir la visite guidée ») -----
+  const ONB = { step: 0, el: null };
+  // Regardé au lancement, avant que FIRE n'enregistre quoi que ce soit : ce PC a-t-il déjà servi ?
+  const QOL_OLD = (() => { try { return !!load('fire.lastSection', null) || Object.keys(load('fire.visits', {}) || {}).length > 2 || !!load('fire.moi', null) || !!load('fire.chat.seen', 0); } catch (e) { return false; } })();
+  function onbStart() {
+    if (load('fire.onb', null) || MOBILE) return;
+    // Déjà utilisateur de FIRE (avant cette version) : pas de visite, juste ce qui est nouveau pour se repérer.
+    if (QOL_OLD) {
+      save('fire.onb', { at: Date.now(), ancien: true });
+      setTimeout(() => popup('✨ Nouveau pour te repérer', '🔎 Ctrl+K trouve tout, ❔ explique chaque page, 🔔 garde tes notifications, ☆ épingle tes rubriques préférées en haut du menu.', null), 6000);
+      return;
+    }
+    setTimeout(() => onbOpen(false), 1200);
+  }
+  function onbOpen(again) {
+    if (ONB.el) ONB.el.remove();
+    ONB.step = 0;
+    const players = SUB() || basicView() ? [] : S.players.filter((p) => p.slug).map((p) => [p.slug, roleOf(p).ico, String(p.pseudo).split('#')[0]]).concat((S.coachs || []).map((c) => [c.slug, '🎓', c.pseudo + ' (coach)']));
+    const steps = ['hello'].concat(players.length ? ['moi'] : [], ['notifs', 'tour', 'outils']);
+    const finish = () => { save('fire.onb', { at: Date.now() }); ONB.el.remove(); ONB.el = null; if (!again) go('accueil'); render(); };
+    const box = h('div', { class: 'onb-box', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Visite guidée de FIRE' });
+    const paint = () => {
+      const k = steps[ONB.step], last = ONB.step === steps.length - 1;
+      const np = notifPrefs(), rp = rdvPrefs();
+      const tog = (on, label, sub, fn) => h('label', { class: 'onb-tog' }, h('input', { type: 'checkbox', checked: on ? true : null, onchange: (e) => { fn(e.target.checked); paint(); } }), h('span', null, h('b', null, label), h('small', { class: 'muted' }, sub)));
+      const body = k === 'hello' ? [h('div', { class: 'onb-hero' }, '🔥'), h('h2', null, again ? 'La visite guidée de FIRE' : 'Bienvenue dans FIRE Team !'),
+          h('p', null, 'L’app de ton équipe League of Legends : le planning, les stats, les pools, la discussion, le vocal, les clips… Une minute pour la régler, et c’est parti.')]
+        : k === 'moi' ? [h('div', { class: 'onb-hero' }, '🙋'), h('h2', null, 'Qui es-tu ?'), h('p', null, 'Pour répondre au planning, faire ta tierlist et voir tes stats en premier.'),
+          h('div', { class: 'onb-who' }, players.map(([sl, ico, nom]) => h('button', { class: 'onb-p' + (S.moi === sl ? ' on' : ''), onclick: () => { S.moi = sl; save('fire.moi', sl); paint(); } }, h('span', null, ico), nom)))]
+          : k === 'notifs' ? [h('div', { class: 'onb-hero' }, '🔔'), h('h2', null, 'Tes notifications'), h('p', null, 'Choisis comment FIRE te prévient. Tout se change plus tard dans Paramètres › Notifications.'),
+            h('div', { class: 'onb-togs' },
+              tog(np.app, 'Petits messages dans FIRE', 'En haut de la fenêtre, avec une croix pour les fermer.', (v) => save('fire.notif', { ...notifPrefs(), app: v })),
+              tog(np.on, 'Notifications Windows', 'Même quand FIRE est derrière une autre fenêtre.', (v) => save('fire.notif', { ...notifPrefs(), on: v })),
+              tog(rp.team, 'Rappel avant les entraînements', 'Une carte, un petit son et une notification.', (v) => save('fire.rdv', { ...rdvPrefs(), team: v }))),
+            rp.team ? h('div', { class: 'onb-row' }, h('span', { class: 'muted small' }, 'Me prévenir'), [5, 10, 15, 30].map((m) => h('button', { class: 'chip-btn' + (rp.avant === m ? ' on' : ''), onclick: () => { save('fire.rdv', { ...rdvPrefs(), avant: m }); paint(); } }, m + ' min')), h('span', { class: 'muted small' }, 'avant')) : null]
+            : k === 'tour' ? [h('div', { class: 'onb-hero' }, '🧭'), h('h2', null, 'L’essentiel en 4 rubriques'),
+              h('div', { class: 'onb-cards' }, [['🗓️', 'Planning', 'Dis si tu viens : ✅, 🕐 en retard, ❔ ou ❌.'], ['📊', 'Stats des joueurs', 'Tes games et celles de l’équipe.'], ['💬', 'Discussion', 'En bas à gauche, sur toutes les pages.'], ['🎙️', 'Vocal', 'Rejoins le salon de l’équipe en un clic.']]
+                .map(([i, t, d]) => h('div', { class: 'onb-card' }, h('span', null, i), h('b', null, t), h('small', null, d))))]
+              : [h('div', { class: 'onb-hero' }, '✨'), h('h2', null, 'Pour te repérer'),
+                h('div', { class: 'onb-cards' }, [['🔎', 'Ctrl+K', 'Tape ce que tu cherches : une page, un joueur, un réglage.'], ['❔', 'Aide', 'En haut : explique la page où tu es.'], ['🔔', 'Notifications', 'Tout ce qui t’a été signalé, gardé.'], ['☆', 'Favoris', 'Survole une rubrique du menu et clique ☆ pour l’épingler en haut.']]
+                  .map(([i, t, d]) => h('div', { class: 'onb-card' }, h('span', null, i), h('b', null, t), h('small', null, d))))];
+      box.replaceChildren(
+        h('button', { class: 'popup-x onb-x', title: 'Fermer', 'aria-label': 'Fermer', onclick: finish }, '✕'),
+        h('div', { class: 'onb-body' }, ...body),
+        h('div', { class: 'onb-foot' },
+          h('div', { class: 'onb-dots' }, steps.map((s2, i) => h('i', { class: i === ONB.step ? 'on' : i < ONB.step ? 'done' : '' }))),
+          h('span', { class: 'spacer' }),
+          ONB.step ? h('button', { class: 'btn-ghost small-btn', onclick: () => { ONB.step--; paint(); } }, 'Retour') : h('button', { class: 'linkbtn small', onclick: finish }, 'Passer'),
+          h('button', { class: 'btn-fire small-btn', onclick: () => { if (last) finish(); else { ONB.step++; paint(); } } }, last ? 'C’est parti !' : k === 'moi' && !S.moi ? 'Plus tard' : 'Suivant')));
+    };
+    ONB.el = h('div', { class: 'onb' }, box);
+    document.body.append(ONB.el);
+    paint();
+  }
+
+  // ----- Rouvrir FIRE là où on était (rubrique, joueur ouvert, onglet) -----
+  let lastStateT = null;
+  // Enregistré un instant après le dernier changement : c'est toujours l'état le plus récent qui est gardé.
+  function lastStateSave() {
+    clearTimeout(lastStateT);
+    lastStateT = setTimeout(() => {
+      if (!S.section || ['web'].includes(S.section)) return;
+      save('fire.lastState', { sec: S.section, view: S.view, player: S.player, tab: S.tab, planTab: S.planTab, setTab: S.setTab, adm: S.section === 'admin' ? ADM.tab : null, at: Date.now() });
+    }, 400);
+  }
+  function lastStateRestore() {
+    const st = load('fire.start', 'last');
+    if (st !== 'last') return false;
+    const x = load('fire.lastState', null);
+    if (!x || !x.sec || Date.now() - (x.at || 0) > 14 * 86400000) return false;
+    const known = (S.navItems || []).some((it) => it[0] === x.sec) || ['settings', 'patch'].includes(x.sec);
+    // L'Admin (et ce qui dépend du rôle) n'apparaît qu'une fois les droits lus : on attend un peu, sans gêner si on a déjà bougé.
+    if (!known && ['admin', 'annonces', 'carnet'].includes(x.sec)) {
+      const t0 = Date.now(), from = S.section;
+      const iv = setInterval(() => {
+        if (S.section !== from && S.section !== 'accueil') { clearInterval(iv); return; }
+        if ((S.navItems || []).some((it) => it[0] === x.sec)) { clearInterval(iv); go(x.sec); if (x.sec === 'admin' && x.adm && ADM_TAB[x.adm]) { ADM.tab = x.adm; renderAdmin(); } }
+        else if (Date.now() - t0 > 8000) clearInterval(iv);
+      }, 300);
+      return false;
+    }
+    if (!known) return false;
+    if (x.setTab) S.setTab = x.setTab;
+    if (x.planTab) S.planTab = x.planTab;
+    go(x.sec);
+    if (x.sec === 'stats' && x.view === 'player' && x.player && S.players.some((p) => p.slug === x.player)) { openPlayer(x.player); if (x.tab) { S.tab = x.tab; render(); } }
+    if (x.sec === 'admin' && x.adm && ADM_TAB[x.adm]) { ADM.tab = x.adm; renderAdmin(); }
+    return true;
+  }
+
+  // ----- Menu de gauche : ⭐ favoris en haut, rubriques jamais ouvertes rangées dans « Plus » -----
+  const NAV_CORE = new Set(['accueil', 'stats', 'pool', 'planning', 'chat', 'vocal', 'recompenses', 'admin', 'annonces', 'carnet', 'patch', 'settings']);
+  // Pastilles d'information (nouveautés) : discrètes. Les pastilles rouges restent pour ce qui demande d'agir.
+  const NAV_INFO = new Set(['jeux', 'draft', 'puzzle', 'puzdraft', 'lolpatch', 'guides', 'boutique', 'pool', 'equipes', 'clips', 'coach']);
+  const navFav = () => load('fire.nav.fav', []);
+  function navPin(id) {
+    const f = navFav(); const on = f.includes(id);
+    save('fire.nav.fav', on ? f.filter((x) => x !== id) : f.concat(id).slice(0, 9));
+    renderNav();
+    popup(on ? '☆ Retiré des favoris' : '★ Épinglé en favori', on ? 'La rubrique reprend sa place dans le menu.' : 'Elle est maintenant en haut du menu (Ctrl+1 à 9 pour les ouvrir au clavier).', null);
+  }
+  function navOpts(items) {
+    if (!load('fire.nav.first', null)) save('fire.nav.first', Date.now());
+    const simple = load('fire.nav.simple', true), old = Date.now() - load('fire.nav.first', Date.now()) > 7 * 86400000, vis = accVisits();
+    const ids = new Set(items.map((x) => x[0]));
+    const more = simple && old ? items.filter(([id, , , badge]) => !NAV_CORE.has(id) && !String(id).startsWith('p_') && !(vis[id] > 0) && !badge && id !== S.section && !navFav().includes(id)).map((x) => x[0]) : [];
+    return { fav: navFav().filter((id) => ids.has(id)), more: more.length >= 3 ? more : [], moreOpen: load('fire.nav.more', false), onMore: (v) => { save('fire.nav.more', v); renderNav(); }, onPin: navPin, onAll: () => { save('fire.nav.simple', false); renderNav(); popup('📋 Menu complet', 'Toutes les rubriques sont de nouveau à leur place. Pour revenir au menu simplifié : Ctrl+K puis « Menu simplifié ».', null); }, info: NAV_INFO };
+  }
+
+  // ----- Erreurs qui disent quoi faire : une phrase simple et un bouton, à côté du message d'origine -----
+  const ERR_HELP = [
+    [/code d.?équipe (manquant|n.?est plus)|entre (à nouveau|de nouveau) le code|code d'équipe manquant/i, 'Ton code d’équipe n’est plus sur ce PC.', '🔑 Entrer mon code', () => codeModal()],
+    [/jeton d.?équipe|pas encore activé le jeton|n'est pas connecté (à l'équipe|au dépôt)/i, 'FIRE n’est pas encore relié aux fichiers de l’équipe : le coach doit l’activer.', '💬 Prévenir le coach', () => go('chat')],
+    [/jeton GitHub refusé/i, 'Le jeton GitHub du coach a expiré ou a été retiré.', '⚙️ Réglages coach', () => { S.setTab = 'compte'; go('settings'); }],
+    [/délai dépassé|pas de réponse|Failed to fetch|ENOTFOUND|ECONNRE|hors ligne|pas de connexion|net::ERR/i, 'Pas de connexion internet, ou le serveur ne répond pas.', '⟳ Réessayer', () => refreshContent(true)],
+    [/\((403|429)\)|limite de l.?API|rate limit/i, 'GitHub limite les envois pour quelques minutes.', '⟳ Réessayer plus tard', () => refreshContent(true)],
+    [/a changé pendant (l.?envoi|l.?enregistrement)/i, 'Quelqu’un a modifié la même chose en même temps.', '⟳ Réessayer', () => refreshContent(true)],
+    [/réservé au (créateur|coach|staff)|réservé aux admins/i, 'Cette action est réservée au staff.', null, null],
+    [/remplaçant : passe par un titulaire/i, 'Avec un code remplaçant, cette action passe par un titulaire.', null, null],
+  ];
+  function errDecorate(root) {
+    if (!root || !root.querySelectorAll) return;
+    root.querySelectorAll('.bad, .warn, .flash, .muted.small, p.small, small, .code-msg, .bug-reply p, .adm-bar small').forEach((el) => {
+      if (el.dataset.eh || el.closest('.err-help, button, .bh-tech, .help-card, .onb') || el.children.length > 3) return;
+      const t = el.textContent || '';
+      if (!/⚠|impossible|refus|erreur|non envoyé|non enregistr|échoué|n.?a pas pu|introuvable|indisponible|illisible/i.test(t) || t.length > 400) return;
+      const m = ERR_HELP.find(([re]) => re.test(t));
+      el.dataset.eh = '1';
+      if (!m) return;
+      el.append(h('span', { class: 'err-help' }, ' → ' + m[1] + ' ', m[2] ? h('button', { class: 'linkbtn small', onclick: (e) => { e.stopPropagation(); m[3](); } }, m[2]) : null));
+    });
+  }
+  const ERR_Q = { t: null };
+  new MutationObserver(() => { if (ERR_Q.t) return; ERR_Q.t = setTimeout(() => { ERR_Q.t = null; try { errDecorate($('view')); errDecorate($('popups')); errDecorate($('status')); } catch (e) { /* */ } }, 60); })
+    .observe(document.body, { childList: true, subtree: true });
   const MOBILE = !!window.FIRE_MOBILE;
   const MOBILE_OFF = new Set(['train', 'clips', 'parties', 'reunion', 'lolpatch', 'web']);
   // ===== Équipes : la page publique, pour les fans (et tout le monde) =====

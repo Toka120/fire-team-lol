@@ -1,6 +1,41 @@
 {
   "versions": [
     {
+      "v": "2.0.48",
+      "date": "2026-12-04",
+      "titre": "Prise en main : recherche, aide, visite guidée, notifications",
+      "items": [
+        [
+          "new",
+          "Visite guidée au premier lancement : qui tu es, tes notifications et tes rappels, l’essentiel en 4 rubriques et comment te repérer. À revoir quand tu veux (menu de ton profil, ou Ctrl+K)."
+        ],
+        [
+          "new",
+          "Aide de chaque rubrique : une carte « C’est quoi ? » avec 3 étapes à la première visite (pour les nouveaux). Le bouton ❔ en haut la montre à tout moment."
+        ],
+        [
+          "new",
+          "Centre de notifications 🔔 en haut : annonces, rappels, retards, réponses du coach, cadeaux… restent là même si tu as fermé le popup."
+        ],
+        [
+          "improve",
+          "La recherche (🔎 ou Ctrl+K) trouve maintenant tout : rubriques par leur nom ou ce qu’elles font, onglets du Centre de contrôle, réglages, joueurs d’Alpha et de Bravo, et des actions (signaler un bug, je serai en retard, entrer un code…). Sans rien taper, elle propose tes rubriques les plus ouvertes."
+        ],
+        [
+          "improve",
+          "FIRE se rouvre là où tu étais : même rubrique, même joueur ouvert, même onglet de l’Admin (réglable dans Paramètres › Ouverture de FIRE)."
+        ],
+        [
+          "improve",
+          "Menu de gauche plus léger : survole une rubrique et clique ☆ pour l’épingler dans ★ Favoris (Ctrl+1 à 9 pour les ouvrir). Après une semaine, les rubriques jamais ouvertes se rangent dans « Plus ». Les nouveautés sont un petit point ; les pastilles rouges restent pour ce qui demande d’agir."
+        ],
+        [
+          "improve",
+          "Les erreurs courantes disent quoi faire : une phrase simple et un bouton (entrer mon code, prévenir le coach, réessayer…)."
+        ]
+      ]
+    },
+    {
       "v": "2.0.47",
       "date": "2026-12-04",
       "titre": "Rapports de bug, journal admin, retards et vue des équipes",

@@ -44,17 +44,32 @@
   // items : [{ id, label, badge, cls }] ; go(id) ouvre la rubrique.
   // custom : catégories choisies par le créateur dans le menu Admin ([[titre, [ids]]]). Une rubrique rangée nulle part
   // va dans « Autres » : rien ne disparaît par erreur.
-  function nav(box, items, current, go, custom) {
+  // opts (facultatif) : { fav: [ids] épinglés en haut, more: [ids] rangés dans « Plus » (replié), moreOpen, onMore(v), onPin(id), onAll() }.
+  function nav(box, items, current, go, custom, opts) {
+    opts = opts || {};
     const by = Object.fromEntries(items.map((x) => [x.id, x]));
     const foot = GROUPS[GROUPS.length - 1];
     let G = Array.isArray(custom) && custom.length ? custom.map(([t, ids]) => [t || '', (ids || []).filter((id) => !foot[1].includes(id))]).concat([foot]) : GROUPS.slice();
     const placed = new Set(G.flatMap(([, ids]) => ids));
     const rest = items.map((x) => x.id).filter((id) => !placed.has(id));
     if (rest.length) G.splice(G.length - 1, 0, [Array.isArray(custom) && custom.length ? 'Autres' : 'Pages', rest]);
-    const groups = G.map(([title, ids]) => {
+    // Favoris en haut, rubriques jamais ouvertes dans « Plus » : chaque rubrique n'apparaît qu'une fois.
+    const fav = (opts.fav || []).filter((id) => by[id]), more = (opts.more || []).filter((id) => by[id] && !fav.includes(id));
+    const moved = new Set([...fav, ...more]);
+    G = G.map(([t, ids]) => [t, ids.filter((id) => !moved.has(id) || (!t && !fav.includes(id) && !more.includes(id)))]).filter(([t, ids]) => ids.length || !t);
+    if (fav.length) G.unshift(['★ Favoris', fav, 'fav']);
+    if (more.length) G.splice(G.length - 1, 0, ['Plus', more, 'more']);
+    const groups = G.map(([title, ids, kind]) => {
       const g = document.createElement('div');
-      g.className = 'v2-group' + (title ? '' : ' foot');
-      if (title) { const t = document.createElement('p'); t.className = 'v2-group-t'; t.textContent = title; g.append(t); }
+      g.className = 'v2-group' + (title ? '' : ' foot') + (kind ? ' v2-' + kind : '');
+      if (kind === 'more') {
+        const open = !!opts.moreOpen;
+        const t = document.createElement('button'); t.className = 'v2-group-t v2-more-t'; t.type = 'button';
+        t.textContent = (open ? '▾ ' : '▸ ') + 'Plus (' + ids.length + ')'; t.title = 'Les rubriques que tu n’as encore jamais ouvertes';
+        t.addEventListener('click', () => opts.onMore && opts.onMore(!open));
+        g.append(t);
+        if (!open) return g;
+      } else if (title) { const t = document.createElement('p'); t.className = 'v2-group-t'; t.textContent = title; g.append(t); }
       for (const id of ids) {
         const it = by[id];
         if (!it) continue;
@@ -68,9 +83,17 @@
         if (ic) b.append(ic);
         else { const e = document.createElement('span'); e.className = 'v2i v2-emo'; e.textContent = it.ico || '📄'; b.append(e); }
         const l = document.createElement('span'); l.className = 'v2-lab'; l.textContent = it.label; b.append(l);
-        if (it.badge) { const n = document.createElement('span'); n.className = 'nbadge'; n.textContent = it.badge; b.append(n); }
+        if (it.badge) { const n = document.createElement('span'); n.className = 'nbadge' + (it.soft ? ' soft' : ''); n.textContent = it.soft ? '' : it.badge; if (it.soft) n.title = 'Du nouveau'; b.append(n); }
+        if (opts.onPin && title) {
+          const isFav = (opts.fav || []).includes(id);
+          const pin = document.createElement('span'); pin.className = 'v2-pin' + (isFav ? ' on' : ''); pin.textContent = isFav ? '★' : '☆';
+          pin.title = isFav ? 'Retirer des favoris' : 'Épingler en haut du menu'; pin.setAttribute('role', 'button');
+          pin.addEventListener('click', (e) => { e.stopPropagation(); opts.onPin(id); });
+          b.append(pin);
+        }
         g.append(b);
       }
+      if (kind === 'more' && opts.onAll) { const a = document.createElement('button'); a.type = 'button'; a.className = 'v2-more-all'; a.textContent = 'Tout remettre dans le menu'; a.addEventListener('click', () => opts.onAll()); g.append(a); }
       return g;
     });
     box.replaceChildren(...groups);
