@@ -5139,6 +5139,7 @@
     if (S.section === 'admin' && ADM.tab === 'rw') renderAdmin();
   }
   async function rwAdminSave(next, okMsg) {
+    if (admRO((m) => { RWA.msg = m; })) return;
     RWA.busy = true; RWA.msg = 'Envoi…'; renderAdmin();
     const r = await window.fire.rw.publish(next).catch((e) => ({ ok: false, error: String(e) }));
     RWA.busy = false;
@@ -5156,6 +5157,7 @@
     const sel = h('select', { class: 'inp', onchange: (e) => { RWA.item = e.target.value; } }, opts); sel.value = RWA.item;
     const chip = (id, label) => { const on = RWA.to.includes(id); return h('label', { class: 'ann-chip' + (on ? ' on' : '') }, h('input', { type: 'checkbox', checked: on ? true : null, onchange: (e) => { RWA.to = e.target.checked ? RWA.to.concat(id) : RWA.to.filter((x) => x !== id); renderAdmin(); } }), label); };
     const give = () => {
+      if (admRO((m) => { RWA.msg = m; })) return;
       const free = RWA.free.split(/[,;\n]/).map((x) => x.trim()).filter(Boolean);
       const all = RWA.to.includes('*');
       const who = all ? ['*'] : RWA.to.flatMap((sl) => { const p = roster.find((x) => x.slug === sl); return [sl, p && p.pseudo].filter(Boolean); }).concat(free);
@@ -5174,6 +5176,7 @@
     const E = RWA.ev;
     const dIn = (k) => h('input', { class: 'inp', type: 'datetime-local', value: E[k], onchange: (e) => { E[k] = e.target.value; } });
     const addEv = () => {
+      if (admRO((m) => { RWA.msg = m; })) return;
       const start = E.start ? new Date(E.start).getTime() : Date.now(), end = E.end ? new Date(E.end).getTime() : start + 7 * 864e5;
       if (!E.t.trim()) { RWA.msg = '⚠ Donne un nom à l’événement.'; renderAdmin(); return; }
       if (!(end > start)) { RWA.msg = '⚠ La fin doit être après le début.'; renderAdmin(); return; }
@@ -12389,7 +12392,7 @@
   const fontKey = (n) => String(n || '').toLowerCase().replace(/[^a-z0-9]/g, '');
   const fontOf = (k) => (ADMIN_FONTS.find(([n]) => fontKey(n) === k) || [''])[0];
   let APPCFG = load('fire.appcfg', null);
-  const ADM = { preview: null, draft: null, tab: 'look', page: null, msg: '', busy: false, at: 0 };
+  const ADM = { preview: null, draft: null, tab: 'hub', page: null, msg: '', busy: false, at: 0, q: '' };
   const acfg = () => ADM.preview || APPCFG || {};
   // isAdmin : menus Admin visibles (créateur, code admin, code dev). isCreator : seulement le PC du créateur (clés, équipes).
   const isAdmin = () => !!(S.coachState && (S.coachState.admin || S.coachState.dev));
@@ -12575,14 +12578,265 @@
 
   // ----- Page Admin -----
   const clone = (x) => JSON.parse(JSON.stringify(x || {}));
-  function admOpen() { if (!ADM.draft) ADM.draft = { hide: [], rename: {}, hero: {}, fun: [], accent: '', theme: '', brand: '', css: '', font: '', groups: [], pages: [], bans: [], shop: [], ...clone(APPCFG) }; }
-  const admDirty = () => JSON.stringify(ADM.draft) !== JSON.stringify({ hide: [], rename: {}, hero: {}, fun: [], accent: '', theme: '', brand: '', css: '', font: '', groups: [], pages: [], bans: [], shop: [], ...clone(APPCFG) });
+  function admOpen() { if (!ADM.draft) ADM.draft = admBase(); }
+  // Admin : les onglets rangés en familles, avec ce qu'ils font, qui voit le changement et quand il s'applique.
+  // [icône, nom, à quoi ça sert, 'pub' (attend « Publier ») ou 'now' (immédiat), 'equipe' ou 'toi', mots-clés de recherche]
+  const ADM_TAB = {
+    look: ['🎨', 'Thème et couleurs', 'Nom de l’app, police, couleur principale et thème par défaut.', 'pub', 'equipe', 'couleur police nom theme logo'],
+    menu: ['🗂️', 'Menu et rubriques', 'Renommer, cacher, ranger les rubriques, les mettre en travaux.', 'pub', 'equipe', 'cacher masquer renommer categorie travaux ordre'],
+    pages: ['📄', 'Pages perso', 'Tes propres pages : règlement, stratégie, liens, vidéos.', 'pub', 'equipe', 'page reglement lien video image'],
+    home: ['🏠', 'Phrases d’accueil', 'Les petites phrases sous « Salut … » sur l’accueil.', 'pub', 'equipe', 'accueil phrase message salut'],
+    texts: ['✍️', 'Textes des rubriques', 'Le petit texte en haut de chaque rubrique.', 'pub', 'equipe', 'texte description sous-titre'],
+    css: ['🧪', 'CSS avancé', 'Pour les experts : changer le style de FIRE en CSS.', 'pub', 'equipe', 'css style expert'],
+    teams: ['🛡️', 'Autres équipes (Bravo…)', 'Activer une équipe, accepter ou retirer ses membres.', 'now', 'toi', 'equipe bravo alpha activer membre accepter refuser'],
+    team: ['🚫', 'Bannir un membre', 'Bannir ou débannir quelqu’un, avec la raison.', 'pub', 'equipe', 'bannir ban exclure membre joueur debannir'],
+    switch: ['🔧', 'Options de l’app', 'Anti-capture d’écran, compagnons, fonds animés.', 'pub', 'equipe', 'capture ecran screen compagnon pet fond anime option'],
+    codes: ['🔐', 'Codes d’accès', 'Codes d’équipe, coach, chef, dev et admin : créer, copier, retirer.', 'now', 'toi', 'code coach chef equipe dev admin retirer securite'],
+    apps: ['🔑', 'Clés Premium et apps', 'Clé Premium Joueur, clés admin de Kiting et Listen.', 'now', 'toi', 'cle premium kiting listen joueur'],
+    rw: ['🎁', 'Cadeaux et événements', 'Offrir ou retirer des Braises, offrir un objet, créer un événement.', 'now', 'equipe', 'cadeau braises evenement recompense offrir retirer'],
+    shop: ['🛍️', 'Objets de la boutique', 'Créer tes propres articles, choisir ce qu’a la version Classique.', 'pub', 'equipe', 'boutique objet compagnon cadre carte classique'],
+    annonces: ['📢', 'Annonces', 'Un message pour toute l’équipe, affiché jusqu’à « Accepter ».', 'now', 'equipe', 'annonce message equipe', 'annonces'],
+    pub: ['🌐', 'Page publique', 'Ce que voient les fans de chaque équipe dans « Équipes ».', 'now', 'public', 'public visiteur fan page actu match clip'],
+    discord: ['💬', 'Discord', 'Patch notes, annonces et événements sur votre serveur.', 'now', 'toi', 'discord webhook serveur patch annonce'],
+  };
+  // Réservé au créateur : les autres admins et devs voient la carte, mais verrouillée.
+  const ADM_ROOT = ['apps', 'teams', 'codes', 'discord'];
+  // Comment s'en servir, en 3 étapes : affiché en haut de chaque onglet.
+  const ADM_HELP = {
+    look: ['Choisis le nom, la police, la couleur ou le thème.', 'Clique « 👁️ Essayer sur mon PC » pour voir le résultat chez toi seul.', 'Clique « 📤 Publier pour toute l’équipe ».'],
+    menu: ['Tape un nouveau nom dans la case d’une rubrique, décoche « visible » pour la cacher.', 'Change sa catégorie avec la liste, son ordre avec ↑ ↓. 🚧 la met en travaux.', 'Essaie sur ton PC, puis publie.'],
+    pages: ['« ➕ Nouvelle page », puis un émoji et un titre.', 'Ajoute des blocs : titre, texte, liste, lien, image, vidéo… L’aperçu est en bas.', 'Publie, puis range la page dans « Menu et rubriques ».'],
+    home: ['Écris une phrase par ligne.', 'À chaque ouverture, une phrase est tirée au hasard sous « Salut … ».', 'Publie. Laisse vide pour garder les phrases d’origine.'],
+    texts: ['Trouve la rubrique (la case de recherche aide).', 'Écris son nouveau texte. Vide : le texte d’origine.', 'Publie.'],
+    css: ['Écris tes règles CSS (pas de JavaScript).', 'Clique « 👁️ Essayer sur mon PC ». Si ça casse : « ↶ Annuler mes changements ».', 'Publie quand c’est bon.'],
+    teams: ['Si l’équipe n’est pas activée sur ce PC : entre son code, puis « ⚡ Activer ».', 'Accepte ou refuse les demandes en attente (⏳), retire un membre si besoin.', 'Ça s’applique tout de suite, sans publier.'],
+    team: ['Clique « 🚫 Bannir » à côté du membre et indique la raison.', 'Publie : son FIRE se verrouille et il quitte le vocal.', 'Pour annuler : « ↺ Débannir », puis publie.'],
+    switch: ['Active ou coupe chaque option avec son interrupteur.', 'Anti-capture : coche les membres qui ont le droit de capturer.', 'Publie.'],
+    codes: ['Choisis le type de code, l’équipe et pour qui.', '« Créer le code », puis « 📋 Copier » et envoie-le en message privé.', 'Pour couper un accès : « 🚫 Retirer » à côté du code.'],
+    apps: ['Indique pour qui est la clé (et les apps pour Kiting ou Listen).', 'Crée-la, copie-la, envoie-la en message privé.', 'Pour couper : « 🚫 Retirer » dans « Clés données ».'],
+    rw: ['Choisis à qui (ou « Tout le monde »), les Braises et/ou un objet.', '« 🎁 Offrir » : le cadeau arrive à leur prochaine ouverture de FIRE.', 'Événement : nom, type, gain, dates, puis « 🎉 Publier l’événement ».'],
+    shop: ['Choisis le type d’article (compagnon, cadre, carte…).', 'Donne-lui un nom et choisis l’image (1,5 Mo au maximum).', 'Publie : l’article arrive dans la Boutique de tout le monde.'],
+    pub: ['Choisis l’équipe en haut.', 'Remplis le nom, la description, les matchs, les actus et les clips.', '« 📤 Publier la page publique » : les fans la voient tout de suite.'],
+    discord: ['Dans ton salon Discord, crée un webhook et copie son lien.', 'Colle-le ici et clique « 🔌 Brancher » : un message de test arrive.', 'Choisis ce qui est publié avec les interrupteurs.'],
+  };
+  const ADM_FAM = [
+    ['🎨', 'Apparence de l’app', 'Ce que toute l’équipe voit', 'violet', ['look', 'menu', 'pages', 'home', 'texts', 'css']],
+    ['👥', 'Équipes et membres', 'Qui entre, qui sort', 'teal', ['teams', 'team']],
+    ['🔐', 'Accès et sécurité', 'Captures d’écran, codes et clés', 'red', ['switch', 'codes', 'apps']],
+    ['🎁', 'Récompenses et boutique', 'Braises, cadeaux et objets', 'gold', ['rw', 'shop']],
+    ['📣', 'Communication', 'Ce qui sort de FIRE', 'blue', ['annonces', 'pub', 'discord']],
+  ];
+  const admFamOf = (k) => ADM_FAM.find((f) => f[4].includes(k)) || ADM_FAM[0];
+  const admNorm = (t) => String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+  const ADM_VIS = { equipe: '👀 Équipe', toi: '🔒 Toi seul', public: '🌐 Public' };
+  const admChips = (k, locked) => { const t = ADM_TAB[k]; return h('div', { class: 'adm-chips' },
+    locked ? h('span', { class: 'adm-chip root' }, '👑 Créateur seulement') : null,
+    locked ? null : h('span', { class: 'adm-chip ' + t[3] }, t[3] === 'now' ? '⚡ Immédiat' : '📝 À publier'),
+    locked ? null : h('span', { class: 'adm-chip vis' }, ADM_VIS[t[4]] || ADM_VIS.equipe)); };
+  // Les droits de celui qui ouvre l'Admin, dits simplement.
+  const admRole = () => isCreator() ? ['👑', 'Créateur', 'Tu as accès à tout.']
+    : devRO() ? ['🧪', 'Code dev', 'Tu peux tout ouvrir et essayer sur ton PC. Publier est réservé aux admins.']
+      : ['🛡️', 'Code admin', 'Tu peux modifier et publier. Les cartes 👑 restent au créateur.'];
+  const admSteps = (k) => { const st = ADM_HELP[k]; if (!st) return null;
+    return h('ol', { class: 'adm-steps' }, st.map((t, i) => h('li', null, h('span', { class: 'adm-step-n' }, String(i + 1)), h('span', null, t)))); };
+  // Mode dev : on peut tout remplir et essayer, mais pas publier.
+  const admRO = (setMsg) => { if (!devRO()) return false; setMsg('🧪 Mode dev : la publication est réservée aux admins. Tu peux tout essayer sur ton PC.'); renderAdmin(); return true; };
+  const admBase = () => ({ hide: [], rename: {}, hero: {}, fun: [], accent: '', theme: '', brand: '', css: '', font: '', groups: [], pages: [], bans: [], shop: [], ...clone(APPCFG) });
+  // Ouvre un onglet de l'Admin (ou la rubrique, pour une carte qui y mène).
+  const admCalm = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
+  // Change d'écran avec un fondu glissé (View Transitions de Chromium), sans rien bloquer si ce n'est pas dispo.
+  const admMove = (fn, dir) => { if (!document.startViewTransition || admCalm()) { fn(); return; }
+    document.documentElement.dataset.admDir = dir || 'in';
+    // Filet de sécurité : si la transition tarde (PC très chargé), l'écran change quand même, sans fondu.
+    let done = false; const once = () => { if (!done) { done = true; fn(); } };
+    const late = setTimeout(once, 250);
+    try { const t = document.startViewTransition(() => { clearTimeout(late); once(); }); t.finished.finally(() => { delete document.documentElement.dataset.admDir; }); } catch (e) { clearTimeout(late); once(); } };
+  const admHome = () => admMove(() => { ADM.tab = 'hub'; ADM.page = null; renderAdmin(); }, 'out');
+  const admGo = (k) => { const x = ADM_TAB[k]; if (x && x[6]) { go(x[6]); return; } admMove(() => { ADM.tab = k; ADM.page = null; ADM.q = ''; renderAdmin(); window.scrollTo(0, 0); }, admLayout() === 'reglages' ? 'side' : 'in'); };
+  // Apparence du Centre de contrôle : cartes, tablette, roue ou réglages (chacun garde la sienne sur son PC).
+  const ADM_LAYOUTS = [['cartes', '🗂️', 'Cartes'], ['tablette', '📱', 'Tablette'], ['roue', '🎡', 'Roue'], ['reglages', '⚙️', 'Réglages']];
+  const admLayout = () => { const v = load('fire.adm.layout', 'cartes'); return ADM_LAYOUTS.some(([k]) => k === v) ? v : 'cartes'; };
+  const admLayoutSw = () => h('div', { class: 'adm-lsw', role: 'group', 'aria-label': 'Apparence du Centre de contrôle' }, ADM_LAYOUTS.map(([k, ico, l]) =>
+    h('button', { class: 'adm-lsw-b' + (admLayout() === k ? ' on' : ''), 'aria-pressed': String(admLayout() === k), title: 'Apparence : ' + l, onclick: () => { if (admLayout() === k) return; admMove(() => { save('fire.adm.layout', k); ADM.tab = 'hub'; renderAdmin(); }, 'fade'); } }, h('span', null, ico), h('span', null, l))));
+  // Toutes les cartes de l'Admin, dans l'ordre des familles (les réservées au créateur, verrouillées pour les autres).
+  function admItems(tabs) {
+    const ok = new Set(tabs.map(([k]) => k));
+    return ADM_FAM.flatMap((f) => f[4].filter((k) => ok.has(k) || ADM_ROOT.includes(k)).map((k) => ({ k, x: ADM_TAB[k], fam: f, locked: !ok.has(k), q: admNorm([ADM_TAB[k][1], ADM_TAB[k][2], ADM_TAB[k][5], f[1]].join(' ')) })));
+  }
+  // Recherche commune : cache ce qui ne correspond pas ([data-q]) et les groupes vides ([data-grp]).
+  function admFilter(root, q, after) {
+    const n = admNorm(q).trim(); let any = false;
+    root.querySelectorAll('[data-q]').forEach((c) => { const on = !n || n.split(/\s+/).every((w) => c.dataset.q.includes(w)); c.hidden = !on; any = any || on; });
+    root.querySelectorAll('[data-grp]').forEach((g) => { g.hidden = ![...g.querySelectorAll('[data-q]')].some((c) => !c.hidden); });
+    const e = root.querySelector('.adm-none'); if (e) e.hidden = any;
+    if (after) after();
+  }
+  function admStats(R, nDirty, codesOn) {
+    const stat = (ico, n, l, cls, go) => h(go ? 'button' : 'div', { class: 'adm-stat ' + (cls || ''), onclick: go || null }, h('span', { class: 'adm-stat-ico' }, ico), h('span', null, h('b', null, n), h('small', null, l)));
+    return h('div', { class: 'adm-stats' },
+      stat(R[0], R[1], R[2], 'me'),
+      stat('📝', String(nDirty), nDirty > 1 ? 'modifications à publier' : 'modification à publier', nDirty ? 'warn' : 'ok'),
+      isCreator() ? stat('🔐', CD.list && CD.list.length ? String(codesOn) : '—', 'codes actifs', '', () => admGo('codes')) : null,
+      isCreator() ? stat('💬', DC.st && DC.st.on ? 'Branché' : 'Non branché', 'Discord', DC.st && DC.st.on ? 'ok' : '', () => admGo('discord')) : null);
+  }
+  const admLegend = () => h('div', { class: 'adm-legend' },
+    h('span', null, h('span', { class: 'adm-chip now' }, '⚡ Immédiat'), ' s’applique dès que tu cliques.'),
+    h('span', null, h('span', { class: 'adm-chip pub' }, '📝 À publier'), ' tu prépares, tu essaies sur ton PC, puis tu publies.'),
+    h('span', null, h('span', { class: 'adm-chip vis' }, '👀 Équipe'), ' ', h('span', { class: 'adm-chip vis' }, '🌐 Public'), ' ', h('span', { class: 'adm-chip vis' }, '🔒 Toi seul'), ' qui voit le changement.'));
+  // 🗂️ Cartes : les familles en grille.
+  function admCardsView(items) {
+    return h('div', { class: 'adm-fams' }, ADM_FAM.map((f) => { const list = items.filter((it) => it.fam === f); if (!list.length) return null;
+      return h('section', { class: 'adm-fam fam-' + f[3], 'data-grp': 1 },
+        h('div', { class: 'adm-fam-h' }, h('span', { class: 'adm-fam-ico' }, f[0]), h('div', null, h('b', null, f[1]), h('small', null, f[2]))),
+        h('div', { class: 'adm-cards' }, list.map(({ k, x, locked, q }) => h('button', { class: 'adm-card' + (locked ? ' adm-off' : ''), 'data-q': q, style: '--i:' + items.findIndex((it) => it.k === k), disabled: locked ? true : null,
+          title: locked ? 'Réservé au créateur de FIRE' : x[6] ? 'Ouvre la rubrique « ' + x[1] + ' »' : '', onclick: locked ? null : () => admGo(k) },
+          h('span', { class: 'adm-card-ico' }, locked ? '🔒' : x[0]),
+          h('span', { class: 'adm-card-txt' }, h('b', null, x[1]), h('small', null, x[2]), admChips(k, locked)),
+          h('span', { class: 'adm-card-go' }, locked ? '' : x[6] ? '↗' : '›')))));
+    }), h('p', { class: 'adm-none muted', hidden: true }, 'Aucun réglage ne correspond : essaie un autre mot.'));
+  }
+  // 📱 Tablette : un écran d'accueil avec widgets, icônes d'apps par famille et un dock.
+  function admTabletView(items, R, nDirty, codesOn) {
+    const app = ({ k, x, locked, q, fam }, dock) => h('button', { class: 'adm-app fam-' + fam[3] + (locked ? ' adm-off' : ''), 'data-q': dock ? null : q, style: '--i:' + (dock ? items.length + 2 : items.findIndex((it) => it.k === k)), disabled: locked ? true : null, title: (locked ? '🔒 Réservé au créateur · ' : '') + x[2], onclick: locked ? null : () => admGo(k) },
+      h('span', { class: 'adm-app-ico' }, x[0], locked ? h('i', { class: 'adm-app-badge' }, '🔒') : x[3] === 'now' ? h('i', { class: 'adm-app-dot', title: 'Immédiat' }) : null),
+      h('span', { class: 'adm-app-name' }, x[1]));
+    const fav = ['menu', 'rw', 'annonces', isCreator() ? 'codes' : 'pub'].map((k) => items.find((it) => it.k === k && !it.locked)).filter(Boolean);
+    const now = new Date();
+    const wdg = (ico, big, l, cls, go) => h(go ? 'button' : 'div', { class: 'adm-wdg ' + (cls || ''), onclick: go || null }, h('span', { class: 'adm-wdg-ico' }, ico), h('b', null, big), h('small', null, l));
+    return h('div', { class: 'adm-tablet' }, h('div', { class: 'adm-tscreen' },
+      h('div', { class: 'adm-tbar' }, h('b', null, now.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })), h('span', null, '🔥 FIRE Admin'), h('span', null, '📶 🔋')),
+      h('div', { class: 'adm-wdgs' },
+        wdg(R[0], R[1], R[2], 'me'),
+        wdg('📝', String(nDirty), nDirty > 1 ? 'modifications à publier' : 'modification à publier', nDirty ? 'warn' : 'ok'),
+        isCreator() ? wdg('🔐', CD.list && CD.list.length ? String(codesOn) : '—', 'codes actifs', '', () => admGo('codes')) : null,
+        isCreator() ? wdg('💬', DC.st && DC.st.on ? 'Branché' : 'Débranché', 'Discord', DC.st && DC.st.on ? 'ok' : '', () => admGo('discord')) : null),
+      h('div', { class: 'adm-tapps' }, ADM_FAM.map((f) => { const list = items.filter((it) => it.fam === f); if (!list.length) return null;
+        return h('section', { class: 'adm-tgrp fam-' + f[3], 'data-grp': 1 }, h('small', { class: 'adm-tgrp-h' }, f[0] + ' ' + f[1]), h('div', { class: 'adm-tgrid' }, list.map((it) => app(it)))); }),
+        h('p', { class: 'adm-none muted', hidden: true }, 'Aucune app ne correspond.')),
+      fav.length ? h('div', { class: 'adm-dock' }, fav.map((it) => app(it, true))) : null));
+  }
+  // 🎡 Roue : un menu qui roule en 3D (molette, flèches ← →, ou clic sur une carte) ; celle du milieu dit tout.
+  // Une roue fluide : la position est continue (pas de crans), elle suit la souris ou le doigt, garde de l'élan
+  // quand on la lance, puis se pose en douceur sur la carte la plus proche (ressort amorti, à 60 images par seconde).
+  function admWheelView(items) {
+    const stage = h('div', { class: 'adm-wheel-stage' });
+    const info = h('div', { class: 'adm-wheel-info' });
+    const counter = h('span', { class: 'muted small adm-wi-n' });
+    const els = items.map((it) => { const el = h('button', { class: 'adm-wcard fam-' + it.fam[3] + (it.locked ? ' adm-off' : ''), 'data-q': it.q, tabindex: -1 },
+      h('span', { class: 'adm-wcard-ico' }, it.locked ? '🔒' : it.x[0]), h('b', null, it.x[1]), h('small', null, it.fam[1])); el._it = it; return el; });
+    stage.append(...els);
+    const calm = admCalm();
+    let vis = els, pos = ADM.wcur || 0, target = pos, vel = 0, raf = 0, shown = -1, drag = null, snapT = 0, last = 0, acc = 0, prev = pos;
+    const STEP = 1000 / 60; // le ressort avance par pas fixes : même vitesse sur un écran 60, 144 ou 240 Hz
+    const clamp = (x) => Math.max(0, Math.min(vis.length - 1, x));
+    const paint = (pr = pos) => {
+      vis.forEach((e, i) => { const o = i - pr, a = Math.abs(o);
+        const rot = Math.max(-68, Math.min(68, -o * 30)), sc = 1 - Math.min(a, 4) * 0.045;
+        e.style.transform = `translate3d(-50%,-50%,0) translate3d(${(o * 150).toFixed(2)}px,0,${(-a * 140).toFixed(2)}px) rotateY(${rot.toFixed(2)}deg) scale(${sc.toFixed(3)})`;
+        e.style.opacity = a > 4.6 ? '0' : String(Math.max(0, 1 - a * 0.17).toFixed(3));
+        e.style.zIndex = String(1000 - Math.round(a * 10)); e.style.visibility = a > 5 ? 'hidden' : '';
+        e.classList.toggle('on', a < 0.5); e.style.setProperty('--glow', String(Math.max(0, 1 - a * 1.6).toFixed(3))); });
+      const c = Math.max(0, Math.min(vis.length - 1, Math.round(pr))); if (c !== shown) { shown = c; showInfo(); }
+    };
+    const showInfo = () => {
+      const it = vis[shown] && vis[shown]._it; ADM.wcur = shown;
+      if (!it) { info.className = 'adm-wheel-info'; info.replaceChildren(h('p', { class: 'muted' }, 'Aucun réglage ne correspond : essaie un autre mot.')); return; }
+      info.className = 'adm-wheel-info fam-' + it.fam[3];
+      counter.textContent = `${shown + 1} / ${vis.length} · molette, glisser ou ← → pour tourner`;
+      const inner = h('div', { class: 'adm-wi-in' },
+        h('div', { class: 'adm-wi-top' }, h('span', { class: 'adm-card-ico big' }, it.locked ? '🔒' : it.x[0]),
+          h('div', null, h('small', { class: 'adm-crumb' }, it.fam[1]), h('h2', null, it.x[1]), h('p', null, it.x[2]), admChips(it.k, it.locked))),
+        it.locked ? h('p', { class: 'muted small' }, '👑 Réservé au créateur de FIRE.') : admSteps(it.k),
+        h('div', { class: 'row adm-wi-go' }, it.locked ? null : h('button', { class: 'btn-fire', onclick: () => admGo(it.k) }, it.x[6] ? '↗ Ouvrir la rubrique' : 'Ouvrir ›'), counter));
+      info.replaceChildren(inner);
+    };
+    // Le moteur : un ressort amorti vers la cible ; s'arrête tout seul quand c'est posé.
+    const tick = (t) => {
+      raf = 0;
+      const dt = last ? Math.min(64, t - last) : STEP; last = t;
+      if (drag) { drag.v = 0.65 * (pos - drag.pp) * (STEP / Math.max(1, dt)) + 0.35 * drag.v; drag.pp = pos; prev = pos; acc = 0; paint(); raf = requestAnimationFrame(tick); return; }
+      const k = calm ? 1 : 0.16, d = calm ? 0 : 0.72;
+      acc += dt; while (acc >= STEP) { acc -= STEP; prev = pos; vel = (vel + (target - pos) * k) * d; pos += vel; }
+      if (Math.abs(target - pos) < 0.0015 && Math.abs(vel) < 0.0015) { pos = prev = target; vel = 0; last = 0; acc = 0; paint(); return; }
+      paint(prev + (pos - prev) * (acc / STEP)); raf = requestAnimationFrame(tick);
+    };
+    const run = () => { if (!raf) raf = requestAnimationFrame(tick); };
+    const goTo = (t) => { target = clamp(Math.round(t)); run(); };
+    const turn = (d) => goTo(Math.round(target) + d);
+    // Molette et pavé tactile : on accumule le défilement (fluide), puis on se pose sur la carte la plus proche.
+    stage.addEventListener('wheel', (e) => { e.preventDefault();
+      const dv = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+      const step = e.deltaMode === 1 ? dv / 3 : Math.abs(dv) >= 50 ? Math.sign(dv) : dv / 90;
+      target = clamp(target + step); run();
+      clearTimeout(snapT); snapT = setTimeout(() => goTo(target), Math.abs(dv) >= 50 ? 0 : 110); }, { passive: false });
+    // Glisser : la roue suit le doigt 1 pour 1, et garde la vitesse du lancer.
+    stage.addEventListener('pointerdown', (e) => { if (e.button !== 0) return; drag = { x: e.clientX, p: pos, pp: pos, v: 0, moved: false }; stage.setPointerCapture(e.pointerId); stage.classList.add('grab'); run(); });
+    stage.addEventListener('pointermove', (e) => { if (!drag) return; const dx = e.clientX - drag.x;
+      if (Math.abs(dx) > 4) drag.moved = true;
+      const raw = drag.p - dx / 150, lo = 0, hi = vis.length - 1;
+      pos = raw < lo ? lo - (lo - raw) * 0.35 : raw > hi ? hi + (raw - hi) * 0.35 : raw; target = pos; });
+    const release = (e) => { if (!drag) return; const d = drag; drag = null; stage.classList.remove('grab');
+      if (!d.moved) { const el = e.target.closest && e.target.closest('.adm-wcard'); if (el) { const i = vis.indexOf(el); if (i === Math.round(pos) && !el._it.locked) admGo(el._it.k); else goTo(i); } else goTo(pos); return; }
+      vel = d.v; goTo(pos + d.v * 9); };
+    stage.addEventListener('pointerup', release); stage.addEventListener('pointercancel', release);
+    const lay = () => { vis = els.filter((e) => !e.hidden); els.forEach((e) => { if (e.hidden) e.style.visibility = 'hidden'; });
+      pos = clamp(pos); target = clamp(Math.round(target)); shown = -1; paint(); };
+    const wrap = h('div', { class: 'adm-wheel', tabindex: 0, onkeydown: (e) => {
+        if (e.key === 'ArrowRight') { turn(1); e.preventDefault(); } else if (e.key === 'ArrowLeft') { turn(-1); e.preventDefault(); }
+        else if (e.key === 'Home') goTo(0); else if (e.key === 'End') goTo(vis.length - 1);
+        else if (e.key === 'Enter' && vis[shown] && !vis[shown]._it.locked) admGo(vis[shown]._it.k); } },
+      h('div', { class: 'adm-wheel-fams' }, ADM_FAM.map((f) => h('button', { class: 'adm-wf fam-' + f[3], onclick: () => { const i = vis.findIndex((e) => e._it.fam === f); if (i >= 0) goTo(i); } }, f[0] + ' ' + f[1]))),
+      h('div', { class: 'adm-wheel-ring' }, h('button', { class: 'adm-wheel-arrow', 'aria-label': 'Précédent', onclick: () => turn(-1) }, '‹'), stage, h('button', { class: 'adm-wheel-arrow', 'aria-label': 'Suivant', onclick: () => turn(1) }, '›')),
+      info);
+    wrap._lay = lay; setTimeout(lay, 0);
+    return wrap;
+  }
+  // ⚙️ Réglages : la liste à gauche, l'onglet ouvert à droite (comme les réglages d'une tablette).
+  function admSideList(items) {
+    return h('nav', { class: 'adm-side' }, ADM_FAM.map((f) => { const list = items.filter((it) => it.fam === f); if (!list.length) return null;
+      return h('div', { class: 'adm-side-g fam-' + f[3], 'data-grp': 1 }, h('small', { class: 'adm-side-h' }, f[1]),
+        h('div', { class: 'adm-side-box' }, list.map(({ k, x, locked, q }) => h('button', { class: 'adm-row' + (ADM.tab === k ? ' on' : '') + (locked ? ' adm-off' : ''), 'data-q': q, disabled: locked ? true : null, title: locked ? 'Réservé au créateur de FIRE' : x[2], onclick: locked ? null : () => admGo(k) },
+          h('span', { class: 'adm-row-ico' }, locked ? '🔒' : x[0]), h('span', { class: 'adm-row-t' }, x[1]), h('span', { class: 'adm-row-go' }, locked ? '' : x[6] ? '↗' : '›'))))); }),
+      h('p', { class: 'adm-none muted small', hidden: true }, 'Rien ne correspond.'));
+  }
+  function admHub(tabs) {
+    const D = admNet(ADM.draft || {}), B = admBase();
+    const nDirty = Object.keys(D).filter((k) => JSON.stringify(D[k]) !== JSON.stringify(B[k])).length;
+    if (isCreator() && window.fire.codes && CD.list === null) cdLoad();
+    if (isCreator() && window.fire.discord && !DC.st) dcLoad();
+    const codesOn = (CD.list || []).filter((c) => !c.revoked).length;
+    const items = admItems(tabs), L = admLayout(), R = admRole();
+    const view = L === 'tablette' ? admTabletView(items, R, nDirty, codesOn) : L === 'roue' ? admWheelView(items) : admCardsView(items);
+    const search = h('input', { class: 'adm-search', type: 'search', placeholder: 'Chercher un réglage : capture, bannir, Discord, couleur…', value: ADM.q, oninput: (e) => { ADM.q = e.target.value; admFilter(view, ADM.q, view._lay); } });
+    setTimeout(() => admFilter(view, ADM.q, view._lay), 0);
+    return [
+      h('header', { class: 'adm-hero' + (L === 'cartes' ? '' : ' slim') },
+        h('div', { class: 'adm-hero-top' }, h('span', { class: 'adm-hero-ico' }, '🛠️'), h('div', { class: 'adm-hero-t' }, h('h1', null, 'Centre de contrôle'),
+          h('p', null, L === 'roue' ? 'Fais tourner la roue, la carte du milieu t’explique tout.' : L === 'tablette' ? 'Touche une app pour l’ouvrir.' : 'Tout ce que tu peux changer dans FIRE, rangé par thème. Clique sur une carte pour l’ouvrir.')), admLayoutSw()),
+        h('label', { class: 'adm-search-w' }, h('span', null, '🔎'), search),
+        L === 'tablette' ? null : admStats(R, nDirty, codesOn),
+        admLegend()),
+      view,
+    ];
+  }
+  // Réglages : en-tête compact + liste + panneau de droite (accueil ou onglet ouvert).
+  function admSplit(tabs, pane) {
+    const items = admItems(tabs), side = admSideList(items);
+    const search = h('input', { class: 'adm-search', type: 'search', placeholder: 'Chercher…', value: ADM.q, oninput: (e) => { ADM.q = e.target.value; admFilter(side, ADM.q); } });
+    setTimeout(() => admFilter(side, ADM.q), 0);
+    return [h('header', { class: 'adm-hero slim split' }, h('div', { class: 'adm-hero-top' }, h('span', { class: 'adm-hero-ico' }, '🛠️'),
+      h('div', { class: 'adm-hero-t' }, h('h1', null, 'Centre de contrôle'), h('p', null, 'Choisis un réglage dans la liste : il s’ouvre à droite.')), admLayoutSw())),
+    h('div', { class: 'adm-split' }, h('div', { class: 'adm-split-l' }, h('label', { class: 'adm-search-w' }, h('span', null, '🔎'), search), side), h('div', { class: 'adm-split-r' }, ...pane))];
+  }
+  const admDirty = () => JSON.stringify(admNet(ADM.draft || {})) !== JSON.stringify(admBase());
+  const admDefGroups = () => (window.FIREV2 && window.FIREV2.groups ? window.FIREV2.groups() : [['Rubriques', (S.navAll || []).map(([id]) => id)]]).map(([t, ids]) => [t || '', ids.slice()]);
   function admGroups(D) {
     if (D.groups && D.groups.length) return D.groups;
-    const base = window.FIREV2 && window.FIREV2.groups ? window.FIREV2.groups() : [['Rubriques', (S.navAll || []).map(([id]) => id)]];
-    D.groups = base.map(([t, ids]) => [t || '', ids.slice()]);
+    D.groups = admDefGroups();
     return D.groups;
   }
+  // Le brouillon, sans ce qui ne change rien (le menu d'origine recopié pour l'afficher).
+  const admNet = (D) => { const B = admBase(); if (!(B.groups || []).length && JSON.stringify(D.groups || []) === JSON.stringify(admDefGroups())) return { ...D, groups: B.groups }; return D; };
   async function admPublish(cfg) {
     ADM.busy = true; ADM.msg = 'Publication…'; renderAdmin();
     const r = await window.fire.appcfg.post(cfg, vocalMe() || '').catch((e) => ({ ok: false, error: String(e) }));
@@ -12628,7 +12882,7 @@
           h('div', { class: 'row' }, h('button', { class: 'btn-ghost small-btn', disabled: AK.selfBusy ? true : null, onclick: () => runSelf(true) }, AK.selfBusy ? '…' : '↻ Recréer et reposer ma clé'),
             h('span', { class: 'muted small' }, 'Ferme Kiting et Listen avant, ils relisent la clé au lancement.')));
       })(),
-      h('div', { class: 'card adm-grp' }, h('b', null, '➕ Nouvelle clé'),
+      h('div', { class: 'card adm-grp' }, h('b', null, '🎮 Nouvelle clé FIRE Kiting ou FIRE Listen'),
         h('div', { class: 'row' },
           h('input', { class: 'inp', list: 'ak-who', placeholder: 'Pour qui ? (pseudo)', value: AK.who, maxlength: 40, style: 'max-width:240px', oninput: (e) => { AK.who = e.target.value; } }),
           h('datalist', { id: 'ak-who' }, roster.map((p) => h('option', { value: String(p.pseudo || p.slug).split('#')[0] }))),
@@ -12639,7 +12893,7 @@
         h('div', { class: 'row' }, h('button', { class: 'btn-fire small-btn', onclick: () => akCopy(AK.last.key) }, '📋 Copier la clé')),
         h('p', { class: 'muted small' }, AK.last.dev ? 'Envoie-le en message privé : la personne le colle avec le bouton 🔑 CODE de FIRE Team. Garde-le secret, surtout un code admin : il permet de publier au nom de FIRE.' : AK.last.plan ? 'Envoie-la en message privé. Dans FIRE Team (version Classique) : Accueil ou Paramètres › « J’ai une clé Premium », puis colle la clé. Tu peux la retirer quand tu veux.' : 'Envoie-la en message privé. Dans FIRE Kiting ou FIRE Listen : bouton « 🔧 Admin », puis colle la clé. Garde-la secrète : elle permet de publier au nom de cette personne.')) : null,
       // Clés Premium Joueur : la version Basique + l'apprentissage, pour un joueur hors de l'équipe Alpha.
-      window.fire.plan ? h('div', { class: 'card adm-grp' }, h('b', null, '⭐ Nouvelle clé Premium'),
+      window.fire.plan ? h('div', { class: 'card adm-grp' }, h('b', null, '⭐ Nouvelle clé Premium Joueur'),
         h('p', { class: 'muted small' }, 'Pour un joueur hors de l’équipe Alpha : il ouvre FIRE Team sans code, puis colle la clé avec le bouton 🔑 CODE (ou Accueil, Paramètres). Il a tout FIRE comme Alpha, sans en faire partie.'),
         h('p', { class: 'muted small' }, 'Premium Joueur : tout FIRE comme l’équipe Alpha (lanes avec diaporamas et quiz, tout l’apprentissage, analyse complète de ses stats, draft en direct, boutique complète). Il n’apparaît pas dans Alpha et ne voit rien de l’équipe : ni stats de l’équipe, ni planning, ni discussion, ni vocal, ni coaching.'),
         h('div', { class: 'row' }, h('input', { class: 'inp', placeholder: 'Pour qui ? (pseudo)', value: AK.pwho || '', maxlength: 40, style: 'max-width:240px', oninput: (e) => { AK.pwho = e.target.value; } }),
@@ -12653,25 +12907,10 @@
             else AK.msg = '⚠ ' + ((r && r.error) || 'création impossible');
             renderAdmin();
           } }, '⭐ Créer la clé'))) : null,
-      window.fire.dev ? h('div', { class: 'card adm-grp' }, h('b', null, '🧪 Nouveau code dev ou admin'),
-        h('p', { class: 'muted small' }, 'La personne le colle avec le bouton 🔑 CODE. Tu peux le retirer quand tu veux : ses droits tombent partout.'),
-        h('p', { class: 'muted small' }, '🧪 Dev : voit tout FIRE (toutes les rubriques, menu Admin, aperçus) mais ne publie rien pour les joueurs. 👑 Admin : droits de staff (coach, chef, modération) et publie aussi les annonces, les cadeaux et événements, la personnalisation et la page publique. Les clés, les codes, les équipes et la maintenance restent à toi seul.'),
-        h('div', { class: 'row' }, h('input', { class: 'inp', placeholder: 'Pour qui ? (pseudo)', value: AK.dwho || '', maxlength: 40, style: 'max-width:240px', oninput: (e) => { AK.dwho = e.target.value; } }),
-          h('select', { class: 'inp', style: 'max-width:200px', onchange: (e) => { AK.dlv = e.target.value; } }, [['dev', '🧪 Dev (lecture seule)'], ['admin', '👑 Admin']].map(([v, l]) => h('option', { value: v, selected: (AK.dlv || 'dev') === v ? true : null }, l))),
-          h('button', { class: 'btn-fire small-btn', disabled: AK.busy ? true : null, onclick: async () => {
-            if (!(AK.dwho || '').trim()) { AK.msg = '⚠ Indique pour qui est le code.'; renderAdmin(); return; }
-            const lv = AK.dlv || 'dev';
-            if (lv === 'admin' && !confirm(`Donner un code ADMIN à ${AK.dwho.trim()} ? Il pourra publier des annonces, des cadeaux et la personnalisation au nom de FIRE.`)) return;
-            AK.busy = true; renderAdmin();
-            const r = await window.fire.dev.make(AK.dwho.trim(), lv).catch((e) => ({ ok: false, error: String(e) }));
-            AK.busy = false;
-            if (r && r.ok) { AK.last = { who: AK.dwho.trim(), apps: [], dev: lv, key: r.key }; AK.dwho = ''; AK.msg = r.warn ? '⚠ Code créé, mais la liste de l’équipe n’a pas pu être mise à jour : ' + r.warn : `✅ Code ${lv === 'admin' ? 'admin' : 'dev'} créé.`; akLoad(); }
-            else AK.msg = '⚠ ' + ((r && r.error) || 'création impossible');
-            renderAdmin();
-          } }, '🧪 Créer le code'))) : null,
+      window.fire.dev ? h('p', { class: 'muted small' }, '🧪 Les codes dev et admin sont dans « Codes d’accès », avec tous les autres codes. ', h('button', { class: 'linkbtn small', onclick: () => admGo('codes') }, 'Ouvrir les codes →')) : null,
       AK.msg ? h('p', { class: 'small' }, AK.msg) : null,
       h('b', null, 'Clés données'),
-      AK.list && AK.list.length ? h('div', { class: 'adm-keys' }, AK.list.map((k) => h('div', { class: 'card adm-key' + (k.revoked ? ' off' : '') },
+      AK.list && AK.list.some((k) => !k.dev) ? h('div', { class: 'adm-keys' }, AK.list.filter((k) => !k.dev).map((k) => h('div', { class: 'card adm-key' + (k.revoked ? ' off' : '') },
         h('div', null, h('b', null, k.who), h('span', { class: 'muted small' }, ` · ${k.dev ? DEV_NAMES[k.dev] : k.plan ? '⭐ ' + (PLAN_NAMES[k.plan] || k.plan) : appsTxt(k.apps)} · ${new Date(k.at).toLocaleDateString('fr-FR')}`), k.revoked ? h('span', { class: 'bad small' }, ' · retirée') : null),
         h('div', { class: 'row' }, k.key && !k.revoked ? h('button', { class: 'linkbtn small', onclick: () => akCopy(k.key) }, '📋 Copier') : null,
           h('button', { class: 'linkbtn small', onclick: () => revoke(k, !k.revoked) }, k.revoked ? '↺ Rétablir' : '🚫 Retirer'))))) : h('p', { class: 'muted small' }, 'Aucune clé pour l’instant.'),
@@ -12738,7 +12977,7 @@
   }
   // ----- Admin › Codes : tous les codes des équipes, en créer de nouveaux, en retirer -----
   const CD = { list: null, teams: [], busy: false, msg: '', last: null, team: 'alpha', role: 'coach', who: '' };
-  const CD_ROLE = { equipe: '👥 Code d’équipe', coach: '🎓 Code coach', chef: '👑 Code chef', remplacant: '🔁 Code remplaçant', multi: '🎓 Coach de toutes les équipes' };
+  const CD_ROLE = { equipe: '👥 Code d’équipe', coach: '🎓 Code coach', chef: '👑 Code chef', remplacant: '🔁 Code remplaçant', multi: '🎓 Coach de toutes les équipes', dev: '🧪 Code dev (lecture seule)', admin: '🛡️ Code admin' };
   function cdLoad() { CD.list = CD.list || []; window.fire.codes.list().then((r) => { if (r && r.ok) { CD.list = r.codes; CD.teams = r.teams; } else CD.msg = '⚠ ' + ((r && r.error) || 'liste indisponible'); if (S.section === 'admin' && ADM.tab === 'codes') renderAdmin(); }).catch(() => {}); }
   const cdCopy = (c) => { try { navigator.clipboard.writeText(c); CD.msg = '📋 Code copié : envoie-le en message privé.'; } catch (e) { CD.msg = '⚠ Copie impossible : sélectionne le code à la main.'; } renderAdmin(); };
   function codesAdminTab() {
@@ -12754,9 +12993,29 @@
       if (r && r.ok) { CD.list = r.codes; CD.msg = on ? '🚫 Code retiré.' : '↺ Code rétabli.'; } else CD.msg = '⚠ ' + ((r && r.error) || 'impossible');
       renderAdmin();
     };
+    if (window.fire.appkeys && AK.list === null) { AK.list = []; akLoad(); }
+    const isDev = CD.role === 'dev' || CD.role === 'admin';
+    // Codes dev et admin : signés par ta clé de créateur, rangés avec les clés (on peut les retirer).
+    const makeDev = async () => {
+      const who = CD.who.trim(), lv = CD.role;
+      if (lv === 'admin' && !confirm(`Donner un code ADMIN à ${who} ? Il pourra publier des annonces, des cadeaux et la personnalisation au nom de FIRE.`)) return;
+      CD.busy = true; CD.msg = 'Création du code…'; renderAdmin();
+      const r = await window.fire.dev.make(who, lv).catch((e) => ({ ok: false, error: String(e) }));
+      CD.busy = false;
+      if (r && r.ok) { CD.last = { code: r.key, role: lv, team: 'toutes les équipes', who, long: true }; CD.who = ''; CD.msg = r.warn ? '⚠ Code créé, mais la liste de l’équipe n’a pas pu être mise à jour : ' + r.warn : `✅ Code ${lv} créé.`; akLoad(); }
+      else CD.msg = '⚠ ' + ((r && r.error) || 'création impossible');
+      renderAdmin();
+    };
+    const devRevoke = async (k, on) => {
+      if (on && !confirm(`Retirer le code de ${k.who} ? Ses droits ${k.dev} tombent partout.`)) return;
+      const r = await window.fire.appkeys.revoke(k.id, on).catch((e) => ({ ok: false, error: String(e) }));
+      CD.msg = r && r.ok ? (on ? '🚫 Code retiré.' : '↺ Code rétabli.') : '⚠ ' + ((r && r.error) || 'impossible');
+      akLoad(); renderAdmin();
+    };
     const make = async () => {
-      if (CD.role !== 'multi' && !CD.team) return;
       if (!CD.who.trim()) { CD.msg = '⚠ Indique pour qui est le code (pour t’en souvenir).'; renderAdmin(); return; }
+      if (isDev) return makeDev();
+      if (CD.role !== 'multi' && !CD.team) return;
       CD.busy = true; CD.msg = 'Création du code…'; renderAdmin();
       const r = await window.fire.codes.make(CD.team, CD.role, CD.who.trim()).catch((e) => ({ ok: false, error: String(e) }));
       CD.busy = false;
@@ -12769,14 +13028,17 @@
       h('p', { class: 'muted small' }, 'Tous les codes de FIRE. Les codes d’origine restent dans ton fichier de codes privés ; ceux créés ici s’affichent et se copient. Un code retiré ne marche plus, et les PC qui l’ont utilisé perdent ce qu’il donnait (ton PC garde toujours tout).'),
       h('div', { class: 'card adm-grp' }, h('b', null, '➕ Nouveau code'),
         h('div', { class: 'row' },
-          h('select', { class: 'inp', style: 'max-width:240px', onchange: (e) => { CD.role = e.target.value; renderAdmin(); } }, ['equipe', 'coach', 'chef', 'multi'].map((k) => h('option', { value: k, selected: CD.role === k ? true : null }, CD_ROLE[k]))),
-          CD.role === 'multi' ? null : h('select', { class: 'inp', style: 'max-width:180px', onchange: (e) => { CD.team = e.target.value; } }, CD.teams.map((t) => h('option', { value: t.id, selected: CD.team === t.id ? true : null }, t.name))),
+          h('select', { class: 'inp', style: 'max-width:260px', onchange: (e) => { CD.role = e.target.value; renderAdmin(); } }, ['equipe', 'coach', 'chef', 'multi', ...(window.fire.dev ? ['dev', 'admin'] : [])].map((k) => h('option', { value: k, selected: CD.role === k ? true : null }, CD_ROLE[k]))),
+          CD.role === 'multi' || isDev ? null : h('select', { class: 'inp', style: 'max-width:180px', onchange: (e) => { CD.team = e.target.value; } }, CD.teams.map((t) => h('option', { value: t.id, selected: CD.team === t.id ? true : null }, t.name))),
           h('input', { class: 'inp', placeholder: 'Pour qui ? (pseudo)', maxlength: 40, value: CD.who, style: 'max-width:220px', oninput: (e) => { CD.who = e.target.value; } }),
           h('button', { class: 'btn-fire small-btn', disabled: CD.busy ? true : null, onclick: make }, '🔐 Créer le code')),
-        h('p', { class: 'muted small' }, CD.role === 'equipe' ? 'Ouvre l’espace de l’équipe, comme le code d’équipe d’origine.' : CD.role === 'coach' ? 'Ouvre l’équipe en mode coach.' : CD.role === 'chef' ? 'Ouvre l’équipe en chef d’équipe (accepter les membres, rôles, planning), sans passer par le code d’équipe.' : 'Mode coach complet dans toutes les équipes, avec le bouton ⇄ pour passer de l’une à l’autre.')),
+        h('p', { class: 'muted small' }, CD.role === 'equipe' ? 'Ouvre l’espace de l’équipe, comme le code d’équipe d’origine.' : CD.role === 'coach' ? 'Ouvre l’équipe en mode coach.' : CD.role === 'chef' ? 'Ouvre l’équipe en chef d’équipe (accepter les membres, rôles, planning), sans passer par le code d’équipe.' : CD.role === 'multi' ? 'Mode coach complet dans toutes les équipes, avec le bouton ⇄ pour passer de l’une à l’autre.'
+          : CD.role === 'dev' ? '🧪 Dev : voit tout FIRE (toutes les rubriques, menu Admin, aperçus) mais ne publie rien pour les joueurs.'
+            : '🛡️ Admin : droits de staff (coach, chef, modération) et publie aussi les annonces, les cadeaux et événements, la personnalisation et la page publique. Les clés, les codes, les équipes et Discord restent à toi seul.')),
       CD.last ? h('div', { class: 'card adm-grp' }, h('b', null, `${CD_ROLE[CD.last.role]} · ${CD.last.team} · pour ${CD.last.who}`),
-        h('div', { class: 'row' }, h('code', { class: 'cd-code' }, CD.last.code), h('button', { class: 'btn-fire small-btn', onclick: () => cdCopy(CD.last.code) }, '📋 Copier')),
-        h('p', { class: 'muted small' }, 'À entrer avec le bouton 🔑 CODE de FIRE Team (version 2.0.41 ou plus récente).')) : null,
+        CD.last.long ? h('textarea', { class: 'inp adm-keybox', readonly: true, rows: 4, onclick: (e) => e.target.select() }, CD.last.code) : null,
+        h('div', { class: 'row' }, CD.last.long ? null : h('code', { class: 'cd-code' }, CD.last.code), h('button', { class: 'btn-fire small-btn', onclick: () => cdCopy(CD.last.code) }, '📋 Copier')),
+        h('p', { class: 'muted small' }, CD.last.long ? 'Envoie-le en message privé : la personne le colle avec le bouton 🔑 CODE de FIRE Team. Garde-le secret, surtout un code admin : il permet de publier au nom de FIRE.' : 'À entrer avec le bouton 🔑 CODE de FIRE Team (version 2.0.41 ou plus récente).')) : null,
       CD.msg ? h('p', { class: 'small' }, CD.msg) : null,
       (CD.list || []).length ? groups.map(([id, name]) => {
         const l = CD.list.filter((c) => c.team === id); if (!l.length) return null;
@@ -12789,7 +13051,14 @@
             h('span', { class: 'spacer' }),
             c.code && !c.revoked ? h('button', { class: 'linkbtn small', onclick: () => cdCopy(c.code) }, '📋 Copier') : null,
             h('button', { class: 'linkbtn small', disabled: CD.busy ? true : null, onclick: () => revoke(c, !c.revoked) }, c.revoked ? '↺ Rétablir' : '🚫 Retirer')))));
-      }) : h('p', { class: 'muted' }, CD.list === null ? 'Chargement…' : 'Chargement des codes…'));
+      }) : h('p', { class: 'muted' }, CD.list === null ? 'Chargement…' : 'Chargement des codes…'),
+      (() => { const l = (AK.list || []).filter((k) => k.dev); if (!window.fire.dev) return null;
+        return h('div', { class: 'card adm-grp' }, h('b', null, '🧪 Codes dev et admin'),
+          l.length ? h('div', { class: 'tm-list' }, l.map((k) => h('div', { class: 'tm-row' + (k.revoked ? ' refus' : '') },
+            h('span', null, k.dev === 'admin' ? '🛡️ Code admin' : '🧪 Code dev'), h('span', { class: 'muted small' }, 'pour ' + k.who + (k.at ? ' · ' + new Date(k.at).toLocaleDateString('fr-FR') : '')),
+            k.revoked ? h('span', { class: 'bad small' }, 'retiré') : null, h('span', { class: 'spacer' }),
+            k.key && !k.revoked ? h('button', { class: 'linkbtn small', onclick: () => cdCopy(k.key) }, '📋 Copier') : null,
+            h('button', { class: 'linkbtn small', onclick: () => devRevoke(k, !k.revoked) }, k.revoked ? '↺ Rétablir' : '🚫 Retirer')))) : h('p', { class: 'muted small' }, 'Aucun code dev ou admin donné pour l’instant : choisis « Code dev » ou « Code admin » dans « Nouveau code ».')); })());
   }
   function teamsAdminTab() {
     if (TA.list === null && window.fire.teams) { TA.list = []; window.fire.teams.info().then((r) => { TA.list = r && r.ok ? r.teams : []; if (!(r && r.ok)) TA.msg = '⚠ ' + ((r && r.error) || 'liste indisponible'); if (S.section === 'admin' && ADM.tab === 'teams') renderAdmin(); }).catch(() => {}); }
@@ -12802,6 +13071,7 @@
       renderAdmin();
     };
     return h('div', { class: 'adm-sec' },
+      h('p', { class: 'muted small' }, '👥 Les membres d’Alpha (valider les nouveaux, rôles, modérateurs) se gèrent dans le carnet de bord. ', h('button', { class: 'linkbtn small', onclick: () => go('carnet') }, 'Ouvrir le carnet de bord →')),
       h('p', { class: 'muted small' }, 'Les autres équipes de FIRE (formule Premium Équipe). Chacune a son code, son chef, ses données chiffrées à part, son vocal et sa discussion. Elles n’ont ni Lanes et principes, ni coaching, et ne voient rien d’Alpha.'),
       (TA.list || []).length ? TA.list.map((t) => h('div', { class: 'card adm-grp' },
         h('div', { class: 'row' }, h('b', null, '👥 ' + t.name), h('span', { class: 'spacer' }),
@@ -12848,6 +13118,7 @@
     const inp = (o, k, max, ph) => h('input', { class: 'inp', value: o[k] || '', maxlength: max, placeholder: ph || '', oninput: (e) => { o[k] = e.target.value; if (o === D) pubKeep(); } });
     const del = (list, i) => h('button', { class: 'linkbtn small', onclick: () => { list.splice(i, 1); pubKeep(); renderAdmin(); } }, '🗑');
     const publish = async () => {
+      if (admRO((m) => { PA.msg = m; })) return;
       if (!confirm(`Publier la page publique de ${D.name || 'l’équipe'} ? Tout le monde pourra la voir dans « Équipes ».`)) return;
       PA.busy = true; PA.msg = 'Publication…'; renderAdmin();
       // On remplace seulement la fiche de cette équipe ; les autres restent comme elles sont publiées.
@@ -12901,12 +13172,14 @@
     admOpen();
     const D = ADM.draft;
     const set = (patch) => { Object.assign(D, patch); if (ADM.preview) { ADM.preview = clone(D); appCfgApply(); renderNav(); } renderAdmin(); };
-    const tabs = [['look', '🎨 Apparence'], ['switch', '🔧 Interrupteurs'], ['menu', '🗂️ Menu et catégories'], ['pages', '📄 Pages'], ['texts', '✍️ Textes'], ['home', '🏠 Accueil'], ['team', '👥 Équipe'], ['shop', '🛍️ Boutique'], ['apps', '🔑 Clés et codes'], ['pub', '🌐 Page publique'], ['rw', '🎁 Récompenses'], ['teams', '👥 Équipes FIRE'], ['codes', '🔐 Codes'], ['discord', '💬 Discord'], ['css', '🧪 CSS avancé']]
-      .filter(([k]) => isCreator() || !['apps', 'teams', 'codes', 'discord'].includes(k));
-    if (!tabs.some(([k]) => k === ADM.tab)) ADM.tab = 'look';
+    const tabs = Object.keys(ADM_TAB).map((k) => [k, ADM_TAB[k][1]])
+      .filter(([k]) => (isCreator() || !ADM_ROOT.includes(k)) && (k !== 'annonces' || annMine()));
+    if (ADM.tab !== 'hub' && !tabs.some(([k]) => k === ADM.tab)) ADM.tab = 'hub';
     const field = (label, help, el) => h('label', { class: 'adm-f' }, h('b', null, label), help ? h('small', { class: 'muted' }, help) : null, el);
     let body;
-    if (ADM.tab === 'look') {
+    if (ADM.tab === 'hub') {
+      body = null;
+    } else if (ADM.tab === 'look') {
       body = h('div', { class: 'adm-sec' },
         field('Nom de l’app', 'Affiché dans le menu et sur l’écran du code. Vide : « FIRE Team ».', h('input', { class: 'inp', value: D.brand || '', maxlength: 30, placeholder: 'FIRE Team', onchange: (e) => set({ brand: e.target.value.trim() }) })),
         field('Police de l’app', 'Pour tout le texte de FIRE, chez toute l’équipe.', h('select', { class: 'inp', onchange: (e) => set({ font: fontKey(e.target.value) }) }, ADMIN_FONTS.map(([n, l]) => h('option', { value: n, selected: fontKey(n) === (D.font || '') ? true : null, style: n ? `font-family:'${n}'` : '' }, l)))),
@@ -12989,13 +13262,14 @@
     } else if (ADM.tab === 'texts') {
       const all = (S.navAll || []).filter(([id]) => !String(id).startsWith('p_') && id !== 'admin');
       body = h('div', { class: 'adm-sec' },
-        h('p', { class: 'muted small' }, 'Le petit texte en haut de chaque rubrique. Vide : le texte d’origine.'),
-        ...all.map(([id, ico, label]) => field(ico + ' ' + ((D.rename || {})[id] || label), null, h('textarea', { class: 'inp', rows: 2, maxlength: 400, placeholder: 'Texte d’origine', onchange: (e) => { const x = { ...(D.hero || {}) }; if (e.target.value.trim()) x[id] = e.target.value.trim(); else delete x[id]; set({ hero: x }); } }, (D.hero || {})[id] || ''))));
+        h('p', { class: 'muted small' }, 'Le petit texte en haut de chaque rubrique. Vide : le texte d’origine. Les rubriques déjà modifiées sont marquées ✏️.'),
+        h('input', { class: 'inp adm-tfind', type: 'search', placeholder: '🔎 Trouver une rubrique…', oninput: (e) => { const n = admNorm(e.target.value).trim(); e.target.parentNode.querySelectorAll('.adm-f').forEach((f) => { f.hidden = !!n && !admNorm(f.textContent).includes(n); }); } }),
+        ...all.map(([id, ico, label]) => field(((D.hero || {})[id] ? '✏️ ' : '') + ico + ' ' + ((D.rename || {})[id] || label), null, h('textarea', { class: 'inp', rows: 2, maxlength: 400, placeholder: 'Texte d’origine', onchange: (e) => { const x = { ...(D.hero || {}) }; if (e.target.value.trim()) x[id] = e.target.value.trim(); else delete x[id]; set({ hero: x }); } }, (D.hero || {})[id] || ''))));
     } else if (ADM.tab === 'home') {
       body = h('div', { class: 'adm-sec' },
         field('Messages de l’accueil', 'La petite phrase sous « Salut … », tirée au hasard. Un message par ligne. Vide : les messages drôles d’origine.',
           h('textarea', { class: 'inp', rows: 10, placeholder: 'Bonnes games !\nPense à ward 👁️\n…', onchange: (e) => set({ fun: e.target.value.split('\n').map((x) => x.trim()).filter(Boolean).slice(0, 80) }) }, (D.fun || []).join('\n'))),
-        h('div', { class: 'card' }, h('b', null, '📣 Annonce à toute l’équipe'), h('p', { class: 'muted small' }, 'Un message qui s’affiche chez tout le monde jusqu’à ce qu’on clique « Accepter ».'), h('button', { class: 'btn-ghost', onclick: () => go('annonces') }, 'Écrire une annonce →')));
+        h('p', { class: 'muted small' }, `${(D.fun || []).length ? (D.fun || []).length + ' phrase' + ((D.fun || []).length > 1 ? 's' : '') + ' à toi' : 'Aucune phrase à toi : FIRE garde ses phrases drôles d’origine'}. Pour un message important à toute l’équipe, utilise plutôt « 📢 Annonces » dans Communication.`));
     } else if (ADM.tab === 'team') {
       const B = D.bans || (D.bans = []);
       const everyone = admRoster();
@@ -13085,24 +13359,41 @@
           h('textarea', { class: 'inp adm-css', rows: 16, spellcheck: 'false', placeholder: '/* exemple */\n.card { border-radius: 24px; }\n.navbtn { font-size: 15px; }', onchange: (e) => set({ css: e.target.value.slice(0, 20000) }) }, D.css || '')));
     }
     const dirty = admDirty();
-    view.replaceChildren(
-      h('header', { class: 'sec-hero' }, h('div', { class: 'sec-ico' }, '🛠️'), h('div', null, h('h1', { class: 'title' }, 'Admin'),
-        h('p', { class: 'muted' }, 'Modifie FIRE pour toute l’équipe, sans mise à jour : menu, catégories, pages, textes, apparence. Tes changements sont signés par ta clé de créateur : personne d’autre ne peut publier ici.'))),
-      devRO() ? h('p', { class: 'plan-ro' }, '🧪 Mode dev : tu vois tout le menu Admin et tu peux essayer sur ton PC, mais rien n’est publié pour l’équipe.')
-        : S.coachState.dev === 'admin' ? h('p', { class: 'plan-ro' }, '👑 Code admin : tes publications sont signées par ta clé admin. Les clés, les codes et les équipes restent au créateur.') : null,
-      h('div', { class: 'card adm-pv' }, h('b', null, '👁️ Voir FIRE comme…'), h('small', { class: 'muted' }, 'Un aperçu pour toi seul : ton Admin, tes réglages et tes droits restent intacts.'),
-        h('div', { class: 'pv-grid' }, ['basique', 'joueur', 'equipe'].map((k) => h('button', { class: 'pv-opt', onclick: () => { planPreview(k); go('accueil'); } },
-          h('b', null, PV_LABEL[k][0]), h('small', { class: 'muted' }, PV_LABEL[k][1]))))),
-      h('div', { class: 'row plan-tabs adm-tabs' }, tabs.map(([k, l]) => h('button', { class: 'plan-tab', 'aria-pressed': String(ADM.tab === k), onclick: () => { ADM.tab = k; renderAdmin(); } }, l))),
-      h('div', { class: 'card adm-body' }, body),
-      (ADM.tab === 'apps' || ADM.tab === 'pub' || ADM.tab === 'teams' || ADM.tab === 'rw') && !dirty ? '' : h('div', { class: 'card adm-bar' },
-        h('div', { class: 'row' },
-          h('button', { class: 'btn-ghost', 'aria-pressed': String(!!ADM.preview), onclick: () => { ADM.preview = ADM.preview ? null : clone(D); appCfgApply(); render(); } }, ADM.preview ? '👁️ Aperçu actif (cliquer pour l’arrêter)' : '👁️ Essayer sur mon PC'),
-          h('button', { class: 'btn-fire', disabled: ADM.busy || !dirty ? true : null, onclick: () => admPublish(D) }, '📤 Publier pour toute l’équipe'),
-          dirty ? h('button', { class: 'linkbtn small', onclick: () => { ADM.draft = null; ADM.preview = null; appCfgApply(); render(); } }, '↶ Annuler mes changements') : null,
-          h('span', { class: 'spacer' }),
-          h('button', { class: 'linkbtn small', onclick: () => { if (confirm('Remettre tout FIRE comme à l’origine pour toute l’équipe ?')) admPublish({}); } }, '⟲ Tout remettre par défaut')),
-        h('small', { class: dirty ? 'warn' : 'muted' }, ADM.msg || (dirty ? '● Changements pas encore publiés' : APPCFG ? 'Tout est publié.' : 'FIRE est comme à l’origine.'))));
+    const hub = ADM.tab === 'hub';
+    const T = ADM_TAB[ADM.tab], F = hub ? null : admFamOf(ADM.tab);
+    const ro = devRO();
+    const split = admLayout() === 'reglages';
+    const head = hub ? null : h('header', { class: 'adm-tabhead fam-' + F[3] },
+      split ? null : h('button', { class: 'adm-back', onclick: admHome }, '← Centre de contrôle'),
+      h('div', { class: 'adm-tabhead-row' }, h('span', { class: 'adm-card-ico big' }, T[0]),
+        h('div', null, h('small', { class: 'adm-crumb' }, F[1]), h('h1', null, T[1]), h('p', null, T[2]), admChips(ADM.tab))),
+      admSteps(ADM.tab));
+    const banner = hub ? null : ro ? h('p', { class: 'plan-ro' }, '🧪 Mode dev : tu vois tout le menu Admin et tu peux essayer sur ton PC, mais rien n’est publié pour l’équipe.')
+      : S.coachState.dev === 'admin' ? h('p', { class: 'plan-ro' }, '🛡️ Code admin : tes publications sont signées par ta clé admin. Les cartes 👑 (codes, clés, équipes, Discord) restent au créateur.') : null;
+    const pv = !hub ? null : h('div', { class: 'card adm-pv' }, h('b', null, '👁️ Voir FIRE comme…'), h('small', { class: 'muted' }, 'Un aperçu pour toi seul : ton Admin, tes réglages et tes droits restent intacts.'),
+      h('div', { class: 'pv-grid' }, ['basique', 'joueur', 'equipe'].map((k) => h('button', { class: 'pv-opt', onclick: () => { planPreview(k); go('accueil'); } },
+        h('b', null, PV_LABEL[k][0]), h('small', { class: 'muted' }, PV_LABEL[k][1])))));
+    const bar = (hub || (T && T[3] === 'now')) && !dirty ? null : h('div', { class: 'card adm-bar' + (dirty ? ' dirty' : '') },
+      h('div', { class: 'row' },
+        h('button', { class: 'btn-ghost', 'aria-pressed': String(!!ADM.preview), onclick: () => { ADM.preview = ADM.preview ? null : clone(D); appCfgApply(); render(); } }, ADM.preview ? '👁️ Aperçu actif (cliquer pour l’arrêter)' : '👁️ Essayer sur mon PC'),
+        h('button', { class: 'btn-fire', disabled: ADM.busy || !dirty || ro ? true : null, title: ro ? 'Mode dev : publication réservée aux admins' : '', onclick: () => admPublish(D) }, '📤 Publier pour toute l’équipe'),
+        dirty ? h('button', { class: 'linkbtn small', onclick: () => { ADM.draft = null; ADM.preview = null; appCfgApply(); render(); } }, '↶ Annuler mes changements') : null,
+        h('span', { class: 'spacer' }),
+        ro ? null : h('button', { class: 'linkbtn small', onclick: () => { if (confirm('Remettre tout FIRE comme à l’origine pour toute l’équipe ?')) admPublish({}); } }, '⟲ Tout remettre par défaut')),
+      h('small', { class: dirty ? 'warn' : 'muted' }, ADM.msg || (ro ? '🧪 Mode dev : essaie sur ton PC, un admin publiera.' : dirty ? '● Changements pas encore publiés : clique « Publier pour toute l’équipe ».' : APPCFG ? 'Tout est publié.' : 'FIRE est comme à l’origine.')));
+    const bodyEl = body ? h('div', { class: 'card adm-body' }, body) : null;
+    if (split) {
+      const R = admRole(), Dn = admNet(ADM.draft || {}), Bs = admBase();
+      const nD = Object.keys(Dn).filter((k) => JSON.stringify(Dn[k]) !== JSON.stringify(Bs[k])).length;
+      if (hub && isCreator() && window.fire.codes && CD.list === null) cdLoad();
+      if (hub && isCreator() && window.fire.discord && !DC.st) dcLoad();
+      const pane = hub ? [h('div', { class: 'adm-welcome' }, h('span', { class: 'adm-welcome-ico' }, '👈'), h('div', null, h('h2', null, 'Bienvenue dans le Centre de contrôle'), h('p', { class: 'muted' }, 'Choisis un réglage dans la liste à gauche. Il s’ouvre ici, sans quitter la page.'))),
+        admStats(R, nD, (CD.list || []).filter((c) => !c.revoked).length), admLegend(), pv]
+        : [head, banner, bodyEl, bar];
+      view.replaceChildren(...admSplit(tabs, pane.filter(Boolean)));
+      return;
+    }
+    view.replaceChildren(...(hub ? admHub(tabs) : [head]), ...[banner, pv, bodyEl, bar].filter(Boolean));
   }
   const MOBILE = !!window.FIRE_MOBILE;
   const MOBILE_OFF = new Set(['train', 'clips', 'parties', 'reunion', 'lolpatch', 'web']);

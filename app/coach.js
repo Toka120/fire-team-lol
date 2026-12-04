@@ -389,7 +389,7 @@ const DISCORD_RE = /^https:\/\/(?:ptb\.|canary\.)?(?:discord|discordapp)\.com\/a
 const DISCORD_OPTS = { patch: true, launcher: true, annonces: true, events: true, idees: true };
 const DISCORD_AV = 'https://raw.githubusercontent.com/Toka120/fire-team-lol/main/app/assets/fire.png';
 const LAUNCHER_YML = 'https://github.com/Toka120/fire-team-lol/releases/download/launcher/launcher.yml';
-const dcGet = () => { const d = readSecret('discord.bin'); return d && d.url ? { opts: { ...DISCORD_OPTS }, ...d, opts: { ...DISCORD_OPTS, ...(d.opts || {}) } } : null; };
+const dcGet = () => { const d = readSecret('discord.bin'); return d && d.url ? { ...d, opts: { ...DISCORD_OPTS, ...(d.opts || {}) } } : null; };
 const vNum = (v) => String(v || '').split('.').map((x) => parseInt(x, 10) || 0);
 const vNewer = (a, b) => { const x = vNum(a), y = vNum(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; };
 const dcClip = (t, n) => { t = String(t || '').replace(/@(everyone|here)/g, '@​$1'); return t.length > n ? t.slice(0, n - 1) + '…' : t; };

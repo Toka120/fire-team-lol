@@ -1,6 +1,49 @@
 {
   "versions": [
     {
+      "v": "2.0.45",
+      "date": "2026-12-04",
+      "titre": "Admin : le Centre de contrôle",
+      "items": [
+        [
+          "new",
+          "Le menu Admin devient le « Centre de contrôle » : tous les réglages rangés en 5 familles (Apparence, Équipes et membres, Accès et sécurité, Récompenses et boutique, Communication), avec une recherche."
+        ],
+        [
+          "new",
+          "Quatre apparences au choix pour le Centre de contrôle : 🗂️ Cartes, 📱 Tablette (icônes d’apps, widgets et dock), 🎡 Roue (un menu qui tourne en 3D, à la molette, au glisser ou aux flèches) et ⚙️ Réglages (la liste à gauche, l’onglet à droite)."
+        ],
+        [
+          "new",
+          "Chaque onglet commence par « comment faire » en 3 étapes, et des pastilles disent s’il s’applique tout de suite (⚡ Immédiat) ou après publication (📝 À publier), et qui le voit."
+        ],
+        [
+          "improve",
+          "Tous les codes au même endroit : « Codes d’accès » crée et retire aussi les codes dev et admin. « Clés Premium et apps » garde les clés Premium Joueur, Kiting et Listen."
+        ],
+        [
+          "improve",
+          "Les admins et devs voient leurs droits en haut du Centre de contrôle ; les réglages réservés au créateur restent visibles mais verrouillés. En mode dev, on peut tout essayer sur son PC, et les boutons de publication expliquent pourquoi ils sont fermés."
+        ],
+        [
+          "improve",
+          "Noms plus clairs : « Bannir un membre », « Autres équipes (Bravo…) », « Phrases d’accueil ». Les annonces ont leur carte dans Communication, et « Textes des rubriques » a sa propre recherche."
+        ],
+        [
+          "improve",
+          "Transitions plus fluides entre les écrans de l’Admin (coupées si Windows demande de réduire les animations)."
+        ],
+        [
+          "fix",
+          "Ouvrir « Menu et rubriques » n’affiche plus « changements pas encore publiés » alors que rien n’a changé."
+        ],
+        [
+          "fix",
+          "Cadeaux et événements : les champs Braises et Objet ne sont plus étirés en hauteur."
+        ]
+      ]
+    },
+    {
       "v": "2.0.44",
       "date": "2026-12-03",
       "titre": "Boîte à idées façon Reddit, Discord et créateur protégé",

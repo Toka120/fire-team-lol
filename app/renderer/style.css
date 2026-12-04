@@ -3866,3 +3866,205 @@ button.rd-act{cursor:pointer}button.rd-act:hover{background:var(--panel2);color:
 html.v2 body.solo .shell,body.solo .shell{display:block!important}
 body.solo .topbar,body.solo #nav,body.solo .mainnav,body.solo .v2-side,body.solo #fire-pet,body.solo .updatebar,body.solo .statusbar,body.solo .chat-dock,body.solo #chat{display:none!important}
 body.solo .view{margin:0!important;padding:18px 22px!important;max-width:none!important;width:100%!important;left:0!important}
+/* ===== Admin : centre de contrôle ===== */
+.fam-violet{--fam:#a78bfa}.fam-teal{--fam:#2dd4bf}.fam-gold{--fam:#fbbf24}.fam-red{--fam:#fb7185}.fam-blue{--fam:#60a5fa}
+.adm-hero{position:relative;overflow:hidden;border-radius:22px;padding:26px 28px 22px;border:1px solid color-mix(in srgb,var(--fire1) 35%,var(--line));
+  background:radial-gradient(900px 300px at 100% 0%,color-mix(in srgb,var(--fire2) 30%,transparent),transparent 60%),radial-gradient(700px 260px at 0% 120%,color-mix(in srgb,var(--fire1) 26%,transparent),transparent 60%),var(--panel);
+  display:flex;flex-direction:column;gap:16px;box-shadow:0 18px 50px rgb(0 0 0 / 30%)}
+.adm-hero::after{content:'';position:absolute;inset:auto -40px -60px auto;width:260px;height:260px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--fire2) 22%,transparent),transparent 70%);pointer-events:none}
+.adm-hero-top{display:flex;gap:16px;align-items:center}
+.adm-hero-ico{width:58px;height:58px;flex:none;border-radius:16px;display:grid;place-items:center;font-size:28px;background:linear-gradient(135deg,var(--fire1),var(--fire2));box-shadow:0 8px 24px color-mix(in srgb,var(--fire1) 45%,transparent)}
+.adm-hero h1{margin:0;font-size:28px;letter-spacing:.3px}
+.adm-hero p{margin:4px 0 0;color:var(--muted)}
+.adm-search-w{display:flex;align-items:center;gap:10px;padding:0 16px;height:48px;border-radius:14px;background:color-mix(in srgb,var(--bg) 70%,transparent);border:1px solid var(--line);position:relative;z-index:1}
+.adm-search-w:focus-within{border-color:var(--fire1);box-shadow:0 0 0 3px color-mix(in srgb,var(--fire1) 25%,transparent)}
+.adm-search{flex:1;background:none;border:0;outline:0;color:var(--fg);font:inherit;font-size:15px}
+.adm-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;position:relative;z-index:1}
+.adm-stat{display:flex;gap:12px;align-items:center;text-align:left;padding:12px 14px;border-radius:14px;background:color-mix(in srgb,var(--panel2) 80%,transparent);border:1px solid var(--line);color:var(--fg);font:inherit}
+button.adm-stat{cursor:pointer}button.adm-stat:hover{border-color:color-mix(in srgb,var(--fire1) 50%,var(--line))}
+.adm-stat-ico{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:var(--panel);font-size:17px}
+.adm-stat b{display:block;font-size:18px}.adm-stat small{color:var(--muted);font-size:12px}
+.adm-stat.warn b{color:var(--warn)}.adm-stat.ok b{color:var(--ok)}
+.adm-fams{display:flex;flex-direction:column;gap:22px;margin-top:6px}
+.adm-fam-h{display:flex;gap:12px;align-items:center;margin:0 2px 10px}
+.adm-fam-h b{display:block;font-size:16px}.adm-fam-h small{color:var(--muted)}
+.adm-fam-ico{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-size:17px;background:color-mix(in srgb,var(--fam) 18%,transparent);border:1px solid color-mix(in srgb,var(--fam) 45%,transparent)}
+.adm-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.adm-card{position:relative;display:flex;gap:14px;align-items:flex-start;text-align:left;padding:16px;border-radius:16px;cursor:pointer;color:var(--fg);font:inherit;
+  background:linear-gradient(160deg,color-mix(in srgb,var(--fam) 9%,var(--panel)),var(--panel) 60%);border:1px solid var(--line);transition:transform .15s,border-color .15s,box-shadow .15s}
+.adm-card::before{content:'';position:absolute;left:0;top:14px;bottom:14px;width:3px;border-radius:0 3px 3px 0;background:var(--fam);opacity:.8}
+.adm-card:hover{transform:translateY(-2px);border-color:color-mix(in srgb,var(--fam) 60%,var(--line));box-shadow:0 12px 30px color-mix(in srgb,var(--fam) 18%,transparent)}
+.adm-card-ico{width:44px;height:44px;flex:none;border-radius:12px;display:grid;place-items:center;font-size:22px;background:color-mix(in srgb,var(--fam) 16%,var(--panel2));border:1px solid color-mix(in srgb,var(--fam) 40%,transparent)}
+.adm-card-ico.big{width:60px;height:60px;font-size:30px;border-radius:16px}
+.adm-card-txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.adm-card-txt b{font-size:15px}.adm-card-txt small{color:var(--muted);line-height:1.45}
+.adm-card-go{font-size:22px;color:var(--muted);align-self:center;transition:transform .15s,color .15s}
+.adm-card:hover .adm-card-go{transform:translateX(3px);color:var(--fam)}
+.adm-chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+.adm-chip{font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;border:1px solid var(--line);background:var(--panel2);color:var(--muted)}
+.adm-chip.now{color:#5eead4;border-color:rgba(94,234,212,.35);background:rgba(94,234,212,.08)}
+.adm-chip.pub{color:#fcd34d;border-color:rgba(252,211,77,.35);background:rgba(252,211,77,.08)}
+.adm-tabhead{border-radius:20px;padding:16px 22px 20px;border:1px solid color-mix(in srgb,var(--fam) 40%,var(--line));
+  background:radial-gradient(700px 220px at 100% 0%,color-mix(in srgb,var(--fam) 20%,transparent),transparent 60%),var(--panel);display:flex;flex-direction:column;gap:10px}
+.adm-back{align-self:flex-start;border:0;background:none;color:var(--muted);font:700 13px inherit;cursor:pointer;padding:4px 0}
+.adm-back:hover{color:var(--fam)}
+.adm-tabhead-row{display:flex;gap:16px;align-items:center}
+.adm-tabhead h1{margin:2px 0;font-size:24px}.adm-tabhead p{margin:0 0 4px;color:var(--muted)}
+.adm-crumb{color:var(--fam);font-weight:800;letter-spacing:.6px;text-transform:uppercase;font-size:11px}
+.adm-bar.dirty{border-color:color-mix(in srgb,var(--warn) 55%,var(--line));background:linear-gradient(90deg,color-mix(in srgb,var(--warn) 10%,var(--panel)),var(--panel))}
+.adm-none{text-align:center;padding:20px}
+.adm-card .adm-chips{flex-direction:row!important;flex-wrap:wrap}.adm-card .adm-chip{white-space:nowrap}
+.adm-card{padding-right:34px}.adm-card-go{position:absolute;right:12px;top:50%;transform:translateY(-50%)}.adm-card:hover .adm-card-go{transform:translate(3px,-50%)}.adm-card .adm-chip{font-size:10.5px;padding:2px 8px}
+/* Admin : étapes, légende, cartes verrouillées, rôle */
+.adm-steps{list-style:none;margin:14px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px}
+.adm-steps li{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--panel2) 75%,transparent);border:1px solid var(--line);font-size:13px;line-height:1.45}
+.adm-step-n{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:800;color:#0b0b10;background:var(--fam)}
+.adm-legend{position:relative;z-index:1;display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:14px;font-size:12px;color:var(--muted)}
+.adm-legend>span{display:inline-flex;align-items:center;gap:4px}
+.adm-legend .adm-chip{font-size:10.5px;padding:2px 8px}
+.adm-chip.root{color:#fda4af;border-color:rgba(253,164,175,.35);background:rgba(253,164,175,.08)}
+.adm-card.adm-off{cursor:not-allowed;opacity:.55;filter:saturate(.6)}
+.adm-card.adm-off:hover{transform:none;box-shadow:none;border-color:var(--line)}
+.adm-stat.me b{font-size:15px}.adm-stat.me small{display:block;max-width:240px;line-height:1.35}
+.adm-tfind{margin:4px 0 8px;max-width:360px}
+/* ===== Centre de contrôle : choix d'apparence ===== */
+.adm-hero-t{flex:1;min-width:0}
+.adm-lsw{display:flex;gap:4px;padding:4px;border-radius:14px;background:color-mix(in srgb,var(--panel2) 85%,transparent);border:1px solid var(--line);flex:none;position:relative;z-index:1}
+.adm-lsw-b{display:flex;align-items:center;gap:6px;padding:7px 11px;border:0;border-radius:10px;background:transparent;color:var(--muted);font:inherit;font-size:13px;font-weight:600;cursor:pointer;transition:background .15s,color .15s}
+.adm-lsw-b:hover{color:var(--fg);background:color-mix(in srgb,var(--fg) 6%,transparent)}
+.adm-lsw-b.on{color:#1a1208;background:linear-gradient(135deg,var(--fire1),var(--fire2));box-shadow:0 4px 14px color-mix(in srgb,var(--fire1) 40%,transparent)}
+.adm-hero.slim{padding:18px 22px 16px}.adm-hero.slim h1{font-size:24px}.adm-hero.slim .adm-hero-ico{width:48px;height:48px;font-size:24px}
+.adm-hero.split{margin-bottom:14px}
+@media (max-width:980px){.adm-hero-top{flex-wrap:wrap}.adm-lsw{width:100%;justify-content:space-between}}
+
+/* 📱 Tablette */
+.adm-tablet{margin:18px auto 0;max-width:1080px;padding:16px;border-radius:44px;background:linear-gradient(160deg,#2a2a33,#0c0c10 60%,#1d1d24);
+  box-shadow:0 0 0 1px rgba(255,255,255,.08),0 30px 80px rgba(0,0,0,.55),inset 0 0 0 2px rgba(255,255,255,.04);position:relative}
+.adm-tablet::before{content:'';position:absolute;top:7px;left:50%;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:#1b1f2a;box-shadow:inset 0 0 0 2px #2c3446}
+.adm-tscreen{position:relative;overflow:hidden;border-radius:30px;padding:10px 26px 22px;min-height:560px;
+  background:radial-gradient(120% 80% at 15% 0%,color-mix(in srgb,var(--fire1) 38%,transparent),transparent 55%),
+             radial-gradient(90% 70% at 100% 100%,rgba(124,58,237,.35),transparent 60%),
+             radial-gradient(70% 60% at 85% 10%,rgba(45,212,191,.18),transparent 60%),#0e0f17}
+.adm-tbar{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:rgba(255,255,255,.85);padding:4px 6px 12px}
+.adm-tbar span:nth-child(2){font-weight:700;letter-spacing:.3px}
+.adm-wdgs{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:22px}
+.adm-wdg{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:14px 16px;border-radius:22px;color:#fff;font:inherit;
+  background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+button.adm-wdg{cursor:pointer}button.adm-wdg:hover{background:rgba(255,255,255,.13)}
+.adm-wdg-ico{font-size:20px;margin-bottom:6px}.adm-wdg b{font-size:20px}.adm-wdg small{color:rgba(255,255,255,.65);font-size:12px;line-height:1.35}
+.adm-wdg.me b{font-size:16px}.adm-wdg.warn b{color:#fcd34d}.adm-wdg.ok b{color:#6ee7b7}
+.adm-tapps{display:flex;flex-direction:column;gap:16px;padding-bottom:110px}
+.adm-tgrp-h{display:block;margin:0 0 8px 4px;color:rgba(255,255,255,.6);font-size:11px;font-weight:700;letter-spacing:.8px;text-transform:uppercase}
+.adm-tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:14px 10px}
+.adm-app{display:flex;flex-direction:column;align-items:center;gap:7px;padding:4px 2px;border:0;background:none;color:#fff;font:inherit;cursor:pointer}
+.adm-app-ico{position:relative;width:66px;height:66px;border-radius:19px;display:grid;place-items:center;font-size:31px;
+  background:linear-gradient(150deg,color-mix(in srgb,var(--fam) 75%,#fff 10%),color-mix(in srgb,var(--fam) 45%,#0b0b12));
+  box-shadow:0 8px 20px color-mix(in srgb,var(--fam) 30%,transparent),inset 0 1px 0 rgba(255,255,255,.35);transition:transform .16s}
+.adm-app:hover .adm-app-ico{transform:translateY(-3px) scale(1.06)}
+.adm-app:active .adm-app-ico{transform:scale(.94)}
+.adm-app-name{font-size:12px;line-height:1.25;text-align:center;max-width:104px;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.adm-app-dot{position:absolute;top:-3px;right:-3px;width:12px;height:12px;border-radius:50%;background:#5eead4;box-shadow:0 0 0 2px #0e0f17}
+.adm-app-badge{position:absolute;bottom:-4px;right:-4px;font-size:15px;font-style:normal}
+.adm-app.adm-off{cursor:not-allowed;opacity:.5;filter:grayscale(.5)}.adm-app.adm-off:hover .adm-app-ico{transform:none}
+.adm-dock{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);display:flex;gap:16px;padding:12px 18px;border-radius:30px;
+  background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px)}
+.adm-dock .adm-app-name{display:none}.adm-dock .adm-app-ico{width:58px;height:58px;font-size:27px;border-radius:17px}
+.adm-tablet .adm-none{color:rgba(255,255,255,.7);text-align:center}
+
+/* 🎡 Roue */
+.adm-wheel{margin-top:18px;outline:none}
+.adm-wheel-fams{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:6px}
+.adm-wf{padding:6px 12px;border-radius:999px;border:1px solid color-mix(in srgb,var(--fam) 45%,var(--line));background:color-mix(in srgb,var(--fam) 10%,var(--panel));color:var(--fg);font:inherit;font-size:12.5px;cursor:pointer}
+.adm-wf:hover{background:color-mix(in srgb,var(--fam) 22%,var(--panel))}
+.adm-wheel-ring{display:flex;align-items:center;gap:8px}
+.adm-wheel-stage{position:relative;flex:1;height:300px;perspective:1100px;transform-style:preserve-3d;overflow:hidden;touch-action:pan-y;cursor:grab;
+  mask-image:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent);-webkit-mask-image:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent)}
+.adm-wcard{position:absolute;left:50%;top:50%;width:190px;height:220px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:18px;
+  border-radius:24px;color:var(--fg);font:inherit;text-align:center;cursor:pointer;transform-style:preserve-3d;
+  background:linear-gradient(165deg,color-mix(in srgb,var(--fam) 24%,var(--panel2)),var(--panel) 75%);
+  border:1px solid color-mix(in srgb,var(--fam) 40%,var(--line));box-shadow:0 18px 40px rgba(0,0,0,.45);
+  transition:transform .45s cubic-bezier(.2,.8,.2,1),opacity .45s,box-shadow .3s,border-color .3s}
+.adm-wcard-ico{width:74px;height:74px;border-radius:22px;display:grid;place-items:center;font-size:38px;background:color-mix(in srgb,var(--fam) 22%,var(--panel2));border:1px solid color-mix(in srgb,var(--fam) 50%,transparent)}
+.adm-wcard b{font-size:15px;line-height:1.25}.adm-wcard small{color:var(--muted);font-size:11.5px}
+.adm-wcard.on{border-color:var(--fam);box-shadow:0 22px 60px color-mix(in srgb,var(--fam) 35%,transparent),0 0 0 2px color-mix(in srgb,var(--fam) 55%,transparent)}
+.adm-wcard.adm-off{filter:grayscale(.6)}
+.adm-wheel-arrow{flex:none;width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:var(--panel2);color:var(--fg);font-size:26px;line-height:1;cursor:pointer}
+.adm-wheel-arrow:hover{border-color:var(--fire1);color:var(--fire1)}
+.adm-wheel-info{margin:6px auto 0;max-width:900px;padding:20px 24px;border-radius:22px;border:1px solid color-mix(in srgb,var(--fam) 40%,var(--line));
+  background:linear-gradient(135deg,color-mix(in srgb,var(--fam) 12%,var(--panel)),var(--panel) 70%);animation:admPop .3s ease}
+.adm-wi-top{display:flex;gap:16px;align-items:center}.adm-wi-top h2{margin:2px 0;font-size:22px}.adm-wi-top p{margin:0 0 4px;color:var(--muted)}
+.adm-wi-go{margin-top:14px;align-items:center;gap:14px}
+@keyframes admPop{from{opacity:.4;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* ⚙️ Réglages */
+.adm-split{display:grid;grid-template-columns:290px 1fr;gap:18px;align-items:start}
+.adm-split-l{position:sticky;top:12px;max-height:calc(100vh - 90px);overflow:auto;padding:12px;border-radius:20px;background:var(--panel);border:1px solid var(--line)}
+.adm-split-l .adm-search-w{margin:0 0 10px}
+.adm-split-r{min-width:0;display:flex;flex-direction:column;gap:14px}
+.adm-split-r>.card,.adm-split-r>header{margin:0}
+.adm-side-g{margin-bottom:12px}
+.adm-side-h{display:block;margin:0 0 5px 10px;color:var(--muted);font-size:11px;font-weight:700;letter-spacing:.7px;text-transform:uppercase}
+.adm-side-box{border-radius:14px;overflow:hidden;background:var(--panel2);border:1px solid var(--line)}
+.adm-row{display:flex;align-items:center;gap:11px;width:100%;padding:9px 12px;border:0;border-bottom:1px solid var(--line);background:transparent;color:var(--fg);font:inherit;font-size:14px;text-align:left;cursor:pointer}
+.adm-row:last-child{border-bottom:0}
+.adm-row:hover{background:color-mix(in srgb,var(--fam) 10%,transparent)}
+.adm-row.on{background:color-mix(in srgb,var(--fam) 20%,transparent);box-shadow:inset 3px 0 0 var(--fam)}
+.adm-row-ico{width:30px;height:30px;flex:none;border-radius:8px;display:grid;place-items:center;font-size:16px;background:linear-gradient(150deg,color-mix(in srgb,var(--fam) 70%,#fff 8%),color-mix(in srgb,var(--fam) 40%,#0b0b12))}
+.adm-row-t{flex:1;min-width:0}.adm-row-go{color:var(--muted)}
+.adm-row.adm-off{cursor:not-allowed;opacity:.5}
+.adm-welcome{display:flex;gap:16px;align-items:center;padding:22px;border-radius:20px;border:1px dashed color-mix(in srgb,var(--fire1) 45%,var(--line));background:color-mix(in srgb,var(--fire1) 6%,var(--panel))}
+.adm-welcome-ico{font-size:34px}.adm-welcome h2{margin:0 0 4px}.adm-welcome p{margin:0}
+.adm-split-r .adm-legend{margin:0;padding:12px 16px;border-radius:14px;background:var(--panel);border:1px solid var(--line)}
+@media (max-width:900px){.adm-split{grid-template-columns:1fr}.adm-split-l{position:static;max-height:none}}
+/* Un champ titré (label au-dessus) dans une ligne ne doit pas grandir en hauteur */
+.row .adm-f .inp{flex:none;width:100%}
+.row>.adm-f{flex:1 1 180px}
+.adm-tablet{width:100%;box-sizing:border-box}
+.adm-wheel:focus,.adm-wheel:focus-visible{outline:none;box-shadow:none}
+html.v2 .adm-wheel:focus-visible,html.v2 .adm-wheel:focus{outline:none}
+/* ===== Fluidité ===== */
+/* Roue : c'est le moteur (requestAnimationFrame) qui bouge les cartes, pas les transitions CSS. */
+.adm-wcard{transition:border-color .25s,background .25s;will-change:transform,opacity;backface-visibility:hidden;
+  box-shadow:0 18px 40px rgba(0,0,0,.45),0 22px 60px color-mix(in srgb,var(--fam) calc(var(--glow,0)*38%),transparent),0 0 0 calc(var(--glow,0)*2px) color-mix(in srgb,var(--fam) 60%,transparent)}
+.adm-wcard.on{box-shadow:0 18px 40px rgba(0,0,0,.45),0 22px 60px color-mix(in srgb,var(--fam) calc(var(--glow,0)*38%),transparent),0 0 0 calc(var(--glow,0)*2px) color-mix(in srgb,var(--fam) 60%,transparent)}
+.adm-wheel-stage{cursor:grab;user-select:none;-webkit-user-select:none}
+.adm-wheel-stage.grab{cursor:grabbing}
+.adm-wheel-info{animation:none;transition:border-color .3s,background .3s}
+.adm-wi-in{animation:admSwap .22s cubic-bezier(.2,.8,.2,1) both}
+@keyframes admSwap{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.adm-wheel-arrow{transition:transform .15s,border-color .15s,color .15s}.adm-wheel-arrow:active{transform:scale(.9)}
+
+/* Entrée en cascade des cartes et des icônes */
+.adm-card,.adm-app{animation:admRise .42s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(min(var(--i,0),18) * 22ms)}
+.adm-wdg{animation:admRise .42s cubic-bezier(.2,.8,.2,1) backwards}
+.adm-wdg:nth-child(2){animation-delay:40ms}.adm-wdg:nth-child(3){animation-delay:80ms}.adm-wdg:nth-child(4){animation-delay:120ms}
+.adm-dock{animation:admDock .5s .25s cubic-bezier(.2,.8,.2,1) backwards}
+@keyframes admRise{from{opacity:0;transform:translateY(12px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes admDock{from{opacity:0;transform:translate(-50%,24px)}to{opacity:1;transform:translateX(-50%)}}
+.adm-card,.adm-row,.adm-app-ico,.adm-lsw-b,.adm-stat,.adm-wdg{transition-timing-function:cubic-bezier(.2,.8,.2,1)}
+.adm-row{transition:background .18s,box-shadow .18s}
+.adm-lsw-b{transition:background .25s,color .25s,box-shadow .25s}
+
+/* Passages entre écrans (View Transitions) : seul le contenu de l'Admin bouge, le menu de gauche reste immobile */
+html[data-adm-dir] #view{view-transition-name:adm-view}
+html[data-adm-dir=side] .adm-split-r{view-transition-name:adm-pane}
+html[data-adm-dir=side] .adm-split-l{view-transition-name:adm-list}
+::view-transition-group(adm-view){animation-duration:.3s;animation-timing-function:cubic-bezier(.2,.8,.2,1)}
+::view-transition-old(adm-view){animation:.16s ease-in both admFade}
+::view-transition-new(adm-view){animation:.32s cubic-bezier(.2,.8,.2,1) both admIn}
+html[data-adm-dir=out]::view-transition-new(adm-view){animation-name:admBack}
+html[data-adm-dir=fade]::view-transition-new(adm-view){animation-name:admZoom}
+::view-transition-old(adm-pane){animation:.14s ease-in both admFade}
+::view-transition-new(adm-pane){animation:.3s cubic-bezier(.2,.8,.2,1) both admSlide}
+::view-transition-group(adm-pane),::view-transition-group(adm-list){animation-duration:.3s}
+::view-transition-old(adm-list),::view-transition-new(adm-list){animation:none}
+@keyframes admFade{to{opacity:0}}
+@keyframes admIn{from{opacity:0;transform:translateY(16px) scale(.985)}}
+@keyframes admBack{from{opacity:0;transform:translateY(-12px) scale(1.01)}}
+@keyframes admZoom{from{opacity:0;transform:scale(.98)}}
+@keyframes admSlide{from{opacity:0;transform:translateX(22px)}}
+
+@media (prefers-reduced-motion:reduce){
+  .adm-card,.adm-app,.adm-wdg,.adm-dock,.adm-wi-in{animation:none!important}
+  ::view-transition-old(*),::view-transition-new(*),::view-transition-group(*){animation:none!important}
+}
