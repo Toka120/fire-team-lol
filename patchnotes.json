@@ -1,6 +1,41 @@
 {
   "versions": [
     {
+      "v": "2.0.51",
+      "date": "4 décembre 2026",
+      "titre": "L’effectif ouvert au staff, et un nouvel onglet « Staff »",
+      "items": [
+        [
+          "new",
+          "Capitaines, coachs et admins ont maintenant « 🛡️ Équipes et effectif » dans leur carnet de bord (et les admins dans le centre de contrôle)."
+        ],
+        [
+          "new",
+          "Chacun voit toutes les équipes, mais ne modifie que la sienne : l’autre équipe s’affiche en lecture seule. Un coach de toutes les équipes, lui, modifie les deux."
+        ],
+        [
+          "new",
+          "Centre de contrôle › « 🎖️ Staff » : les admins, devs, capitaines, coachs et modérateurs de toutes tes équipes, au même endroit."
+        ],
+        [
+          "new",
+          "Ajoute quelqu’un au staff en deux clics : choisis son rôle et son équipe, FIRE crée son code à copier."
+        ],
+        [
+          "new",
+          "« ⇄ Changer de rôle… » : un admin devient dev, un coach devient capitaine, d’Alpha ou de Bravo… Il reçoit un nouveau code, l’ancien est retiré."
+        ],
+        [
+          "new",
+          "Nomme ou retire les modérateurs de chaque équipe, et choisis quels coachs apparaissent dans l’app (planning, dispos)."
+        ],
+        [
+          "improve",
+          "Un accès retiré se rétablit d’un clic. Tout est noté dans le journal des actions."
+        ]
+      ]
+    },
+    {
       "v": "2.0.50",
       "date": "4 décembre 2026",
       "titre": "Centre de contrôle : l’effectif de chaque équipe, réglé d’un geste",

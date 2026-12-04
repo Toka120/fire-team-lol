@@ -552,6 +552,9 @@ ipcMain.handle('teams:info', () => coach.teamsInfo());
 // Effectif des équipes (Admin › Équipes) : postes, titulaires/remplaçants, ajouts, retraits, passages d'une équipe à l'autre.
 const rosterWho = (s) => String(s || '').split('#')[0].split('-')[0].slice(0, 40) || '?';
 ipcMain.handle('roster:all', () => coach.rosterAll());
+ipcMain.handle('staff:all', () => coach.staffAll());
+ipcMain.handle('staff:coach', async (e, id, op, pseudo, slug) => { const r = await coach.staffCoach(String(id || '').slice(0, 20), String(op || ''), pseudo, slug); if (r && r.ok) coach.journalAdd('team', `Staff ${id} : coach ${String(pseudo || slug || '').slice(0, 30)} ${op === 'add' ? 'ajouté' : op === 'del' ? 'retiré de la liste' : 'remis'}`).catch(() => {}); return r; });
+ipcMain.handle('staff:modo', async (e, id, slug, on, name) => { const r = await coach.staffModo(String(id || '').slice(0, 20), String(slug || ''), !!on); if (r && r.ok) coach.journalAdd('team', `Staff ${id} : ${String(name || slug).slice(0, 30)} ${on ? 'devient modérateur' : 'n’est plus modérateur'}`).catch(() => {}); return r; });
 ipcMain.handle('roster:mine', () => coach.rosterMine());
 ipcMain.handle('roster:set', async (e, id, slug, patch, who) => {
   patch = patch && typeof patch === 'object' ? patch : {};
@@ -1449,6 +1452,9 @@ ipcMain.handle('discord:test', () => coach.discordSend({ content: '🧪 Test de 
 ipcMain.handle('discord:patch', () => coach.discordTick(discordPatches, 'patch'));
 setTimeout(() => coach.discordTick(discordPatches).catch(() => {}), 90000);
 setInterval(() => coach.discordTick(discordPatches).catch(() => {}), 10 * 60000);
+// Effectif : le résumé de chaque équipe, visible des autres (créateur et staff le tiennent à jour).
+setTimeout(() => coach.rosterTick().catch(() => {}), 120000);
+setInterval(() => coach.rosterTick().catch(() => {}), 30 * 60000);
 ipcMain.handle('chat:send', (e, m) => coach.chatSend(m || {}));
 ipcMain.handle('planning:save', (e, action) => coach.savePlanning(action || {}));
 ipcMain.handle('bug:send', (e, b) => { b = b && typeof b === 'object' ? b : {}; return coach.sendBug({ ...b, tech: b.tech === false ? null : techInfo(b.errs) }); });

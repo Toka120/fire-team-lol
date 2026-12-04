@@ -614,7 +614,7 @@
         banFilter();
         try { markDuoFlex(); } catch (e) { /* données pas encore là */ }
         S.coachs = Array.isArray(c.coachs) ? c.coachs : [];
-        if (c.team_id) setTimeout(() => { try { teamCoachsLoad(); } catch (e) { /* */ } }, 0);
+        setTimeout(() => { try { teamCoachsLoad(); } catch (e) { /* */ } }, 0);
         S.cfgObj = (c.objectif && c.objectif.debut) ? c.objectif : null;
         applyWeek();
         renderUpdate();
@@ -3222,7 +3222,8 @@
     if (!isStaff()) { view.replaceChildren(h('div', { class: 'card' }, h('p', null, 'Le carnet de bord est réservé au staff (créateur, coachs, chef d’équipe, modérateurs).'))); return; }
     if (!STF.act && !STF.loading) staffFetch();
     const nPend = NM.list.filter((m) => m.statut === 'attente').length;
-    const tabs = [['demandes', `🆕 Demandes${nPend ? ' (' + nPend + ')' : ''}`], ['activite', '👥 Activité de chacun'], ['journal', '📜 Journal'], ['notes', '📒 Notes du staff'], ['modo', '🛡️ Modération'], ['roles', '👑 Rôles']];
+    const canEff = !!(S.coachState.coach || S.coachState.chef || S.coachState.admin) && !!(window.fire.roster && window.fire.roster.all);
+    const tabs = [['demandes', `🆕 Demandes${nPend ? ' (' + nPend + ')' : ''}`], ...(canEff ? [['effectif', '🛡️ Équipes et effectif']] : []), ['activite', '👥 Activité de chacun'], ['journal', '📜 Journal'], ['notes', '📒 Notes du staff'], ['modo', '🛡️ Modération'], ['roles', '👑 Rôles']];
     const tabBar = h('div', { class: 'row plan-tabs' }, tabs.map(([k, l]) => h('button', { class: 'plan-tab', 'aria-pressed': String(STF.tab === k), onclick: () => { STF.tab = k; renderCarnet(); } }, l)),
       h('button', { class: 'btn-ghost', onclick: () => { STF.act = null; staffFetch(); renderCarnet(); } }, STF.loading ? 'Chargement…' : '⟳ Actualiser'));
     const hero = h('header', { class: 'sec-hero' }, h('div', { class: 'sec-ico' }, '📒'), h('div', null, h('h1', { class: 'title' }, 'Carnet de bord'),
@@ -3230,7 +3231,8 @@
     const A = STF.act || {};
     let body;
     const allEvts = () => Object.entries(A).flatMap(([sl, x]) => (x.evts || []).map((e) => ({ ...e, who: sl }))).sort((a, b) => b.t - a.t);
-    if (STF.err && !STF.act) body = h('div', { class: 'card' }, h('p', { class: 'bad' }, '⚠ ' + STF.err));
+    if (STF.tab === 'effectif' && canEff) body = h('div', { class: 'card' }, teamsAdminTab());
+    else if (STF.err && !STF.act) body = h('div', { class: 'card' }, h('p', { class: 'bad' }, '⚠ ' + STF.err));
     else if (STF.tab === 'demandes') {
       const canDecide = S.coachState.coach || S.coachState.chef || S.coachState.admin;
       const list = NM.list.slice().sort((a, b) => (a.statut === 'attente' ? -1 : 1) - (b.statut === 'attente' ? -1 : 1) || b.at - a.at);
@@ -11046,12 +11048,13 @@
   }
   // Coachs d'une autre équipe (Bravo…) : la liste vient de l'équipe (chacun s'y ajoute avec le code coach).
   async function teamCoachsLoad() {
-    if (!(S.cfg && S.cfg.team_id) || !window.fire.coachs) return;
+    if (!window.fire.coachs || SUB()) return;
     const r = await window.fire.coachs.list().catch(() => null);
     if (!r || !r.ok) return;
     const base = (S.cfg && Array.isArray(S.cfg.coachs) && S.cfg.coachs) || [];
-    const m = new Map([...base, ...r.coachs].map((c) => [c.slug, c]));
-    S.coachs = [...m.values()];
+    const m = new Map([...base, ...(Array.isArray(r.coachs) ? r.coachs : [])].map((c) => [c.slug, c]));
+    const ret = new Set(r.retires || []);
+    S.coachs = [...m.values()].filter((c) => !ret.has(c.slug));
     if ((S.section === 'planning' && !S.planEdit) && !typing()) render();
   }
   function teamCoachAdd(after) {
@@ -12770,7 +12773,8 @@
     home: ['🏠', 'Phrases d’accueil', 'Les petites phrases sous « Salut … » sur l’accueil.', 'pub', 'equipe', 'accueil phrase message salut'],
     texts: ['✍️', 'Textes des rubriques', 'Le petit texte en haut de chaque rubrique.', 'pub', 'equipe', 'texte description sous-titre'],
     css: ['🧪', 'CSS avancé', 'Pour les experts : changer le style de FIRE en CSS.', 'pub', 'equipe', 'css style expert'],
-    teams: ['🛡️', 'Équipes et effectif', 'Postes, titulaires, remplaçants, ajouter, retirer, passer d’une équipe à l’autre.', 'now', 'toi', 'equipe effectif roster bravo alpha activer membre accepter refuser remplacant titulaire poste deplacer transferer ajouter pool'],
+    teams: ['🛡️', 'Équipes et effectif', 'Postes, titulaires, remplaçants, ajouter, retirer, passer d’une équipe à l’autre.', 'now', 'equipe', 'equipe effectif roster bravo alpha activer membre accepter refuser remplacant titulaire poste deplacer transferer ajouter pool'],
+    staff: ['🎖️', 'Staff', 'Admins, devs, capitaines, coachs et modérateurs : ajouter, changer de rôle, retirer.', 'now', 'toi', 'staff admin dev coach capitaine chef moderateur modo role droits'],
     team: ['🚫', 'Bannir un membre', 'Bannir ou débannir quelqu’un, avec la raison.', 'pub', 'equipe', 'bannir ban exclure membre joueur debannir'],
     switch: ['🔧', 'Options de l’app', 'Anti-capture d’écran, compagnons, fonds animés.', 'pub', 'equipe', 'capture ecran screen compagnon pet fond anime option'],
     codes: ['🔐', 'Codes d’accès', 'Codes d’équipe, coach, chef, dev et admin : créer, copier, retirer.', 'now', 'toi', 'code coach chef equipe dev admin retirer securite'],
@@ -12785,7 +12789,7 @@
     journal: ['📜', 'Journal des actions', 'Qui a publié quoi et quand, avec un retour en arrière.', 'now', 'toi', 'journal historique annuler retour qui publie'],
   };
   // Réservé au créateur : les autres admins et devs voient la carte, mais verrouillée.
-  const ADM_ROOT = ['apps', 'teams', 'codes', 'discord'];
+  const ADM_ROOT = ['apps', 'codes', 'discord', 'staff'];
   // Comment s'en servir, en 3 étapes : affiché en haut de chaque onglet.
   const ADM_HELP = {
     look: ['Choisis le nom, la police, la couleur ou le thème.', 'Clique « 👁️ Essayer sur mon PC » pour voir le résultat chez toi seul.', 'Clique « 📤 Publier pour toute l’équipe ».'],
@@ -12795,6 +12799,7 @@
     texts: ['Trouve la rubrique (la case de recherche aide).', 'Écris son nouveau texte. Vide : le texte d’origine.', 'Publie.'],
     css: ['Écris tes règles CSS (pas de JavaScript).', 'Clique « 👁️ Essayer sur mon PC ». Si ça casse : « ↶ Annuler mes changements ».', 'Publie quand c’est bon.'],
     teams: ['Glisse un joueur entre ⭐ Titulaires et 🪑 Remplaçants, ou dans une autre équipe (ou « ⇄ Autre équipe… »).', 'Change son poste avec la liste, son pool avec 🎯, ajoute quelqu’un avec son Riot ID, accepte les demandes ⏳.', 'Ça s’applique tout de suite, sans publier. « Retirés » permet de remettre quelqu’un.'],
+    staff: ['« ➕ Ajouter quelqu’un au staff » : choisis le rôle, l’équipe et son nom.', 'Copie le code créé et envoie-le-lui en privé : il le tape avec 🔑 CODE.', '« ⇄ Changer de rôle… » lui fait un nouveau code et retire l’ancien. « 🚫 Retirer » coupe ses droits.'],
     team: ['Clique « 🚫 Bannir » à côté du membre et indique la raison.', 'Publie : son FIRE se verrouille et il quitte le vocal.', 'Pour annuler : « ↺ Débannir », puis publie.'],
     switch: ['Active ou coupe chaque option avec son interrupteur.', 'Anti-capture : coche les membres qui ont le droit de capturer.', 'Publie.'],
     codes: ['Choisis le type de code, l’équipe et pour qui.', '« Créer le code », puis « 📋 Copier » et envoie-le en message privé.', 'Pour couper un accès : « 🚫 Retirer » à côté du code.'],
@@ -12809,7 +12814,7 @@
   };
   const ADM_FAM = [
     ['🎨', 'Apparence de l’app', 'Ce que toute l’équipe voit', 'violet', ['look', 'menu', 'pages', 'home', 'texts', 'css']],
-    ['👥', 'Équipes et membres', 'Qui entre, qui sort', 'teal', ['teams', 'team']],
+    ['👥', 'Équipes et membres', 'Qui entre, qui sort, qui fait quoi', 'teal', ['teams', 'staff', 'team']],
     ['🔐', 'Accès et sécurité', 'Captures d’écran, codes et clés', 'red', ['switch', 'codes', 'apps']],
     ['🎁', 'Récompenses et boutique', 'Braises, cadeaux et objets', 'gold', ['rw', 'shop']],
     ['📣', 'Communication', 'Ce qui sort de FIRE', 'blue', ['annonces', 'pub', 'discord']],
@@ -13039,7 +13044,7 @@
   // ----- Admin › Clés des apps : clés du menu admin de FIRE Kiting et FIRE Listen -----
   const DEV_NAMES = { dev: '🧪 Code dev', admin: '👑 Code admin' };
   const AK = { list: null, who: '', apps: { kiting: true, listen: true }, last: null, msg: '', busy: false };
-  function akLoad() { window.fire.appkeys.list().then((r) => { AK.list = (r && r.ok) ? r.keys : []; if (S.section === 'admin' && ADM.tab === 'apps') renderAdmin(); }).catch(() => { AK.list = []; }); }
+  function akLoad() { window.fire.appkeys.list().then((r) => { AK.list = (r && r.ok) ? r.keys : []; if (S.section === 'admin' && ['apps', 'staff', 'codes'].includes(ADM.tab)) renderAdmin(); }).catch(() => { AK.list = []; }); }
   const akCopy = (k) => { try { navigator.clipboard.writeText(k); AK.msg = '📋 Clé copiée : envoie-la en message privé.'; } catch (e) { AK.msg = '⚠ Copie impossible : sélectionne la clé à la main.'; } renderAdmin(); };
   function appKeysTab() {
     if (!window.fire.appkeys) return h('div', { class: 'adm-sec' }, h('p', { class: 'muted' }, 'Disponible sur la version PC.'));
@@ -13170,7 +13175,7 @@
   // ----- Admin › Codes : tous les codes des équipes, en créer de nouveaux, en retirer -----
   const CD = { list: null, teams: [], busy: false, msg: '', last: null, team: 'alpha', role: 'coach', who: '' };
   const CD_ROLE = { equipe: '👥 Code d’équipe', coach: '🎓 Code coach', chef: '👑 Code chef', remplacant: '🔁 Code remplaçant', multi: '🎓 Coach de toutes les équipes', dev: '🧪 Code dev (lecture seule)', admin: '🛡️ Code admin' };
-  function cdLoad() { CD.list = CD.list || []; window.fire.codes.list().then((r) => { if (r && r.ok) { CD.list = r.codes; CD.teams = r.teams; } else CD.msg = '⚠ ' + ((r && r.error) || 'liste indisponible'); if (S.section === 'admin' && ADM.tab === 'codes') renderAdmin(); }).catch(() => {}); }
+  function cdLoad() { CD.list = CD.list || []; window.fire.codes.list().then((r) => { if (r && r.ok) { CD.list = r.codes; CD.teams = r.teams; } else CD.msg = '⚠ ' + ((r && r.error) || 'liste indisponible'); if (S.section === 'admin' && ['codes', 'staff'].includes(ADM.tab)) renderAdmin(); }).catch(() => {}); }
   const cdCopy = (c) => { try { navigator.clipboard.writeText(c); CD.msg = '📋 Code copié : envoie-le en message privé.'; } catch (e) { CD.msg = '⚠ Copie impossible : sélectionne le code à la main.'; } renderAdmin(); };
   function codesAdminTab() {
     if (!window.fire.codes) return h('div', { class: 'adm-sec' }, h('p', { class: 'muted' }, 'Disponible dans FIRE Team sur PC.'));
@@ -13263,7 +13268,7 @@
     window.fire.roster.all().then((r) => {
       RS.loading = false;
       if (r && r.ok) { RS.teams = r.teams; RS.cur = r.cur || 'alpha'; } else { RS.teams = RS.teams || []; RS.msg = '⚠ ' + ((r && r.error) || 'effectif illisible'); }
-      if (S.section === 'admin' && ADM.tab === 'teams') renderAdmin();
+      if ((S.section === 'admin' && ADM.tab === 'teams') || (S.section === 'carnet' && STF.tab === 'effectif')) rsPaint();
     }).catch(() => { RS.loading = false; });
   }
   // Après un changement : la liste de l'Admin, et le roster de l'app si c'est mon équipe.
@@ -13272,19 +13277,19 @@
     if (ids.includes(RS.cur)) { if (await effLoad()) { rosterRebuild(); refreshAll(); renderNav(); } }
   }
   async function rsDo(key, fn, okMsg, ids) {
-    if (admRO((m) => { RS.msg = m; })) return false;
-    RS.busy = key; RS.msg = ''; renderAdmin();
+    if (devRO()) { RS.msg = '🧪 Mode dev : tu peux tout regarder, mais pas modifier.'; rsPaint(); return false; }
+    RS.busy = key; RS.msg = ''; rsPaint();
     const r = await fn().catch((e) => ({ ok: false, error: String(e) }));
     RS.busy = '';
     if (r && r.ok) { RS.msg = okMsg; await rsAfter(ids); } else RS.msg = '⚠ ' + ((r && r.error) || 'impossible');
-    renderAdmin();
+    rsPaint();
     return !!(r && r.ok);
   }
   const rsSet = (t, p, patch, okMsg) => rsDo(t.id + p.slug, () => window.fire.roster.set(t.id, p.slug, patch, vocalMe()), okMsg, [t.id]);
   async function rsMove(p, from, to, sub) {
     const info = { pseudo: p.pseudo, poste: p.poste, sub: typeof sub === 'boolean' ? sub : p.sub, pool: p.pool || '' };
     const ok = await rsDo(from + p.slug, () => window.fire.roster.move(p.slug, from, to, info, vocalMe()), `✅ ${shortName(p.pseudo)} est passé de ${rsName(from)} à ${rsName(to)}.`, [from, to]);
-    if (ok) { RS.after = { slug: p.slug, pseudo: p.pseudo, to, from, code: '' }; renderAdmin(); }
+    if (ok) { RS.after = { slug: p.slug, pseudo: p.pseudo, to, from, code: '' }; rsPaint(); }
   }
   // Glisser-déposer : un joueur vers Titulaires / Remplaçants d'une équipe (la même ou une autre).
   function rsDrop(t, sub) {
@@ -13312,12 +13317,12 @@
       t.edit ? h('span', { class: 'rs-grip', title: 'Glisse pour changer de place ou d’équipe' }, '⠿') : null,
       h('span', { class: 'rs-ico' }, rsIco(p.poste)),
       h('div', { class: 'rs-who' }, h('b', null, shortName(p.pseudo)), src ? h('span', { class: 'muted small' }, src) : null, p.pool ? h('span', { class: 'muted small' }, '🎯 ' + p.pool) : null),
-      h('div', { class: 'rs-acts' },
+      !t.edit ? h('span', { class: 'rs-ro' }, rsIco(p.poste) + ' ' + p.poste) : h('div', { class: 'rs-acts' },
       sel(p.poste, RS_POSTES.map((x) => [x, rsIco(x) + ' ' + x]), (v) => rsSet(t, p, { poste: v }, `✅ ${shortName(p.pseudo)} joue maintenant ${v}.`), 'Poste'),
       h('button', { class: 'btn-ghost small-btn', disabled: busy || !t.edit ? true : null, title: p.sub ? 'Le faire passer titulaire' : 'Le faire passer remplaçant',
         onclick: () => rsSet(t, p, { sub: !p.sub }, `✅ ${shortName(p.pseudo)} est maintenant ${p.sub ? 'titulaire' : 'remplaçant'}.`) }, p.sub ? '⬆ Titulaire' : '⬇ Remplaçant'),
-      others.length ? sel('', [['', '⇄ Autre équipe…'], ...others.map((o) => [o.id, '→ ' + o.name])], (v) => { if (v && confirm(`Passer ${shortName(p.pseudo)} de ${t.name} à ${rsName(v)} ?`)) rsMove(p, t.id, v); else renderAdmin(); }, 'Déplacer dans une autre équipe') : null,
-      h('button', { class: 'linkbtn small', disabled: busy || !t.edit ? true : null, title: 'Pool imposé', onclick: () => { RS.open[t.id + p.slug] = !RS.open[t.id + p.slug]; renderAdmin(); } }, '🎯 Pool'),
+      others.length ? sel('', [['', '⇄ Autre équipe…'], ...others.map((o) => [o.id, '→ ' + o.name])], (v) => { if (v && confirm(`Passer ${shortName(p.pseudo)} de ${t.name} à ${rsName(v)} ?`)) rsMove(p, t.id, v); else rsPaint(); }, 'Déplacer dans une autre équipe') : null,
+      h('button', { class: 'linkbtn small', disabled: busy || !t.edit ? true : null, title: 'Pool imposé', onclick: () => { RS.open[t.id + p.slug] = !RS.open[t.id + p.slug]; rsPaint(); } }, '🎯 Pool'),
       h('button', { class: 'linkbtn small bad', disabled: busy || !t.edit ? true : null, onclick: () => { if (confirm(`Retirer ${shortName(p.pseudo)} de ${t.name} ? Tu pourras le remettre depuis « Retirés ».`)) rsSet(t, p, { out: true }, `${shortName(p.pseudo)} est retiré de ${t.name}.`); } }, 'Retirer')),
       RS.open[t.id + p.slug] ? h('div', { class: 'rs-pool' },
         h('input', { class: 'inp', maxlength: 120, value: p.pool || '', placeholder: 'Pool imposé, ex. Ahri · Orianna · Syndra (vide : aucun)', onkeydown: (e) => { if (e.key === 'Enter') e.target.blur(); },
@@ -13327,12 +13332,12 @@
     const A = RS.add[t.id] = RS.add[t.id] || { link: '', poste: 'Mid', sub: false, err: '' };
     const go = () => {
       const d = dpmParse(A.link);
-      if (!d) { A.err = 'Entre son Riot ID (Pseudo#TAG) ou son lien dpm.lol.'; renderAdmin(); return; }
+      if (!d) { A.err = 'Entre son Riot ID (Pseudo#TAG) ou son lien dpm.lol.'; rsPaint(); return; }
       const ex = (t.joueurs || []).find((x) => x.slug === d.slug && !x.out);
-      if (ex) { A.err = `${shortName(ex.pseudo)} est déjà dans ${t.name}.`; renderAdmin(); return; }
+      if (ex) { A.err = `${shortName(ex.pseudo)} est déjà dans ${t.name}.`; rsPaint(); return; }
       A.err = '';
       rsDo(t.id + 'add', () => window.fire.roster.set(t.id, d.slug, { add: true, pseudo: d.pseudo, poste: A.poste, sub: A.sub }, vocalMe()),
-        `✅ ${shortName(d.pseudo)} ajouté à ${t.name} (${A.poste}${A.sub ? ', remplaçant' : ''}).`, [t.id]).then((ok) => { if (ok) { A.link = ''; renderAdmin(); } });
+        `✅ ${shortName(d.pseudo)} ajouté à ${t.name} (${A.poste}${A.sub ? ', remplaçant' : ''}).`, [t.id]).then((ok) => { if (ok) { A.link = ''; rsPaint(); } });
     };
     return h('div', { class: 'rs-add' },
       h('b', { class: 'small' }, '➕ Ajouter un joueur'),
@@ -13354,25 +13359,30 @@
         const busy = RS.busy === t.id + m.slug;
         return h('div', { class: 'tm-row attente rs-row' }, h('span', { class: 'rs-ico' }, rsIco(st.poste)),
           h('div', { class: 'rs-who' }, h('b', null, shortName(m.pseudo)), h('span', { class: 'muted small' }, 'demande ' + m.role + (m.note ? ' · « ' + m.note + ' »' : ''))), h('span', { class: 'spacer' }),
+          !t.edit ? null : [
           h('select', { class: 'inp rs-sel', onchange: (e) => { st.poste = e.target.value; } }, RS_POSTES.map((x) => h('option', { value: x, selected: x === st.poste ? true : null }, rsIco(x) + ' ' + x))),
           h('select', { class: 'inp rs-sel', onchange: (e) => { st.sub = e.target.value === '1'; } }, h('option', { value: '0', selected: !st.sub ? true : null }, 'Titulaire'), h('option', { value: '1', selected: st.sub ? true : null }, 'Remplaçant')),
-          h('button', { class: 'btn-fire small-btn', disabled: busy || !t.edit ? true : null, onclick: () => decide(m, true, st.poste, st.sub) }, 'Accepter'),
-          h('button', { class: 'btn-ghost small-btn', disabled: busy || !t.edit ? true : null, onclick: () => decide(m, false, st.poste, st.sub) }, 'Refuser'));
+          h('button', { class: 'btn-fire small-btn', disabled: busy ? true : null, onclick: () => decide(m, true, st.poste, st.sub) }, 'Accepter'),
+          h('button', { class: 'btn-ghost small-btn', disabled: busy ? true : null, onclick: () => decide(m, false, st.poste, st.sub) }, 'Refuser')]);
       }));
   }
   function rsTeam(t) {
+    if (t.ferme && !t.activable) {
+      return h('div', { class: 'card adm-grp rs-team' }, h('div', { class: 'row' }, h('b', null, '👥 ' + t.name), h('span', { class: 'spacer' }), h('span', { class: 'small muted' }, '👁 Pas encore visible')),
+        h('p', { class: 'muted small' }, 'Son effectif apparaîtra ici dès que son staff (ou le créateur) aura ouvert FIRE avec la dernière version. Tu pourras le voir, sans le modifier.'));
+    }
     if (t.ferme) {
       return h('div', { class: 'card adm-grp rs-team' }, h('div', { class: 'row' }, h('b', null, '👥 ' + t.name), h('span', { class: 'spacer' }), h('span', { class: 'small muted' }, '⏸ Pas activée sur ce PC')),
         h('p', { class: 'muted small' }, 'Entre le code de l’équipe pour gérer son effectif d’ici.'),
         h('div', { class: 'row' },
           h('input', { class: 'inp', type: 'password', autocomplete: 'off', placeholder: 'Code de l’équipe ' + t.name, value: TA.code[t.id] || '', oninput: (e) => { TA.code[t.id] = e.target.value; } }),
           h('button', { class: 'btn-fire small-btn', disabled: TA.busy ? true : null, onclick: async () => {
-            TA.busy = t.id; RS.msg = ''; renderAdmin();
+            TA.busy = t.id; RS.msg = ''; rsPaint();
             const r = await window.fire.teams.activate(t.id, TA.code[t.id] || '').catch((e) => ({ ok: false, error: String(e) }));
             TA.busy = '';
             if (r && r.ok) { TA.code[t.id] = ''; RS.msg = `✅ ${t.name} est activée : tu gères son effectif d’ici, et tes réglages Admin lui sont envoyés.`; TA.list = null; ANN.teams = null; rsLoad(); }
             else RS.msg = '⚠ ' + ((r && r.error) || 'activation impossible');
-            renderAdmin();
+            rsPaint();
           } }, TA.busy === t.id ? 'Activation…' : '⚡ Activer')));
     }
     const live = (t.joueurs || []).filter((p) => !p.out), gone = (t.joueurs || []).filter((p) => p.out);
@@ -13383,11 +13393,11 @@
     const col = (title, list, isSub, empty) => h('div', { class: 'rs-col', ...rsDrop(t, isSub) }, h('div', { class: 'rs-colh' }, title),
       list.length ? ordre(list).map((p) => rsRow(t, p)) : h('p', { class: 'muted small rs-empty' }, empty));
     return h('div', { class: 'card adm-grp rs-team' + (t.id === RS.cur ? ' rs-mine' : '') },
-      h('div', { class: 'row' }, h('b', null, '👥 ' + t.name), t.id === RS.cur ? h('span', { class: 'rs-badge' }, 'ton équipe') : null, h('span', { class: 'spacer' }),
+      h('div', { class: 'row' }, h('b', null, '👥 ' + t.name), t.id === RS.cur ? h('span', { class: 'rs-badge' }, 'ton équipe') : null, t.edit ? h('span', { class: 'rs-badge edit' }, '✏️ tu peux modifier') : h('span', { class: 'rs-badge ro' }, '👁 lecture seule'), h('span', { class: 'spacer' }),
         h('span', { class: 'small muted' }, `${tit.length} titulaire${tit.length > 1 ? 's' : ''} · ${sub.length} remplaçant${sub.length > 1 ? 's' : ''}`)),
       t.erreur ? h('p', { class: 'bad small' }, '⚠ ' + t.erreur) : null,
-      !t.edit ? h('p', { class: 'muted small' }, '🔒 Lecture seule : seuls le créateur et le staff de cette équipe peuvent la modifier.') : null,
-      manque.length || double.length ? h('p', { class: 'small rs-warn' }, [manque.length ? '⚠ Poste sans titulaire : ' + manque.join(', ') + '.' : '', double.length ? ' Deux titulaires au même poste : ' + double.join(', ') + '.' : ''].join('')) : null,
+      !t.edit ? h('p', { class: 'muted small rs-rohint' }, `👁 Lecture seule : seul le staff de ${t.name} (capitaine, coachs, admins) ou le créateur peut la modifier.` + (t.at ? ` État du ${new Date(t.at).toLocaleString('fr-FR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}.` : '')) : null,
+      t.edit && (manque.length || double.length) ? h('p', { class: 'small rs-warn' }, [manque.length ? '⚠ Poste sans titulaire : ' + manque.join(', ') + '.' : '', double.length ? ' Deux titulaires au même poste : ' + double.join(', ') + '.' : ''].join('')) : null,
       col('⭐ Titulaires', tit, false, 'Aucun titulaire. Glisse un joueur ici.'),
       col('🪑 Remplaçants', sub, true, 'Aucun remplaçant. Glisse un joueur ici, ou clique « ⬇ Remplaçant ».'),
       rsWaiting(t),
@@ -13402,19 +13412,160 @@
     const A = RS.after;
     if (!A) return null;
     const mk = async () => {
-      A.busy = true; renderAdmin();
+      A.busy = true; rsPaint();
       const r = await window.fire.codes.make(A.to, 'equipe', shortName(A.pseudo)).catch((e) => ({ ok: false, error: String(e) }));
       A.busy = false;
       if (r && r.ok) { A.code = r.code; CD.list = null; } else A.err = (r && r.error) || 'code impossible';
-      renderAdmin();
+      rsPaint();
     };
     return h('div', { class: 'card adm-grp rs-after' },
-      h('div', { class: 'row' }, h('b', null, `🔑 ${shortName(A.pseudo)} est dans ${rsName(A.to)}`), h('span', { class: 'spacer' }), h('button', { class: 'linkbtn small', onclick: () => { RS.after = null; renderAdmin(); } }, 'Fermer')),
+      h('div', { class: 'row' }, h('b', null, `🔑 ${shortName(A.pseudo)} est dans ${rsName(A.to)}`), h('span', { class: 'spacer' }), h('button', { class: 'linkbtn small', onclick: () => { RS.after = null; rsPaint(); } }, 'Fermer')),
       h('p', { class: 'small' }, `Pour que son FIRE ouvre ${rsName(A.to)}, il lui faut le code de cette équipe : il le tape avec le bouton 🔑 CODE. Il garde l’accès à ${rsName(A.from)} tant qu’il a son code : s’il avait un code à son nom, retire-le dans « Codes d’accès ».`),
-      A.code ? h('div', { class: 'row' }, h('code', { class: 'cd-code' }, A.code), h('button', { class: 'linkbtn small', onclick: () => { try { navigator.clipboard.writeText(A.code); RS.msg = '📋 Code copié : envoie-le-lui en message privé.'; } catch (e) { /* */ } renderAdmin(); } }, '📋 Copier'))
+      A.code ? h('div', { class: 'row' }, h('code', { class: 'cd-code' }, A.code), h('button', { class: 'linkbtn small', onclick: () => { try { navigator.clipboard.writeText(A.code); RS.msg = '📋 Code copié : envoie-le-lui en message privé.'; } catch (e) { /* */ } rsPaint(); } }, '📋 Copier'))
         : isCreator() && window.fire.codes ? h('div', { class: 'row' }, h('button', { class: 'btn-fire small-btn', disabled: A.busy ? true : null, onclick: mk }, A.busy ? 'Création…' : `🔑 Créer son code ${rsName(A.to)}`)) : null,
       A.err ? h('p', { class: 'bad small' }, '⚠ ' + A.err) : null);
   }
+  // ----- Admin › Staff : admins, devs, capitaines, coachs et modérateurs de toutes les équipes -----
+  const STA = { d: null, loading: false, busy: '', msg: '', last: null, add: { who: '', role: 'coach', team: 'alpha', slug: '', liste: true } };
+  const STA_ROLES = [['admin', '🛡️ Admin', 'Mêmes droits d’équipe que toi (annonces, cadeaux, personnalisation, effectif). Pas les clés ni les codes.'],
+    ['dev', '🧪 Dev', 'Voit tout et peut tout essayer sur son PC, ne publie rien.'],
+    ['chef', '👑 Capitaine', 'Gère le planning et l’effectif de son équipe, voit les autres.'],
+    ['coach', '🎓 Coach', 'Coaching, fiches, planning et effectif de son équipe, voit les autres.'],
+    ['multi', '🎓 Coach de toutes les équipes', 'Coach d’Alpha et des autres équipes à la fois.'],
+    ['modo', '🧹 Modérateur', 'Peut supprimer des messages de la discussion.']];
+  const staRole = (r) => (STA_ROLES.find((x) => x[0] === r) || [r, r])[1];
+  function staLoad() {
+    if (!window.fire.staffAdm) return;
+    STA.loading = true;
+    window.fire.staffAdm.all().then((r) => { STA.loading = false; if (r && r.ok) STA.d = r; else { STA.d = STA.d || { teams: [], ferme: [] }; STA.msg = '⚠ ' + ((r && r.error) || 'staff illisible'); } if (S.section === 'admin' && ADM.tab === 'staff') renderAdmin(); }).catch(() => { STA.loading = false; });
+    CD.list = null; cdLoad();
+    if (window.fire.appkeys) { AK.list = AK.list || []; akLoad(); }
+  }
+  async function staDo(key, fn, okMsg) {
+    STA.busy = key; STA.msg = ''; renderAdmin();
+    const r = await fn().catch((e) => ({ ok: false, error: String(e) }));
+    STA.busy = '';
+    if (r && r.ok) { if (okMsg) STA.msg = typeof okMsg === 'function' ? okMsg(r) : okMsg; } else STA.msg = '⚠ ' + ((r && r.error) || 'impossible');
+    renderAdmin();
+    return r && r.ok ? r : null;
+  }
+  const staTeamName = (id) => (id === '*' ? 'toutes les équipes' : ((CD.teams || []).find((t) => t.id === id) || {}).name || (id === 'alpha' ? 'Alpha' : id));
+  // Nouveau code pour quelqu'un (admin, dev, coach, capitaine, coach de toutes les équipes).
+  async function staMake(role, team, who) {
+    if (role === 'admin' || role === 'dev') {
+      const r = await window.fire.dev.make(who, role).catch((e) => ({ ok: false, error: String(e) }));
+      return r && r.ok ? { ok: true, code: r.key, warn: r.warn } : r;
+    }
+    return window.fire.codes.make(role === 'multi' ? '*' : team, role, who).catch((e) => ({ ok: false, error: String(e) }));
+  }
+  async function staAdd() {
+    const A = STA.add;
+    if (A.role === 'modo') {
+      const t = ((STA.d && STA.d.teams) || []).find((x) => x.id === A.team);
+      const pl = t && t.joueurs.find((x) => x.slug === A.slug);
+      if (!pl) { STA.msg = '⚠ Choisis le joueur qui devient modérateur.'; renderAdmin(); return; }
+      if (await staDo('add', () => window.fire.staffAdm.modo(A.team, pl.slug, true, shortName(pl.pseudo)), `✅ ${shortName(pl.pseudo)} est modérateur de ${t.name}.`)) { A.slug = ''; staLoad(); }
+      return;
+    }
+    const who = A.who.trim();
+    if (!who) { STA.msg = '⚠ Indique le nom de la personne.'; renderAdmin(); return; }
+    if (A.role === 'admin' && !confirm(`Donner un code ADMIN à ${who} ? Il pourra publier des annonces, des cadeaux et la personnalisation au nom de FIRE.`)) return;
+    const r = await staDo('add', () => staMake(A.role, A.team, who), (x) => (x.warn ? '⚠ Code créé, mais la liste n’a pas pu être mise à jour : ' + x.warn : `✅ ${who} est ${staRole(A.role).replace(/^\S+ /, '').toLowerCase()}${['coach', 'chef'].includes(A.role) ? ' de ' + staTeamName(A.team) : ''}.`));
+    if (!r) return;
+    if (A.role === 'coach' && A.liste) await window.fire.staffAdm.coach(A.team, 'add', who).catch(() => null);
+    STA.last = { who, role: A.role, team: A.team, code: r.code };
+    A.who = ''; staLoad(); renderAdmin();
+  }
+  // Changer le rôle de quelqu'un : un nouveau code pour le nouveau rôle, l'ancien est retiré.
+  async function staSwitch(p, val) {
+    const [role, team] = val.split('@');
+    const who = p.who || 'sans nom';
+    if (!confirm(`${who} devient ${staRole(role)}${team && role !== 'multi' && role !== 'admin' && role !== 'dev' ? ' de ' + staTeamName(team) : ''} ?\n\nUn nouveau code est créé pour ce rôle, et son code actuel est retiré : envoie-lui le nouveau.`)) { renderAdmin(); return; }
+    const r = await staDo(p.id, () => staMake(role, team || 'alpha', who), `✅ Nouveau rôle pour ${who} : envoie-lui le code ci-dessus.`);
+    if (!r) return;
+    if (p.kind === 'dev') await window.fire.appkeys.revoke(p.id, true).catch(() => null);
+    else await window.fire.codes.revoke(p.id, true).catch(() => null);
+    if (role === 'coach') await window.fire.staffAdm.coach(team, 'add', who).catch(() => null);
+    STA.last = { who, role, team, code: r.code };
+    staLoad(); renderAdmin();
+  }
+  async function staRevoke(p, on) {
+    if (on && !confirm(`Retirer le code de ${p.who || 'cette personne'} (${staRole(p.role)}) ? Ses droits tombent d’ici quelques minutes.`)) return;
+    await staDo(p.id, () => (p.kind === 'dev' ? window.fire.appkeys.revoke(p.id, on) : window.fire.codes.revoke(p.id, on)), on ? `🚫 ${p.who || 'Code'} : accès retiré.` : `↺ ${p.who || 'Code'} : accès rétabli.`);
+    staLoad();
+  }
+  function staPerson(p) {
+    const teams = (CD.teams || []);
+    const opts = [['', '⇄ Changer de rôle…'], ['admin', '→ 🛡️ Admin'], ['dev', '→ 🧪 Dev'], ['multi', '→ 🎓 Coach de toutes les équipes'],
+      ...teams.flatMap((t) => [['chef@' + t.id, `→ 👑 Capitaine de ${t.name}`], ['coach@' + t.id, `→ 🎓 Coach de ${t.name}`]])].filter(([v]) => v !== (p.role + (p.team && !['admin', 'dev', 'multi'].includes(p.role) ? '@' + p.team : '')));
+    const busy = STA.busy === p.id;
+    return h('div', { class: 'tm-row rs-row' + (p.revoked ? ' refus' : '') + (busy ? ' rs-busy' : '') },
+      h('span', { class: 'rs-ico' }, staRole(p.role).split(' ')[0]),
+      h('div', { class: 'rs-who' }, h('b', null, p.who || 'Code sans nom'), h('span', { class: 'muted small' }, [staRole(p.role).replace(/^\S+ /, ''), p.team && !['admin', 'dev'].includes(p.role) ? staTeamName(p.team) : '', p.at ? 'depuis le ' + new Date(p.at).toLocaleDateString('fr-FR') : '', p.revoked ? 'accès retiré' : ''].filter(Boolean).join(' · '))),
+      h('div', { class: 'rs-acts' },
+        p.code && !p.revoked ? h('button', { class: 'linkbtn small', onclick: () => { try { navigator.clipboard.writeText(p.code); STA.msg = '📋 Code copié : envoie-le en message privé.'; } catch (e) { /* */ } renderAdmin(); } }, '📋 Code') : null,
+        !p.revoked ? h('select', { class: 'inp rs-sel', disabled: busy ? true : null, onchange: (e) => e.target.value && staSwitch(p, e.target.value) }, opts.map(([v, l]) => h('option', { value: v }, l))) : null,
+        h('button', { class: 'linkbtn small' + (p.revoked ? '' : ' bad'), disabled: busy ? true : null, onclick: () => staRevoke(p, !p.revoked) }, p.revoked ? '↺ Rétablir' : '🚫 Retirer')));
+  }
+  function staffAdminTab() {
+    if (!window.fire.staffAdm || !window.fire.codes) return h('div', { class: 'adm-sec' }, h('p', { class: 'muted' }, 'Disponible dans FIRE Team sur PC.'));
+    if (!STA.d && !STA.loading) staLoad();
+    const D = STA.d || { teams: [], ferme: [] };
+    const codes = (CD.list || []).filter((c) => !c.builtin && ['coach', 'chef', 'multi'].includes(c.role)).map((c) => ({ id: c.key, kind: 'code', role: c.role, team: c.team, who: c.label, at: c.at, code: c.code, revoked: c.revoked }));
+    const devs = (AK.list || []).filter((k) => k.dev).map((k) => ({ id: k.id, kind: 'dev', role: k.dev, who: k.who, at: k.at, code: k.key, revoked: k.revoked }));
+    const ord = (l) => l.slice().sort((a, b) => (a.revoked ? 1 : 0) - (b.revoked ? 1 : 0) || (b.at || 0) - (a.at || 0));
+    const sect = (title, list, empty) => h('div', { class: 'rs-col' }, h('div', { class: 'rs-colh' }, title), list.length ? ord(list).map(staPerson) : h('p', { class: 'muted small rs-empty' }, empty));
+    const A = STA.add;
+    const teamSel = (A.role === 'coach' || A.role === 'chef' || A.role === 'modo');
+    const tModo = (D.teams || []).find((t) => t.id === A.team);
+    const addBox = h('div', { class: 'card adm-grp' }, h('b', null, '➕ Ajouter quelqu’un au staff'),
+      h('div', { class: 'row rs-addrow' },
+        h('select', { class: 'inp rs-sel', onchange: (e) => { A.role = e.target.value; renderAdmin(); } }, STA_ROLES.map(([v, l]) => h('option', { value: v, selected: v === A.role ? true : null }, l))),
+        teamSel ? h('select', { class: 'inp rs-sel', onchange: (e) => { A.team = e.target.value; A.slug = ''; renderAdmin(); } }, (A.role === 'modo' ? (D.teams || []).map((t) => ({ id: t.id, name: t.name })) : (CD.teams || [])).map((t) => h('option', { value: t.id, selected: t.id === A.team ? true : null }, t.name))) : null,
+        A.role === 'modo'
+          ? h('select', { class: 'inp rs-sel', onchange: (e) => { A.slug = e.target.value; } }, h('option', { value: '' }, 'Choisis le joueur…'), ((tModo && tModo.joueurs) || []).filter((pl) => !(tModo.modos || []).includes(pl.slug)).map((pl) => h('option', { value: pl.slug, selected: pl.slug === A.slug ? true : null }, shortName(pl.pseudo))))
+          : h('input', { class: 'inp', placeholder: 'Son nom ou pseudo (pour t’en souvenir)', maxlength: 40, value: A.who, oninput: (e) => { A.who = e.target.value; }, onkeydown: (e) => { if (e.key === 'Enter') staAdd(); } }),
+        A.role === 'coach' ? h('label', { class: 'small rs-chk' }, h('input', { type: 'checkbox', checked: A.liste ? true : null, onchange: (e) => { A.liste = e.target.checked; } }), ' l’afficher dans la liste des coachs') : null,
+        h('button', { class: 'btn-fire small-btn', disabled: STA.busy ? true : null, onclick: staAdd }, STA.busy === 'add' ? 'Création…' : A.role === 'modo' ? 'Nommer' : 'Créer son code')),
+      h('p', { class: 'muted small' }, (STA_ROLES.find((x) => x[0] === A.role) || [])[2] || ''));
+    const lastBox = STA.last && STA.last.code ? h('div', { class: 'card adm-grp rs-after' },
+      h('div', { class: 'row' }, h('b', null, `🔑 Code de ${STA.last.who} (${staRole(STA.last.role)})`), h('span', { class: 'spacer' }), h('button', { class: 'linkbtn small', onclick: () => { STA.last = null; renderAdmin(); } }, 'Fermer')),
+      h('div', { class: 'row' }, h('code', { class: 'cd-code' + (String(STA.last.code).length > 40 ? ' long' : '') }, STA.last.code), h('button', { class: 'btn-fire small-btn', onclick: () => { try { navigator.clipboard.writeText(STA.last.code); STA.msg = '📋 Code copié : envoie-le en message privé.'; } catch (e) { /* */ } renderAdmin(); } }, '📋 Copier')),
+      h('p', { class: 'muted small' }, 'Envoie-le-lui en message privé. Il le tape dans FIRE avec le bouton 🔑 CODE. Tu le retrouves ensuite ici (📋 Code).')) : null;
+    const teamCard = (t) => {
+      const chefs = codes.filter((c) => c.role === 'chef' && c.team === t.id), coachC = codes.filter((c) => c.role === 'coach' && c.team === t.id);
+      const pn = (sl) => { const x = (t.joueurs || []).find((j) => j.slug === sl); return x ? shortName(x.pseudo) : vocalName(sl); };
+      return h('div', { class: 'card adm-grp rs-team' },
+        h('div', { class: 'row' }, h('b', null, '👥 ' + t.name), h('span', { class: 'spacer' }), t.chef ? h('span', { class: 'small muted' }, 'Capitaine désigné : ' + shortName(t.chef)) : null),
+        t.erreur ? h('p', { class: 'bad small' }, '⚠ ' + t.erreur) : null,
+        sect('👑 Capitaines (codes à leur nom)', chefs, 'Aucun code capitaine à un nom. Le code capitaine commun est dans « Codes d’accès ».'),
+        sect('🎓 Coachs (codes à leur nom)', coachC, 'Aucun code coach à un nom. Le code coach commun est dans « Codes d’accès ».'),
+        h('div', { class: 'rs-col' }, h('div', { class: 'rs-colh' }, '📋 Coachs affichés dans l’app (planning, dispos)'),
+          (t.coachs || []).length ? t.coachs.map((c) => h('div', { class: 'tm-row rs-row' + (c.retire ? ' refus' : '') }, h('span', { class: 'rs-ico' }, '🎓'),
+            h('div', { class: 'rs-who' }, h('b', null, c.pseudo), h('span', { class: 'muted small' }, (c.base ? 'liste d’origine' : 'ajouté') + (c.retire ? ' · caché' : ''))),
+            h('div', { class: 'rs-acts' }, h('button', { class: 'linkbtn small' + (c.retire ? '' : ' bad'), disabled: STA.busy ? true : null,
+              onclick: () => staDo(t.id + c.slug, () => window.fire.staffAdm.coach(t.id, c.retire ? 'back' : 'del', c.pseudo, c.slug), c.retire ? `↺ ${c.pseudo} est de retour dans la liste des coachs.` : `${c.pseudo} n’apparaît plus dans la liste des coachs.`).then((r) => r && staLoad()) }, c.retire ? '↺ Remettre' : 'Retirer de la liste')))) : h('p', { class: 'muted small rs-empty' }, 'Aucun coach dans la liste.')),
+        h('div', { class: 'rs-col' }, h('div', { class: 'rs-colh' }, '🧹 Modérateurs'),
+          (t.modos || []).length ? t.modos.map((sl) => h('div', { class: 'tm-row rs-row' }, h('span', { class: 'rs-ico' }, '🧹'), h('div', { class: 'rs-who' }, h('b', null, pn(sl))),
+            h('div', { class: 'rs-acts' }, h('button', { class: 'linkbtn small bad', disabled: STA.busy ? true : null,
+              onclick: () => confirm(`${pn(sl)} n’est plus modérateur de ${t.name} ?`) && staDo(t.id + sl, () => window.fire.staffAdm.modo(t.id, sl, false, pn(sl)), `${pn(sl)} n’est plus modérateur.`).then((r) => r && staLoad()) }, 'Retirer')))) : h('p', { class: 'muted small rs-empty' }, 'Aucun modérateur. Ajoute-en un avec « ➕ Ajouter quelqu’un au staff ».')));
+    };
+    return h('div', { class: 'adm-sec' },
+      h('div', { class: 'row' }, h('p', { class: 'muted small', style: 'margin:0' }, 'Qui a quel rôle, dans toutes tes équipes. Chaque rôle passe par un code à son nom : tu peux le retirer, le rétablir ou changer son rôle à tout moment.'),
+        h('span', { class: 'spacer' }), h('button', { class: 'linkbtn small', disabled: STA.loading ? true : null, onclick: () => { STA.msg = ''; staLoad(); renderAdmin(); } }, STA.loading ? 'Chargement…' : '↻ Actualiser')),
+      STA.msg ? h('p', { class: 'small rs-msg' }, STA.msg) : null,
+      lastBox, addBox,
+      h('div', { class: 'rs-grid two' },
+        h('div', { class: 'card adm-grp rs-team' }, h('b', null, '🌍 Toutes les équipes'),
+          h('div', { class: 'tm-row rs-row' }, h('span', { class: 'rs-ico' }, '👑'), h('div', { class: 'rs-who' }, h('b', null, 'Toi'), h('span', { class: 'muted small' }, 'Créateur · tous les droits, sur ce PC'))),
+          sect('🛡️ Admins', devs.filter((x) => x.role === 'admin'), 'Aucun admin.'),
+          sect('🧪 Devs', devs.filter((x) => x.role === 'dev'), 'Aucun dev.'),
+          sect('🎓 Coachs de toutes les équipes', codes.filter((c) => c.role === 'multi'), 'Aucun code « toutes les équipes » à un nom.')),
+        ...(D.teams || []).map(teamCard),
+        ...(D.ferme || []).map((t) => h('div', { class: 'card adm-grp rs-team' }, h('b', null, '👥 ' + t.name), h('p', { class: 'muted small' }, 'Active cette équipe dans « Équipes et effectif » pour gérer ses coachs et ses modérateurs d’ici. Ses codes sont déjà ci-contre et dans « Codes d’accès ».')))),
+      h('p', { class: 'muted small' }, 'Les codes communs (équipe, coach, capitaine, remplaçant) sont dans « Codes d’accès ». Tout est noté dans le « Journal des actions ».'));
+  }
+  const rsPaint = () => (S.section === 'carnet' ? renderCarnet() : renderAdmin());
   function teamsAdminTab() {
     if (RS.teams === null && !RS.loading) rsLoad();
     if (!(window.fire.roster && window.fire.roster.all)) return h('div', { class: 'adm-sec' }, h('p', { class: 'muted' }, 'Disponible dans FIRE Team sur PC.'));
@@ -13422,7 +13573,7 @@
     return h('div', { class: 'adm-sec' },
       h('div', { class: 'row' },
         h('p', { class: 'muted small', style: 'margin:0' }, 'Glisse un joueur entre Titulaires et Remplaçants, ou dans une autre équipe. Chaque changement s’applique tout de suite dans le FIRE de toute l’équipe, sans publier.'),
-        h('span', { class: 'spacer' }), h('button', { class: 'linkbtn small', disabled: RS.loading ? true : null, onclick: () => { RS.msg = ''; rsLoad(); renderAdmin(); } }, RS.loading ? 'Chargement…' : '↻ Actualiser')),
+        h('span', { class: 'spacer' }), h('button', { class: 'linkbtn small', disabled: RS.loading ? true : null, onclick: () => { RS.msg = ''; rsLoad(); rsPaint(); } }, RS.loading ? 'Chargement…' : '↻ Actualiser')),
       RS.msg ? h('p', { class: 'small rs-msg' }, RS.msg) : null,
       rsAfterBox(),
       teams.length ? h('div', { class: 'rs-grid' + (teams.length > 1 ? ' two' : '') }, teams.map(rsTeam))
@@ -13697,6 +13848,8 @@
       body = codesAdminTab();
     } else if (ADM.tab === 'teams') {
       body = teamsAdminTab();
+    } else if (ADM.tab === 'staff') {
+      body = staffAdminTab();
     } else if (ADM.tab === 'rw') {
       body = rwAdminTab();
     } else if (ADM.tab === 'bugs') {

@@ -1740,7 +1740,7 @@ async function rwBoard(slugs) {
 const TEAM_COACHS = 'coachs.json';
 const coachClean = (l) => (Array.isArray(l) ? l : []).map((c) => ({ slug: String((c && c.slug) || '').replace(/[^\w-]/g, '').slice(0, 60), pseudo: String((c && c.pseudo) || '').replace(/[\u0000-\u001f]/g, '').trim().slice(0, 30) })).filter((c) => c.slug && c.pseudo).slice(0, 12);
 async function coachsList() {
-  try { const d = await teamRead(TEAM_COACHS); return { ok: true, coachs: coachClean(d && d.coachs) }; } catch (e) { return { ok: false, coachs: [] }; }
+  try { const d = await teamRead(TEAM_COACHS); return { ok: true, coachs: coachClean(d && d.coachs), retires: (Array.isArray(d && d.retires) ? d.retires : []).map(String).slice(0, 40) }; } catch (e) { return { ok: false, coachs: [] }; }
 }
 async function coachsAdd(pseudo) {
   if (!coachState().coach) return { ok: false, error: 'entre d’abord le code coach de ton équipe' };
@@ -1748,7 +1748,7 @@ async function coachsAdd(pseudo) {
   if (pseudo.length < 2) return { ok: false, error: 'indique ton nom de coach' };
   const slug = 'coach-' + pseudo.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40);
   try {
-    const d = await teamWrite(TEAM_COACHS, (cur) => { const l = coachClean(cur && cur.coachs); if (!l.some((x) => x.slug === slug)) l.push({ slug, pseudo }); return { coachs: l }; }, 'Coachs de l’équipe');
+    const d = await teamWrite(TEAM_COACHS, (cur) => { const l = coachClean(cur && cur.coachs); if (!l.some((x) => x.slug === slug)) l.push({ slug, pseudo }); return { ...(cur || {}), coachs: l, retires: (Array.isArray(cur && cur.retires) ? cur.retires : []).filter((x) => x !== slug) }; }, 'Coachs de l’équipe');
     return { ok: true, slug, coachs: coachClean(d.coachs) };
   } catch (e) { return { ok: false, error: String((e && e.message) || e) }; }
 }
@@ -2707,14 +2707,13 @@ async function poolsOf(id) {
 }
 // Le créateur accepte, refuse ou retire un membre d'une autre équipe (Bravo…), depuis Admin › Équipes FIRE.
 async function teamMembre(id, slug, ok, role) {
-  if (!adminOn()) return { ok: false, error: 'réservé au créateur' };
-  if (getConfig().team_id) return { ok: false, error: 'fais-le depuis ton FIRE en équipe Alpha' };
-  const hex = teamKeys()[id];
-  if (!hex || !(getRaw().equipes || {})[id]) return { ok: false, error: "active d'abord cette équipe avec son code" };
+  if (!rosterCan(id)) return { ok: false, error: 'tu peux voir cette équipe, mais seul son staff (ou le créateur) peut la modifier' };
+  const t = bugTeamsHere().find((x) => x.id === id);
+  if (!t) return { ok: false, error: "active d'abord cette équipe avec son code" };
   const dr = getConfig().data_repo || null;
   const tok = dr ? await teamToken() : null;
   if (!dr || !tok) return { ok: false, error: "FIRE Team n'est pas connecté à l'équipe" };
-  const key = Buffer.from(hex, 'hex'), p = 'equipes/' + id + '/' + MEMBRES;
+  const key = t.key, p = t.pre + MEMBRES;
   try {
     for (let i = 0; i < 4; i++) {
       const cur = await ghGet(tok, p, dr);
@@ -2772,14 +2771,64 @@ function rosterCompute(base, membres, eff) {
   }
   return L;
 }
-const rosterCan = (id) => adminOn() || !!multiOn() || (isStaffHere() && id === (getConfig().team_id || 'alpha'));
+// Qui peut MODIFIER l'effectif d'une équipe : le créateur partout ; le staff (capitaine, coach, admin) de SON équipe ;
+// un coach qui a aussi le code coach d'une autre équipe (ou le code « toutes les équipes ») pour celle-là aussi.
+function rosterCan(id) {
+  if (adminOn()) return true;
+  const cur = getConfig().team_id || 'alpha';
+  if (id === cur) return isStaffHere();
+  return !!coachState().coach && bugTeamsHere().some((t) => t.id === id);
+}
+// Voir les autres équipes sans pouvoir les modifier : chaque équipe publie un résumé de son effectif, chiffré avec une clé
+// commune à toutes les équipes. Le créateur range cette clé dans chaque équipe (chiffrée avec la clé de l'équipe).
+const LIEN = 'lien-equipes.json';
+const VUE = (id) => 'equipes/_vue/' + id + '.json';
+async function lienKey(tok, dr) {
+  for (const t of bugTeamsHere()) {
+    try { const b = await readPublic(t.pre + LIEN, dr, tok); const d = b ? openWith(t.key, b) : null; if (d && /^[0-9a-f]{64}$/.test(d.k)) return Buffer.from(d.k, 'hex'); } catch (e) { /* équipe suivante */ }
+  }
+  return null;
+}
+async function lienSetup(tok, dr) {
+  let k = await lienKey(tok, dr);
+  if (!adminOn()) return k;
+  if (!k) k = crypto.randomBytes(32);
+  for (const t of bugTeamsHere()) {
+    try {
+      const cur = await ghGet(tok, t.pre + LIEN, dr);
+      let same = false;
+      try { const d = cur && cur.json ? openWith(t.key, cur.json) : null; same = !!(d && d.k === k.toString('hex')); } catch (e) { same = false; }
+      if (!same) await ghPut(tok, t.pre + LIEN, sealWith(t.key, { k: k.toString('hex') }, LIEN), cur && cur.sha, 'Lien entre équipes (' + t.name + ')', dr);
+    } catch (e) { /* hors ligne */ }
+  }
+  return k;
+}
+const vueOf = (t) => ({ id: t.id, name: t.name, joueurs: t.joueurs.map((p) => ({ slug: p.slug, pseudo: p.pseudo, poste: p.poste, sub: !!p.sub, src: p.src, ...(p.out ? { out: true, vers: p.vers || '' } : {}), ...(p.de ? { de: p.de } : {}), ...(p.pool ? { pool: p.pool } : {}) })),
+  attente: (t.attente || []).map((m) => ({ slug: m.slug, pseudo: m.pseudo, role: m.role })) });
+async function vueWrite(kx, t, tok, dr) {
+  const v = vueOf(t);
+  const cur = await ghGet(tok, VUE(t.id), dr);
+  let old = null;
+  try { old = cur && cur.json && cur.json.id === 'vue:' + t.id ? openWith(kx, cur.json) : null; } catch (e) { old = null; }
+  if (old && JSON.stringify({ ...old, at: 0 }) === JSON.stringify({ ...v, at: 0 }) && Date.now() - (old.at || 0) < 7 * 86400000) return;
+  await ghPut(tok, VUE(t.id), sealWith(kx, { ...v, at: Date.now() }, 'vue:' + t.id), cur && cur.sha, 'Effectif visible des autres équipes (' + t.name + ')', dr);
+}
+async function vueRead(kx, id, tok, dr) {
+  try {
+    const b = await readPublic(VUE(id), dr, tok);
+    if (!b || b.id !== 'vue:' + id) return null;
+    const d = openWith(kx, b);
+    return d && d.id === id ? d : null;
+  } catch (e) { return null; }
+}
 async function rosterAll() {
-  if (!(adminOn() || multiOn() || isStaffHere())) return { ok: false, error: 'réservé au créateur et au staff' };
+  if (!(adminOn() || multiOn() || isStaffHere())) return { ok: false, error: 'réservé au créateur, aux admins, aux coachs et aux capitaines' };
   const dr = getConfig().data_repo || null;
   if (!dr) return { ok: false, error: "FIRE Team n'est pas connecté au dépôt de l'équipe" };
   const tok = await teamToken().catch(() => null);
   const raw = getRaw() || {}, out = [];
-  await Promise.all(bugTeamsHere().map(async (t, i) => {
+  const here = bugTeamsHere();
+  await Promise.all(here.map(async (t, i) => {
     const cfgT = t.id === 'alpha' ? raw : (raw.equipes || {})[t.id] || {};
     const rd = async (rel) => { try { const b = await readPublic(t.pre + rel, dr, tok); return b ? openWith(t.key, b) : null; } catch (e) { return undefined; } };
     const [mb, ef] = await Promise.all([rd(MEMBRES), rd(EFFECTIF)]);
@@ -2788,31 +2837,46 @@ async function rosterAll() {
       erreur: mb === undefined || ef === undefined ? 'lecture impossible (hors ligne ?)' : '', edit: rosterCan(t.id) };
   }));
   const list = out.filter(Boolean);
-  for (const [id, t] of Object.entries(raw.equipes || {})) if (!list.some((x) => x.id === id)) list.push({ id, name: t.equipe || id, joueurs: [], attente: [], ferme: true });
-  return { ok: true, teams: list, cur: getConfig().team_id || 'alpha' };
+  // Les équipes lisibles publient leur résumé ; les autres se lisent en résumé (lecture seule).
+  let kx = null;
+  if (tok) { try { kx = await lienSetup(tok, dr); } catch (e) { kx = null; } }
+  if (kx) await Promise.all(list.filter((t) => !t.erreur).map((t) => vueWrite(kx, t, tok, dr).catch(() => {})));
+  const ids = ['alpha', ...Object.keys(raw.equipes || {})];
+  for (const id of ids) {
+    if (list.some((x) => x.id === id)) continue;
+    const name = id === 'alpha' ? (raw.equipe || 'Alpha') : ((raw.equipes || {})[id] || {}).equipe || id;
+    const v = kx && tok ? await vueRead(kx, id, tok, dr) : null;
+    if (v) list.push({ id, name, joueurs: Array.isArray(v.joueurs) ? v.joueurs : [], attente: Array.isArray(v.attente) ? v.attente : [], edit: false, vue: true, at: v.at || 0 });
+    else list.push({ id, name, joueurs: [], attente: [], ferme: true, activable: adminOn() && id !== 'alpha' });
+  }
+  const order = (x) => ids.indexOf(x.id);
+  return { ok: true, teams: list.sort((a, b) => order(a) - order(b)), cur: getConfig().team_id || 'alpha' };
 }
+// Toutes les 30 minutes, le PC du créateur et du staff tient à jour le résumé de son équipe pour les autres.
+async function rosterTick() { try { if (adminOn() || isStaffHere() || multiOn()) await rosterAll(); } catch (e) { /* hors ligne */ } }
 // L'effectif de MON équipe (lu par tous les FIRE de l'équipe pour afficher le bon roster).
 async function rosterMine() {
   try { return { ok: true, eff: cleanEff(await teamRead(EFFECTIF)) }; } catch (e) { return { ok: false, error: String((e && e.message) || e) }; }
 }
-async function effWrite(id, fn, label) {
+// Écrit un fichier d'une équipe lisible depuis ce PC (sa clé), où que soit l'équipe active.
+async function keyedWrite(id, rel, fn, label) {
   const t = bugTeamsHere().find((x) => x.id === id);
   if (!t) throw new Error("équipe non activée sur ce PC : entre son code dans Admin › Équipes, puis « ⚡ Activer »");
   const dr = getConfig().data_repo || null;
   const tok = dr ? await teamToken() : null;
   if (!dr || !tok) throw new Error("FIRE Team n'est pas connecté à l'équipe");
-  const p = t.pre + EFFECTIF;
+  const p = t.pre + rel;
   for (let i = 0; i < 4; i++) {
     const cur = await ghGet(tok, p, dr);
     let d = null;
     try { d = cur && cur.json ? openWith(t.key, cur.json) : null; } catch (e) { d = null; }
-    const next = fn(cleanEff(d));
-    next.at = Date.now();
-    const r = await ghPut(tok, p, sealWith(t.key, next, EFFECTIF), cur && cur.sha, label + ' (' + t.name + ')', dr);
+    const next = fn(d);
+    const r = await ghPut(tok, p, sealWith(t.key, next, rel), cur && cur.sha, label + ' (' + t.name + ')', dr);
     if (r.ok) return next;
   }
-  throw new Error("l'effectif a changé pendant l'enregistrement, réessaie");
+  throw new Error("le fichier a changé pendant l'enregistrement, réessaie");
 }
+const effWrite = (id, fn, label) => keyedWrite(id, EFFECTIF, (d) => { const n = fn(cleanEff(d)); n.at = Date.now(); return n; }, label);
 // patch : poste, sub (remplaçant), pool, pseudo, add (ajouté à la main), out (retiré) + vers (équipe d'arrivée), reset.
 async function rosterSet(id, slug, patch, who) {
   if (!rosterCan(id)) return { ok: false, error: "réservé au créateur et au staff de cette équipe" };
@@ -2846,6 +2910,66 @@ async function rosterMove(slug, from, to, info, who) {
   const b = await rosterSet(from, slug, { out: true, vers: to }, who);
   if (!b.ok) return { ok: false, error: 'arrivé dans la nouvelle équipe mais pas retiré de l’ancienne : ' + b.error };
   return { ok: true };
+}
+// ---------- Staff (Admin › Staff) : coachs nommés, capitaine et modérateurs de chaque équipe ----------
+// Les codes (admin, dev, coach, capitaine) restent dans codes.json / clés ; ici, ce qu'on voit dans l'app.
+async function staffAll() {
+  if (!adminOn()) return { ok: false, error: 'réservé au créateur' };
+  const dr = getConfig().data_repo || null;
+  if (!dr) return { ok: false, error: "FIRE Team n'est pas connecté au dépôt de l'équipe" };
+  const tok = await teamToken().catch(() => null);
+  const raw = getRaw() || {};
+  const teams = await Promise.all(bugTeamsHere().map(async (t) => {
+    const cfgT = t.id === 'alpha' ? raw : (raw.equipes || {})[t.id] || {};
+    const rd = async (rel) => { try { const b = await readPublic(t.pre + rel, dr, tok); return b ? openWith(t.key, b) : null; } catch (e) { return undefined; } };
+    const [ro, co, mb, ef] = await Promise.all([rd(ROLES), rd(TEAM_COACHS), rd(MEMBRES), rd(EFFECTIF)]);
+    const membres = (mb && Array.isArray(mb.membres) ? mb.membres : []).map(cleanMembre).filter(Boolean);
+    const retires = Array.isArray(co && co.retires) ? co.retires.map(String) : [];
+    const base = coachClean(cfgT.coachs).map((c) => ({ ...c, base: true }));
+    const ajout = coachClean(co && co.coachs).filter((c) => !base.some((b) => b.slug === c.slug));
+    return { id: t.id, name: t.name, chef: cfgT.chef ? decodeURIComponent(String(cfgT.chef)) : '',
+      coachs: [...base, ...ajout].map((c) => ({ ...c, retire: retires.includes(c.slug) })),
+      modos: (ro && Array.isArray(ro.modos) ? ro.modos : []).map(String).slice(0, 20),
+      joueurs: rosterCompute(Array.isArray(cfgT.joueurs) ? cfgT.joueurs : [], membres, cleanEff(ef)).filter((p) => !p.out).map((p) => ({ slug: p.slug, pseudo: p.pseudo })),
+      erreur: [ro, co, mb].includes(undefined) ? 'lecture impossible (hors ligne ?)' : '' };
+  }));
+  const ferme = Object.entries(raw.equipes || {}).filter(([id]) => !teams.some((t) => t.id === id)).map(([id, t]) => ({ id, name: t.equipe || id }));
+  return { ok: true, teams, ferme };
+}
+// op : 'add' (nom), 'del' (retirer de la liste affichée), 'back' (remettre).
+async function staffCoach(id, op, pseudo, slug) {
+  if (!adminOn()) return { ok: false, error: 'réservé au créateur' };
+  pseudo = String(pseudo || '').replace(/[\u0000-\u001f]/g, '').trim().slice(0, 30);
+  if (op === 'add') {
+    if (pseudo.length < 2) return { ok: false, error: 'indique le nom du coach' };
+    slug = 'coach-' + pseudo.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40);
+  }
+  slug = String(slug || '').replace(/[^\w-]/g, '').slice(0, 60);
+  if (!slug) return { ok: false, error: 'coach inconnu' };
+  try {
+    await keyedWrite(id, TEAM_COACHS, (cur) => {
+      const l = coachClean(cur && cur.coachs);
+      let ret = (Array.isArray(cur && cur.retires) ? cur.retires : []).map(String);
+      if (op === 'add') { if (!l.some((x) => x.slug === slug)) l.push({ slug, pseudo }); ret = ret.filter((x) => x !== slug); }
+      else if (op === 'del') { if (!ret.includes(slug)) ret.push(slug); }
+      else if (op === 'back') ret = ret.filter((x) => x !== slug);
+      return { ...(cur || {}), coachs: l, retires: ret.slice(-40) };
+    }, 'Coachs de l’équipe');
+    return { ok: true, slug };
+  } catch (e) { return { ok: false, error: String((e && e.message) || e) }; }
+}
+async function staffModo(id, slug, on) {
+  if (!adminOn()) return { ok: false, error: 'réservé au créateur' };
+  slug = String(slug || '').slice(0, 80);
+  if (!slug) return { ok: false, error: 'membre inconnu' };
+  try {
+    const d = await keyedWrite(id, ROLES, (cur) => {
+      const l = (cur && Array.isArray(cur.modos) ? cur.modos : []).map(String).filter((x) => x !== slug);
+      if (on) l.push(slug);
+      return { ...(cur || {}), modos: l.slice(0, 20), maj: Date.now() };
+    }, 'Rôles');
+    return { ok: true, modos: d.modos };
+  } catch (e) { return { ok: false, error: String((e && e.message) || e) }; }
 }
 async function teamActivate(id, code) {
   if (!adminOn()) return { ok: false, error: 'réservé au créateur' };
@@ -3212,4 +3336,4 @@ async function appsRelay() {
 const appsRelay0 = appsRelay;
 appsRelay = async function () { const r = await appsRelay0(); try { await launcherRelay(); } catch (e) { /* */ } return r; };
 
-module.exports = { rosterAll, rosterMine, rosterSet, rosterMove, poolsOf, bugsHub, bugStatut, bugAnswer, journalAdd, journalGet, journalRestore, activityOf, discordState, discordSet, discordTick, discordEvent, discordSend, codesList, codeMake, codeRevoke, codesGet, multiState, multiSwitch, teamsMine, teamMembre, devKeyMake, devSet, devClear, planningOf, coachsList, coachsAdd, maintGet, rwRemoteGet, rwRemotePost, rwPush, rwBoard, teamsInfo, teamActivate, activeTeam, publicGet, publicPost, publicOptin, publicOptins, planKeyMake, planGet, planSet, planClear, appSelfKey, appKeysList, appKeyMake, appKeyRevoke, appsRelay, _apps: { canonJ, appCert, relayOne, outboxDir }, appCfgGet, appCfgPost, appAssetPut, appAssetGet, clipShare, clipFeed, clipThumb, clipOp, clipFetch, _clipCrypto: { sealBuf, openBuf }, forumGet, forumOp, bugReply, bugReplies, annonceGet, annoncePost, annonceLu, annonceLus, puzzleBank, puzzleRequest, puzzleGenerate, statsPush, statsGet, revues, revueGet, revueShare, revueNote, revueShots, revueIa, scrims, scrimSave, rempSeal, rempOpen, chat, chatSend, chatDelete, membres, membreDemande, membreDecision, salons, salonsSave, adminSetup, roles, rolesSave, activityPush, activityAll, staffNotes, staffNoteSave, sendBug, listBugs, closeBug, pools, savePools, planning, savePlanning, champions, init, unlock, isUnlocked, coachState, coachUnlock, coachLeave, chefUnlock, chefLeave, coachSave, generate, publish, unpublish, list, message, _test: { pickJson, cleanFiche, cleanSvg, scrypt, norm } };
+module.exports = { staffAll, staffCoach, staffModo, rosterTick, rosterAll, rosterMine, rosterSet, rosterMove, poolsOf, bugsHub, bugStatut, bugAnswer, journalAdd, journalGet, journalRestore, activityOf, discordState, discordSet, discordTick, discordEvent, discordSend, codesList, codeMake, codeRevoke, codesGet, multiState, multiSwitch, teamsMine, teamMembre, devKeyMake, devSet, devClear, planningOf, coachsList, coachsAdd, maintGet, rwRemoteGet, rwRemotePost, rwPush, rwBoard, teamsInfo, teamActivate, activeTeam, publicGet, publicPost, publicOptin, publicOptins, planKeyMake, planGet, planSet, planClear, appSelfKey, appKeysList, appKeyMake, appKeyRevoke, appsRelay, _apps: { canonJ, appCert, relayOne, outboxDir }, appCfgGet, appCfgPost, appAssetPut, appAssetGet, clipShare, clipFeed, clipThumb, clipOp, clipFetch, _clipCrypto: { sealBuf, openBuf }, forumGet, forumOp, bugReply, bugReplies, annonceGet, annoncePost, annonceLu, annonceLus, puzzleBank, puzzleRequest, puzzleGenerate, statsPush, statsGet, revues, revueGet, revueShare, revueNote, revueShots, revueIa, scrims, scrimSave, rempSeal, rempOpen, chat, chatSend, chatDelete, membres, membreDemande, membreDecision, salons, salonsSave, adminSetup, roles, rolesSave, activityPush, activityAll, staffNotes, staffNoteSave, sendBug, listBugs, closeBug, pools, savePools, planning, savePlanning, champions, init, unlock, isUnlocked, coachState, coachUnlock, coachLeave, chefUnlock, chefLeave, coachSave, generate, publish, unpublish, list, message, _test: { pickJson, cleanFiche, cleanSvg, scrypt, norm } };

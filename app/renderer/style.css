@@ -4287,3 +4287,12 @@ html.mode-simple .qol-tools .qol-ico{width:42px;height:42px;font-size:18px}
 .rs-after{border-color:rgba(74,222,128,.4)}
 .rs-msg{margin:6px 0}
 .bad.linkbtn,.linkbtn.bad{color:#f87171}
+.rs-ro{font-size:12px;opacity:.8;white-space:nowrap}
+.rs-badge.edit{background:rgba(74,222,128,.14);color:#4ade80}
+.rs-badge.ro{background:rgba(148,163,184,.14);color:#cbd5e1}
+.rs-addrow{flex-wrap:wrap;gap:6px;align-items:center}
+.rs-addrow .inp:not(.rs-sel){flex:1 1 220px;min-width:180px}
+.rs-addrow .rs-sel,.rs-addrow .btn-fire{flex:0 0 auto;width:auto}
+.rs-addrow .inp.rs-sel{height:32px;font-size:13px;padding:4px 8px}
+.rs-chk{display:flex;align-items:center;gap:4px;opacity:.85}
+.cd-code.long{max-width:520px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:inline-block}
