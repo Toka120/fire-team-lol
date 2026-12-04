@@ -31,6 +31,7 @@ contextBridge.exposeInMainWorld('fire', {
   solo: { open: call('solo:open') },
   discord: { state: call('discord:state'), set: call('discord:set'), test: call('discord:test'), patch: call('discord:patch') },
   codes: { list: call('codes:list'), make: call('codes:make'), revoke: call('codes:revoke') },
+  roster: { all: call('roster:all'), mine: call('roster:mine'), set: call('roster:set'), move: call('roster:move') },
   teams: { info: call('teams:info'), activate: call('teams:activate'), planning: call('teams:planning'), membre: call('teams:membre'), mine: call('teams:mine'), pools: call('teams:pools') },
   maint: call('maint:get'),
   coachs: { list: call('coachs:list'), add: call('coachs:add') },

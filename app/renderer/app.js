@@ -12770,7 +12770,7 @@
     home: ['🏠', 'Phrases d’accueil', 'Les petites phrases sous « Salut … » sur l’accueil.', 'pub', 'equipe', 'accueil phrase message salut'],
     texts: ['✍️', 'Textes des rubriques', 'Le petit texte en haut de chaque rubrique.', 'pub', 'equipe', 'texte description sous-titre'],
     css: ['🧪', 'CSS avancé', 'Pour les experts : changer le style de FIRE en CSS.', 'pub', 'equipe', 'css style expert'],
-    teams: ['🛡️', 'Autres équipes (Bravo…)', 'Activer une équipe, accepter ou retirer ses membres.', 'now', 'toi', 'equipe bravo alpha activer membre accepter refuser'],
+    teams: ['🛡️', 'Équipes et effectif', 'Postes, titulaires, remplaçants, ajouter, retirer, passer d’une équipe à l’autre.', 'now', 'toi', 'equipe effectif roster bravo alpha activer membre accepter refuser remplacant titulaire poste deplacer transferer ajouter pool'],
     team: ['🚫', 'Bannir un membre', 'Bannir ou débannir quelqu’un, avec la raison.', 'pub', 'equipe', 'bannir ban exclure membre joueur debannir'],
     switch: ['🔧', 'Options de l’app', 'Anti-capture d’écran, compagnons, fonds animés.', 'pub', 'equipe', 'capture ecran screen compagnon pet fond anime option'],
     codes: ['🔐', 'Codes d’accès', 'Codes d’équipe, coach, chef, dev et admin : créer, copier, retirer.', 'now', 'toi', 'code coach chef equipe dev admin retirer securite'],
@@ -12794,7 +12794,7 @@
     home: ['Écris une phrase par ligne.', 'À chaque ouverture, une phrase est tirée au hasard sous « Salut … ».', 'Publie. Laisse vide pour garder les phrases d’origine.'],
     texts: ['Trouve la rubrique (la case de recherche aide).', 'Écris son nouveau texte. Vide : le texte d’origine.', 'Publie.'],
     css: ['Écris tes règles CSS (pas de JavaScript).', 'Clique « 👁️ Essayer sur mon PC ». Si ça casse : « ↶ Annuler mes changements ».', 'Publie quand c’est bon.'],
-    teams: ['Si l’équipe n’est pas activée sur ce PC : entre son code, puis « ⚡ Activer ».', 'Accepte ou refuse les demandes en attente (⏳), retire un membre si besoin.', 'Ça s’applique tout de suite, sans publier.'],
+    teams: ['Glisse un joueur entre ⭐ Titulaires et 🪑 Remplaçants, ou dans une autre équipe (ou « ⇄ Autre équipe… »).', 'Change son poste avec la liste, son pool avec 🎯, ajoute quelqu’un avec son Riot ID, accepte les demandes ⏳.', 'Ça s’applique tout de suite, sans publier. « Retirés » permet de remettre quelqu’un.'],
     team: ['Clique « 🚫 Bannir » à côté du membre et indique la raison.', 'Publie : son FIRE se verrouille et il quitte le vocal.', 'Pour annuler : « ↺ Débannir », puis publie.'],
     switch: ['Active ou coupe chaque option avec son interrupteur.', 'Anti-capture : coche les membres qui ont le droit de capturer.', 'Publie.'],
     codes: ['Choisis le type de code, l’équipe et pour qui.', '« Créer le code », puis « 📋 Copier » et envoie-le en message privé.', 'Pour couper un accès : « 🚫 Retirer » à côté du code.'],
@@ -13252,29 +13252,182 @@
             k.key && !k.revoked ? h('button', { class: 'linkbtn small', onclick: () => cdCopy(k.key) }, '📋 Copier') : null,
             h('button', { class: 'linkbtn small', onclick: () => devRevoke(k, !k.revoked) }, k.revoked ? '↺ Rétablir' : '🚫 Retirer')))) : h('p', { class: 'muted small' }, 'Aucun code dev ou admin donné pour l’instant : choisis « Code dev » ou « Code admin » dans « Nouveau code ».')); })());
   }
-  function teamsAdminTab() {
-    if (TA.list === null && window.fire.teams) { TA.list = []; window.fire.teams.info().then((r) => { TA.list = r && r.ok ? r.teams : []; if (!(r && r.ok)) TA.msg = '⚠ ' + ((r && r.error) || 'liste indisponible'); if (S.section === 'admin' && ADM.tab === 'teams') renderAdmin(); }).catch(() => {}); }
-    const activate = async (t) => {
-      TA.busy = t.id; TA.msg = ''; renderAdmin();
-      const r = await window.fire.teams.activate(t.id, TA.code[t.id] || '').catch((e) => ({ ok: false, error: String(e) }));
-      TA.busy = '';
-      if (r && r.ok) { TA.code[t.id] = ''; TA.msg = `✅ ${t.name} est activée : ses joueurs peuvent entrer leur code. Tes réglages Admin et les annonces que tu coches lui seront envoyés.`; TA.list = null; ANN.teams = null; }
-      else TA.msg = '⚠ ' + ((r && r.error) || 'activation impossible');
+  // ----- Admin › Équipes et effectif : postes, titulaires/remplaçants, ajouter, retirer, passer d'une équipe à l'autre -----
+  const RS = { teams: null, cur: 'alpha', busy: '', msg: '', add: {}, after: null, drag: null, open: {} };
+  const RS_POSTES = ['Top', 'Jungle', 'Mid', 'ADC', 'Support'];
+  const rsIco = (poste) => (FC.ROLES[roleIdOf(poste)] || {}).ico || '🎮';
+  const rsName = (id) => { const t = (RS.teams || []).find((x) => x.id === id); return t ? t.name : id === 'alpha' ? 'Alpha' : id; };
+  function rsLoad() {
+    if (!(window.fire.roster && window.fire.roster.all)) { RS.teams = []; return; }
+    RS.loading = true;
+    window.fire.roster.all().then((r) => {
+      RS.loading = false;
+      if (r && r.ok) { RS.teams = r.teams; RS.cur = r.cur || 'alpha'; } else { RS.teams = RS.teams || []; RS.msg = '⚠ ' + ((r && r.error) || 'effectif illisible'); }
+      if (S.section === 'admin' && ADM.tab === 'teams') renderAdmin();
+    }).catch(() => { RS.loading = false; });
+  }
+  // Après un changement : la liste de l'Admin, et le roster de l'app si c'est mon équipe.
+  async function rsAfter(ids) {
+    rsLoad();
+    if (ids.includes(RS.cur)) { if (await effLoad()) { rosterRebuild(); refreshAll(); renderNav(); } }
+  }
+  async function rsDo(key, fn, okMsg, ids) {
+    if (admRO((m) => { RS.msg = m; })) return false;
+    RS.busy = key; RS.msg = ''; renderAdmin();
+    const r = await fn().catch((e) => ({ ok: false, error: String(e) }));
+    RS.busy = '';
+    if (r && r.ok) { RS.msg = okMsg; await rsAfter(ids); } else RS.msg = '⚠ ' + ((r && r.error) || 'impossible');
+    renderAdmin();
+    return !!(r && r.ok);
+  }
+  const rsSet = (t, p, patch, okMsg) => rsDo(t.id + p.slug, () => window.fire.roster.set(t.id, p.slug, patch, vocalMe()), okMsg, [t.id]);
+  async function rsMove(p, from, to, sub) {
+    const info = { pseudo: p.pseudo, poste: p.poste, sub: typeof sub === 'boolean' ? sub : p.sub, pool: p.pool || '' };
+    const ok = await rsDo(from + p.slug, () => window.fire.roster.move(p.slug, from, to, info, vocalMe()), `✅ ${shortName(p.pseudo)} est passé de ${rsName(from)} à ${rsName(to)}.`, [from, to]);
+    if (ok) { RS.after = { slug: p.slug, pseudo: p.pseudo, to, from, code: '' }; renderAdmin(); }
+  }
+  // Glisser-déposer : un joueur vers Titulaires / Remplaçants d'une équipe (la même ou une autre).
+  function rsDrop(t, sub) {
+    return {
+      ondragover: (e) => { if (!RS.drag || !t.edit) return; e.preventDefault(); e.currentTarget.classList.add('rs-over'); },
+      ondragleave: (e) => e.currentTarget.classList.remove('rs-over'),
+      ondrop: (e) => {
+        e.preventDefault(); e.currentTarget.classList.remove('rs-over');
+        const d = RS.drag; RS.drag = null;
+        if (!d || !t.edit) return;
+        if (d.from === t.id) { if (d.p.sub !== sub) rsSet(t, d.p, { sub }, `✅ ${shortName(d.p.pseudo)} est maintenant ${sub ? 'remplaçant' : 'titulaire'}.`); }
+        else if (confirm(`Passer ${shortName(d.p.pseudo)} de ${rsName(d.from)} à ${t.name}${sub ? ' (remplaçant)' : ''} ?`)) rsMove(d.p, d.from, t.id, sub);
+      },
+    };
+  }
+  function rsRow(t, p) {
+    const busy = RS.busy === t.id + p.slug;
+    const others = (RS.teams || []).filter((x) => x.id !== t.id && x.edit && !x.ferme);
+    const sel = (val, opts, on, title) => h('select', { class: 'inp rs-sel', title, disabled: busy || !t.edit ? true : null, onchange: (e) => on(e.target.value) },
+      opts.map(([v, l]) => h('option', { value: v, selected: v === val ? true : null }, l)));
+    const src = p.src === 'ajout' ? (p.de ? 'arrivé de ' + rsName(p.de) : 'ajouté à la main') : p.src === 'membre' ? 'accepté' + (p.par ? ' par ' + vocalName(p.par) : '') : '';
+    return h('div', { class: 'tm-row rs-row' + (busy ? ' rs-busy' : ''), draggable: t.edit ? 'true' : null,
+      ondragstart: (e) => { RS.drag = { p, from: t.id }; try { e.dataTransfer.setData('text/plain', p.slug); e.dataTransfer.effectAllowed = 'move'; } catch (err) { /* */ } },
+      ondragend: () => { RS.drag = null; } },
+      t.edit ? h('span', { class: 'rs-grip', title: 'Glisse pour changer de place ou d’équipe' }, '⠿') : null,
+      h('span', { class: 'rs-ico' }, rsIco(p.poste)),
+      h('div', { class: 'rs-who' }, h('b', null, shortName(p.pseudo)), src ? h('span', { class: 'muted small' }, src) : null, p.pool ? h('span', { class: 'muted small' }, '🎯 ' + p.pool) : null),
+      h('div', { class: 'rs-acts' },
+      sel(p.poste, RS_POSTES.map((x) => [x, rsIco(x) + ' ' + x]), (v) => rsSet(t, p, { poste: v }, `✅ ${shortName(p.pseudo)} joue maintenant ${v}.`), 'Poste'),
+      h('button', { class: 'btn-ghost small-btn', disabled: busy || !t.edit ? true : null, title: p.sub ? 'Le faire passer titulaire' : 'Le faire passer remplaçant',
+        onclick: () => rsSet(t, p, { sub: !p.sub }, `✅ ${shortName(p.pseudo)} est maintenant ${p.sub ? 'titulaire' : 'remplaçant'}.`) }, p.sub ? '⬆ Titulaire' : '⬇ Remplaçant'),
+      others.length ? sel('', [['', '⇄ Autre équipe…'], ...others.map((o) => [o.id, '→ ' + o.name])], (v) => { if (v && confirm(`Passer ${shortName(p.pseudo)} de ${t.name} à ${rsName(v)} ?`)) rsMove(p, t.id, v); else renderAdmin(); }, 'Déplacer dans une autre équipe') : null,
+      h('button', { class: 'linkbtn small', disabled: busy || !t.edit ? true : null, title: 'Pool imposé', onclick: () => { RS.open[t.id + p.slug] = !RS.open[t.id + p.slug]; renderAdmin(); } }, '🎯 Pool'),
+      h('button', { class: 'linkbtn small bad', disabled: busy || !t.edit ? true : null, onclick: () => { if (confirm(`Retirer ${shortName(p.pseudo)} de ${t.name} ? Tu pourras le remettre depuis « Retirés ».`)) rsSet(t, p, { out: true }, `${shortName(p.pseudo)} est retiré de ${t.name}.`); } }, 'Retirer')),
+      RS.open[t.id + p.slug] ? h('div', { class: 'rs-pool' },
+        h('input', { class: 'inp', maxlength: 120, value: p.pool || '', placeholder: 'Pool imposé, ex. Ahri · Orianna · Syndra (vide : aucun)', onkeydown: (e) => { if (e.key === 'Enter') e.target.blur(); },
+          onchange: (e) => { RS.open[t.id + p.slug] = false; rsSet(t, p, { pool: e.target.value.trim() }, `✅ Pool de ${shortName(p.pseudo)} enregistré.`); } })) : null);
+  }
+  function rsAddBox(t) {
+    const A = RS.add[t.id] = RS.add[t.id] || { link: '', poste: 'Mid', sub: false, err: '' };
+    const go = () => {
+      const d = dpmParse(A.link);
+      if (!d) { A.err = 'Entre son Riot ID (Pseudo#TAG) ou son lien dpm.lol.'; renderAdmin(); return; }
+      const ex = (t.joueurs || []).find((x) => x.slug === d.slug && !x.out);
+      if (ex) { A.err = `${shortName(ex.pseudo)} est déjà dans ${t.name}.`; renderAdmin(); return; }
+      A.err = '';
+      rsDo(t.id + 'add', () => window.fire.roster.set(t.id, d.slug, { add: true, pseudo: d.pseudo, poste: A.poste, sub: A.sub }, vocalMe()),
+        `✅ ${shortName(d.pseudo)} ajouté à ${t.name} (${A.poste}${A.sub ? ', remplaçant' : ''}).`, [t.id]).then((ok) => { if (ok) { A.link = ''; renderAdmin(); } });
+    };
+    return h('div', { class: 'rs-add' },
+      h('b', { class: 'small' }, '➕ Ajouter un joueur'),
+      h('div', { class: 'row' },
+        h('input', { class: 'inp', placeholder: 'Pseudo#TAG ou lien dpm.lol', value: A.link, oninput: (e) => { A.link = e.target.value; }, onkeydown: (e) => { if (e.key === 'Enter') go(); } }),
+        h('select', { class: 'inp rs-sel', onchange: (e) => { A.poste = e.target.value; } }, RS_POSTES.map((x) => h('option', { value: x, selected: x === A.poste ? true : null }, rsIco(x) + ' ' + x))),
+        h('select', { class: 'inp rs-sel', onchange: (e) => { A.sub = e.target.value === '1'; } }, h('option', { value: '0', selected: !A.sub ? true : null }, 'Titulaire'), h('option', { value: '1', selected: A.sub ? true : null }, 'Remplaçant')),
+        h('button', { class: 'btn-fire small-btn', disabled: RS.busy ? true : null, onclick: go }, RS.busy === t.id + 'add' ? 'Ajout…' : 'Ajouter')),
+      A.err ? h('p', { class: 'bad small' }, A.err) : null,
+      h('p', { class: 'muted small' }, 'Il entre dans l’effectif tout de suite. Pour qu’il ouvre FIRE, donne-lui le code de l’équipe (ou un code à son nom dans « Codes d’accès »).'));
+  }
+  function rsWaiting(t) {
+    if (!(t.attente || []).length) return null;
+    const decide = (m, ok, poste, sub) => rsDo(t.id + m.slug, () => (t.id === RS.cur ? window.fire.staff.decision(m.slug, ok, poste + (sub ? ' (Remplaçant)' : ''), vocalMe()) : window.fire.teams.membre(t.id, m.slug, ok, poste + (sub ? ' (Remplaçant)' : ''))),
+      ok ? `✅ ${shortName(m.pseudo)} accepté dans ${t.name}.` : `${shortName(m.pseudo)} refusé.`, [t.id]).then((r) => { if (r && t.id === RS.cur) membresLoad(); });
+    return h('div', { class: 'rs-col rs-wait' }, h('div', { class: 'rs-colh' }, `⏳ Demandes en attente (${t.attente.length})`),
+      t.attente.map((m) => {
+        const st = RS.add[t.id + m.slug] = RS.add[t.id + m.slug] || { poste: String(m.role || 'Mid').split(' ')[0], sub: /Rempla/.test(m.role || '') };
+        const busy = RS.busy === t.id + m.slug;
+        return h('div', { class: 'tm-row attente rs-row' }, h('span', { class: 'rs-ico' }, rsIco(st.poste)),
+          h('div', { class: 'rs-who' }, h('b', null, shortName(m.pseudo)), h('span', { class: 'muted small' }, 'demande ' + m.role + (m.note ? ' · « ' + m.note + ' »' : ''))), h('span', { class: 'spacer' }),
+          h('select', { class: 'inp rs-sel', onchange: (e) => { st.poste = e.target.value; } }, RS_POSTES.map((x) => h('option', { value: x, selected: x === st.poste ? true : null }, rsIco(x) + ' ' + x))),
+          h('select', { class: 'inp rs-sel', onchange: (e) => { st.sub = e.target.value === '1'; } }, h('option', { value: '0', selected: !st.sub ? true : null }, 'Titulaire'), h('option', { value: '1', selected: st.sub ? true : null }, 'Remplaçant')),
+          h('button', { class: 'btn-fire small-btn', disabled: busy || !t.edit ? true : null, onclick: () => decide(m, true, st.poste, st.sub) }, 'Accepter'),
+          h('button', { class: 'btn-ghost small-btn', disabled: busy || !t.edit ? true : null, onclick: () => decide(m, false, st.poste, st.sub) }, 'Refuser'));
+      }));
+  }
+  function rsTeam(t) {
+    if (t.ferme) {
+      return h('div', { class: 'card adm-grp rs-team' }, h('div', { class: 'row' }, h('b', null, '👥 ' + t.name), h('span', { class: 'spacer' }), h('span', { class: 'small muted' }, '⏸ Pas activée sur ce PC')),
+        h('p', { class: 'muted small' }, 'Entre le code de l’équipe pour gérer son effectif d’ici.'),
+        h('div', { class: 'row' },
+          h('input', { class: 'inp', type: 'password', autocomplete: 'off', placeholder: 'Code de l’équipe ' + t.name, value: TA.code[t.id] || '', oninput: (e) => { TA.code[t.id] = e.target.value; } }),
+          h('button', { class: 'btn-fire small-btn', disabled: TA.busy ? true : null, onclick: async () => {
+            TA.busy = t.id; RS.msg = ''; renderAdmin();
+            const r = await window.fire.teams.activate(t.id, TA.code[t.id] || '').catch((e) => ({ ok: false, error: String(e) }));
+            TA.busy = '';
+            if (r && r.ok) { TA.code[t.id] = ''; RS.msg = `✅ ${t.name} est activée : tu gères son effectif d’ici, et tes réglages Admin lui sont envoyés.`; TA.list = null; ANN.teams = null; rsLoad(); }
+            else RS.msg = '⚠ ' + ((r && r.error) || 'activation impossible');
+            renderAdmin();
+          } }, TA.busy === t.id ? 'Activation…' : '⚡ Activer')));
+    }
+    const live = (t.joueurs || []).filter((p) => !p.out), gone = (t.joueurs || []).filter((p) => p.out);
+    const tit = live.filter((p) => !p.sub), sub = live.filter((p) => p.sub);
+    const ordre = (l) => l.slice().sort((a, b) => RS_POSTES.indexOf(a.poste) - RS_POSTES.indexOf(b.poste) || String(a.pseudo).localeCompare(b.pseudo));
+    const manque = RS_POSTES.filter((x) => !tit.some((p) => p.poste === x));
+    const double = RS_POSTES.filter((x) => tit.filter((p) => p.poste === x).length > 1);
+    const col = (title, list, isSub, empty) => h('div', { class: 'rs-col', ...rsDrop(t, isSub) }, h('div', { class: 'rs-colh' }, title),
+      list.length ? ordre(list).map((p) => rsRow(t, p)) : h('p', { class: 'muted small rs-empty' }, empty));
+    return h('div', { class: 'card adm-grp rs-team' + (t.id === RS.cur ? ' rs-mine' : '') },
+      h('div', { class: 'row' }, h('b', null, '👥 ' + t.name), t.id === RS.cur ? h('span', { class: 'rs-badge' }, 'ton équipe') : null, h('span', { class: 'spacer' }),
+        h('span', { class: 'small muted' }, `${tit.length} titulaire${tit.length > 1 ? 's' : ''} · ${sub.length} remplaçant${sub.length > 1 ? 's' : ''}`)),
+      t.erreur ? h('p', { class: 'bad small' }, '⚠ ' + t.erreur) : null,
+      !t.edit ? h('p', { class: 'muted small' }, '🔒 Lecture seule : seuls le créateur et le staff de cette équipe peuvent la modifier.') : null,
+      manque.length || double.length ? h('p', { class: 'small rs-warn' }, [manque.length ? '⚠ Poste sans titulaire : ' + manque.join(', ') + '.' : '', double.length ? ' Deux titulaires au même poste : ' + double.join(', ') + '.' : ''].join('')) : null,
+      col('⭐ Titulaires', tit, false, 'Aucun titulaire. Glisse un joueur ici.'),
+      col('🪑 Remplaçants', sub, true, 'Aucun remplaçant. Glisse un joueur ici, ou clique « ⬇ Remplaçant ».'),
+      rsWaiting(t),
+      t.edit ? rsAddBox(t) : null,
+      gone.length ? h('details', { class: 'rs-gone' }, h('summary', { class: 'small' }, `🚪 Retirés ou partis (${gone.length})`),
+        gone.map((p) => h('div', { class: 'tm-row refus rs-row' }, h('span', { class: 'rs-ico' }, rsIco(p.poste)), h('b', null, shortName(p.pseudo)),
+          h('span', { class: 'muted small' }, p.vers ? 'parti dans ' + rsName(p.vers) : 'retiré'), h('span', { class: 'spacer' }),
+          h('button', { class: 'linkbtn small', disabled: RS.busy || !t.edit ? true : null, onclick: () => rsSet(t, p, { out: false }, `✅ ${shortName(p.pseudo)} est de retour dans ${t.name}.`) }, '↺ Remettre')))) : null);
+  }
+  // Après un passage d'équipe : un code pour que le joueur ouvre sa nouvelle équipe dans FIRE.
+  function rsAfterBox() {
+    const A = RS.after;
+    if (!A) return null;
+    const mk = async () => {
+      A.busy = true; renderAdmin();
+      const r = await window.fire.codes.make(A.to, 'equipe', shortName(A.pseudo)).catch((e) => ({ ok: false, error: String(e) }));
+      A.busy = false;
+      if (r && r.ok) { A.code = r.code; CD.list = null; } else A.err = (r && r.error) || 'code impossible';
       renderAdmin();
     };
+    return h('div', { class: 'card adm-grp rs-after' },
+      h('div', { class: 'row' }, h('b', null, `🔑 ${shortName(A.pseudo)} est dans ${rsName(A.to)}`), h('span', { class: 'spacer' }), h('button', { class: 'linkbtn small', onclick: () => { RS.after = null; renderAdmin(); } }, 'Fermer')),
+      h('p', { class: 'small' }, `Pour que son FIRE ouvre ${rsName(A.to)}, il lui faut le code de cette équipe : il le tape avec le bouton 🔑 CODE. Il garde l’accès à ${rsName(A.from)} tant qu’il a son code : s’il avait un code à son nom, retire-le dans « Codes d’accès ».`),
+      A.code ? h('div', { class: 'row' }, h('code', { class: 'cd-code' }, A.code), h('button', { class: 'linkbtn small', onclick: () => { try { navigator.clipboard.writeText(A.code); RS.msg = '📋 Code copié : envoie-le-lui en message privé.'; } catch (e) { /* */ } renderAdmin(); } }, '📋 Copier'))
+        : isCreator() && window.fire.codes ? h('div', { class: 'row' }, h('button', { class: 'btn-fire small-btn', disabled: A.busy ? true : null, onclick: mk }, A.busy ? 'Création…' : `🔑 Créer son code ${rsName(A.to)}`)) : null,
+      A.err ? h('p', { class: 'bad small' }, '⚠ ' + A.err) : null);
+  }
+  function teamsAdminTab() {
+    if (RS.teams === null && !RS.loading) rsLoad();
+    if (!(window.fire.roster && window.fire.roster.all)) return h('div', { class: 'adm-sec' }, h('p', { class: 'muted' }, 'Disponible dans FIRE Team sur PC.'));
+    const teams = RS.teams || [];
     return h('div', { class: 'adm-sec' },
-      h('p', { class: 'muted small' }, '👥 Les membres d’Alpha (valider les nouveaux, rôles, modérateurs) se gèrent dans le carnet de bord. ', h('button', { class: 'linkbtn small', onclick: () => go('carnet') }, 'Ouvrir le carnet de bord →')),
-      h('p', { class: 'muted small' }, 'Les autres équipes de FIRE (formule Premium Équipe). Chacune a son code, son chef, ses données chiffrées à part, son vocal et sa discussion. Elles n’ont ni Lanes et principes, ni coaching, et ne voient rien d’Alpha.'),
-      (TA.list || []).length ? TA.list.map((t) => h('div', { class: 'card adm-grp' },
-        h('div', { class: 'row' }, h('b', null, '👥 ' + t.name), h('span', { class: 'spacer' }),
-          h('span', { class: 'small ' + (t.active && t.key ? 'good' : 'muted') }, t.active && t.key ? '✅ Activée' : t.active ? '⚠ Activée sur un autre PC' : '⏸ Pas encore activée')),
-        h('p', { class: 'muted small' }, `${t.players} joueur${t.players > 1 ? 's' : ''} dans l’équipe. Les joueurs arrivent avec le code de l’équipe, puis le chef${t.chef ? ' (' + decodeURIComponent(t.chef) + ')' : ''} ou toi les acceptez.`),
-        t.membres ? teamMembresBox(t) : t.active && t.key ? null : h('p', { class: 'muted small' }, 'Active l’équipe sur ce PC pour voir ses membres.'),
-        !(t.active && t.key) ? h('div', { class: 'row' },
-          h('input', { class: 'inp', type: 'password', autocomplete: 'off', placeholder: 'Code de l’équipe ' + t.name, value: TA.code[t.id] || '', oninput: (e) => { TA.code[t.id] = e.target.value; } }),
-          h('button', { class: 'btn-fire small-btn', disabled: TA.busy ? true : null, onclick: () => activate(t) }, TA.busy === t.id ? 'Activation…' : '⚡ Activer')) : null))
-        : h('p', { class: 'muted' }, TA.list === null || !window.fire.teams ? 'Disponible dans FIRE Team sur PC.' : 'Aucune autre équipe pour le moment.'),
-      TA.msg ? h('p', { class: 'small' }, TA.msg) : null);
+      h('div', { class: 'row' },
+        h('p', { class: 'muted small', style: 'margin:0' }, 'Glisse un joueur entre Titulaires et Remplaçants, ou dans une autre équipe. Chaque changement s’applique tout de suite dans le FIRE de toute l’équipe, sans publier.'),
+        h('span', { class: 'spacer' }), h('button', { class: 'linkbtn small', disabled: RS.loading ? true : null, onclick: () => { RS.msg = ''; rsLoad(); renderAdmin(); } }, RS.loading ? 'Chargement…' : '↻ Actualiser')),
+      RS.msg ? h('p', { class: 'small rs-msg' }, RS.msg) : null,
+      rsAfterBox(),
+      teams.length ? h('div', { class: 'rs-grid' + (teams.length > 1 ? ' two' : '') }, teams.map(rsTeam))
+        : h('p', { class: 'muted' }, RS.loading || RS.teams === null ? 'Chargement de l’effectif…' : 'Aucune équipe lisible sur ce PC.'),
+      h('p', { class: 'muted small' }, '🚫 Bannir quelqu’un, c’est dans « Bannir un membre ». Les codes (équipe, remplaçant, coach) sont dans « Codes d’accès ». Tout est noté dans le « Journal des actions ».'));
   }
   // Une fiche par équipe : Alpha (composition automatique) et les autres équipes (Bravo…).
   const pubDraftKey = () => 'fire.pub.draft' + (PA.team === 'alpha' ? '' : '.' + PA.team);
@@ -14589,6 +14742,39 @@
     // Ma demande en attente : mon profil se charge pour moi seul.
     const pend = load('fire.pending', null);
     if (pend && pend.slug && !known.has(pend.slug)) S.players.push({ slug: pend.slug, pseudo: pend.pseudo, role: pend.role, role_id: roleIdOf(pend.role), pending: true });
+    effApply();
+  }
+  // Effectif réglé dans Admin › Équipes : postes, titulaires/remplaçants, joueurs ajoutés, retirés ou partis dans une autre équipe.
+  function effApply() {
+    const e = load('fire.effectif', null);
+    if (!e || !e.joueurs) return;
+    for (const [slug, x] of Object.entries(e.joueurs)) {
+      let i = S.players.findIndex((q) => q.slug === slug);
+      if (x.out) { if (i >= 0 && !S.players[i].pending) S.players.splice(i, 1); continue; }
+      if (i < 0 && x.add) { S.players.push({ slug, pseudo: x.pseudo || slug, role: 'Mid', role_id: 'mid', nouveau: true, ajout: true }); i = S.players.length - 1; }
+      if (i < 0) continue;
+      const p = { ...S.players[i] }; // copie : joueurs.json reste intact si l'effectif change encore
+      if (x.pseudo) p.pseudo = x.pseudo;
+      const poste = x.poste || String(p.role || 'Mid').split(' ')[0];
+      const sub = typeof x.sub === 'boolean' ? x.sub : !!(p.remplacant || /rempla|bench|suppl/i.test(p.role || ''));
+      p.role = poste + (sub ? ' (Remplaçant)' : ''); p.role_id = roleIdOf(poste); p.remplacant = sub;
+      if (typeof x.pool === 'string') p.pool = x.pool;
+      S.players[i] = p;
+    }
+  }
+  // Reconstruit le roster depuis zéro (un joueur remis dans l'équipe réapparaît).
+  function rosterRebuild() {
+    S.players = ((S.cfg && S.cfg.joueurs) || []).map((p) => ({ ...p }));
+    membresMerge(load('fire.membres', []), true);
+    banFilter();
+  }
+  async function effLoad() {
+    if (!(window.fire.roster && window.fire.roster.mine)) return false;
+    const r = await window.fire.roster.mine().catch(() => null);
+    if (!(r && r.ok && r.eff)) return false;
+    const before = JSON.stringify(load('fire.effectif', null));
+    save('fire.effectif', r.eff);
+    return JSON.stringify(r.eff) !== before;
   }
   const NM = { list: load('fire.membres', []), loading: false, seen: load('fire.membres.vus', []) };
   async function membresLoad() {
@@ -14598,7 +14784,8 @@
     NM.loading = false;
     if (!r || !r.ok) return;
     NM.list = r.membres || []; save('fire.membres', NM.list);
-    const before = S.players.map((p) => p.slug).join('|');
+    const before = S.players.map((p) => p.slug + p.role).join('|');
+    if (await effLoad()) rosterRebuild();
     const pend = load('fire.pending', null);
     if (pend) {
       const mine = NM.list.find((m) => m.slug === pend.slug);
@@ -14612,7 +14799,7 @@
       const fresh = waiting.filter((m) => !NM.seen.includes(m.slug));
       if (fresh.length) { notifyDesk('coach', '🆕 Demande pour rejoindre l’équipe', `${fresh.map((m) => m.pseudo).join(', ')} attend ta validation dans le carnet de bord.`, 'carnet'); NM.seen = NM.seen.concat(fresh.map((m) => m.slug)).slice(-100); save('fire.membres.vus', NM.seen); }
     }
-    if (S.players.map((p) => p.slug).join('|') !== before) { refreshAll(); }
+    if (S.players.map((p) => p.slug + p.role).join('|') !== before) { refreshAll(); }
     renderNav();
     if (S.section === 'carnet' && STF.tab === 'demandes' && !typing()) renderCarnet();
   }

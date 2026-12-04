@@ -549,6 +549,25 @@ ipcMain.handle('rw:publish', async (e, data) => {
 ipcMain.handle('rw:push', (e, slug, c) => coach.rwPush(slug, c));
 ipcMain.handle('rw:board', (e, slugs) => coach.rwBoard(slugs));
 ipcMain.handle('teams:info', () => coach.teamsInfo());
+// Effectif des équipes (Admin › Équipes) : postes, titulaires/remplaçants, ajouts, retraits, passages d'une équipe à l'autre.
+const rosterWho = (s) => String(s || '').split('#')[0].split('-')[0].slice(0, 40) || '?';
+ipcMain.handle('roster:all', () => coach.rosterAll());
+ipcMain.handle('roster:mine', () => coach.rosterMine());
+ipcMain.handle('roster:set', async (e, id, slug, patch, who) => {
+  patch = patch && typeof patch === 'object' ? patch : {};
+  const r = await coach.rosterSet(String(id || '').slice(0, 20), String(slug || ''), patch, String(who || '').slice(0, 80));
+  if (r && r.ok) {
+    let decoded = String(slug || ''); try { decoded = decodeURIComponent(decoded); } catch (err) { /* */ }
+    const what = patch.reset ? 'réglages effacés' : patch.out === true ? 'retiré' : patch.out === false ? 'remis dans l’équipe' : patch.add ? 'ajouté' + (patch.poste ? ' (' + patch.poste + (patch.sub ? ', remplaçant' : '') + ')' : '') : [patch.poste ? 'poste ' + patch.poste : '', typeof patch.sub === 'boolean' ? (patch.sub ? 'remplaçant' : 'titulaire') : '', typeof patch.pool === 'string' ? 'pool modifié' : ''].filter(Boolean).join(', ');
+    coach.journalAdd('team', `Effectif ${id} : ${rosterWho(decoded)} ${what}`).catch(() => {});
+  }
+  return r;
+});
+ipcMain.handle('roster:move', async (e, slug, from, to, info, who) => {
+  const r = await coach.rosterMove(String(slug || ''), String(from || '').slice(0, 20), String(to || '').slice(0, 20), info, String(who || '').slice(0, 80));
+  if (r && r.ok) { let d = String(slug || ''); try { d = decodeURIComponent(d); } catch (err) { /* */ } coach.journalAdd('team', `${rosterWho(d)} passe de ${from} à ${to}`).catch(() => {}); }
+  return r;
+});
 ipcMain.handle('teams:pools', (e, id) => coach.poolsOf(String(id || '').slice(0, 40)));
 ipcMain.handle('teams:membre', async (e, id, slug, ok, role) => { const r = await coach.teamMembre(String(id || '').slice(0, 40), String(slug || '').slice(0, 100), ok === 'retirer' ? 'retirer' : !!ok, role); if (r && r.ok) coach.journalAdd('team', `${ok === 'retirer' ? 'Membre retiré' : ok ? 'Membre accepté' : 'Membre refusé'} : ${String(slug || '').split('#')[0].split('-')[0]} (${id})`).catch(() => {}); return r; });
 ipcMain.handle('teams:mine', () => coach.teamsMine());

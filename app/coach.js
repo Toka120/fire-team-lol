@@ -2730,6 +2730,123 @@ async function teamMembre(id, slug, ok, role) {
     return { ok: false, error: 'la liste a changé pendant l’envoi, réessaie' };
   } catch (e) { return { ok: false, error: String((e && e.message) || e) }; }
 }
+// ---------- Effectif : postes, titulaires et remplaçants, joueurs ajoutés, retirés ou passés dans une autre équipe ----------
+// Un fichier par équipe (effectif.json, chiffré avec SA clé), posé par-dessus joueurs.json et membres.json :
+// le créateur (ou le staff de l'équipe) règle tout depuis Admin › Équipes, sans republier l'app.
+const EFFECTIF = 'effectif.json';
+const POSTES = ['Top', 'Jungle', 'Mid', 'ADC', 'Support'];
+const effSlug = (s) => String(s || '').replace(/[^\w%.~-]/g, '').slice(0, 80);
+function cleanEff(d) {
+  const src = d && d.joueurs && typeof d.joueurs === 'object' ? d.joueurs : {}, out = {};
+  for (const [s, v] of Object.entries(src).slice(0, 120)) {
+    const slug = effSlug(s);
+    if (slug.length < 3 || !v || typeof v !== 'object') continue;
+    const e = { at: Number(v.at) || 0, par: str(v.par, 80) };
+    if (POSTES.includes(v.poste)) e.poste = v.poste;
+    if (typeof v.sub === 'boolean') e.sub = v.sub;
+    if (v.add) e.add = true;
+    if (v.out) { e.out = true; e.vers = str(v.vers, 20).replace(/[^\w-]/g, ''); }
+    if (str(v.pseudo, 40)) e.pseudo = str(v.pseudo, 40);
+    if (typeof v.pool === 'string') e.pool = str(v.pool, 120);
+    if (v.de) e.de = str(v.de, 20).replace(/[^\w-]/g, '');
+    out[slug] = e;
+  }
+  return { joueurs: out, at: Number(d && d.at) || 0 };
+}
+const posteOf = (r) => POSTES.find((p) => String(r || '').toLowerCase().startsWith(p.toLowerCase())) || 'Mid';
+// Même calcul que l'app : joueurs.json, puis membres acceptés, puis l'effectif par-dessus.
+function rosterCompute(base, membres, eff) {
+  const L = [], seen = new Set();
+  for (const p of base || []) if (p && p.slug && !seen.has(p.slug)) { seen.add(p.slug); L.push({ slug: p.slug, pseudo: p.pseudo || p.slug, poste: posteOf(p.role), sub: !!(p.remplacant || /rempla/i.test(p.role || '')), pool: p.pool || '', src: 'base' }); }
+  for (const m of (membres || []).filter((x) => x.statut === 'ok')) if (!seen.has(m.slug)) { seen.add(m.slug); L.push({ slug: m.slug, pseudo: m.pseudo, poste: posteOf(m.role), sub: /rempla/i.test(m.role), pool: '', src: 'membre', par: m.par || '' }); }
+  for (const [slug, e] of Object.entries((eff && eff.joueurs) || {})) {
+    let x = L.find((p) => p.slug === slug);
+    if (!x && e.add) { x = { slug, pseudo: e.pseudo || slug, poste: 'Mid', sub: false, pool: '', src: 'ajout', de: e.de || '' }; L.push(x); }
+    if (!x) continue;
+    if (e.poste) x.poste = e.poste;
+    if (typeof e.sub === 'boolean') x.sub = e.sub;
+    if (typeof e.pool === 'string') x.pool = e.pool;
+    if (e.pseudo) x.pseudo = e.pseudo;
+    if (e.out) { x.out = true; x.vers = e.vers || ''; }
+    x.modif = { at: e.at, par: e.par };
+  }
+  return L;
+}
+const rosterCan = (id) => adminOn() || !!multiOn() || (isStaffHere() && id === (getConfig().team_id || 'alpha'));
+async function rosterAll() {
+  if (!(adminOn() || multiOn() || isStaffHere())) return { ok: false, error: 'réservé au créateur et au staff' };
+  const dr = getConfig().data_repo || null;
+  if (!dr) return { ok: false, error: "FIRE Team n'est pas connecté au dépôt de l'équipe" };
+  const tok = await teamToken().catch(() => null);
+  const raw = getRaw() || {}, out = [];
+  await Promise.all(bugTeamsHere().map(async (t, i) => {
+    const cfgT = t.id === 'alpha' ? raw : (raw.equipes || {})[t.id] || {};
+    const rd = async (rel) => { try { const b = await readPublic(t.pre + rel, dr, tok); return b ? openWith(t.key, b) : null; } catch (e) { return undefined; } };
+    const [mb, ef] = await Promise.all([rd(MEMBRES), rd(EFFECTIF)]);
+    const membres = (mb && Array.isArray(mb.membres) ? mb.membres : []).map(cleanMembre).filter(Boolean);
+    out[i] = { id: t.id, name: t.name, joueurs: rosterCompute(Array.isArray(cfgT.joueurs) ? cfgT.joueurs : [], membres, cleanEff(ef)), attente: membres.filter((m) => m.statut === 'attente'),
+      erreur: mb === undefined || ef === undefined ? 'lecture impossible (hors ligne ?)' : '', edit: rosterCan(t.id) };
+  }));
+  const list = out.filter(Boolean);
+  for (const [id, t] of Object.entries(raw.equipes || {})) if (!list.some((x) => x.id === id)) list.push({ id, name: t.equipe || id, joueurs: [], attente: [], ferme: true });
+  return { ok: true, teams: list, cur: getConfig().team_id || 'alpha' };
+}
+// L'effectif de MON équipe (lu par tous les FIRE de l'équipe pour afficher le bon roster).
+async function rosterMine() {
+  try { return { ok: true, eff: cleanEff(await teamRead(EFFECTIF)) }; } catch (e) { return { ok: false, error: String((e && e.message) || e) }; }
+}
+async function effWrite(id, fn, label) {
+  const t = bugTeamsHere().find((x) => x.id === id);
+  if (!t) throw new Error("équipe non activée sur ce PC : entre son code dans Admin › Équipes, puis « ⚡ Activer »");
+  const dr = getConfig().data_repo || null;
+  const tok = dr ? await teamToken() : null;
+  if (!dr || !tok) throw new Error("FIRE Team n'est pas connecté à l'équipe");
+  const p = t.pre + EFFECTIF;
+  for (let i = 0; i < 4; i++) {
+    const cur = await ghGet(tok, p, dr);
+    let d = null;
+    try { d = cur && cur.json ? openWith(t.key, cur.json) : null; } catch (e) { d = null; }
+    const next = fn(cleanEff(d));
+    next.at = Date.now();
+    const r = await ghPut(tok, p, sealWith(t.key, next, EFFECTIF), cur && cur.sha, label + ' (' + t.name + ')', dr);
+    if (r.ok) return next;
+  }
+  throw new Error("l'effectif a changé pendant l'enregistrement, réessaie");
+}
+// patch : poste, sub (remplaçant), pool, pseudo, add (ajouté à la main), out (retiré) + vers (équipe d'arrivée), reset.
+async function rosterSet(id, slug, patch, who) {
+  if (!rosterCan(id)) return { ok: false, error: "réservé au créateur et au staff de cette équipe" };
+  slug = effSlug(slug);
+  if (slug.length < 3) return { ok: false, error: 'joueur inconnu' };
+  patch = patch && typeof patch === 'object' ? patch : {};
+  try {
+    const d = await effWrite(id, (e) => {
+      if (patch.reset) { delete e.joueurs[slug]; return e; }
+      const x = { ...(e.joueurs[slug] || {}) };
+      if (POSTES.includes(patch.poste)) x.poste = patch.poste;
+      if (typeof patch.sub === 'boolean') x.sub = patch.sub;
+      if (typeof patch.pool === 'string') x.pool = str(patch.pool, 120);
+      if (str(patch.pseudo, 40)) x.pseudo = str(patch.pseudo, 40);
+      if (patch.add) { x.add = true; delete x.out; delete x.vers; if (patch.de) x.de = str(patch.de, 20).replace(/[^\w-]/g, ''); }
+      if (patch.out === true) { x.out = true; x.vers = str(patch.vers, 20).replace(/[^\w-]/g, ''); } else if (patch.out === false) { delete x.out; delete x.vers; }
+      x.at = Date.now(); x.par = str(who, 80) || 'Créateur';
+      e.joueurs[slug] = x;
+      return e;
+    }, 'Effectif');
+    return { ok: true, eff: d };
+  } catch (e) { return { ok: false, error: String((e && e.message) || e) }; }
+}
+// Passer un joueur d'une équipe à l'autre : il arrive d'abord dans la nouvelle (jamais « nulle part »), puis quitte l'ancienne.
+async function rosterMove(slug, from, to, info, who) {
+  if (from === to) return { ok: false, error: 'même équipe' };
+  if (!rosterCan(from) || !rosterCan(to)) return { ok: false, error: 'il faut gérer les deux équipes pour déplacer un joueur' };
+  info = info && typeof info === 'object' ? info : {};
+  const a = await rosterSet(to, slug, { add: true, de: from, pseudo: info.pseudo, poste: info.poste, sub: typeof info.sub === 'boolean' ? info.sub : undefined, pool: typeof info.pool === 'string' ? info.pool : undefined }, who);
+  if (!a.ok) return a;
+  const b = await rosterSet(from, slug, { out: true, vers: to }, who);
+  if (!b.ok) return { ok: false, error: 'arrivé dans la nouvelle équipe mais pas retiré de l’ancienne : ' + b.error };
+  return { ok: true };
+}
 async function teamActivate(id, code) {
   if (!adminOn()) return { ok: false, error: 'réservé au créateur' };
   if (getConfig().team_id) return { ok: false, error: 'fais-le depuis ton FIRE en équipe Alpha' };
@@ -3095,4 +3212,4 @@ async function appsRelay() {
 const appsRelay0 = appsRelay;
 appsRelay = async function () { const r = await appsRelay0(); try { await launcherRelay(); } catch (e) { /* */ } return r; };
 
-module.exports = { poolsOf, bugsHub, bugStatut, bugAnswer, journalAdd, journalGet, journalRestore, activityOf, discordState, discordSet, discordTick, discordEvent, discordSend, codesList, codeMake, codeRevoke, codesGet, multiState, multiSwitch, teamsMine, teamMembre, devKeyMake, devSet, devClear, planningOf, coachsList, coachsAdd, maintGet, rwRemoteGet, rwRemotePost, rwPush, rwBoard, teamsInfo, teamActivate, activeTeam, publicGet, publicPost, publicOptin, publicOptins, planKeyMake, planGet, planSet, planClear, appSelfKey, appKeysList, appKeyMake, appKeyRevoke, appsRelay, _apps: { canonJ, appCert, relayOne, outboxDir }, appCfgGet, appCfgPost, appAssetPut, appAssetGet, clipShare, clipFeed, clipThumb, clipOp, clipFetch, _clipCrypto: { sealBuf, openBuf }, forumGet, forumOp, bugReply, bugReplies, annonceGet, annoncePost, annonceLu, annonceLus, puzzleBank, puzzleRequest, puzzleGenerate, statsPush, statsGet, revues, revueGet, revueShare, revueNote, revueShots, revueIa, scrims, scrimSave, rempSeal, rempOpen, chat, chatSend, chatDelete, membres, membreDemande, membreDecision, salons, salonsSave, adminSetup, roles, rolesSave, activityPush, activityAll, staffNotes, staffNoteSave, sendBug, listBugs, closeBug, pools, savePools, planning, savePlanning, champions, init, unlock, isUnlocked, coachState, coachUnlock, coachLeave, chefUnlock, chefLeave, coachSave, generate, publish, unpublish, list, message, _test: { pickJson, cleanFiche, cleanSvg, scrypt, norm } };
+module.exports = { rosterAll, rosterMine, rosterSet, rosterMove, poolsOf, bugsHub, bugStatut, bugAnswer, journalAdd, journalGet, journalRestore, activityOf, discordState, discordSet, discordTick, discordEvent, discordSend, codesList, codeMake, codeRevoke, codesGet, multiState, multiSwitch, teamsMine, teamMembre, devKeyMake, devSet, devClear, planningOf, coachsList, coachsAdd, maintGet, rwRemoteGet, rwRemotePost, rwPush, rwBoard, teamsInfo, teamActivate, activeTeam, publicGet, publicPost, publicOptin, publicOptins, planKeyMake, planGet, planSet, planClear, appSelfKey, appKeysList, appKeyMake, appKeyRevoke, appsRelay, _apps: { canonJ, appCert, relayOne, outboxDir }, appCfgGet, appCfgPost, appAssetPut, appAssetGet, clipShare, clipFeed, clipThumb, clipOp, clipFetch, _clipCrypto: { sealBuf, openBuf }, forumGet, forumOp, bugReply, bugReplies, annonceGet, annoncePost, annonceLu, annonceLus, puzzleBank, puzzleRequest, puzzleGenerate, statsPush, statsGet, revues, revueGet, revueShare, revueNote, revueShots, revueIa, scrims, scrimSave, rempSeal, rempOpen, chat, chatSend, chatDelete, membres, membreDemande, membreDecision, salons, salonsSave, adminSetup, roles, rolesSave, activityPush, activityAll, staffNotes, staffNoteSave, sendBug, listBugs, closeBug, pools, savePools, planning, savePlanning, champions, init, unlock, isUnlocked, coachState, coachUnlock, coachLeave, chefUnlock, chefLeave, coachSave, generate, publish, unpublish, list, message, _test: { pickJson, cleanFiche, cleanSvg, scrypt, norm } };
