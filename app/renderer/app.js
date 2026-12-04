@@ -7323,7 +7323,7 @@
           [['1080p30', '1080p 30 i/s'], ['1080p60', '1080p 60 i/s'], ['720p30', '720p 30 i/s']].map(([k, t]) => h('option', { value: k, selected: c.quality === k ? true : null }, t)))),
         h('span', { class: 'muted small clb-key' }, `Clip à la main : ${keyTxt(vkeys().clip)}`),
         h('span', { class: 'clb-state ' + (st.on ? 'on' : '') }, st.on ? '● Enregistrement en cours' : st.err ? '⚠ ' + st.err : '○ En pause'),
-        h('button', { class: 'btn-ghost', onclick: () => window.fire.clips.show() }, '📂 Ouvrir le dossier')),
+        clipsDirBtn('📂 Ouvrir le dossier')),
       h('div', { class: 'row clb-row' },
         h('label', { class: 'clb-f' }, h('span', { class: 'muted small' }, 'Ménage automatique'), h('select', { class: 'inp', onchange: (e) => { save('fire.clips', { ...clipCfg(), keepDays: Number(e.target.value) }); clipsPurge(); renderClipsPage(); } },
           [[3, 'Supprimer après 3 jours'], [7, 'Supprimer après 7 jours'], [14, 'Supprimer après 14 jours'], [30, 'Supprimer après 30 jours'], [0, 'Ne jamais supprimer']].map(([n, t]) => h('option', { value: n, selected: (c.keepDays ?? 14) === n ? true : null }, t)))),
@@ -7394,7 +7394,7 @@
     el.replaceChildren(h('div', { class: 'clips-box' },
       h('div', { class: 'clips-head' }, h('h2', null, vi('clip'), 'Mes clips'),
         h('span', { class: 'muted small' }, st.on ? `Enregistrement continu · ${keyTxt(vkeys().clip)} pour garder les ${clipCfg().seconds} dernières secondes · ` + (st.snd ? '🔊 son du PC capté' : '⚠ sans le son du PC (Windows a refusé la capture du son)') : 'Clips désactivés : Vocal › Paramètres › Clips instantanés'),
-        h('button', { class: 'btn-ghost', onclick: () => window.fire.clips.show() }, 'Ouvrir le dossier'),
+        clipsDirBtn('Ouvrir le dossier'),
         h('button', { class: 'btn-ghost', title: 'Fermer', onclick: () => { CL.open = false; clipsModal(); } }, vi('x'))),
       !CL.list.length ? h('p', { class: 'muted clips-empty' }, st.on ? `Aucun clip pour l’instant. Pendant une game, appuie sur ${keyTxt(vkeys().clip)} : les ${clipCfg().seconds} dernières secondes (écran, son du jeu et vocal) sont enregistrées.` : 'Aucun clip pour l’instant.')
         : h('div', { class: 'clips-body' },
@@ -13394,6 +13394,20 @@
       return;
     }
     view.replaceChildren(...(hub ? admHub(tabs) : [head]), ...[banner, pv, bodyEl, bar].filter(Boolean));
+  }
+  // Bouton « Ouvrir le dossier » des clips : ne plante jamais ; en cas d'échec, dit pourquoi et copie le chemin.
+  function clipsDirBtn(label) {
+    const b = h('button', { class: 'btn-ghost', onclick: async () => {
+      b.disabled = true; b.textContent = '⏳ Ouverture…';
+      let r = null; try { r = await window.fire.clips.show(); } catch (e) { r = { ok: false, error: String((e && e.message) || e) }; }
+      b.disabled = false;
+      if (r === true || (r && r.ok)) { b.textContent = label; return; }
+      let copied = false; if (r && r.dir) { try { await navigator.clipboard.writeText(r.dir); copied = true; } catch (e) { /* */ } }
+      b.textContent = '⚠ Dossier impossible à ouvrir' + (copied ? ' · chemin copié' : '');
+      b.title = ((r && r.error) || 'erreur inconnue') + (r && r.dir ? '\n' + r.dir : '');
+      setTimeout(() => { if (b.isConnected) { b.textContent = label; b.title = ''; } }, 6000);
+    } }, label);
+    return b;
   }
   const MOBILE = !!window.FIRE_MOBILE;
   const MOBILE_OFF = new Set(['train', 'clips', 'parties', 'reunion', 'lolpatch', 'web']);

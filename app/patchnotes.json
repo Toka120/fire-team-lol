@@ -1,6 +1,25 @@
 {
   "versions": [
     {
+      "v": "2.0.46",
+      "date": "2026-12-04",
+      "titre": "Correction : ouvrir le dossier des clips",
+      "items": [
+        [
+          "fix",
+          "« Ouvrir le dossier » des clips (Outils et Mes clips) ne fait plus planter FIRE : le dossier s’ouvre dans un Explorateur Windows lancé à part. Merci Mortarius pour le rapport !"
+        ],
+        [
+          "fix",
+          "Si le dossier Vidéos de Windows est introuvable (déplacé, OneDrive déconnecté…), les clips vont dans un dossier de secours au lieu de bloquer."
+        ],
+        [
+          "improve",
+          "Si le dossier ne peut vraiment pas s’ouvrir, le bouton dit pourquoi et copie son chemin pour le coller dans l’Explorateur."
+        ]
+      ]
+    },
+    {
       "v": "2.0.45",
       "date": "2026-12-04",
       "titre": "Admin : le Centre de contrôle",

@@ -958,7 +958,32 @@ ipcMain.handle('parties:delete', (e, id) => { try { if (!/^\d+$/.test(String(id)
 
 // ---------- Clips instantanés : rangés dans Vidéos\FIRE Clips ----------
 const CLIP_MAX = 150 * 1024 * 1024;
-const clipDir = () => path.join(app.getPath('videos'), 'FIRE Clips');
+// Dossier Vidéos introuvable (déplacé, réseau, OneDrive déconnecté…) : on se replie sur le dossier perso, puis sur celui de FIRE.
+let CLIP_DIR = null;
+const clipDir = () => {
+  if (CLIP_DIR) return CLIP_DIR;
+  for (const base of [() => app.getPath('videos'), () => path.join(app.getPath('home'), 'Videos')]) {
+    try { const b = base(); if (b && fs.existsSync(b)) return (CLIP_DIR = path.join(b, 'FIRE Clips')); } catch (e) { /* suivant */ }
+  }
+  return (CLIP_DIR = path.join(app.getPath('userData'), 'FIRE Clips'));
+};
+// Ouvre un dossier (ou montre un fichier) dans l'Explorateur, lancé à part : si Windows bloque ou plante,
+// FIRE n'est pas touché (shell.openPath / showItemInFolder tournent dans le processus de FIRE).
+function openInExplorer(target, select) {
+  return new Promise((res) => {
+    const viaShell = () => Promise.resolve(select ? shell.showItemInFolder(target) : shell.openPath(target))
+      .then((err) => res(err ? { ok: false, error: String(err) } : { ok: true }), (err) => res({ ok: false, error: String((err && err.message) || err) }));
+    if (process.platform !== 'win32') { viaShell(); return; }
+    try {
+      const exe = path.join(process.env.SystemRoot || process.env.windir || 'C:\\Windows', 'explorer.exe');
+      const c = require('child_process').spawn(fs.existsSync(exe) ? exe : 'explorer.exe', [select ? `/select,"${target}"` : `"${target}"`], { detached: true, stdio: 'ignore', windowsVerbatimArguments: true });
+      let done = false;
+      c.on('error', () => { if (!done) { done = true; viaShell(); } });
+      c.unref();
+      setTimeout(() => { if (!done) { done = true; res({ ok: true }); } }, 200);
+    } catch (e) { viaShell(); }
+  });
+}
 const inClips = (p) => { const r = path.relative(clipDir(), path.resolve(String(p || ''))); return !!r && !r.startsWith('..') && !path.isAbsolute(r); };
 ipcMain.handle('clips:save', (e, data, meta) => {
   try {
@@ -1016,7 +1041,15 @@ ipcMain.handle('clips:thumb', (e, id) => coach.clipThumb(String(id || '')));
 ipcMain.handle('clips:op', (e, op) => coach.clipOp(op && typeof op === 'object' ? op : {}));
 ipcMain.handle('clips:fetch', async (e, id, file, asset) => { const r = await coach.clipFetch(id, file, asset); return r.ok ? { ok: true, url: require('url').pathToFileURL(r.path).href } : r; });
 ipcMain.handle('clips:read', (e, p) => { try { if (!inClips(p)) return null; const st = fs.statSync(p); if (st.size > CLIP_MAX) return null; return fs.readFileSync(p); } catch (err) { return null; } });
-ipcMain.handle('clips:show', (e, p) => { if (p && inClips(p)) shell.showItemInFolder(path.resolve(p)); else { fs.mkdirSync(clipDir(), { recursive: true }); shell.openPath(clipDir()); } return true; });
+ipcMain.handle('clips:show', async (e, p) => {
+  let dir = null;
+  try {
+    dir = clipDir();
+    if (p && inClips(p) && fs.existsSync(path.resolve(p))) return { ...(await openInExplorer(path.resolve(p), true)), dir };
+    try { fs.mkdirSync(dir, { recursive: true }); } catch (err) { return { ok: false, dir, error: 'Windows refuse de créer le dossier (' + (err.code || err.message) + '). Vérifie « Accès contrôlé aux dossiers » dans Sécurité Windows.' }; }
+    return { ...(await openInExplorer(dir, false)), dir };
+  } catch (err) { return { ok: false, dir, error: String((err && err.message) || err) }; }
+});
 ipcMain.handle('clips:delete', (e, p) => { try { if (!inClips(p)) return false; fs.unlinkSync(p); return true; } catch (err) { return false; } });
 ipcMain.handle('puzzles:draft', async () => (await remoteJson(PUZ_URL, 'puzzles-draft.json')) || { puzzles: [] });
 ipcMain.handle('tierlist', async () => (await remoteJson(TIER_URL, 'tierlist.json')) || { data: {} });
