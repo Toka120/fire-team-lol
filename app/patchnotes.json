@@ -1,6 +1,61 @@
 {
   "versions": [
     {
+      "v": "2.0.52",
+      "date": "4 décembre 2026",
+      "titre": "Paramètres : plus fluide, et ton FIRE à ta main",
+      "items": [
+        [
+          "new",
+          "⚡ Préréglages en un clic : Soir de match, Stream, PC modeste, Confort. « Défaire » remet exactement tes réglages d’avant."
+        ],
+        [
+          "new",
+          "↶ Après chaque changement de réglage, une petite bulle « Annuler » pour revenir en arrière."
+        ],
+        [
+          "new",
+          "🔍 Taille de l’interface de 80 à 150 % : curseur dans Paramètres, ou Ctrl + molette, Ctrl + +, Ctrl + − et Ctrl + 0 partout dans FIRE."
+        ],
+        [
+          "new",
+          "🔔 Notifications par type : pour chacune (planning, discussion, vocal, cadeaux…), choisis Partout, Windows, Dans FIRE ou Rien, et son son."
+        ],
+        [
+          "new",
+          "🧭 Menu à ta façon : range les rubriques dans l’ordre que tu veux et masque celles dont tu ne te sers pas."
+        ],
+        [
+          "new",
+          "📝 Réglages modifiés : la liste de tout ce que tu as changé, avec « Remettre » ligne par ligne ou « Tout remettre à zéro »."
+        ],
+        [
+          "new",
+          "☁️ Tes réglages te suivent sur tous tes PC : sauvegardés chiffrés avec l’équipe, proposés sur un nouveau PC."
+        ],
+        [
+          "new",
+          "💻 Mes appareils : les PC où tu es connecté. Renomme-les, et déconnecte un PC prêté ou perdu."
+        ],
+        [
+          "new",
+          "🎮 Option : FIRE s’ouvre sur Draft pendant la sélection des champions, et se range près de l’horloge pendant la partie."
+        ],
+        [
+          "new",
+          "💾 Stockage : ce que FIRE occupe (clips, revues, cache…), choix du dossier des clips et ménage automatique."
+        ],
+        [
+          "new",
+          "⏱️ Mises à jour : choisis quand elles s’installent (à la fermeture, en arrière-plan ou la nuit), active les versions bêta, et reviens à une version précédente si besoin."
+        ],
+        [
+          "new",
+          "🩺 Réparer FIRE : un diagnostic en français (connexion, équipe, micro, disque, version…), des réparations en un clic, et le résultat à joindre à un rapport de bug."
+        ]
+      ]
+    },
+    {
       "v": "2.0.51",
       "date": "4 décembre 2026",
       "titre": "L’effectif ouvert au staff, et un nouvel onglet « Staff »",

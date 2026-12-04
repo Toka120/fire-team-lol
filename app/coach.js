@@ -2911,6 +2911,64 @@ async function rosterMove(slug, from, to, info, who) {
   if (!b.ok) return { ok: false, error: 'arrivé dans la nouvelle équipe mais pas retiré de l’ancienne : ' + b.error };
   return { ok: true };
 }
+// ---------- Paramètres : mes réglages sur tous mes PC, et mes appareils ----------
+// Fichiers de l'équipe, chiffrés avec sa clé, un par membre : reglages/<moi>.json et appareils/<moi>.json.
+const meSlug = (s) => String(s || '').replace(/[^\w%.~-]/g, '').slice(0, 80);
+async function diagRead() {
+  try { await teamRead(MEMBRES); return { ok: true }; } catch (e) { return { ok: false, error: String((e && e.message) || e) }; }
+}
+async function prefsPull(me) {
+  me = meSlug(me);
+  if (me.length < 3) return { ok: false, error: 'choisis d’abord qui tu es' };
+  try { const d = await teamRead('reglages/' + me + '.json'); return { ok: true, data: d && d.prefs ? d : null }; } catch (e) { return { ok: false, error: String((e && e.message) || e) }; }
+}
+async function prefsPush(me, prefs, from) {
+  me = meSlug(me);
+  if (me.length < 3) return { ok: false, error: 'choisis d’abord qui tu es' };
+  const txt = JSON.stringify(prefs || {});
+  if (txt.length > 60000) return { ok: false, error: 'réglages trop lourds' };
+  try {
+    const d = await teamWrite('reglages/' + me + '.json', () => ({ prefs: JSON.parse(txt), at: Date.now(), from: str(from, 40) }), 'Réglages de ' + me);
+    return { ok: true, at: d.at };
+  } catch (e) { return { ok: false, error: String((e && e.message) || e) }; }
+}
+// Mes appareils : chaque PC s'inscrit (identifiant au hasard, nom, système, version, dernière fois vu).
+// « Déconnecter » range l'identifiant dans « revoques » ; le PC concerné oublie ses codes à sa prochaine vérification.
+function cleanDevices(d) {
+  const list = (d && Array.isArray(d.list) ? d.list : []).filter((x) => x && /^[0-9a-f]{16}$/.test(x.id || '')).slice(0, 12)
+    .map((x) => ({ id: x.id, nom: str(x.nom, 40), sys: str(x.sys, 20), version: str(x.version, 12), vu: Number(x.vu) || 0, admin: !!x.admin }));
+  const revoques = (d && Array.isArray(d.revoques) ? d.revoques : []).filter((x) => /^[0-9a-f]{16}$/.test(x)).slice(-20);
+  return { list, revoques };
+}
+async function devicesSync(me, dev, op) {
+  me = meSlug(me);
+  if (me.length < 3 || !dev || !/^[0-9a-f]{16}$/.test(dev.id || '')) return { ok: false, error: 'appareil inconnu' };
+  op = op && typeof op === 'object' ? op : {};
+  try {
+    let gone = false;
+    const d = await teamWrite('appareils/' + me + '.json', (cur) => {
+      const c = cleanDevices(cur);
+      if (c.revoques.includes(dev.id)) { gone = true; c.list = c.list.filter((x) => x.id !== dev.id); c.revoques = c.revoques.filter((x) => x !== dev.id); return c; }
+      const mine = c.list.find((x) => x.id === dev.id);
+      const entry = { id: dev.id, nom: str(op.nom, 40) || (mine && mine.nom) || str(dev.nom, 40) || 'PC', sys: str(dev.sys, 20), version: str(dev.version, 12), vu: Date.now(), admin: adminOn() };
+      c.list = [entry, ...c.list.filter((x) => x.id !== dev.id)];
+      if (op.renomme && /^[0-9a-f]{16}$/.test(op.renomme.id || '')) { const t = c.list.find((x) => x.id === op.renomme.id); if (t) t.nom = str(op.renomme.nom, 40) || t.nom; }
+      if (op.deconnecte && /^[0-9a-f]{16}$/.test(op.deconnecte) && op.deconnecte !== dev.id) {
+        const t = c.list.find((x) => x.id === op.deconnecte);
+        if (t && t.admin) throw new Error('le PC du créateur ne se déconnecte pas d’ici');
+        if (!c.revoques.includes(op.deconnecte)) c.revoques.push(op.deconnecte);
+      }
+      if (op.oublie && /^[0-9a-f]{16}$/.test(op.oublie) && op.oublie !== dev.id) { c.list = c.list.filter((x) => x.id !== op.oublie); c.revoques = c.revoques.filter((x) => x !== op.oublie); }
+      return c;
+    }, 'Appareils de ' + me);
+    return { ok: true, gone, list: d.list, revoques: d.revoques };
+  } catch (e) { return { ok: false, error: String((e && e.message) || e) }; }
+}
+function deviceLogout() {
+  if (adminOn()) return { ok: false, error: 'le PC du créateur reste connecté' };
+  for (const f of ['equipe.bin', 'coach.bin', 'chef.bin', 'remp.bin', 'coachteams.bin', 'multi.bin', 'dev.bin', 'acces.bin']) removeFile(f);
+  return { ok: true };
+}
 // ---------- Staff (Admin › Staff) : coachs nommés, capitaine et modérateurs de chaque équipe ----------
 // Les codes (admin, dev, coach, capitaine) restent dans codes.json / clés ; ici, ce qu'on voit dans l'app.
 async function staffAll() {
@@ -3336,4 +3394,4 @@ async function appsRelay() {
 const appsRelay0 = appsRelay;
 appsRelay = async function () { const r = await appsRelay0(); try { await launcherRelay(); } catch (e) { /* */ } return r; };
 
-module.exports = { staffAll, staffCoach, staffModo, rosterTick, rosterAll, rosterMine, rosterSet, rosterMove, poolsOf, bugsHub, bugStatut, bugAnswer, journalAdd, journalGet, journalRestore, activityOf, discordState, discordSet, discordTick, discordEvent, discordSend, codesList, codeMake, codeRevoke, codesGet, multiState, multiSwitch, teamsMine, teamMembre, devKeyMake, devSet, devClear, planningOf, coachsList, coachsAdd, maintGet, rwRemoteGet, rwRemotePost, rwPush, rwBoard, teamsInfo, teamActivate, activeTeam, publicGet, publicPost, publicOptin, publicOptins, planKeyMake, planGet, planSet, planClear, appSelfKey, appKeysList, appKeyMake, appKeyRevoke, appsRelay, _apps: { canonJ, appCert, relayOne, outboxDir }, appCfgGet, appCfgPost, appAssetPut, appAssetGet, clipShare, clipFeed, clipThumb, clipOp, clipFetch, _clipCrypto: { sealBuf, openBuf }, forumGet, forumOp, bugReply, bugReplies, annonceGet, annoncePost, annonceLu, annonceLus, puzzleBank, puzzleRequest, puzzleGenerate, statsPush, statsGet, revues, revueGet, revueShare, revueNote, revueShots, revueIa, scrims, scrimSave, rempSeal, rempOpen, chat, chatSend, chatDelete, membres, membreDemande, membreDecision, salons, salonsSave, adminSetup, roles, rolesSave, activityPush, activityAll, staffNotes, staffNoteSave, sendBug, listBugs, closeBug, pools, savePools, planning, savePlanning, champions, init, unlock, isUnlocked, coachState, coachUnlock, coachLeave, chefUnlock, chefLeave, coachSave, generate, publish, unpublish, list, message, _test: { pickJson, cleanFiche, cleanSvg, scrypt, norm } };
+module.exports = { diagRead, prefsPull, prefsPush, devicesSync, deviceLogout, staffAll, staffCoach, staffModo, rosterTick, rosterAll, rosterMine, rosterSet, rosterMove, poolsOf, bugsHub, bugStatut, bugAnswer, journalAdd, journalGet, journalRestore, activityOf, discordState, discordSet, discordTick, discordEvent, discordSend, codesList, codeMake, codeRevoke, codesGet, multiState, multiSwitch, teamsMine, teamMembre, devKeyMake, devSet, devClear, planningOf, coachsList, coachsAdd, maintGet, rwRemoteGet, rwRemotePost, rwPush, rwBoard, teamsInfo, teamActivate, activeTeam, publicGet, publicPost, publicOptin, publicOptins, planKeyMake, planGet, planSet, planClear, appSelfKey, appKeysList, appKeyMake, appKeyRevoke, appsRelay, _apps: { canonJ, appCert, relayOne, outboxDir }, appCfgGet, appCfgPost, appAssetPut, appAssetGet, clipShare, clipFeed, clipThumb, clipOp, clipFetch, _clipCrypto: { sealBuf, openBuf }, forumGet, forumOp, bugReply, bugReplies, annonceGet, annoncePost, annonceLu, annonceLus, puzzleBank, puzzleRequest, puzzleGenerate, statsPush, statsGet, revues, revueGet, revueShare, revueNote, revueShots, revueIa, scrims, scrimSave, rempSeal, rempOpen, chat, chatSend, chatDelete, membres, membreDemande, membreDecision, salons, salonsSave, adminSetup, roles, rolesSave, activityPush, activityAll, staffNotes, staffNoteSave, sendBug, listBugs, closeBug, pools, savePools, planning, savePlanning, champions, init, unlock, isUnlocked, coachState, coachUnlock, coachLeave, chefUnlock, chefLeave, coachSave, generate, publish, unpublish, list, message, _test: { pickJson, cleanFiche, cleanSvg, scrypt, norm } };

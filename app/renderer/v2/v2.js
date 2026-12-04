@@ -50,6 +50,11 @@
     const by = Object.fromEntries(items.map((x) => [x.id, x]));
     const foot = GROUPS[GROUPS.length - 1];
     let G = Array.isArray(custom) && custom.length ? custom.map(([t, ids]) => [t || '', (ids || []).filter((id) => !foot[1].includes(id))]).concat([foot]) : GROUPS.slice();
+    // Ordre choisi par le joueur (Paramètres › Menu) : appliqué dans chaque groupe.
+    if (Array.isArray(opts.order) && opts.order.length) {
+      const pos = new Map(opts.order.map((id, i) => [id, i]));
+      G = G.map(([t, ids, k]) => [t, ids.map((id, i) => [id, i]).sort((a, b) => (pos.has(a[0]) && pos.has(b[0]) ? pos.get(a[0]) - pos.get(b[0]) : a[1] - b[1])).map(([id]) => id), k]);
+    }
     const placed = new Set(G.flatMap(([, ids]) => ids));
     const rest = items.map((x) => x.id).filter((id) => !placed.has(id));
     if (rest.length) G.splice(G.length - 1, 0, [Array.isArray(custom) && custom.length ? 'Autres' : 'Pages', rest]);

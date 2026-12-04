@@ -1,7 +1,7 @@
 // FIRE LoL - application de bureau (Electron).
 // Lit les stats des joueurs sur dpm.lol dans une fenêtre cachée, puis les affiche.
 
-const { app, BrowserWindow, WebContentsView, ipcMain, session, shell, Notification, Tray, Menu, desktopCapturer, globalShortcut, screen, net } = require('electron');
+const { app, BrowserWindow, WebContentsView, ipcMain, session, shell, Notification, Tray, Menu, desktopCapturer, globalShortcut, screen, net, dialog } = require('electron');
 // Les sites voient FIRE comme un Chrome normal. Avec la signature d'Electron, dpm.lol croyait être dans sa propre
 // application DPM et affichait « Connecte-toi à DPM » au lieu des stats.
 function cleanUA() {
@@ -1001,8 +1001,11 @@ function techInfo(errs) {
 
 // Dossier Vidéos introuvable (déplacé, réseau, OneDrive déconnecté…) : on se replie sur le dossier perso, puis sur celui de FIRE.
 let CLIP_DIR = null;
+const clipDirPath = () => path.join(app.getPath('userData'), 'dossier-clips.json');
 const clipDir = () => {
   if (CLIP_DIR) return CLIP_DIR;
+  // Dossier choisi dans Paramètres › Stockage (s'il existe toujours).
+  try { const d = JSON.parse(fs.readFileSync(clipDirPath(), 'utf8')).dir; if (d && fs.existsSync(d)) return (CLIP_DIR = d); } catch (e) { /* pas de choix */ }
   for (const base of [() => app.getPath('videos'), () => path.join(app.getPath('home'), 'Videos')]) {
     try { const b = base(); if (b && fs.existsSync(b)) return (CLIP_DIR = path.join(b, 'FIRE Clips')); } catch (e) { /* suivant */ }
   }
@@ -1665,6 +1668,7 @@ function setupUpdater(skipFirst) {
   if (!canAutoUpdate()) return;
   autoUpdater.autoDownload = true;
   autoUpdater.autoInstallOnAppQuit = true;
+  try { autoUpdater.allowPrerelease = !!updPrefs().beta; } catch (e) { /* */ }
   autoUpdater.on('checking-for-update', () => sendUpdate({ state: 'checking' }));
   autoUpdater.on('update-not-available', () => sendUpdate({ state: 'none' }));
   autoUpdater.on('update-available', (i) => sendUpdate({ state: 'available', version: i.version, percent: 0 }));
@@ -1681,6 +1685,8 @@ let checking = false;
 let fileRetries = 0;
 async function safeCheck() {
   if (!canAutoUpdate() || checking) return null;
+  // Retour à une version précédente : pas de mise à jour automatique tant que le joueur ne les reprend pas.
+  if (updPrefs().hold) { sendUpdate({ state: 'none', hold: updPrefs().hold }); return null; }
   if (['checking', 'available', 'progress', 'ready'].includes(updateState.state)) return null;
   checking = true;
   try { return await autoUpdater.checkForUpdates(); } catch (e) { return null; /* l'erreur passe par onUpdateError */ } finally { checking = false; }
@@ -1754,6 +1760,153 @@ ipcMain.handle('cache:clear', async () => {
   return { freed: before };
 });
 ipcMain.handle('cache:size', () => session.defaultSession.getCacheSize().catch(() => 0));
+
+// ---------- Paramètres › Stockage : ce que FIRE occupe sur le disque ----------
+async function dirSize(dir, max = 20000) {
+  let total = 0, n = 0;
+  const walk = async (d, depth) => {
+    if (depth > 6 || n > max) return;
+    const ents = await fs.promises.readdir(d, { withFileTypes: true }).catch(() => []);
+    for (const e of ents) {
+      if (++n > max) return;
+      const p = path.join(d, e.name);
+      if (e.isDirectory()) await walk(p, depth + 1);
+      else if (e.isFile()) { const st = await fs.promises.stat(p).catch(() => null); if (st) total += st.size; }
+    }
+  };
+  await walk(dir, 0);
+  return total;
+}
+ipcMain.handle('storage:info', async () => {
+  const ud = app.getPath('userData');
+  const cache = await session.defaultSession.getCacheSize().catch(() => 0);
+  const clips = clipDir();
+  const [clipsB, partiesB, voixB, allB] = await Promise.all([dirSize(clips), dirSize(partiesDir()), dirSize(voDir()), dirSize(ud)]);
+  let free = null;
+  try { const st = await fs.promises.statfs(ud); free = Number(st.bavail) * Number(st.bsize); } catch (e) { free = null; }
+  let custom = false; try { custom = !!JSON.parse(fs.readFileSync(clipDirPath(), 'utf8')).dir; } catch (e) { custom = false; }
+  return { cache, clips: clipsB, clipsDir: clips, clipsCustom: custom, parties: partiesB, voix: voixB, autres: Math.max(0, allB - partiesB - voixB - (clips.startsWith(ud) ? clipsB : 0)), free };
+});
+ipcMain.handle('storage:clipdir', async (e, reset) => {
+  if (reset) { try { fs.unlinkSync(clipDirPath()); } catch (err) { /* */ } CLIP_DIR = null; return { ok: true, dir: clipDir() }; }
+  const r = await dialog.showOpenDialog(mainWin, { title: 'Dossier des clips FIRE', defaultPath: clipDir(), properties: ['openDirectory', 'createDirectory'] }).catch(() => ({ canceled: true }));
+  if (r.canceled || !r.filePaths || !r.filePaths[0]) return { ok: false };
+  const dir = r.filePaths[0];
+  try { fs.mkdirSync(dir, { recursive: true }); fs.accessSync(dir, fs.constants.W_OK); } catch (err) { return { ok: false, error: 'FIRE ne peut pas écrire dans ce dossier' }; }
+  fs.writeFileSync(clipDirPath(), JSON.stringify({ dir }));
+  CLIP_DIR = null;
+  return { ok: true, dir: clipDir() };
+});
+ipcMain.handle('storage:open', (e, what) => openInExplorer(what === 'clips' ? clipDir() : app.getPath('userData'), false));
+
+// ---------- Ouverture automatique quand LoL démarre ----------
+// Sélection des champions : FIRE s'ouvre sur Draft. En partie : FIRE peut se ranger près de l'horloge.
+const lolAutoPath = () => path.join(app.getPath('userData'), 'lol-auto.json');
+const lolAutoPrefs = () => { try { return { open: false, hide: false, ...JSON.parse(fs.readFileSync(lolAutoPath(), 'utf8')) }; } catch (e) { return { open: false, hide: false }; } };
+ipcMain.handle('lolauto:get', () => lolAutoPrefs());
+ipcMain.handle('lolauto:set', (e, m) => { const v = { open: !!(m && m.open), hide: !!(m && m.hide) }; try { fs.writeFileSync(lolAutoPath(), JSON.stringify(v)); } catch (err) { /* */ } return v; });
+let lolPhase = 'None';
+setInterval(async () => {
+  const pr = lolAutoPrefs();
+  if (!pr.open && !pr.hide) return;
+  let ph = 'None';
+  try { ph = (await lcu.draft()).phase || 'None'; } catch (e) { ph = 'None'; }
+  const before = lolPhase; lolPhase = ph;
+  if (ph === before || !mainWin || mainWin.isDestroyed()) return;
+  if (ph === 'ChampSelect' && pr.open) { showMain(); mainWin.webContents.send('notify:go', 'draft'); }
+  if (ph === 'InProgress' && pr.hide && mainWin.isVisible()) { mainWin.hide(); ensureTray(); }
+}, 4000);
+
+// ---------- Mises à jour : quand installer, canal bêta, retour à la version précédente ----------
+const updPrefPath = () => path.join(app.getPath('userData'), 'mises-a-jour.json');
+const updPrefs = () => { try { return { when: 'fermeture', beta: false, hold: '', ...JSON.parse(fs.readFileSync(updPrefPath(), 'utf8')) }; } catch (e) { return { when: 'fermeture', beta: false, hold: '' }; } };
+const updPrefsSave = (p) => { try { fs.writeFileSync(updPrefPath(), JSON.stringify(p)); } catch (e) { /* */ } };
+ipcMain.handle('updprefs:get', () => ({ ...updPrefs(), auto: canAutoUpdate() }));
+ipcMain.handle('updprefs:set', (e, m) => {
+  const cur = updPrefs();
+  const next = { ...cur, when: ['fermeture', 'vite', 'nuit'].includes(m && m.when) ? m.when : cur.when, beta: typeof (m && m.beta) === 'boolean' ? m.beta : cur.beta };
+  if (m && m.resume) next.hold = '';
+  updPrefsSave(next);
+  if (autoUpdater) autoUpdater.allowPrerelease = !!next.beta;
+  if (m && m.resume) setTimeout(safeCheck, 500);
+  return next;
+});
+// Versions publiées (pour revenir à la précédente).
+ipcMain.handle('update:versions', async () => {
+  try {
+    const r = await fetch('https://api.github.com/repos/Toka120/fire-team-lol/releases?per_page=12', { headers: { 'User-Agent': 'FIRE-LoL', Accept: 'application/vnd.github+json' } });
+    if (!r.ok) return [];
+    return (await r.json()).filter((x) => !x.draft && (x.assets || []).some((a) => a.name === 'FIRE-LoL-Setup.exe')).map((x) => ({ v: String(x.tag_name).replace(/^v/, ''), at: x.published_at, beta: !!x.prerelease }));
+  } catch (e) { return []; }
+});
+// Réinstalle une version publiée : installeur officiel vérifié (empreinte SHA-512 de latest.yml), puis les mises à jour
+// automatiques se mettent en pause jusqu'à « Reprendre les mises à jour ».
+ipcMain.handle('update:rollback', async (e, v) => {
+  v = String(v || '');
+  if (!/^\d+\.\d+\.\d+$/.test(v)) return { ok: false, error: 'version inconnue' };
+  const vn = v.split('.').map(Number);
+  if (vn[0] < 2 || (vn[0] === 2 && vn[1] === 0 && vn[2] < 52)) return { ok: false, error: 'les versions avant la 2.0.52 se remettraient à jour toutes seules' };
+  if (!app.isPackaged || portable || store || process.platform !== 'win32') return { ok: false, error: 'possible seulement avec FIRE installé sur Windows (pas la version portable ni celle du Store)' };
+  try {
+    const base = `https://github.com/Toka120/fire-team-lol/releases/download/v${v}/`;
+    const yml = await (await fetch(base + 'latest.yml', { headers: { 'User-Agent': 'FIRE-LoL' } })).text();
+    const want = (yml.match(/^sha512:\s*(\S+)/m) || [])[1];
+    if (!want) return { ok: false, error: 'empreinte de cette version introuvable' };
+    const res = await fetch(base + 'FIRE-LoL-Setup.exe', { headers: { 'User-Agent': 'FIRE-LoL' } });
+    if (!res.ok) return { ok: false, error: 'téléchargement impossible (' + res.status + ')' };
+    const buf = Buffer.from(await res.arrayBuffer());
+    if (crypto.createHash('sha512').update(buf).digest('base64') !== want) return { ok: false, error: 'le fichier téléchargé ne correspond pas à la version officielle : rien n’a été installé' };
+    const f = path.join(app.getPath('temp'), `FIRE-LoL-Setup-${v}.exe`);
+    fs.writeFileSync(f, buf);
+    updPrefsSave({ ...updPrefs(), hold: v });
+    quitting = true;
+    require('child_process').spawn(f, [], { detached: true, stdio: 'ignore' }).unref();
+    setTimeout(() => app.quit(), 800);
+    return { ok: true };
+  } catch (err) { return { ok: false, error: String((err && err.message) || err) }; }
+});
+
+// ---------- Réparer FIRE : diagnostic en français, et petites réparations ----------
+ipcMain.handle('diag:run', async () => {
+  const out = [];
+  const add = (id, ok, txt, fix) => out.push({ id, ok, txt, fix: fix || '' });
+  const ping = async (url) => { try { const c = new AbortController(); const t = setTimeout(() => c.abort(), 6000); const r = await fetch(url, { method: 'GET', signal: c.signal, headers: { 'User-Agent': 'FIRE-LoL' } }); clearTimeout(t); return r.status; } catch (e) { return 0; } };
+  const [gh, dpm] = await Promise.all([ping('https://api.github.com/rate_limit'), ping('https://dpm.lol/')]);
+  add('net', gh > 0, gh > 0 ? 'Internet et serveurs de FIRE : OK' : 'Pas de réponse des serveurs de FIRE (GitHub) : vérifie ta connexion internet.', gh > 0 ? '' : 'net');
+  add('dpm', dpm > 0 && dpm < 500, dpm > 0 && dpm < 500 ? 'dpm.lol répond : les stats peuvent se mettre à jour' : 'dpm.lol ne répond pas pour l’instant : les stats reviendront toutes seules.', '');
+  let team = null; try { team = coach.isUnlocked(); } catch (e) { team = null; }
+  add('code', !!team, team ? 'Code d’équipe enregistré sur ce PC' : 'Pas de code d’équipe sur ce PC.', team ? '' : 'code');
+  let read = null; try { read = team ? await coach.diagRead() : null; } catch (e) { read = { ok: false, error: String(e) }; }
+  if (team) add('equipe', !!(read && read.ok), read && read.ok ? 'Fichiers de l’équipe lisibles (planning, discussion…)' : 'Les fichiers de l’équipe ne se lisent pas : ' + ((read && read.error) || 'erreur inconnue'), read && read.ok ? '' : 'reload');
+  let free = null; try { const st = await fs.promises.statfs(app.getPath('userData')); free = Number(st.bavail) * Number(st.bsize); } catch (e) { free = null; }
+  if (free != null) add('disque', free > 2e9, free > 2e9 ? `Espace disque : ${(free / 1e9).toFixed(0)} Go libres` : `Il reste peu de place sur le disque (${(free / 1e9).toFixed(1)} Go) : les mises à jour et les clips peuvent échouer.`, free > 2e9 ? '' : 'storage');
+  const latest = await latestTag();
+  const behind = latest && latest.split('.').map(Number).some((x, i, a) => { const c = app.getVersion().split('.').map(Number); for (let k = 0; k < 3; k++) { if ((a[k] || 0) !== (c[k] || 0)) return (a[k] || 0) > (c[k] || 0); } return false; });
+  add('version', !behind, behind ? `Une nouvelle version (${latest}) existe : tu as la ${app.getVersion()}.` : `Version ${app.getVersion()} : à jour`, behind ? 'update' : '');
+  const cache = await session.defaultSession.getCacheSize().catch(() => 0);
+  add('cache', cache < 800e6, cache < 800e6 ? `Cache : ${Math.round(cache / 1e6)} Mo` : `Le cache est gros (${Math.round(cache / 1e6)} Mo) : le vider peut rendre FIRE plus rapide.`, cache < 800e6 ? '' : 'cache');
+  if (updateState.state === 'error') add('maj', false, 'La dernière mise à jour a échoué : ' + String(updateState.error || '').slice(0, 140), 'update');
+  const hold = updPrefs().hold;
+  if (hold) add('pause', false, `Les mises à jour sont en pause (tu es revenu à la ${hold}).`, 'resume');
+  return { at: Date.now(), version: app.getVersion(), items: out };
+});
+
+// ---------- Mes appareils : ce PC (identifiant tiré au hasard, nom lisible) ----------
+const devicePath = () => path.join(app.getPath('userData'), 'appareil.json');
+ipcMain.handle('device:info', () => {
+  let d = null;
+  try { d = JSON.parse(fs.readFileSync(devicePath(), 'utf8')); } catch (e) { d = null; }
+  if (!d || !/^[0-9a-f]{16}$/.test(d.id || '')) { d = { id: crypto.randomBytes(8).toString('hex'), at: Date.now() }; try { fs.writeFileSync(devicePath(), JSON.stringify(d)); } catch (e) { /* */ } }
+  const os = require('os');
+  const sys = process.platform === 'win32' ? (winBuild() >= 22000 ? 'Windows 11' : 'Windows 10') : process.platform === 'darwin' ? 'macOS' : 'Linux';
+  return { id: d.id, at: d.at, sys, version: app.getVersion(), ram: Math.round(os.totalmem() / 1e9) };
+});
+// Déconnexion demandée depuis un autre PC : on oublie les codes de l'équipe sur celui-ci (jamais sur le PC du créateur).
+ipcMain.handle('device:logout', () => coach.deviceLogout());
+ipcMain.handle('prefs:pull', (e, me) => coach.prefsPull(String(me || '')));
+ipcMain.handle('prefs:push', (e, me, prefs, from) => coach.prefsPush(String(me || ''), prefs, String(from || '')));
+ipcMain.handle('devices:sync', (e, me, dev, op) => coach.devicesSync(String(me || ''), dev, op));
+
 // Windows sait baisser le son des autres applications pendant un appel : on ouvre directement ce réglage.
 // Fin de partie : FIRE passe devant pour montrer les clips de la game (seulement à la fin, jamais pendant).
 ipcMain.handle('win:front', () => {
@@ -1810,9 +1963,12 @@ ipcMain.handle('update:install', async (e, opts) => {
   if (!(canAutoUpdate() && updateState.state === 'ready')) return false;
   const user = !!(opts && opts.user);
   if (!user && await lolBusy()) return false;
+  // « La nuit » (Paramètres › Mises à jour) : entre 3 h et 6 h, même si la fenêtre est ouverte.
+  const night = !!(opts && opts.night) && updPrefs().when === 'nuit' && new Date().getHours() >= 3 && new Date().getHours() < 6;
   // « quiet » : l'app est cachée ou réduite. On installe, et la nouvelle version revient cachée.
-  if (opts && opts.quiet && mainWin && !mainWin.isDestroyed() && mainWin.isVisible() && !mainWin.isMinimized()) return false;
-  const mode = user ? 'show' : opts && opts.quiet ? 'tray' : 'min';
+  if (!night && opts && opts.quiet && mainWin && !mainWin.isDestroyed() && mainWin.isVisible() && !mainWin.isMinimized()) return false;
+  if (!user && !night && !(opts && opts.quiet)) return false;
+  const mode = user ? 'show' : (opts && opts.quiet) || night ? 'tray' : 'min';
   try { fs.writeFileSync(quietPath(), JSON.stringify({ t: Date.now(), mode })); } catch (err) { /* ignore */ }
   quitting = true; setImmediate(() => autoUpdater.quitAndInstall(true, true)); return true;
 });
