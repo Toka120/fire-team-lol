@@ -228,6 +228,7 @@
   const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* plein */ } };
 
   const S = {
+    lens: '', planTeam: '', statsTeam: '', poolTeam: '',
     cfg: null, players: [], coachs: [], period: '7', since: null, obj: null,
     data: load('fire.data', {}), status: {},
     view: 'hub', player: null, tab: 'resume', jour: 'tous',
@@ -574,6 +575,8 @@
     $('refresh').onclick = () => refreshContent(true);
     if ($('code-btn')) $('code-btn').onclick = () => codeModal();
     multiBtn();
+    // Créateur ou coach de plusieurs équipes : le sélecteur d'équipe apparaît tout de suite en haut.
+    setTimeout(() => { try { if (multiTeamOk()) teamsMineLoad(); else if (S.lens) lensSet('', true); } catch (e) { /* */ } }, 1500);
     $('back').onclick = () => {
       if (S.section === 'stats') { S.view = 'hub'; S.player = null; } else if (S.section === 'guides') { if (S.theme) S.theme = null; else S.guideCat = null; } else S.ficheId = null;
       render();
@@ -821,13 +824,17 @@
     if (old) old.remove();
     const close = () => { RDV.cards.delete(x.key); el.classList.add('out'); setTimeout(() => el.remove(), 300); };
     const cd = h('b', { class: 'rdv-cd' });
+    const late = x.kind === 'team' && S.moi && !isCoachUser() && !x.demo && !meSub() ? h('div', { class: 'rdv-late', hidden: true }, h('span', { class: 'muted small' }, 'De combien ?'),
+      RETARDS.map((m) => h('button', { class: 'chip-btn', onclick: () => { retardSend(x.d, m); close(); } }, m < 60 ? m + ' min' : '1 h +'))) : null;
     const el = h('div', { class: 'rdv-card ' + x.kind, role: 'alert' },
       h('div', { class: 'rdv-c-ico' }, x.ico),
       h('div', { class: 'rdv-c-body' },
         h('div', { class: 'rdv-c-top' }, h('span', { class: 'rdv-c-title' }, x.title), cd),
         h('div', { class: 'rdv-c-what' }, x.what),
         x.unsure ? h('div', { class: 'rdv-c-warn' }, '❔ Tu n’as pas encore dit si tu viens.') : null,
+        late,
         h('div', { class: 'rdv-c-btns' },
+          late ? h('button', { class: 'btn-ghost small-btn', title: 'Les coachs sont prévenus tout de suite', onclick: () => { late.hidden = !late.hidden; } }, '🕐 En retard') : null,
           h('button', { class: 'btn-fire small-btn', onclick: () => { close(); if (!x.demo) rdvOpen(x); } }, x.unsure ? 'Répondre' : 'Voir le planning'),
           x.at - Date.now() > 6 * 60000 ? h('button', { class: 'btn-ghost small-btn', title: 'Le rappel revient dans 5 minutes', onclick: () => { if (!x.demo) RDV.snooze[x.key] = Date.now() + 5 * 60000; close(); } }, '⏱ Dans 5 min') : null,
           h('button', { class: 'btn-ghost small-btn', onclick: close }, 'OK'))),
@@ -3564,7 +3571,7 @@
     else if (S.section === 'stream') renderStream();
     else if (S.section === 'revue') renderRevue();
     else if (S.section === 'parties') renderParties();
-    else if (S.section === 'pool') renderPool();
+    else if (S.section === 'pool') { if (S.poolTeam && multiTeamOk() && window.fire.teams.pools && !S.poolOtherView) renderPoolOther(); else renderPool(); }
     else if (S.section === 'planning') renderPlanning();
     else if (S.section === 'jeux') renderJeux();
     else if (S.section === 'worlds') renderWorlds();
@@ -3581,6 +3588,29 @@
     else if (S.view === 'team') renderTeam();
     else renderHub();
     try { worksBanner(); } catch (e) { /* */ }
+    try { lensRibbon(); } catch (e) { /* */ }
+  }
+  async function poolOtherLoad(id) {
+    S.poolOther = { id, loading: true };
+    let r, tm; try { [r, tm] = await Promise.all([window.fire.teams.pools(id), window.fire.teams.mine()]); } catch (e) { r = { ok: false, error: String(e) }; }
+    if (S.poolTeam !== id) return;
+    const t = ((tm && tm.teams) || []).find((x) => x.id === id);
+    const players = ((t && t.membres) || []).filter((m) => m.statut === 'ok').map((m) => ({ slug: m.slug, pseudo: m.pseudo, role: m.role, role_id: roleIdOf(m.role) }));
+    S.poolOther = r && r.ok ? { id, name: r.name, pools: poolsRoll(r.semaines || []), bonus: r.bonus || {}, players } : { id, err: (r && r.error) || 'pools indisponibles' };
+    if (S.section === 'pool' && !typing()) render();
+  }
+  function renderPoolOther() {
+    const o = S.poolOther, view = $('view');
+    if (!o || o.id !== S.poolTeam || o.loading || o.err) {
+      if (!o || o.id !== S.poolTeam) poolOtherLoad(S.poolTeam);
+      view.replaceChildren(h('header', { class: 'sec-hero' }, h('div', { class: 'sec-ico' }, '🧙'), h('div', null, h('h1', { class: 'title' }, 'POOL'), h('p', { class: 'muted' }, 'Lecture seule.'))),
+        h('div', { class: 'card plan-empty' }, h('p', { class: o && o.err ? 'bad' : 'muted' }, o && o.err ? '⚠ ' + o.err : 'Chargement des pools…')));
+      return;
+    }
+    const keep = { pools: S.pools, bonus: S.bonus, players: S.players, moi: S.moi, cs: S.coachState, w: S.poolWrite, err: S.poolsErr, wk: S.poolWeek };
+    Object.assign(S, { pools: o.pools, bonus: o.bonus, players: o.players, moi: '', coachState: { ...keep.cs, coach: false, chef: false }, poolWrite: false, poolsErr: '', poolOtherView: true });
+    try { renderPool(); }
+    finally { Object.assign(S, { pools: keep.pools, bonus: keep.bonus, players: keep.players, moi: keep.moi, coachState: keep.cs, poolWrite: keep.w, poolsErr: keep.err, poolOtherView: false }); }
   }
 
   function openPlayer(slug) {
@@ -3598,17 +3628,71 @@
   function teamsMineLoad(force) {
     if (S.planTeams && !force) return;
     S.planTeams = S.planTeams || [];
-    window.fire.teams.mine().then((r) => { S.planTeams = r && r.ok ? r.teams : []; if (['planning', 'stats'].includes(S.section) && !S.planEdit && !typing()) render(); }).catch(() => {});
+    window.fire.teams.mine().then((r) => {
+      S.planTeams = r && r.ok ? r.teams : [];
+      if (S.lens && !S.planTeams.some((t) => t.id === S.lens)) lensSet('', true);
+      lensBar();
+      if (['planning', 'stats', 'pool', 'accueil'].includes(S.section) && !S.planEdit && !typing()) render();
+    }).catch(() => {});
   }
-  function statsTeamBar() {
-    if (!statsTeamsOk()) return null;
+  // ===== Vue d'une autre équipe (créateur, coach de plusieurs équipes) =====
+  // Un seul choix, en haut de FIRE, partagé par Planning, Stats des joueurs et POOL. Les autres rubriques restent
+  // celles de ton équipe : un bandeau le dit, avec les liens vers ce qu'on peut voir de l'autre équipe.
+  const LENS_SEC = { planning: ['🗓️', 'Planning'], stats: ['📊', 'Stats'], pool: ['🧙', 'POOL'] };
+  const myTeamName = () => (S.cfg && S.cfg.equipe) || 'Alpha';
+  const lensName = (id) => (id ? ((S.planTeams || []).find((t) => t.id === id) || {}).name || id : myTeamName());
+  function lensSet(id, quiet) {
+    id = id || '';
+    S.lens = S.planTeam = S.statsTeam = S.poolTeam = id;
+    S.view = 'hub'; S.player = null; S.planEdit = null; S.poolEdit = null;
+    document.body.classList.toggle('lens-on', !!id);
+    lensBar();
+    if (!quiet) { render(); window.scrollTo(0, 0); }
+  }
+  // Le sélecteur en haut de FIRE (à côté de CODE) : visible dès qu'on peut voir plus d'une équipe.
+  function lensBar() {
+    const old = $('lens-bar');
+    const ok = multiTeamOk() && (S.planTeams || []).length;
+    if (!ok) { if (old) old.remove(); document.body.classList.remove('lens-on'); return; }
+    const cur = S.lens || '';
+    const b = (id, label) => h('button', { class: 'lens-b' + (cur === id ? ' on' : ''), 'aria-pressed': String(cur === id), title: id ? `Voir ${label} : planning, stats et pools (lecture seule)` : `Revenir à ${label}`, onclick: () => { if (cur !== id) lensSet(id); } }, label);
+    const el = h('div', { id: 'lens-bar', class: 'teamlens', role: 'group', 'aria-label': 'Équipe affichée' }, h('span', { class: 'lens-eye', title: 'Équipe affichée' }, '👁️'),
+      b('', '🔥 ' + myTeamName()), (S.planTeams || []).map((t) => b(t.id, '🛡️ ' + t.name)));
+    if (old) old.replaceWith(el); else { const ref = $('multi-btn') || $('code-btn'); if (ref) ref.before(el); }
+    document.body.classList.toggle('lens-on', !!cur);
+  }
+  // Le bandeau en haut de la page quand une autre équipe est choisie.
+  function lensRibbon() {
+    if (!S.lens || !multiTeamOk() || ['admin', 'settings', 'web'].includes(S.section)) return;
+    const view = $('view'); if (!view || view.querySelector('.lens-ribbon')) return;
+    const n = lensName(S.lens), here = LENS_SEC[S.section];
+    const back = h('button', { class: 'btn-ghost small-btn', onclick: () => lensSet('') }, '← Revenir à ' + myTeamName());
+    const el = here
+      ? h('div', { class: 'lens-ribbon on' }, h('span', { class: 'lens-r-ico' }, '🛡️'), h('div', null, h('b', null, `Tu regardes ${n}`), h('small', null, `${here[1]} de ${n}, en lecture seule. Passe d’une rubrique à l’autre : tu restes sur ${n}.`)), h('span', { class: 'spacer' }),
+        Object.entries(LENS_SEC).filter(([k]) => k !== S.section).map(([k, v]) => h('button', { class: 'chip-btn', onclick: () => go(k) }, v.join(' '))), back)
+      : h('div', { class: 'lens-ribbon' }, h('span', { class: 'lens-r-ico' }, 'ℹ️'), h('div', null, h('b', null, `${n} est choisie en haut`), h('small', null, `Cette rubrique reste celle de ${myTeamName()}. De ${n}, tu peux voir :`)), h('span', { class: 'spacer' }),
+        Object.entries(LENS_SEC).map(([k, v]) => h('button', { class: 'chip-btn', onclick: () => go(k) }, v.join(' '))), back);
+    view.prepend(el);
+  }
+  // Accueil du créateur ou d'un coach de plusieurs équipes : chaque équipe, ses membres, et un accès direct.
+  function teamsCard() {
+    if (!multiTeamOk()) return null;
     teamsMineLoad();
-    if (!S.planTeams.length) return null;
-    const cur = S.statsTeam || '';
-    const btn = (id, label) => h('button', { class: 'plan-tab', 'aria-pressed': String(cur === id), onclick: () => { S.statsTeam = id; S.view = 'hub'; S.player = null; if (id) statsOtherLoad(id); render(); } }, label);
-    return h('div', { class: 'row plan-teams' }, h('span', { class: 'muted small' }, '👁️ Stats de l’équipe :'),
-      btn('', '🔥 ' + ((S.cfg && S.cfg.equipe) || 'Alpha')), S.planTeams.map((t) => btn(t.id, '🛡️ ' + t.name)));
+    const ts = S.planTeams || [];
+    if (!ts.length) return null;
+    const go2 = (id, k) => { lensSet(id, true); go(k); };
+    const row = (id, ico, name, n, extra) => h('div', { class: 'tc-row' + ((S.lens || '') === id ? ' on' : '') },
+      h('span', { class: 'tc-ico' }, ico), h('div', { class: 'tc-txt' }, h('b', null, name), h('small', { class: 'muted' }, `${n} membre${n > 1 ? 's' : ''}` + (extra || ''))),
+      h('div', { class: 'tc-go' }, Object.entries(LENS_SEC).map(([k, v]) => h('button', { class: 'chip-btn', onclick: () => go2(id, k) }, v.join(' ')))));
+    const mine = S.players.filter((p) => p.slug).length;
+    return h('section', { class: 'card teams-card' },
+      h('div', { class: 'tc-head' }, h('h2', null, '🛡️ Tes équipes'), h('small', { class: 'muted' }, 'Un clic ouvre la rubrique de l’équipe. Le choix reste en haut de FIRE (👁️), à côté de CODE.')),
+      row('', '🔥', myTeamName(), mine, ' · ton équipe'),
+      ts.map((t) => { const ms = (t.membres || []).filter((m) => m.statut === 'ok'), att = (t.membres || []).filter((m) => m.statut === 'attente').length;
+        return row(t.id, '🛡️', t.name, ms.length, (att ? ` · ⏳ ${att} demande${att > 1 ? 's' : ''} en attente` : '') + ' · lecture seule'); }));
   }
+  // Les anciennes barres « Équipe : » de chaque rubrique laissent la place au sélecteur du haut et au bandeau.
+  function statsTeamBar() { if (statsTeamsOk()) teamsMineLoad(); return null; }
   async function statsOtherLoad(id) {
     S.statsOther = { id, name: id, players: [], loading: true };
     let r; try { r = await window.fire.teams.mine(); } catch (e) { r = null; }
@@ -3932,6 +4016,7 @@
             TWITCH.live && by.stream ? h('button', { class: 'chip acc-live', onclick: () => go('stream') }, '🟣 Toks42o est en live') : null))),
       hid.has('news') ? null : newsTicker(),
       editor,
+      teamsCard(),
       SUB() || (MOBILE && !S.plan) || hid.has('plan') ? null : todayPlanCard(),
       ws.filter(Boolean).length ? h('div', { class: 'acc-ws-grid' }, ...ws.filter(Boolean)) : null,
       top.length ? h('section', { class: 'acc-cat' }, h('div', { class: 'acc-ch' }, h('div', null, h('h2', null, pinned ? '📌 Épinglé' : 'Tes raccourcis'), h('small', { class: 'muted' }, pinned ? 'Les rubriques que tu as choisies' : 'Les rubriques que tu ouvres le plus · « Personnaliser » pour choisir les tiennes'))),
@@ -3958,14 +4043,14 @@
     }
     const rep = (P.reponses || {})[t] || {};
     const type = PLAN_TYPES.find((x) => x[0] === j.type) || PLAN_TYPES[0];
-    const cnt = { present: 0, incertain: 0, absent: 0, none: 0 };
+    const cnt = { present: 0, retard: 0, incertain: 0, absent: 0, none: 0 };
     roster.forEach((p) => { const r = rep[p.slug]; cnt[r ? r.statut : 'none']++; });
     return h('div', { class: 'card tp-card', tabindex: '0', title: 'Voir le planning de la semaine', onclick: goPlan, onkeydown: (e) => { if (e.key === 'Enter') goPlan(); } },
       h('div', { class: 'tp-main' },
         h('div', { class: 'tp-head' }, h('b', null, '📅 Aujourd’hui'), h('span', { class: 'plan-hours' }, '🕒 ', rangesTxt(j)), h('span', { class: 'plan-type' }, type[1]),
           j.note ? h('span', { class: 'plan-note' }, '📝 ' + j.note) : null,
-          h('span', { class: 'tp-count' }, h('span', { class: 'st-ok' }, `✅ ${cnt.present}`), h('span', { class: 'st-warn' }, `❔ ${cnt.incertain}`), h('span', { class: 'st-bad' }, `❌ ${cnt.absent}`), cnt.none ? h('span', { class: 'muted' }, `⏳ ${cnt.none}`) : null,
-            h('span', { class: cnt.present >= 5 ? 'plan-five ok' : 'plan-five' }, cnt.present >= 5 ? '5 joueurs ✓' : `${cnt.present}/5`))),
+          h('span', { class: 'tp-count' }, h('span', { class: 'st-ok' }, `✅ ${cnt.present}`), cnt.retard ? h('span', { class: 'st-late' }, `🕐 ${cnt.retard}`) : null, h('span', { class: 'st-warn' }, `❔ ${cnt.incertain}`), h('span', { class: 'st-bad' }, `❌ ${cnt.absent}`), cnt.none ? h('span', { class: 'muted' }, `⏳ ${cnt.none}`) : null,
+            h('span', { class: cnt.present + cnt.retard >= 5 ? 'plan-five ok' : 'plan-five' }, cnt.present + cnt.retard >= 5 ? '5 joueurs ✓' : `${cnt.present + cnt.retard}/5`))),
         h('div', { class: 'plan-people' }, roster.map((p) => { const r = rep[p.slug]; const st = r ? PLAN_ST[r.statut] : null;
           return h('span', { class: 'plan-p ' + (st ? st.cls : 'st-none') }, h('span', null, st ? st.ico : '⏳'), ' ', roleOf(p).ico, ' ', p.pseudo.split('#')[0]); })),
         h('small', { class: 'muted' }, 'Clique pour voir le planning de la semaine et répondre →')),
@@ -4938,8 +5023,8 @@
     if (!r || !r.multi || r.teams.length < 2) return;
     const others = r.teams.filter((t) => t.id !== (r.current || ''));
     const cur = r.teams.find((t) => t.id === (r.current || ''));
-    const btn = h('button', { id: 'multi-btn', class: 'btn-ghost code-btn', title: `Tu es dans ${cur ? cur.name : 'ton équipe'}. Clique pour passer dans l’autre équipe (mode coach).` },
-      '⇄ ' + others.map((t) => t.name).join(' / '));
+    const btn = h('button', { id: 'multi-btn', class: 'btn-ghost code-btn multi-btn', title: `Tu es coach de ${cur ? cur.name : 'ton équipe'}. Clique pour passer coach de ${others.map((t) => t.name).join(' / ')} : tu pourras tout modifier (planning, pools, membres). FIRE se relance en 2 secondes.` },
+      '⇄ Coach de ' + others.map((t) => t.name).join(' / '));
     btn.onclick = async () => {
       const t = others.length === 1 ? others[0] : others.find((x) => confirm(`Passer dans ${x.name} ?`));
       if (!t) return;
@@ -5888,9 +5973,9 @@
     const qui = bugWho();
     if (!b.anon && !qui.name) { b.msg = 'Écris ton pseudo, ou coche « Rester anonyme ».'; b.busy = false; render(); return; }
     let r;
-    try { r = await window.fire.bugs.send({ texte: b.texte, images: b.images, qui: b.anon ? 'anonyme' : qui.name, slug: b.anon ? '' : qui.slug, anon: !!b.anon, version: S.version, section: S.prevSection || '' }); } catch (e) { r = { ok: false, error: String(e) }; }
+    try { r = await window.fire.bugs.send({ texte: b.texte, images: b.images, qui: b.anon ? 'anonyme' : qui.name, slug: b.anon ? '' : qui.slug, anon: !!b.anon, version: S.version, section: S.prevSection || '', tech: b.noTech ? false : true, errs: b.noTech ? [] : TECH.errs.slice() }); } catch (e) { r = { ok: false, error: String(e) }; }
     b.busy = false;
-    if (r && r.ok) { S.bug = { open: false, texte: '', images: [], busy: false, msg: '', ok: true }; popup('🐞 Rapport envoyé', 'Merci ! Le coach a bien reçu ton rapport de bug.', null); }
+    if (r && r.ok) { S.bug = { open: false, texte: '', images: [], busy: false, msg: '', ok: true, noTech: b.noTech }; popup('🐞 Rapport envoyé', 'Merci ! Le coach a bien reçu ton rapport de bug.', null); }
     else b.msg = '⚠ Envoi impossible : ' + ((r && r.error) || 'erreur inconnue');
     render();
   }
@@ -5920,6 +6005,9 @@
           h('button', { class: 'bug-x', title: 'Retirer', onclick: () => { b.images.splice(i, 1); render(); } }, '✕'))),
         b.images.length < 3 ? h('button', { class: 'bug-add', onclick: () => file.click(), disabled: b.busy ? true : null }, '＋', h('span', null, 'Ajouter une image')) : null, file),
       h('p', { class: 'muted small' }, 'Jusqu’à 3 images. Tu peux aussi coller une capture avec Ctrl+V (Win+Maj+S pour en faire une). Ta version de FIRE est ajoutée automatiquement.'),
+      h('label', { class: 'bug-anon bug-tech', title: 'Version de Windows, mémoire, écran, fin du journal de FIRE et ses dernières erreurs. Ton dossier perso et ton nom de session Windows sont masqués.' },
+        h('input', { type: 'checkbox', checked: b.noTech ? null : true, onchange: (e) => { b.noTech = !e.target.checked; } }),
+        ' 🧾 Joindre les infos techniques (Windows, mémoire, journal de FIRE) : ça aide beaucoup à trouver la cause'),
       (() => { const w = bugWho(); return h('div', { class: 'bug-who' },
         h('span', { class: 'muted small' }, 'Envoyé par :'),
         b.anon ? h('b', null, '🕶️ Anonyme') : vocalMe() ? h('b', null, '👤 ' + w.name) : h('input', { class: 'inp bug-nom', maxlength: 40, placeholder: 'Ton pseudo', value: S.bug.nom || load('fire.bug.nom', ''), oninput: (e) => { S.bug.nom = e.target.value; save('fire.bug.nom', e.target.value.trim().slice(0, 40)); } }),
@@ -5939,6 +6027,10 @@
     if (S.section === 'patch' && !typing()) render();
   }
   function bugInbox() {
+    if (window.fire.bugs && window.fire.bugs.hub) {
+      const n = (BH.data || []).reduce((a, t) => a + t.bugs.length, 0);
+      return h('div', { class: 'card bug-inbox' }, h('h2', null, `🔒 Rapports de bug reçus` + (BH.data ? ` (${n})` : '')), bugHubView());
+    }
     if (!S.bugs && !S.bugsLoading) loadBugs();
     const list = S.bugs || [];
     return h('div', { class: 'card bug-inbox' },
@@ -6017,8 +6109,31 @@
     }
     if (fresh.length || first) { renderNav(); if (S.section === 'patch' && !typing()) render(); }
   }
+  // Les 20 dernières erreurs de l'affichage, jointes au rapport de bug (rien n'est envoyé sans rapport).
+  const TECH = { errs: [] };
+  const techErr = (m) => { const t = String(m || '').slice(0, 300); if (!t || /ResizeObserver|Script error\.?$/.test(t)) return; TECH.errs.push(new Date().toLocaleTimeString('fr-FR') + ' · ' + (S.section || '?') + ' · ' + t); TECH.errs = TECH.errs.slice(-20); };
+  window.addEventListener('error', (e) => techErr((e.message || 'erreur') + (e.filename ? ` (${String(e.filename).split('/').pop()}:${e.lineno})` : '')));
+  window.addEventListener('unhandledrejection', (e) => techErr('promesse : ' + String((e.reason && (e.reason.message || e.reason)) || 'rejet')));
+  // Après un plantage ou un gel, FIRE propose une fois de le signaler (avec le journal technique déjà prêt).
+  async function crashOffer() {
+    if (!window.fire.bugs || !window.fire.bugs.crash) return;
+    let c = null; try { c = await window.fire.bugs.crash(); } catch (e) { return; }
+    if (!c) return;
+    window.fire.bugs.crashSeen().catch(() => {});
+    let zone = document.getElementById('popups');
+    if (!zone) { zone = h('div', { id: 'popups', 'aria-live': 'polite' }); document.body.append(zone); }
+    const close = () => { el.classList.add('out'); setTimeout(() => el.remove(), 300); };
+    const el = h('div', { class: 'popup crash-pop', role: 'alert' },
+      h('div', { class: 'popup-body' }, h('b', null, '😬 FIRE a eu un problème'),
+        h('p', null, `${c.reason}, ${new Date(c.at).toLocaleString('fr-FR', { weekday: 'long', hour: '2-digit', minute: '2-digit' })}. Tu veux le signaler ? Le journal technique est joint tout seul.`),
+        h('div', { class: 'row' }, h('button', { class: 'btn-fire small-btn', onclick: () => { close(); S.bug.texte = `FIRE a eu un problème (${c.reason}).\nCe que je faisais à ce moment-là : `; openBug(); } }, '🐞 Signaler'),
+          h('button', { class: 'btn-ghost small-btn', onclick: close }, 'Non merci'))),
+      h('button', { class: 'popup-x', title: 'Fermer', 'aria-label': 'Fermer', onclick: close }, '✕'));
+    zone.append(el);
+  }
   function bugRepStart() {
     if (BR.timer) return;
+    setTimeout(crashOffer, 6000);
     setTimeout(bugRepCheck, 9000);
     BR.timer = setInterval(bugRepCheck, 10 * 60000);
   }
@@ -10680,7 +10795,29 @@
   }
 
   // ----- Planning : le coach coche les jours / heures, les joueurs répondent -----
-  const PLAN_ST = { present: { ico: '✅', txt: 'Présent', cls: 'st-ok' }, incertain: { ico: '❔', txt: 'Incertain', cls: 'st-warn' }, absent: { ico: '❌', txt: 'Absent', cls: 'st-bad' } };
+  const PLAN_ST = { present: { ico: '✅', txt: 'Présent', cls: 'st-ok' }, retard: { ico: '🕐', txt: 'En retard', cls: 'st-late' }, incertain: { ico: '❔', txt: 'Incertain', cls: 'st-warn' }, absent: { ico: '❌', txt: 'Absent', cls: 'st-bad' } };
+  // « Je serai en retard » : la réponse dit de combien (note), et les coachs sont prévenus tout de suite.
+  const RETARDS = [5, 10, 15, 30, 60];
+  async function retardSend(d, min) {
+    if (!S.moi) return;
+    S.retardFor = null;
+    await answer(d, S.moi, 'retard', `~${min} min`);
+    const to = new Set([...(S.coachs || []).map((c) => c.slug), 'coach']);
+    for (const t of to) if (t && t !== S.moi) { try { FV().hallSend(t, { t: 'retard', d, min }).catch(() => {}); } catch (e) { /* */ } }
+    popup('🕐 Retard signalé', `Les coachs sont prévenus : tu arrives environ ${min} min en retard${d === todayYmd() ? ' aujourd’hui' : ' le ' + dateFr(d)}.`, null);
+  }
+  const retardRow = (d, onPick) => h('div', { class: 'plan-late' }, h('span', { class: 'muted small' }, '🕐 De combien ?'),
+    RETARDS.map((m) => h('button', { class: 'chip-btn', onclick: () => (onPick ? onPick(m) : retardSend(d, m)) }, m < 60 ? m + ' min' : '1 h ou +')),
+    h('button', { class: 'linkbtn small', onclick: () => { S.retardFor = null; render(); } }, 'Annuler'));
+  function retardHall(from, m) {
+    if (!isCoachUser() && !(S.coachState && (S.coachState.coach || S.coachState.chef))) return;
+    const d = /^\d{4}-\d{2}-\d{2}$/.test(String(m.d || '')) ? m.d : todayYmd(), min = Math.max(1, Math.min(240, Number(m.min) || 0));
+    const title = `🕐 ${vocalName(from)} sera en retard`, body = `Environ ${min} min de retard à l’entraînement${d === todayYmd() ? ' d’aujourd’hui' : ' du ' + dateFr(d)}.`;
+    const p = notifPrefs();
+    if (p.app) popup(title, body, 'planning');
+    if (p.on && window.fire.notify) deskNotify({ title, body, section: 'planning' }).catch(() => {});
+    if (S.plan && S.plan.reponses) { (S.plan.reponses[d] = S.plan.reponses[d] || {})[from] = { statut: 'retard', note: `~${min} min`, at: Date.now() }; if (S.section === 'planning' && !S.planEdit && !typing()) render(); }
+  }
   const PLAN_TYPES = [['flex', '🔁 Flex'], ['5c5', '🏆 5c5'], ['scrim', '⚔️ Scrim'], ['review', '🎥 Review'], ['autre', '📌 Autre']];
   // Toutes les heures, de 0h à 23h (un coach peut être dispo à 3h du matin). La grille défile et s'ouvre sur 10h.
   const PLAN_HOURS = Array.from({ length: 24 }, (_, i) => i);
@@ -10759,13 +10896,13 @@
   function coachPending() { return S.coachState.coach ? resaList().filter((x) => x.st === 'attente').length : 0; }
   function planFrom(r) { return { jours: r.jours || {}, reponses: r.reponses || {}, coachs: r.coachs || {}, resas: r.resas || {} }; }
 
-  async function answer(date, slug, statut) {
+  async function answer(date, slug, statut, note) {
     const rep = (S.plan.reponses[date] = S.plan.reponses[date] || {});
     const before = rep[slug];
-    if (statut) rep[slug] = { statut, at: Date.now() }; else delete rep[slug];
+    if (statut) rep[slug] = { statut, at: Date.now(), ...(note ? { note } : {}) }; else delete rep[slug];
     render();
-    actLog('plan', `Planning : ${statut} le ${date}`);
-    const r = await window.fire.savePlanning({ type: 'reponse', date, slug, statut });
+    actLog('plan', `Planning : ${statut}${note ? ' (' + note + ')' : ''} le ${date}`);
+    const r = await window.fire.savePlanning({ type: 'reponse', date, slug, statut, ...(note ? { note } : {}) });
     if (r && r.ok) S.plan = planFrom(r);
     else { if (before) rep[slug] = before; else delete rep[slug]; S.flash = 'Réponse non enregistrée : ' + ((r && r.error) || 'erreur'); }
     if (!S.planEdit && S.section === 'planning') render(); else renderNav();
@@ -10773,15 +10910,7 @@
 
   // Créateur (FIRE en équipe Alpha) : il peut regarder le planning des autres équipes, sans rien y changer.
   const planTeamsOk = () => multiTeamOk() && !!window.fire.teams.planning;
-  function planTeamBar() {
-    if (!planTeamsOk()) return null;
-    teamsMineLoad();
-    if (!S.planTeams.length) return null;
-    const cur = S.planTeam || '';
-    const btn = (id, label) => h('button', { class: 'plan-tab', 'aria-pressed': String(cur === id), onclick: () => { if (cur === id && !id) return; S.planTeam = id; if (id) planOtherLoad(id); render(); } }, label);
-    return h('div', { class: 'row plan-teams' }, h('span', { class: 'muted small' }, '👁️ Planning de l’équipe :'),
-      btn('', '🔥 ' + ((S.cfg && S.cfg.equipe) || 'Alpha')), S.planTeams.map((t) => btn(t.id, '🛡️ ' + t.name)));
-  }
+  function planTeamBar() { if (planTeamsOk()) teamsMineLoad(); return null; }
   async function planOtherLoad(id) {
     S.planOther = { id, loading: true };
     let r; try { r = await window.fire.teams.planning(id); } catch (e) { r = { ok: false, error: String(e) }; }
@@ -10862,20 +10991,22 @@
       const j = S.plan.jours[d];
       const rep = S.plan.reponses[d] || {};
       const past = d < t;
-      const cnt = { present: 0, incertain: 0, absent: 0, none: 0 };
+      const cnt = { present: 0, retard: 0, incertain: 0, absent: 0, none: 0 };
       roster.forEach((p) => { const r = rep[p.slug]; cnt[r ? r.statut : 'none']++; });
       const mine = S.moi ? rep[S.moi] : null;
       const type = PLAN_TYPES.find((x) => x[0] === j.type) || PLAN_TYPES[0];
-      const full = cnt.present >= 5;
+      const full = cnt.present + cnt.retard >= 5;
       const btns = S.moi && !past && S.players.some((x) => x.slug === S.moi && !isSub(x)) ? h('div', { class: 'plan-me' }, h('span', { class: 'muted small' }, 'Moi : '),
         Object.entries(PLAN_ST).map(([k, v]) => h('button', { class: 'plan-btn ' + v.cls, 'aria-pressed': String(!!(mine && mine.statut === k)), disabled: planCanWrite() ? null : true,
-          onclick: () => answer(d, S.moi, mine && mine.statut === k ? null : k) }, v.ico + ' ' + v.txt))) : null;
+          title: k === 'retard' ? 'Dis de combien : les coachs sont prévenus tout de suite' : null,
+          onclick: () => { if (k === 'retard' && !(mine && mine.statut === k)) { S.retardFor = S.retardFor === d ? null : d; render(); return; } answer(d, S.moi, mine && mine.statut === k ? null : k); } }, v.ico + ' ' + v.txt + (k === 'retard' && mine && mine.statut === 'retard' && mine.note ? ' ' + mine.note : ''))),
+        S.retardFor === d ? retardRow(d) : null) : null;
       const people = h('div', { class: 'plan-people' }, roster.map((p) => {
         const r = rep[p.slug];
         const st = r ? PLAN_ST[r.statut] : null;
         const cycle = coach && planCanWrite() && !past ? () => { const order = [null, 'present', 'incertain', 'absent']; answer(d, p.slug, order[(order.indexOf(r ? r.statut : null) + 1) % 4]); } : null;
-        return h(cycle ? 'button' : 'span', { class: 'plan-p ' + (st ? st.cls : 'st-none'), onclick: cycle, title: cycle ? 'Clique pour changer sa réponse' : null },
-          h('span', null, st ? st.ico : '⏳'), ' ', roleOf(p).ico, ' ', p.pseudo);
+        return h(cycle ? 'button' : 'span', { class: 'plan-p ' + (st ? st.cls : 'st-none'), onclick: cycle, title: (r && r.statut === 'retard' ? `En retard ${r.note || ''}. ` : '') + (cycle ? 'Clique pour changer sa réponse' : '') || null },
+          h('span', null, st ? st.ico : '⏳'), ' ', roleOf(p).ico, ' ', p.pseudo, r && r.statut === 'retard' && r.note ? h('small', { class: 'plan-late-n' }, ' ' + r.note) : null);
       }));
       nodes.push(h('div', { class: 'card plan-day' + (past ? ' past' : '') + (d === t ? ' today' : '') },
         h('div', { class: 'plan-head' },
@@ -10884,9 +11015,9 @@
               j.note ? h('span', { class: 'plan-note' }, '📝 ' + j.note) : null),
             h('div', { class: 'plan-hours' }, '🕒 ', rangesTxt(j), h('span', { class: 'plan-type' }, type[1]))),
           h('div', { class: 'plan-count' },
-            h('span', { class: 'st-ok' }, `✅ ${cnt.present}`), h('span', { class: 'st-warn' }, `❔ ${cnt.incertain}`), h('span', { class: 'st-bad' }, `❌ ${cnt.absent}`),
+            h('span', { class: 'st-ok' }, `✅ ${cnt.present}`), cnt.retard ? h('span', { class: 'st-late' }, `🕐 ${cnt.retard}`) : null, h('span', { class: 'st-warn' }, `❔ ${cnt.incertain}`), h('span', { class: 'st-bad' }, `❌ ${cnt.absent}`),
             cnt.none ? h('span', { class: 'muted' }, `⏳ ${cnt.none}`) : null,
-            h('span', { class: full ? 'plan-five ok' : 'plan-five' }, full ? '5 joueurs ✓' : `${cnt.present}/5`))),
+            h('span', { class: full ? 'plan-five ok' : 'plan-five' }, full ? '5 joueurs ✓' : `${cnt.present + cnt.retard}/5`))),
         btns, people));
     }
     view.replaceChildren(...nodes);
@@ -12185,8 +12316,9 @@
   }
   function annHall(from, m) {
     if (m.t === 'ann' && m.f && typeof m.f === 'object') { annCheck(m.f); return; }
-    if (m.t === 'bugrep') { setTimeout(bugRepCheck, 3000); if (S.coachState && S.coachState.coach) setTimeout(() => { loadBugs(); if (notifPrefs().app) popup('🐞 Nouveau message sur un rapport de bug', `${vocalName(from)} a répondu : regarde dans Patch notes › Rapports de bug reçus.`, 'patch'); }, 4000); return; }
+    if (m.t === 'bugrep') { setTimeout(bugRepCheck, 3000); if (S.coachState && S.coachState.coach) setTimeout(() => { loadBugs(); BH.data = null; bhRefresh(); if (notifPrefs().app) popup('🐞 Nouveau message sur un rapport de bug', `${vocalName(from)} a répondu : regarde dans Patch notes › Rapports de bug reçus.`, 'patch'); }, 4000); return; }
     if (m.t === 'forum') { forumHall(from, m); return; }
+    if (m.t === 'retard') { if (S.players.some((p) => p.slug === from)) retardHall(from, m); return; }
     if (m.t === 'clipfeed') { clipFeedHall(from, m); return; }
     if (m.t === 'annack' && !SUB() && window.fire.annonce) {
       const p = S.players.find((x) => x.slug === from);
@@ -12598,6 +12730,9 @@
     annonces: ['📢', 'Annonces', 'Un message pour toute l’équipe, affiché jusqu’à « Accepter ».', 'now', 'equipe', 'annonce message equipe', 'annonces'],
     pub: ['🌐', 'Page publique', 'Ce que voient les fans de chaque équipe dans « Équipes ».', 'now', 'public', 'public visiteur fan page actu match clip'],
     discord: ['💬', 'Discord', 'Patch notes, annonces et événements sur votre serveur.', 'now', 'toi', 'discord webhook serveur patch annonce'],
+    bugs: ['🐞', 'Rapports de bug', 'Les bugs signalés dans toutes tes équipes : qui s’en occupe, répondre, régler.', 'now', 'toi', 'bug rapport plantage erreur probleme crash'],
+    versions: ['🔄', 'Qui est à jour', 'La version de FIRE de chaque membre, et qui doit encore mettre à jour.', 'now', 'toi', 'version mise a jour maj retard update'],
+    journal: ['📜', 'Journal des actions', 'Qui a publié quoi et quand, avec un retour en arrière.', 'now', 'toi', 'journal historique annuler retour qui publie'],
   };
   // Réservé au créateur : les autres admins et devs voient la carte, mais verrouillée.
   const ADM_ROOT = ['apps', 'teams', 'codes', 'discord'];
@@ -12617,6 +12752,9 @@
     rw: ['Choisis à qui (ou « Tout le monde »), les Braises et/ou un objet.', '« 🎁 Offrir » : le cadeau arrive à leur prochaine ouverture de FIRE.', 'Événement : nom, type, gain, dates, puis « 🎉 Publier l’événement ».'],
     shop: ['Choisis le type d’article (compagnon, cadre, carte…).', 'Donne-lui un nom et choisis l’image (1,5 Mo au maximum).', 'Publie : l’article arrive dans la Boutique de tout le monde.'],
     pub: ['Choisis l’équipe en haut.', 'Remplis le nom, la description, les matchs, les actus et les clips.', '« 📤 Publier la page publique » : les fans la voient tout de suite.'],
+    bugs: ['Ouvre « À traiter » : les nouveaux rapports sont en haut, avec l’équipe, la version et les infos techniques.', '« 🔧 Je m’en occupe » : les autres admins et coachs voient que c’est pris.', '« ✉️ Répondre / régler » : la personne reçoit une notification, le rapport passe dans « Réglés ».'],
+    versions: ['Regarde les membres « ⚠ À mettre à jour » : ils sont en haut de chaque équipe.', '« Vu il y a… » dit quand leur FIRE a été ouvert pour la dernière fois.', 'S’il reste bloqué, dis-lui d’aller dans Paramètres › Mises à jour.'],
+    journal: ['Chaque publication s’ajoute toute seule, avec qui l’a faite.', 'Filtre par type en haut (personnalisation, annonces, codes…).', '« ↶ Revenir à avant » remet la personnalisation comme juste avant ce changement.'],
     discord: ['Dans ton salon Discord, crée un webhook et copie son lien.', 'Colle-le ici et clique « 🔌 Brancher » : un message de test arrive.', 'Choisis ce qui est publié avec les interrupteurs.'],
   };
   const ADM_FAM = [
@@ -12625,6 +12763,7 @@
     ['🔐', 'Accès et sécurité', 'Captures d’écran, codes et clés', 'red', ['switch', 'codes', 'apps']],
     ['🎁', 'Récompenses et boutique', 'Braises, cadeaux et objets', 'gold', ['rw', 'shop']],
     ['📣', 'Communication', 'Ce qui sort de FIRE', 'blue', ['annonces', 'pub', 'discord']],
+    ['🩺', 'Suivi et entretien', 'Bugs, mises à jour et historique', 'green', ['bugs', 'versions', 'journal']],
   ];
   const admFamOf = (k) => ADM_FAM.find((f) => f[4].includes(k)) || ADM_FAM[0];
   const admNorm = (t) => String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
@@ -12677,7 +12816,8 @@
       stat(R[0], R[1], R[2], 'me'),
       stat('📝', String(nDirty), nDirty > 1 ? 'modifications à publier' : 'modification à publier', nDirty ? 'warn' : 'ok'),
       isCreator() ? stat('🔐', CD.list && CD.list.length ? String(codesOn) : '—', 'codes actifs', '', () => admGo('codes')) : null,
-      isCreator() ? stat('💬', DC.st && DC.st.on ? 'Branché' : 'Non branché', 'Discord', DC.st && DC.st.on ? 'ok' : '', () => admGo('discord')) : null);
+      isCreator() ? stat('💬', DC.st && DC.st.on ? 'Branché' : 'Non branché', 'Discord', DC.st && DC.st.on ? 'ok' : '', () => admGo('discord')) : null,
+      window.fire.bugs && window.fire.bugs.hub ? (() => { const n = (BH.data || []).reduce((a, t) => a + t.bugs.length, 0); return stat('🐞', BH.data ? String(n) : '—', n > 1 ? 'bugs à traiter' : 'bug à traiter', BH.data ? (n ? 'warn' : 'ok') : '', () => admGo('bugs')); })() : null);
   }
   const admLegend = () => h('div', { class: 'adm-legend' },
     h('span', null, h('span', { class: 'adm-chip now' }, '⚡ Immédiat'), ' s’applique dès que tu cliques.'),
@@ -12709,7 +12849,8 @@
         wdg(R[0], R[1], R[2], 'me'),
         wdg('📝', String(nDirty), nDirty > 1 ? 'modifications à publier' : 'modification à publier', nDirty ? 'warn' : 'ok'),
         isCreator() ? wdg('🔐', CD.list && CD.list.length ? String(codesOn) : '—', 'codes actifs', '', () => admGo('codes')) : null,
-        isCreator() ? wdg('💬', DC.st && DC.st.on ? 'Branché' : 'Débranché', 'Discord', DC.st && DC.st.on ? 'ok' : '', () => admGo('discord')) : null),
+        isCreator() ? wdg('💬', DC.st && DC.st.on ? 'Branché' : 'Débranché', 'Discord', DC.st && DC.st.on ? 'ok' : '', () => admGo('discord')) : null,
+        window.fire.bugs && window.fire.bugs.hub ? (() => { const n = (BH.data || []).reduce((a, t) => a + t.bugs.length, 0); return wdg('🐞', BH.data ? String(n) : '—', 'bugs à traiter', BH.data ? (n ? 'warn' : 'ok') : '', () => admGo('bugs')); })() : null),
       h('div', { class: 'adm-tapps' }, ADM_FAM.map((f) => { const list = items.filter((it) => it.fam === f); if (!list.length) return null;
         return h('section', { class: 'adm-tgrp fam-' + f[3], 'data-grp': 1 }, h('small', { class: 'adm-tgrp-h' }, f[0] + ' ' + f[1]), h('div', { class: 'adm-tgrid' }, list.map((it) => app(it)))); }),
         h('p', { class: 'adm-none muted', hidden: true }, 'Aucune app ne correspond.')),
@@ -12804,6 +12945,7 @@
     const nDirty = Object.keys(D).filter((k) => JSON.stringify(D[k]) !== JSON.stringify(B[k])).length;
     if (isCreator() && window.fire.codes && CD.list === null) cdLoad();
     if (isCreator() && window.fire.discord && !DC.st) dcLoad();
+    if (!BH.data && !BH.loading && window.fire.bugs && window.fire.bugs.hub) setTimeout(bhLoad, 0);
     const codesOn = (CD.list || []).filter((c) => !c.revoked).length;
     const items = admItems(tabs), L = admLayout(), R = admRole();
     const view = L === 'tablette' ? admTabletView(items, R, nDirty, codesOn) : L === 'roue' ? admWheelView(items) : admCardsView(items);
@@ -13353,6 +13495,12 @@
       body = teamsAdminTab();
     } else if (ADM.tab === 'rw') {
       body = rwAdminTab();
+    } else if (ADM.tab === 'bugs') {
+      body = h('div', { class: 'adm-sec' }, bugHubView());
+    } else if (ADM.tab === 'versions') {
+      body = h('div', { class: 'adm-sec' }, ...versionsTab());
+    } else if (ADM.tab === 'journal') {
+      body = h('div', { class: 'adm-sec' }, ...journalTab());
     } else {
       body = h('div', { class: 'adm-sec' },
         field('CSS de l’équipe', 'Pour aller au bout : tout ce que tu écris ici s’applique au style de FIRE chez tout le monde (couleurs, tailles, arrondis, cacher un bloc…). « Essayer sur mon PC » pour voir avant de publier.',
@@ -13409,6 +13557,209 @@
     } }, label);
     return b;
   }
+  // ===== Centre des rapports de bug : toutes les équipes que ce PC peut lire (Admin, et boîte des coachs) =====
+  const BH = { data: null, loading: false, err: '', team: 'all', vue: 'ouverts', open: null, txt: {}, busy: false, msg: '', tech: {} };
+  const latestVer = () => (S.upd && S.upd.latest) || (S.cfg && S.cfg.derniere_version) || '';
+  const bhRefresh = () => { if (typing()) return; if (S.section === 'admin' && ['hub', 'bugs'].includes(ADM.tab)) renderAdmin(); else if (S.section === 'patch') render(); };
+  async function bhLoad() {
+    if (BH.loading || !window.fire.bugs || !window.fire.bugs.hub) return;
+    BH.loading = true; BH.err = ''; bhRefresh();
+    let r; try { r = await window.fire.bugs.hub(); } catch (e) { r = { ok: false, error: String(e) }; }
+    BH.loading = false;
+    if (r && r.ok) BH.data = r.teams || []; else { BH.err = (r && r.error) || 'lecture impossible'; BH.data = BH.data || []; }
+    bhRefresh();
+  }
+  const bhAgo = (t) => { const m = Math.round((Date.now() - t) / 60000); return m < 1 ? 'à l’instant' : m < 60 ? `il y a ${m} min` : m < 1440 ? `il y a ${Math.round(m / 60)} h` : `il y a ${Math.round(m / 1440)} j`; };
+  const bhSlug = (x) => x.slug || bugSlug(x);
+  const teamIco = (name) => (name === myTeamName() ? '🔥 ' : '🛡️ ');
+  async function bhStatut(t, x, statut) {
+    BH.busy = true; bhRefresh();
+    const r = await window.fire.bugs.statut(t.id, x.id, statut, vocalMe() || S.moi || 'staff').catch((e) => ({ ok: false, error: String(e) }));
+    BH.busy = false;
+    if (r && r.ok) { x.statut = statut; x.suivi = statut === 'encours' ? vocalName(vocalMe() || S.moi || 'staff') : ''; x.suiviAt = Date.now(); BH.msg = ''; } else BH.msg = '⚠ ' + ((r && r.error) || 'impossible');
+    bhRefresh();
+  }
+  async function bhAnswer(t, x, mode) {
+    const slug = bhSlug(x), texte = String(BH.txt[x.id] || '').trim();
+    if (mode !== 'close' && !slug) { BH.msg = 'On ne sait pas qui a envoyé ce rapport : classe-le réglé sans répondre.'; bhRefresh(); return; }
+    if (mode !== 'close' && !texte) { BH.msg = 'Écris une réponse.'; bhRefresh(); return; }
+    BH.busy = true; BH.msg = ''; bhRefresh();
+    const r = await window.fire.bugs.answer({ team: t.id, id: x.id, slug: mode === 'close' ? '' : slug, texte: mode === 'close' ? '' : texte, statut: mode === 'info' ? 'info' : 'regle',
+      by: vocalMe() || S.moi || 'staff', qui: x.qui, at: x.at, extrait: String(x.texte || '').slice(0, 300), version: S.version }).catch((e) => ({ ok: false, error: String(e) }));
+    BH.busy = false;
+    if (r && r.ok) {
+      if (slug && mode !== 'close') { try { FV().hallSend(slug, { t: 'bugrep' }).catch(() => {}); } catch (e) { /* */ } }
+      actLog('bug', mode === 'info' ? 'Réponse à un rapport de bug' : 'Bug réglé');
+      if (mode === 'info') { (BR.sent[x.id] = BR.sent[x.id] || []).push(texte.length > 80 ? texte.slice(0, 80) + '…' : texte); BH.txt[x.id] = ''; }
+      else { t.bugs = t.bugs.filter((y) => y.id !== x.id); t.regles = [{ id: x.id, qui: x.qui, texte: String(x.texte || '').slice(0, 200), at: x.at, fin: Date.now(), by: vocalMe() || S.moi || 'staff', reponse: mode === 'close' ? '' : texte.slice(0, 200) }].concat(t.regles || []); BH.open = null; }
+      popup(mode === 'close' ? '✓ Rapport classé réglé' : '✉️ Réponse envoyée', mode === 'close' ? 'Il passe dans « Réglés ».' : `${x.qui} reçoit une notification dans FIRE.`, null);
+    } else BH.msg = '⚠ ' + ((r && r.error) || 'envoi impossible');
+    bhRefresh();
+  }
+  function bhTech(x) {
+    const tc = x.tech; if (!tc) return h('p', { class: 'muted small' }, '🧾 Pas d’infos techniques (rapport envoyé avant la 2.0.47, ou case décochée).');
+    const on = !!BH.tech[x.id];
+    const row = (k, v) => (v ? h('div', { class: 'bh-kv' }, h('span', { class: 'muted' }, k), h('b', null, v)) : null);
+    return h('div', { class: 'bh-tech' },
+      h('button', { class: 'linkbtn small', onclick: () => { BH.tech[x.id] = !on; bhRefresh(); } }, (on ? '▾' : '▸') + ' 🧾 Infos techniques' + (tc.crash ? ' · ⚠ plantage récent' : '') + (tc.errs && tc.errs.length ? ` · ${tc.errs.length} erreur${tc.errs.length > 1 ? 's' : ''}` : '')),
+      on ? h('div', { class: 'bh-tech-in' },
+        h('div', { class: 'bh-kvs' }, row('Windows', tc.windows), row('FIRE', tc.fire ? 'v' + tc.fire + (tc.electron ? ' · Electron ' + tc.electron : '') : ''), row('Mémoire', tc.ram), row('Écran', tc.ecran), row('Ouvert depuis', tc.uptime), row('Dernier plantage', tc.crash)),
+        tc.errs && tc.errs.length ? h('div', null, h('small', { class: 'muted' }, 'Dernières erreurs de l’affichage'), h('pre', { class: 'bh-pre' }, tc.errs.join('\n'))) : null,
+        tc.log ? h('div', null, h('small', { class: 'muted' }, 'Fin du journal de FIRE'), h('pre', { class: 'bh-pre' }, tc.log.split('\n').slice(-40).join('\n'))) : null,
+        h('button', { class: 'linkbtn small', onclick: () => { try { navigator.clipboard.writeText(JSON.stringify({ rapport: { qui: x.qui, version: x.version, texte: x.texte }, tech: tc }, null, 1)); BH.msg = '📋 Rapport et infos techniques copiés.'; } catch (e) { /* */ } bhRefresh(); } }, '📋 Tout copier')) : null);
+  }
+  function bhCard(t, x, multi) {
+    const old = x.version && latestVer() && newer(latestVer(), x.version);
+    const open = BH.open === x.id;
+    if (open && BH.txt[x.id] === undefined) BH.txt[x.id] = BR_DEF;
+    const ta = open ? h('textarea', { class: 'inp', rows: 3, maxlength: 2000, oninput: (e) => { BH.txt[x.id] = e.target.value; } }) : null;
+    if (ta) ta.value = BH.txt[x.id] || '';
+    return h('div', { class: 'bh-card ' + x.statut },
+      h('div', { class: 'bh-top' },
+        multi ? h('span', { class: 'bh-team' }, teamIco(t.name) + t.name) : null,
+        h('span', { class: 'bh-st ' + x.statut }, x.statut === 'encours' ? '🔧 En cours' : '🆕 Nouveau'),
+        h('b', null, x.qui || 'anonyme'),
+        h('span', { class: 'muted small' }, ` · ${x.at ? bhAgo(x.at) : ''}` + (x.section ? ` · depuis « ${PAGE_NAMES[x.section] || x.section} »` : '')),
+        h('span', { class: 'bh-ver' + (old ? ' old' : ''), title: old ? `Pas à jour : la dernière version est la ${latestVer()}` : '' }, 'v' + (x.version || '?') + (old ? ' ⚠' : ''))),
+      x.re ? h('p', { class: 'muted small bug-re' }, `↩ Répond à ${x.reBy ? vocalName(x.reBy) : 'la réponse du staff'} : « ${String(x.reTexte || '').slice(0, 160)} »`) : null,
+      h('p', { class: 'bug-text' }, x.texte),
+      (x.images || []).length ? h('div', { class: 'bug-imgs' }, x.images.map((src, i) => h('div', { class: 'bug-thumb' }, h('img', { src, alt: '', onclick: () => zoom(src, `${x.qui} · capture ${i + 1}`) })))) : null,
+      bhTech(x),
+      x.statut === 'encours' && x.suivi ? h('p', { class: 'small bh-suivi' }, `🔧 ${vocalName(x.suivi)} s’en occupe depuis ${bhAgo(x.suiviAt)}.`) : null,
+      (BR.sent[x.id] || []).map((m) => h('p', { class: 'small bug-sent' }, '✉️ Réponse envoyée : « ' + m + ' »')),
+      open ? h('div', { class: 'bug-reply' },
+        h('small', { class: 'muted' }, bhSlug(x) ? `Ta réponse à ${x.qui} (il reçoit une notification dans FIRE) :` : 'Envoyé sans pseudo : on ne peut pas lui répondre.'),
+        bhSlug(x) ? ta : null,
+        h('div', { class: 'row' },
+          bhSlug(x) ? h('button', { class: 'btn-fire small-btn', disabled: BH.busy ? true : null, onclick: () => bhAnswer(t, x, 'regle') }, '✅ Envoyer : c’est réglé') : null,
+          bhSlug(x) ? h('button', { class: 'btn-ghost small-btn', disabled: BH.busy ? true : null, title: 'Le rapport reste ouvert (ex. : tu as besoin de plus de détails)', onclick: () => bhAnswer(t, x, 'info') }, '💬 Envoyer sans fermer') : null,
+          h('span', { class: 'spacer' }),
+          h('button', { class: 'linkbtn small', disabled: BH.busy ? true : null, onclick: () => bhAnswer(t, x, 'close') }, 'Classer réglé sans répondre'))) : null,
+      h('div', { class: 'row bh-acts' },
+        h('button', { class: open ? 'btn-ghost small-btn' : 'btn-fire small-btn', onclick: () => { BH.open = open ? null : x.id; BH.msg = ''; bhRefresh(); } }, open ? 'Fermer' : '✉️ Répondre / régler'),
+        x.statut === 'encours' ? h('button', { class: 'btn-ghost small-btn', disabled: BH.busy ? true : null, onclick: () => bhStatut(t, x, 'nouveau') }, '↩ Remettre en « Nouveau »')
+          : h('button', { class: 'btn-ghost small-btn', disabled: BH.busy ? true : null, title: 'Les autres membres du staff voient que tu t’en occupes', onclick: () => bhStatut(t, x, 'encours') }, '🔧 Je m’en occupe')));
+  }
+  function bugHubView() {
+    if (!BH.data && !BH.loading) bhLoad();
+    const teams = BH.data || [], multi = teams.length > 1;
+    const shown = teams.filter((t) => BH.team === 'all' || BH.team === t.id);
+    const all = shown.flatMap((t) => t.bugs.map((x) => [t, x]));
+    const n = { nouveau: all.filter(([, x]) => x.statut === 'nouveau').length, encours: all.filter(([, x]) => x.statut === 'encours').length, regles: shown.reduce((a, t) => a + (t.regles || []).length, 0) };
+    const list = BH.vue === 'regles' ? null : all.filter(([, x]) => BH.vue === 'ouverts' || x.statut === BH.vue).sort((a, b) => (b[1].at || 0) - (a[1].at || 0));
+    const tab = (k, l) => h('button', { class: 'plan-tab', 'aria-pressed': String(BH.vue === k), onclick: () => { BH.vue = k; bhRefresh(); } }, l);
+    return h('div', { class: 'bh' },
+      h('div', { class: 'row bh-bar' },
+        tab('ouverts', `📥 À traiter (${n.nouveau + n.encours})`), tab('nouveau', `🆕 Nouveaux (${n.nouveau})`), tab('encours', `🔧 En cours (${n.encours})`), tab('regles', `✅ Réglés (${n.regles})`),
+        h('span', { class: 'spacer' }),
+        h('button', { class: 'linkbtn small', disabled: BH.loading ? true : null, onclick: bhLoad }, BH.loading ? 'Chargement…' : '⟳ Actualiser')),
+      multi ? h('div', { class: 'row bh-teams' }, h('span', { class: 'muted small' }, 'Équipe :'),
+        [['all', '🌐 Toutes'], ...teams.map((t) => [t.id, teamIco(t.name) + t.name + (t.bugs.length ? ` (${t.bugs.length})` : '')])].map(([k, l]) => h('button', { class: 'chip-btn' + (BH.team === k ? ' on' : ''), onclick: () => { BH.team = k; bhRefresh(); } }, l))) : null,
+      BH.err ? h('p', { class: 'bad small' }, '⚠ ' + BH.err) : null,
+      teams.filter((t) => t.error).map((t) => h('p', { class: 'muted small' }, `⚠ ${t.name} : ${t.error}`)),
+      BH.msg ? h('p', { class: 'small warn' }, BH.msg) : null,
+      BH.loading && !BH.data ? h('p', { class: 'muted' }, 'Lecture des rapports de toutes tes équipes…') : null,
+      list ? (list.length ? list.map(([t, x]) => bhCard(t, x, multi)) : BH.data ? h('p', { class: 'muted bh-empty' }, BH.vue === 'encours' ? 'Personne n’a de rapport en cours.' : 'Aucun rapport à traiter. 👍') : null)
+        : h('div', { class: 'bh-regles' }, shown.flatMap((t) => (t.regles || []).map((r) => [t, r])).sort((a, b) => b[1].fin - a[1].fin).map(([t, r]) => h('div', { class: 'bh-rg' },
+          h('div', null, multi ? h('span', { class: 'bh-team' }, teamIco(t.name) + t.name) : null, h('b', null, r.qui || 'anonyme'), h('span', { class: 'muted small' }, ` · réglé ${bhAgo(r.fin)} par ${vocalName(r.by)}`)),
+          h('p', { class: 'small' }, r.texte), r.reponse ? h('p', { class: 'muted small' }, '✉️ ' + r.reponse) : null)),
+          !n.regles ? h('p', { class: 'muted bh-empty' }, 'Les rapports réglés des 60 derniers jours apparaîtront ici.') : null));
+  }
+
+  // ===== Qui est à jour : version de FIRE de chaque membre (d'après son activité) =====
+  const VER = { rows: null, loading: false, err: '' };
+  async function verLoad() {
+    if (VER.loading || !window.fire.staff) return;
+    const vr = () => { if (S.section === 'admin' && ADM.tab === 'versions' && !typing()) renderAdmin(); };
+    VER.loading = true; VER.err = ''; vr();
+    const rows = [];
+    try {
+      const mine = members();
+      const a = await window.fire.staff.actAll({ list: mine.map(([sl]) => sl), modo: false });
+      const act = (a && a.ok && a.act) || {};
+      const tn = (S.cfg && S.cfg.equipe) || 'Alpha';
+      for (const [sl, ico, nom] of mine) rows.push({ team: tn, slug: sl, ico, nom, v: (act[sl] || {}).v || '', vu: (act[sl] || {}).vu || 0 });
+      if (a && !a.ok) VER.err = a.error || '';
+      if (window.fire.teams && window.fire.teams.mine && window.fire.actOf) {
+        const tm = await window.fire.teams.mine().catch(() => null);
+        for (const t of (tm && tm.ok ? tm.teams : [])) {
+          const ms = (t.membres || []).filter((m) => m.statut === 'ok');
+          if (!ms.length) continue;
+          const o = await window.fire.actOf(t.id, ms.map((m) => m.slug)).catch(() => null);
+          for (const m of ms) rows.push({ team: t.name, slug: m.slug, ico: '🛡️', nom: String(m.pseudo || m.slug).split('#')[0], v: ((o && o.act) || {})[m.slug] ? o.act[m.slug].v : '', vu: ((o && o.act) || {})[m.slug] ? o.act[m.slug].vu : 0 });
+        }
+      }
+    } catch (e) { VER.err = String(e); }
+    VER.rows = rows; VER.loading = false; vr();
+  }
+  function versionsTab() {
+    if (!VER.rows && !VER.loading) verLoad();
+    const L = latestVer(), rows = VER.rows || [];
+    const st = (r) => !r.v ? 'inconnu' : !L || !newer(L, r.v) ? 'ok' : 'old';
+    const n = { ok: rows.filter((r) => st(r) === 'ok').length, old: rows.filter((r) => st(r) === 'old').length, inconnu: rows.filter((r) => st(r) === 'inconnu').length };
+    const order = { old: 0, inconnu: 1, ok: 2 };
+    const teams = [...new Set(rows.map((r) => r.team))];
+    return [h('div', { class: 'row ver-sum' },
+        h('div', { class: 'ver-tile ok' }, h('b', null, String(n.ok)), h('small', null, 'à jour')),
+        h('div', { class: 'ver-tile old' }, h('b', null, String(n.old)), h('small', null, 'en retard')),
+        h('div', { class: 'ver-tile' }, h('b', null, String(n.inconnu)), h('small', null, 'jamais vus')),
+        h('div', { class: 'ver-tile last' }, h('b', null, L ? 'v' + L : '?'), h('small', null, 'dernière version')),
+        h('span', { class: 'spacer' }), h('button', { class: 'linkbtn small', disabled: VER.loading ? true : null, onclick: verLoad }, VER.loading ? 'Chargement…' : '⟳ Actualiser')),
+      VER.err ? h('p', { class: 'muted small' }, '⚠ ' + VER.err) : null,
+      VER.loading && !VER.rows ? h('p', { class: 'muted' }, 'Lecture de l’activité de chaque membre…') : null,
+      ...teams.map((tn) => h('div', { class: 'card adm-grp' }, h('b', null, (teams.length > 1 ? teamIco(tn) : '') + tn),
+        h('div', { class: 'ver-list' }, rows.filter((r) => r.team === tn).sort((a, b) => order[st(a)] - order[st(b)] || (b.vu || 0) - (a.vu || 0)).map((r) => h('div', { class: 'ver-row ' + st(r) },
+          h('span', { class: 'ver-ico' }, r.ico), h('span', { class: 'ver-nom' }, r.nom),
+          h('span', { class: 'ver-v' }, r.v ? 'v' + r.v : '—'),
+          h('span', { class: 'ver-st' }, st(r) === 'ok' ? '✅ À jour' : st(r) === 'old' ? '⚠ À mettre à jour' : '❔ Jamais vu'),
+          h('span', { class: 'muted small ver-vu' }, r.vu ? 'vu ' + bhAgo(r.vu) : ''))))))
+      , h('p', { class: 'muted small' }, 'La version vient de l’activité que FIRE envoie toutes les 3 minutes quand il est ouvert. Un membre « en retard » reçoit la mise à jour à sa prochaine ouverture de FIRE : s’il reste bloqué, dis-lui d’aller dans Paramètres › Mises à jour.')];
+  }
+
+  // ===== Journal des actions admin : qui a publié quoi, et retour à l'état d'avant =====
+  const JR = { list: null, loading: false, err: '', busy: null, msg: '', kind: 'all' };
+  const JR_KIND = { appcfg: ['🎨', 'Personnalisation'], ann: ['📢', 'Annonce'], rw: ['🎁', 'Cadeaux'], pub: ['🌐', 'Page publique'], codes: ['🔐', 'Codes'], cles: ['🔑', 'Clés'], team: ['🛡️', 'Équipes'], discord: ['💬', 'Discord'], bug: ['🐞', 'Bugs'] };
+  async function jrLoad() {
+    if (JR.loading || !window.fire.journal) return;
+    const jr = () => { if (S.section === 'admin' && ADM.tab === 'journal' && !typing()) renderAdmin(); };
+    JR.loading = true; JR.err = ''; jr();
+    let r; try { r = await window.fire.journal.get(); } catch (e) { r = { ok: false, error: String(e) }; }
+    JR.loading = false; JR.list = (r && r.list) || []; if (r && !r.ok) JR.err = r.error || '';
+    jr();
+  }
+  async function jrRestore(e) {
+    if (devRO()) { JR.msg = '🧪 Mode dev : seuls les admins peuvent revenir en arrière.'; renderAdmin(); return; }
+    if (!confirm(`Revenir à l’état d’AVANT ce changement pour toute l’équipe ?\n\n« ${e.what} » (${new Date(e.at).toLocaleString('fr-FR')})\n\nTout ce qui a été publié après sera remplacé. Ce retour sera lui-même dans le journal : tu pourras l’annuler aussi.`)) return;
+    JR.busy = e.id; JR.msg = ''; renderAdmin();
+    const r = await window.fire.journal.restore(e.id, vocalMe() || '').catch((er) => ({ ok: false, error: String(er) }));
+    JR.busy = null;
+    if (r && r.ok) { APPCFG = r.cfg; save('fire.appcfg', APPCFG); ADM.draft = null; admOpen(); appCfgApply(); JR.msg = '✅ C’est revenu comme avant : toute l’équipe le reçoit dans les 10 minutes.'; JR.list = null; jrLoad(); render(); }
+    else { JR.msg = '⚠ ' + ((r && r.error) || 'retour impossible'); renderAdmin(); }
+  }
+  function journalTab() {
+    if (!JR.list && !JR.loading) jrLoad();
+    const list = (JR.list || []).filter((e) => JR.kind === 'all' || e.kind === JR.kind);
+    const kinds = [...new Set((JR.list || []).map((e) => e.kind))];
+    let day = '';
+    return [h('div', { class: 'row bh-teams' }, h('span', { class: 'muted small' }, 'Voir :'),
+        [['all', '🌐 Tout'], ...kinds.map((k) => [k, (JR_KIND[k] || ['•', k]).join(' ')])].map(([k, l]) => h('button', { class: 'chip-btn' + (JR.kind === k ? ' on' : ''), onclick: () => { JR.kind = k; renderAdmin(); } }, l)),
+        h('span', { class: 'spacer' }), h('button', { class: 'linkbtn small', disabled: JR.loading ? true : null, onclick: jrLoad }, JR.loading ? 'Chargement…' : '⟳ Actualiser')),
+      JR.msg ? h('p', { class: 'small warn' }, JR.msg) : null,
+      JR.err ? h('p', { class: 'muted small' }, '⚠ ' + JR.err) : null,
+      JR.loading && !JR.list ? h('p', { class: 'muted' }, 'Lecture du journal…') : null,
+      JR.list && !list.length ? h('p', { class: 'muted bh-empty' }, 'Rien pour l’instant : chaque publication (personnalisation, annonce, cadeaux, codes, page publique, Discord…) s’ajoutera ici, avec qui l’a faite.') : null,
+      h('div', { class: 'jr-list' }, list.map((e) => {
+        const d = new Date(e.at).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+        const head = d !== day ? h('div', { class: 'jr-day' }, cap(d)) : null; day = d;
+        const k = JR_KIND[e.kind] || ['•', e.kind];
+        return [head, h('div', { class: 'jr-row k-' + e.kind },
+          h('span', { class: 'jr-ico', title: k[1] }, k[0]),
+          h('div', { class: 'jr-txt' }, h('b', null, e.what), h('small', { class: 'muted' }, `${new Date(e.at).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })} · par ${e.by || '?'}`)),
+          e.kind === 'appcfg' && e.avant ? h('button', { class: 'btn-ghost small-btn', disabled: JR.busy || devRO() ? true : null, title: 'Remet la personnalisation comme juste avant ce changement', onclick: () => jrRestore(e) }, JR.busy === e.id ? 'Retour…' : '↶ Revenir à avant') : null)];
+      })),
+      h('p', { class: 'muted small' }, '↶ « Revenir à avant » existe pour la personnalisation (thème, menu, pages, textes, bannissements, boutique, options). Une copie signée de chaque état est gardée à chaque publication.')];
+  }
+
   const MOBILE = !!window.FIRE_MOBILE;
   const MOBILE_OFF = new Set(['train', 'clips', 'parties', 'reunion', 'lolpatch', 'web']);
   // ===== Équipes : la page publique, pour les fans (et tout le monde) =====

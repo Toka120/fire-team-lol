@@ -198,14 +198,14 @@ function createMainWindow(forceShow) {
   // « Ne répond pas » : on note quand et combien de temps (diagnostic.log), et si l'affichage reste bloqué 20 s,
   // FIRE le recharge tout seul plutôt que de laisser une fenêtre figée.
   let hangAt = 0, hangTimer = null;
-  const diag = (line) => { try { fs.appendFileSync(path.join(app.getPath('userData'), 'diagnostic.log'), `${new Date().toISOString()} ${line}\n`); } catch (e) { /* */ } };
+  const diag = diagLog;
   mainWin.on('unresponsive', () => {
     hangAt = Date.now(); diag('affichage bloqué');
     clearTimeout(hangTimer);
-    hangTimer = setTimeout(() => { if (hangAt && mainWin && !mainWin.isDestroyed()) { diag('rechargement après 20 s bloqué'); mainWin.webContents.forcefullyCrashRenderer(); mainWin.webContents.reload(); } }, 20000);
+    hangTimer = setTimeout(() => { if (hangAt && mainWin && !mainWin.isDestroyed()) { markCrash('FIRE est resté figé 20 secondes et s’est rechargé'); mainWin.webContents.forcefullyCrashRenderer(); mainWin.webContents.reload(); } }, 20000);
   });
   mainWin.on('responsive', () => { if (hangAt) diag(`débloqué après ${Math.round((Date.now() - hangAt) / 1000)} s`); hangAt = 0; clearTimeout(hangTimer); });
-  mainWin.webContents.on('render-process-gone', (e, d) => { diag('affichage arrêté : ' + (d && d.reason)); if (d && d.reason !== 'clean-exit' && mainWin && !mainWin.isDestroyed()) setTimeout(() => { try { mainWin.webContents.reload(); } catch (err) { /* */ } }, 1500); });
+  mainWin.webContents.on('render-process-gone', (e, d) => { diag('affichage arrêté : ' + (d && d.reason)); if (d && d.reason !== 'clean-exit') markCrash(({ crashed: 'L’affichage de FIRE a planté', oom: 'FIRE a manqué de mémoire', killed: 'Windows a arrêté l’affichage de FIRE', 'launch-failed': 'L’affichage de FIRE n’a pas pu démarrer', 'integrity-failure': 'Un fichier de FIRE est abîmé', abnormal: 'L’affichage de FIRE s’est arrêté' })[d.reason] || 'L’affichage de FIRE s’est arrêté (' + d.reason + ')'); if (d && d.reason !== 'clean-exit' && mainWin && !mainWin.isDestroyed()) setTimeout(() => { try { mainWin.webContents.reload(); } catch (err) { /* */ } }, 1500); });
   if (sb.max) { if (!hidden && !minimized) mainWin.maximize(); else mainWin.once('show', () => { try { mainWin.maximize(); } catch (e) { /* */ } }); }
   trackBounds(mainWin);
   if (hidden) ensureTray();
@@ -542,13 +542,15 @@ ipcMain.handle('app:quit', () => { quitting = true; setTimeout(() => app.quit(),
 ipcMain.handle('rw:remote', (e, ids) => coach.rwRemoteGet(ids));
 ipcMain.handle('rw:publish', async (e, data) => {
   const r = await coach.rwRemotePost(data);
+  if (r && r.ok) { const g = data && Array.isArray(data.gifts) ? data.gifts.length : 0, ev = data && Array.isArray(data.events) ? data.events.length : 0; coach.journalAdd('rw', `Cadeaux et événements mis à jour (${g} cadeau${g > 1 ? 'x' : ''}, ${ev} événement${ev > 1 ? 's' : ''} en cours)`).catch(() => {}); }
   if (r && r.ok && data && Array.isArray(data.events)) coach.discordEvent('events', { events: data.events }).catch(() => {});
   return r;
 });
 ipcMain.handle('rw:push', (e, slug, c) => coach.rwPush(slug, c));
 ipcMain.handle('rw:board', (e, slugs) => coach.rwBoard(slugs));
 ipcMain.handle('teams:info', () => coach.teamsInfo());
-ipcMain.handle('teams:membre', (e, id, slug, ok, role) => coach.teamMembre(String(id || '').slice(0, 40), String(slug || '').slice(0, 100), ok === 'retirer' ? 'retirer' : !!ok, role));
+ipcMain.handle('teams:pools', (e, id) => coach.poolsOf(String(id || '').slice(0, 40)));
+ipcMain.handle('teams:membre', async (e, id, slug, ok, role) => { const r = await coach.teamMembre(String(id || '').slice(0, 40), String(slug || '').slice(0, 100), ok === 'retirer' ? 'retirer' : !!ok, role); if (r && r.ok) coach.journalAdd('team', `${ok === 'retirer' ? 'Membre retiré' : ok ? 'Membre accepté' : 'Membre refusé'} : ${String(slug || '').split('#')[0].split('-')[0]} (${id})`).catch(() => {}); return r; });
 ipcMain.handle('teams:mine', () => coach.teamsMine());
 ipcMain.handle('multi:state', () => coach.multiState());
 // Fenêtres détachées (boîte à idées) : la rubrique seule, dans sa propre fenêtre, sur l'écran de son choix.
@@ -567,8 +569,8 @@ ipcMain.handle('solo:open', (e, sec) => {
   return true;
 });
 ipcMain.handle('codes:list', () => coach.codesList());
-ipcMain.handle('codes:make', (e, team, role, label) => coach.codeMake(String(team || ''), String(role || ''), String(label || '')));
-ipcMain.handle('codes:revoke', (e, key, on) => coach.codeRevoke(String(key || ''), !!on));
+ipcMain.handle('codes:make', async (e, team, role, label) => { const r = await coach.codeMake(String(team || ''), String(role || ''), String(label || '')); if (r && r.ok) coach.journalAdd('codes', `Code ${role} créé pour ${String(label || '?').slice(0, 40)} (${team || 'toutes les équipes'})`).catch(() => {}); return r; });
+ipcMain.handle('codes:revoke', async (e, key, on) => { const r = await coach.codeRevoke(String(key || ''), !!on); if (r && r.ok) coach.journalAdd('codes', on ? 'Code retiré' : 'Code rétabli').catch(() => {}); return r; });
 ipcMain.handle('multi:switch', (e, id) => coach.multiSwitch(String(id || '').slice(0, 40)));
 ipcMain.handle('teams:planning', (e, id) => coach.planningOf(String(id || '').slice(0, 40)));
 ipcMain.handle('teams:activate', (e, id, code) => coach.teamActivate(id, code));
@@ -958,6 +960,23 @@ ipcMain.handle('parties:delete', (e, id) => { try { if (!/^\d+$/.test(String(id)
 
 // ---------- Clips instantanés : rangés dans Vidéos\FIRE Clips ----------
 const CLIP_MAX = 150 * 1024 * 1024;
+// ---------- Journal technique (diagnostic.log) et plantages : joints aux rapports de bug ----------
+const diagLog = (line) => { try { const f = path.join(app.getPath('userData'), 'diagnostic.log'); try { if (fs.statSync(f).size > 400000) fs.writeFileSync(f, fs.readFileSync(f, 'utf8').slice(-200000)); } catch (e) { /* nouveau fichier */ } fs.appendFileSync(f, `${new Date().toISOString()} ${line}\n`); } catch (e) { /* */ } };
+const crashFile = () => path.join(app.getPath('userData'), 'crash.json');
+function markCrash(reason) { diagLog('plantage : ' + reason); try { fs.writeFileSync(crashFile(), JSON.stringify({ at: Date.now(), reason: String(reason).slice(0, 200), version: app.getVersion() })); } catch (e) { /* */ } }
+process.on('uncaughtException', (err) => { diagLog('erreur interne : ' + String((err && err.stack) || err).slice(0, 600)); markCrash('Erreur interne de FIRE'); });
+process.on('unhandledRejection', (err) => { diagLog('promesse rejetée : ' + String((err && err.stack) || err).slice(0, 400)); });
+// Le journal sans infos personnelles : le dossier perso et le nom de session Windows sont masqués.
+function techInfo(errs) {
+  const os = require('os');
+  const hide = (t) => { let x = String(t || ''); const home = os.homedir(); if (home) x = x.split(home).join('~'); try { const u = os.userInfo().username; if (u && u.length > 2) x = x.split(u).join('<moi>'); } catch (e) { /* */ } return x; };
+  let log = ''; try { log = fs.readFileSync(path.join(app.getPath('userData'), 'diagnostic.log'), 'utf8').slice(-8000); } catch (e) { log = ''; }
+  let crash = ''; try { const c = JSON.parse(fs.readFileSync(crashFile(), 'utf8')); if (Date.now() - c.at < 3 * 86400000) crash = `${c.reason} (le ${new Date(c.at).toLocaleString('fr-FR')}, v${c.version})`; } catch (e) { /* aucun */ }
+  let ecran = ''; try { const { screen } = require('electron'); const d = screen.getPrimaryDisplay(); ecran = `${d.size.width}×${d.size.height} à ${Math.round(d.scaleFactor * 100)} %` + (screen.getAllDisplays().length > 1 ? ` (+${screen.getAllDisplays().length - 1} écran)` : ''); } catch (e) { /* */ }
+  return { windows: `${os.version ? os.version() : os.type()} (${os.release()})`, arch: process.arch, ram: `${Math.round(os.totalmem() / 1073741824)} Go (${Math.round(os.freemem() / 1073741824)} Go libres)`,
+    electron: process.versions.electron, fire: app.getVersion(), uptime: Math.round(process.uptime() / 60) + ' min', ecran, langue: app.getLocale(), crash, log: hide(log), errs: (Array.isArray(errs) ? errs : []).slice(-20).map((x) => hide(String(x).slice(0, 400))) };
+}
+
 // Dossier Vidéos introuvable (déplacé, réseau, OneDrive déconnecté…) : on se replie sur le dossier perso, puis sur celui de FIRE.
 let CLIP_DIR = null;
 const clipDir = () => {
@@ -1323,19 +1342,19 @@ ipcMain.handle('staff:notes', () => coach.staffNotes());
 ipcMain.handle('appcfg:get', () => coach.appCfgGet());
 // Clés admin de FIRE Kiting / FIRE Listen (créateur), et relais des publications de leur menu admin.
 ipcMain.handle('appkeys:list', () => coach.appKeysList());
-ipcMain.handle('appkeys:make', (e, who, apps) => coach.appKeyMake(who, apps));
-ipcMain.handle('appkeys:revoke', (e, id, on) => coach.appKeyRevoke(String(id || ''), on !== false));
+ipcMain.handle('appkeys:make', async (e, who, apps) => { const r = await coach.appKeyMake(who, apps); if (r && r.ok) coach.journalAdd('cles', `Clé d’app créée pour ${String(who || '?').slice(0, 40)}`).catch(() => {}); return r; });
+ipcMain.handle('appkeys:revoke', async (e, id, on) => { const r = await coach.appKeyRevoke(String(id || ''), on !== false); if (r && r.ok) coach.journalAdd('cles', on !== false ? 'Clé ou code dev retiré' : 'Clé ou code dev rétabli').catch(() => {}); return r; });
 ipcMain.handle('appsrelay:now', () => coach.appsRelay());
 ipcMain.handle('appkeys:self', (e, force) => coach.appSelfKey(!!force));
 ipcMain.handle('plan:get', () => coach.planGet());
 ipcMain.handle('pub:get', () => coach.publicGet());
-ipcMain.handle('pub:post', (e, page) => coach.publicPost(page || {}));
+ipcMain.handle('pub:post', async (e, page) => { const r = await coach.publicPost(page || {}); if (r && r.ok) coach.journalAdd('pub', 'Page publique publiée' + (page && page.team ? ' (' + String(page.team).slice(0, 30) + ')' : '')).catch(() => {}); return r; });
 ipcMain.handle('pub:optin', (e, slug, on) => coach.publicOptin(String(slug || ''), !!on));
 ipcMain.handle('pub:optins', () => coach.publicOptins());
 ipcMain.handle('plan:set', (e, key) => coach.planSet(String(key || '').slice(0, 2000)));
 ipcMain.handle('plan:clear', () => coach.planClear());
 ipcMain.handle('plan:make', (e, who, plan) => coach.planKeyMake(who, plan));
-ipcMain.handle('dev:make', (e, who, niveau) => coach.devKeyMake(who, niveau));
+ipcMain.handle('dev:make', async (e, who, niveau) => { const r = await coach.devKeyMake(who, niveau); if (r && r.ok) coach.journalAdd('cles', `Code ${niveau === 'admin' ? 'admin' : 'dev'} créé pour ${String(who || '?').slice(0, 40)}`).catch(() => {}); return r; });
 ipcMain.handle('dev:set', (e, key) => coach.devSet(String(key || '').slice(0, 3000)));
 ipcMain.handle('dev:clear', () => coach.devClear());
 // Repère pour le FIRE Launcher : la version exacte qui tourne, et où elle est installée.
@@ -1359,6 +1378,7 @@ ipcMain.handle('appcfg:asset', (e, id, sum) => coach.appAssetGet(String(id || ''
 ipcMain.handle('ann:get', (e, f, moi) => coach.annonceGet(f && typeof f === 'object' ? f : null, String(moi || '')));
 ipcMain.handle('ann:post', async (e, texte, who, retirer, to, subs, also) => {
   const r = await coach.annoncePost(String(texte || ''), String(who || ''), typeof retirer === 'string' ? retirer.slice(0, 30) : !!retirer, Array.isArray(to) ? to : [], Array.isArray(subs) ? subs : [], Array.isArray(also) ? also.map(String).slice(0, 8) : []);
+  if (r && r.ok) coach.journalAdd('ann', retirer ? 'Annonce retirée' : (Array.isArray(to) && to.length ? `Annonce privée (${to.length} personne${to.length > 1 ? 's' : ''})` : 'Annonce à toute l’équipe') + (retirer ? '' : ' : « ' + String(texte || '').slice(0, 80) + (String(texte || '').length > 80 ? '…' : '') + ' »')).catch(() => {});
   // Annonce publique (pas privée, pas un retrait) : aussi sur le Discord de l'équipe, si le créateur l'a branché.
   if (r && r.ok && !retirer && !(Array.isArray(to) && to.length) && String(texte || '').trim()) {
     let name = ''; try { name = decodeURIComponent(String(who || '')).split('-')[0].trim(); } catch (er) { name = ''; }
@@ -1405,14 +1425,23 @@ ipcMain.handle('forum:op', async (e, id, op) => {
 // Discord (créateur) : branchement du webhook, test, publication du dernier patch, vérification toutes les 10 min.
 const discordPatches = () => remoteJson(PATCH_URL, 'patchnotes.json');
 ipcMain.handle('discord:state', () => coach.discordState());
-ipcMain.handle('discord:set', (e, url, opts) => coach.discordSet(typeof url === 'string' ? url.slice(0, 300) : null, opts && typeof opts === 'object' ? opts : null));
+ipcMain.handle('discord:set', async (e, url, opts) => { const r = await coach.discordSet(typeof url === 'string' ? url.slice(0, 300) : null, opts && typeof opts === 'object' ? opts : null); if (r && r.ok && typeof url === 'string') coach.journalAdd('discord', url ? 'Discord branché' : 'Discord débranché').catch(() => {}); return r; });
 ipcMain.handle('discord:test', () => coach.discordSend({ content: '🧪 Test de **FIRE Team** : le salon reçoit bien les messages de l’app.' }));
 ipcMain.handle('discord:patch', () => coach.discordTick(discordPatches, 'patch'));
 setTimeout(() => coach.discordTick(discordPatches).catch(() => {}), 90000);
 setInterval(() => coach.discordTick(discordPatches).catch(() => {}), 10 * 60000);
 ipcMain.handle('chat:send', (e, m) => coach.chatSend(m || {}));
 ipcMain.handle('planning:save', (e, action) => coach.savePlanning(action || {}));
-ipcMain.handle('bug:send', (e, b) => coach.sendBug(b || {}));
+ipcMain.handle('bug:send', (e, b) => { b = b && typeof b === 'object' ? b : {}; return coach.sendBug({ ...b, tech: b.tech === false ? null : techInfo(b.errs) }); });
+// Après un plantage, FIRE propose (une fois) de le signaler.
+ipcMain.handle('bug:crash', () => { try { const c = JSON.parse(fs.readFileSync(crashFile(), 'utf8')); return !c.vu && Date.now() - c.at < 86400000 ? c : null; } catch (e) { return null; } });
+ipcMain.handle('bug:crashSeen', () => { try { const c = JSON.parse(fs.readFileSync(crashFile(), 'utf8')); c.vu = Date.now(); fs.writeFileSync(crashFile(), JSON.stringify(c)); } catch (e) { /* */ } return true; });
+ipcMain.handle('bug:hub', () => coach.bugsHub());
+ipcMain.handle('bug:statut', (e, team, id, statut, by) => coach.bugStatut(String(team || ''), String(id || ''), statut === 'encours' ? 'encours' : 'nouveau', String(by || '')));
+ipcMain.handle('bug:answer', (e, o) => coach.bugAnswer(o && typeof o === 'object' ? o : {}));
+ipcMain.handle('journal:get', () => coach.journalGet());
+ipcMain.handle('journal:restore', (e, id, who) => coach.journalRestore(String(id || ''), String(who || '')));
+ipcMain.handle('act:of', (e, id, slugs) => coach.activityOf(String(id || ''), Array.isArray(slugs) ? slugs : []));
 ipcMain.handle('bug:list', () => coach.listBugs());
 ipcMain.handle('bug:close', (e, id) => coach.closeBug(id));
 ipcMain.handle('bug:reply', (e, o) => coach.bugReply(o && typeof o === 'object' ? o : {}));

@@ -1038,7 +1038,7 @@ function mergePlanning(d, dc) {
   return prunePlanning({ jours: (d && d.jours) || {}, reponses: (d && d.reponses) || {}, coachs: src.coachs || {}, resas: src.resas || {} });
 }
 const isYmd = (d) => /^\d{4}-\d{2}-\d{2}$/.test(String(d || ''));
-const STATUTS = ['present', 'absent', 'incertain'];
+const STATUTS = ['present', 'absent', 'incertain', 'retard'];
 
 // Horaires précis (15h30, 18h45…) : plages en minutes depuis minuit (« a » peut dépasser 24h). Les heures pleines
 // touchées restent dans « heures » pour les anciennes versions de FIRE.
@@ -1671,7 +1671,7 @@ async function appAssetGet(id, sum) {
     return { ok: true, data: d.d };
   } catch (e) { return { ok: false, error: String((e && e.message) || e) }; }
 }
-async function appCfgPost(cfg, who) {
+async function appCfgPost(cfg, who, opt) {
   if (!adminLike()) return { ok: false, error: 'réservé au créateur et aux admins' };
   const k = signKey();
   const dr = getConfig().data_repo || null;
@@ -1679,12 +1679,21 @@ async function appCfgPost(cfg, who) {
   if (!dr || !tok) return { ok: false, error: "le coach n'a pas encore activé le jeton d'équipe" };
   const a = { at: Date.now(), by: String(who || '').slice(0, 80), cfg: appCfgClean(cfg) };
   a.sig = crypto.sign('sha256', Buffer.from(appCfgCanon(a)), crypto.createPrivateKey(k.priv)).toString('base64');
+  const avant = await appCfgCurrent(tok, dr);
+  if (avant) await cfgSnapshot(avant);
   try {
     for (let i = 0; i < 4; i++) {
       const cur = await ghGet(tok, APPCFG, dr);
       const file = { v: 1, at: a.at, team: seal(a, APPCFG), remp: rempSeal(a) };
       const r = await ghPut(tok, APPCFG, file, cur && cur.sha, 'Personnalisation de FIRE', dr);
-      if (r.ok) { saveCache('appcfg', file); await otherTeamsWrite(tok, dr, APPCFG, (key) => ({ v: 1, at: a.at, team: sealWith(key, a, APPCFG), remp: null }), 'Personnalisation de FIRE'); return { ok: true, cfg: a.cfg, at: a.at }; }
+      if (r.ok) {
+        saveCache('appcfg', file); await otherTeamsWrite(tok, dr, APPCFG, (key) => ({ v: 1, at: a.at, team: sealWith(key, a, APPCFG), remp: null }), 'Personnalisation de FIRE');
+        await cfgSnapshot(a);
+        const parts = cfgDiff(avant ? appCfgClean(avant.cfg) : appCfgClean({}), a.cfg);
+        const what = (opt && opt.label) ? opt.label : !Object.keys(a.cfg || {}).some((k) => JSON.stringify(a.cfg[k]) !== JSON.stringify(appCfgClean({})[k])) ? 'Tout remis par défaut' : parts.length ? 'Personnalisation : ' + parts.slice(0, 6).join(', ') : 'Personnalisation republiée (sans changement)';
+        await journalAdd('appcfg', what, who, avant ? { avant: Number(avant.at), apres: a.at } : { apres: a.at });
+        return { ok: true, cfg: a.cfg, at: a.at };
+      }
     }
     throw new Error('la personnalisation a changé pendant l’envoi, réessaie');
   } catch (e) { return { ok: false, error: String((e && e.message) || e) }; }
@@ -1939,11 +1948,21 @@ async function sendBug(b) {
   const rapport = { id, at: Date.now(), qui: str(b.qui, 60) || 'anonyme', slug: str(b.slug, 80), version: str(b.version, 20), section: str(b.section, 40), texte, images };
   // Réponse du joueur à une réponse du staff : on garde ce à quoi il répond.
   if (b.re) { rapport.re = str(b.re, 30); rapport.reTexte = str(b.reTexte, 400); rapport.reBy = str(b.reBy, 80); }
+  const tc = techClean(b.tech); if (tc) rapport.tech = tc;
   try {
     const r = await ghPut(where.token, where.dir + id + '.json', seal(rapport, id), null, 'Rapport de bug ' + id, where.repo);
     if (!r.ok) return { ok: false, error: "GitHub n'a pas accepté l'envoi, réessaie" };
     return { ok: true, id };
   } catch (e) { return { ok: false, error: String(e.message || e) }; }
+}
+// Infos techniques jointes au rapport (version de Windows, mémoire, fin du journal de FIRE, dernières erreurs).
+function techClean(t) {
+  if (!t || typeof t !== 'object') return null;
+  const o = {};
+  for (const k of ['windows', 'arch', 'ram', 'electron', 'fire', 'uptime', 'ecran', 'langue', 'crash']) if (t[k] != null) o[k] = str(t[k], 160);
+  if (t.log) o.log = String(t.log).slice(-12000);
+  if (Array.isArray(t.errs)) o.errs = t.errs.slice(-20).map((e) => str(e, 400)).filter(Boolean);
+  return Object.keys(o).length ? o : null;
 }
 async function listBugs() {
   if (!coachState().coach) return { ok: false, error: 'réservé au coach' };
@@ -1974,6 +1993,182 @@ async function closeBug(id) {
     if (!d.ok) throw new Error('GitHub a refusé la suppression (' + d.status + ')');
     return { ok: true };
   } catch (e) { return { ok: false, error: String(e.message || e) }; }
+}
+
+// ---------- Centre des rapports de bug (Admin) : toutes les équipes lisibles depuis ce PC ----------
+// Chaque équipe a son dossier bugs/ (Alpha à la racine, les autres dans equipes/<id>/), chiffré avec SA clé.
+// bugs/etat.json garde le suivi : « en cours » (qui s'en occupe) et les rapports réglés des 60 derniers jours.
+const BUG_ETAT = 'bugs/etat.json';
+function bugTeamsHere() {
+  const raw = getRaw() || {}, cur = getConfig().team_id || '', out = [];
+  const k = teamKey();
+  if (k) out.push({ id: cur || 'alpha', name: cur ? (((raw.equipes || {})[cur] || {}).equipe || cur) : (raw.equipe || 'Alpha'), key: k, pre: cur ? 'equipes/' + cur + '/' : '' });
+  for (const [id, hex] of Object.entries(otherKeys())) {
+    if (id === cur || id === 'alpha' || !(raw.equipes || {})[id]) continue;
+    out.push({ id, name: raw.equipes[id].equipe || id, key: Buffer.from(hex, 'hex'), pre: 'equipes/' + id + '/' });
+  }
+  return out;
+}
+const bugHubOk = () => !!(coachState().coach || adminOn() || multiOn());
+async function bugEtatRead(t, tok, dr) {
+  try { const b = await readPublic(t.pre + BUG_ETAT, dr, tok); const d = b ? openWith(t.key, b) : null; return { s: (d && d.s) || {}, regles: (d && Array.isArray(d.regles)) ? d.regles : [] }; }
+  catch (e) { return { s: {}, regles: [] }; }
+}
+async function bugEtatWrite(t, tok, dr, fn) {
+  for (let i = 0; i < 4; i++) {
+    const cur = await ghGet(tok, t.pre + BUG_ETAT, dr);
+    let d = null; try { d = cur && cur.json ? openWith(t.key, cur.json) : null; } catch (e) { d = null; }
+    const base = { s: (d && d.s) || {}, regles: (d && Array.isArray(d.regles)) ? d.regles : [] };
+    const next = fn(base);
+    next.regles = next.regles.filter((x) => Date.now() - (Number(x.fin) || 0) < 60 * 86400000).slice(0, 60);
+    const r = await ghPut(tok, t.pre + BUG_ETAT, sealWith(t.key, next, BUG_ETAT), cur && cur.sha, 'Suivi des rapports de bug', dr);
+    if (r.ok) return next;
+  }
+  throw new Error('le suivi a changé pendant l’envoi, réessaie');
+}
+async function bugHubCtx(team) {
+  if (!bugHubOk()) return { error: 'réservé au coach et au créateur' };
+  const dr = getConfig().data_repo || null;
+  const tok = dr ? await teamToken().catch(() => null) : null;
+  if (!dr || !tok) return { error: "FIRE Team n'est pas connecté au dépôt de l'équipe" };
+  const teams = bugTeamsHere();
+  if (team === undefined) return { dr, tok, teams };
+  const t = teams.find((x) => x.id === team);
+  return t ? { dr, tok, t } : { error: 'équipe inconnue sur ce PC' };
+}
+async function bugsHub() {
+  const c = await bugHubCtx();
+  if (c.error) return { ok: false, error: c.error, teams: [] };
+  const out = [];
+  for (const t of c.teams) {
+    const one = { id: t.id, name: t.name, bugs: [], regles: [], error: '' };
+    try {
+      const r = await http(apiOf(c.dr) + t.pre + 'bugs?ref=main', { headers: ghHeaders(c.tok) });
+      if (r.ok) {
+        const files = (await r.json()).filter((f) => /^\d{14}-[a-f0-9]{6}\.json$/.test(f.name)).sort((a, b) => b.name.localeCompare(a.name)).slice(0, 40);
+        const etat = await bugEtatRead(t, c.tok, c.dr);
+        for (const f of files) {
+          try { const box = await readPublic(t.pre + 'bugs/' + f.name, c.dr, c.tok); if (box) { const b = openWith(t.key, box); const e = etat.s[b.id] || {}; one.bugs.push({ ...b, statut: e.statut === 'encours' ? 'encours' : 'nouveau', suivi: e.by || '', suiviAt: e.at || 0 }); } }
+          catch (e) { /* illisible : ignoré */ }
+        }
+        one.regles = etat.regles;
+      } else if (r.status !== 404) one.error = 'lecture refusée (' + r.status + ')';
+    } catch (e) { one.error = String((e && e.message) || e); }
+    out.push(one);
+  }
+  return { ok: true, teams: out };
+}
+async function bugStatut(team, id, statut, by) {
+  if (!/^[0-9]{14}-[a-f0-9]{6}$/.test(String(id || ''))) return { ok: false, error: 'rapport inconnu' };
+  const c = await bugHubCtx(String(team || ''));
+  if (c.error) return { ok: false, error: c.error };
+  try {
+    await bugEtatWrite(c.t, c.tok, c.dr, (d) => { if (statut === 'encours') d.s[id] = { statut: 'encours', by: str(by, 80), at: Date.now() }; else delete d.s[id]; return d; });
+    return { ok: true };
+  } catch (e) { return { ok: false, error: String((e && e.message) || e) }; }
+}
+// Répondre (la personne reçoit une notification) et/ou classer « réglé » un rapport de n'importe quelle équipe lisible.
+async function bugAnswer(o) {
+  o = o || {};
+  const id = String(o.id || '');
+  if (!/^[0-9]{14}-[a-f0-9]{6}$/.test(id)) return { ok: false, error: 'rapport inconnu' };
+  const c = await bugHubCtx(String(o.team || ''));
+  if (c.error) return { ok: false, error: c.error };
+  const { t, tok, dr } = c;
+  const slug = str(o.slug, 80), texte = str(o.texte, 2000), regle = o.statut !== 'info', by = str(o.by, 80);
+  try {
+    if (slug && texte) {
+      const rp = bugRepPath(slug);
+      const rep = { id: Date.now().toString(36) + crypto.randomBytes(3).toString('hex'), bug: id, at: Date.now(), by, texte, statut: regle ? 'regle' : 'info', extrait: str(o.extrait, 300), version: str(o.version, 20) };
+      let done = false;
+      for (let i = 0; i < 4 && !done; i++) {
+        const cur = await ghGet(tok, t.pre + rp, dr);
+        let d = null; try { d = cur && cur.json ? openWith(t.key, cur.json) : null; } catch (e) { d = null; }
+        const r = await ghPut(tok, t.pre + rp, sealWith(t.key, { slug, list: [rep].concat(d && Array.isArray(d.list) ? d.list : []).slice(0, 30) }, rp), cur && cur.sha, 'Réponse à un rapport de bug', dr);
+        done = !!r.ok;
+      }
+      if (!done) throw new Error('la réponse n’a pas pu être envoyée, réessaie');
+    } else if (!regle) return { ok: false, error: 'écris une réponse' };
+    if (regle) {
+      const fp = t.pre + 'bugs/' + id + '.json';
+      const r = await http(apiOf(dr) + fp + '?ref=main', { headers: ghHeaders(tok) });
+      if (r.ok) {
+        const j = await r.json();
+        const d = await http(apiOf(dr) + fp, { method: 'DELETE', headers: { ...ghHeaders(tok), 'content-type': 'application/json' }, body: JSON.stringify({ message: 'Bug réglé ' + id, sha: j.sha, branch: 'main' }) });
+        if (!d.ok) throw new Error('GitHub a refusé de retirer le rapport (' + d.status + ')');
+      }
+      await bugEtatWrite(t, tok, dr, (e) => { delete e.s[id]; e.regles = [{ id, qui: str(o.qui, 80), texte: str(o.extrait, 200), at: Number(o.at) || 0, fin: Date.now(), by, reponse: slug && texte ? str(texte, 200) : '' }].concat(e.regles.filter((x) => x.id !== id)); return e; });
+    }
+    journalAdd('bug', (regle ? 'Rapport de bug réglé' : 'Réponse à un rapport de bug') + ' (' + t.name + (o.qui ? ', ' + str(o.qui, 40) : '') + ')', by).catch(() => {});
+    return { ok: true };
+  } catch (e) { return { ok: false, error: String((e && e.message) || e) }; }
+}
+
+// ---------- Journal des actions admin ----------
+// Qui a publié quoi, et quand. Chaque publication de la personnalisation garde aussi une copie signée de l'état
+// d'AVANT dans admin/historique/ : le créateur ou un admin peut y revenir en un clic.
+const JOURNAL = 'admin/journal.json';
+const histPath = (at) => 'admin/historique/' + String(Number(at) || 0) + '.json';
+function actorName(fallback) {
+  try {
+    if (adminOn()) return 'Créateur';
+    const c = devCert(); if (c && c.who) return String(c.who).slice(0, 60) + (c.niveau === 'admin' ? ' (admin)' : ' (dev)');
+  } catch (e) { /* */ }
+  return String(fallback || 'admin').slice(0, 60);
+}
+async function journalAdd(kind, what, who, extra) {
+  try {
+    const e = { id: Date.now().toString(36) + crypto.randomBytes(2).toString('hex'), at: Date.now(), kind: str(kind, 20), what: str(what, 240), by: actorName(who), ...(extra || {}) };
+    await teamWrite(JOURNAL, (d) => ({ list: [e].concat(d && Array.isArray(d.list) ? d.list : []).slice(0, 300) }), 'Journal admin');
+    return { ok: true, e };
+  } catch (err) { return { ok: false, error: String((err && err.message) || err) }; }
+}
+async function journalGet() {
+  if (!adminLike() && !(devCert() || {}).niveau) return { ok: false, error: 'réservé aux admins', list: [] };
+  try { const d = await teamRead(JOURNAL); return { ok: true, list: d && Array.isArray(d.list) ? d.list : [] }; }
+  catch (e) { return { ok: false, error: String((e && e.message) || e), list: [] }; }
+}
+// Ce qui change entre deux personnalisations, en mots simples.
+const CFG_PARTS = { brand: 'nom de l’app', font: 'police', accent: 'couleur', theme: 'thème', css: 'CSS avancé', hide: 'rubriques cachées', rename: 'noms des rubriques', groups: 'menu', hero: 'textes des rubriques', fun: 'phrases d’accueil', pages: 'pages perso', bans: 'bannissements', shop: 'boutique', captureOk: 'captures d’écran', fxOff: 'fonds animés', petsOff: 'compagnons', captureBlock: 'anti-capture', works: 'rubriques en travaux' };
+function cfgDiff(a, b) {
+  a = a || {}; b = b || {};
+  const keys = [...new Set([...Object.keys(a), ...Object.keys(b)])].filter((k) => JSON.stringify(a[k] ?? null) !== JSON.stringify(b[k] ?? null));
+  return keys.map((k) => CFG_PARTS[k] || k);
+}
+async function cfgSnapshot(a) {
+  try {
+    const dr = getConfig().data_repo || null; const tok = dr ? await teamToken() : null; if (!dr || !tok || !a) return;
+    const p = histPath(a.at); const cur = await ghGet(tok, p, dr).catch(() => null); if (cur) return;
+    await ghPut(tok, p, { v: 1, team: seal(a, p) }, null, 'Historique de la personnalisation', dr);
+  } catch (e) { /* l'historique est un plus : il ne bloque jamais la publication */ }
+}
+async function appCfgCurrent(tok, dr) {
+  try { const f = await readPublic(APPCFG, dr, tok); const a = f && f.team ? open(f.team) : null; return a && appCfgVerify(a) ? a : null; } catch (e) { return null; }
+}
+async function journalRestore(id, who) {
+  if (!adminLike()) return { ok: false, error: 'réservé au créateur et aux admins' };
+  const j = await journalGet(); const e = (j.list || []).find((x) => x.id === id);
+  if (!e || !e.avant) return { ok: false, error: 'pas de copie de l’état d’avant pour ce changement' };
+  try {
+    const dr = getConfig().data_repo || null; const tok = dr ? await teamToken() : null;
+    if (!dr || !tok) return { ok: false, error: "FIRE Team n'est pas connecté à l'équipe" };
+    const f = await readPublic(histPath(e.avant), dr, tok);
+    const a = f && f.team ? open(f.team) : null;
+    if (!a || !appCfgVerify(a)) return { ok: false, error: 'copie introuvable ou abîmée' };
+    const r = await appCfgPost(a.cfg, who, { label: 'Retour à l’état du ' + new Date(Number(a.at)).toLocaleString('fr-FR', { timeZone: 'Europe/Paris', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) });
+    return r;
+  } catch (err) { return { ok: false, error: String((err && err.message) || err) }; }
+}
+// Activité (version de FIRE, dernière présence) des membres d'une autre équipe, pour « Qui est à jour ».
+async function activityOf(id, slugs) {
+  if (!adminOn() && !multiOn() && !coachState().coach) return { ok: false, error: 'réservé au staff' };
+  const hex = otherKeys()[id]; const dr = getConfig().data_repo || null;
+  if (!hex || !dr) return { ok: false, error: 'équipe non activée sur ce PC' };
+  const tok = await teamToken().catch(() => null); const key = Buffer.from(hex, 'hex'); const out = {};
+  await Promise.all((Array.isArray(slugs) ? slugs : []).map(String).slice(0, 40).map(async (sl) => {
+    try { const b = await readPublic('equipes/' + id + '/' + actPath(sl), dr, tok); const d = b ? openWith(key, b) : null; if (d) out[sl] = { vu: d.vu || 0, v: d.v || '' }; } catch (e) { /* illisible */ }
+  }));
+  return { ok: true, act: out };
 }
 
 // Réponses aux rapports de bug : le coach répond, la personne reçoit une notification dans son FIRE.
@@ -2495,6 +2690,21 @@ async function planningOf(id) {
   return { ok: true, id, name: t.equipe || id, ...mergePlanning(p || {}, pc), joueurs: Array.isArray(t.joueurs) ? t.joueurs : [], membres: membresOk,
     coachsListe: [...(Array.isArray(t.coachs) ? t.coachs : []), ...coachClean(co && co.coachs)] };
 }
+// Pools (tierlists de la semaine) d'une autre équipe, en lecture seule.
+async function poolsOf(id) {
+  if (getConfig().team_id) return { ok: false, error: 'fais-le depuis ton FIRE en équipe Alpha' };
+  const t = (getRaw().equipes || {})[id];
+  const hex = otherKeys()[id];
+  if (!t || !hex) return { ok: false, error: 'équipe non activée sur ce PC' };
+  const dr = getConfig().data_repo || null;
+  if (!dr) return { ok: false, error: "FIRE Team n'est pas connecté au dépôt de l'équipe" };
+  try {
+    const tok = await teamToken();
+    const b = await readPublic('equipes/' + id + '/pools.json', dr, tok);
+    const d = b ? openWith(Buffer.from(hex, 'hex'), b) : null;
+    return { ok: true, id, name: t.equipe || id, semaines: ((d && d.semaines) || []).sort((a, x) => a.debut.localeCompare(x.debut)), bonus: cleanBonus(d && d.bonus) };
+  } catch (e) { return { ok: false, error: 'pools de ' + (t.equipe || id) + ' illisibles : ' + String((e && e.message) || e) }; }
+}
 // Le créateur accepte, refuse ou retire un membre d'une autre équipe (Bravo…), depuis Admin › Équipes FIRE.
 async function teamMembre(id, slug, ok, role) {
   if (!adminOn()) return { ok: false, error: 'réservé au créateur' };
@@ -2885,4 +3095,4 @@ async function appsRelay() {
 const appsRelay0 = appsRelay;
 appsRelay = async function () { const r = await appsRelay0(); try { await launcherRelay(); } catch (e) { /* */ } return r; };
 
-module.exports = { discordState, discordSet, discordTick, discordEvent, discordSend, codesList, codeMake, codeRevoke, codesGet, multiState, multiSwitch, teamsMine, teamMembre, devKeyMake, devSet, devClear, planningOf, coachsList, coachsAdd, maintGet, rwRemoteGet, rwRemotePost, rwPush, rwBoard, teamsInfo, teamActivate, activeTeam, publicGet, publicPost, publicOptin, publicOptins, planKeyMake, planGet, planSet, planClear, appSelfKey, appKeysList, appKeyMake, appKeyRevoke, appsRelay, _apps: { canonJ, appCert, relayOne, outboxDir }, appCfgGet, appCfgPost, appAssetPut, appAssetGet, clipShare, clipFeed, clipThumb, clipOp, clipFetch, _clipCrypto: { sealBuf, openBuf }, forumGet, forumOp, bugReply, bugReplies, annonceGet, annoncePost, annonceLu, annonceLus, puzzleBank, puzzleRequest, puzzleGenerate, statsPush, statsGet, revues, revueGet, revueShare, revueNote, revueShots, revueIa, scrims, scrimSave, rempSeal, rempOpen, chat, chatSend, chatDelete, membres, membreDemande, membreDecision, salons, salonsSave, adminSetup, roles, rolesSave, activityPush, activityAll, staffNotes, staffNoteSave, sendBug, listBugs, closeBug, pools, savePools, planning, savePlanning, champions, init, unlock, isUnlocked, coachState, coachUnlock, coachLeave, chefUnlock, chefLeave, coachSave, generate, publish, unpublish, list, message, _test: { pickJson, cleanFiche, cleanSvg, scrypt, norm } };
+module.exports = { poolsOf, bugsHub, bugStatut, bugAnswer, journalAdd, journalGet, journalRestore, activityOf, discordState, discordSet, discordTick, discordEvent, discordSend, codesList, codeMake, codeRevoke, codesGet, multiState, multiSwitch, teamsMine, teamMembre, devKeyMake, devSet, devClear, planningOf, coachsList, coachsAdd, maintGet, rwRemoteGet, rwRemotePost, rwPush, rwBoard, teamsInfo, teamActivate, activeTeam, publicGet, publicPost, publicOptin, publicOptins, planKeyMake, planGet, planSet, planClear, appSelfKey, appKeysList, appKeyMake, appKeyRevoke, appsRelay, _apps: { canonJ, appCert, relayOne, outboxDir }, appCfgGet, appCfgPost, appAssetPut, appAssetGet, clipShare, clipFeed, clipThumb, clipOp, clipFetch, _clipCrypto: { sealBuf, openBuf }, forumGet, forumOp, bugReply, bugReplies, annonceGet, annoncePost, annonceLu, annonceLus, puzzleBank, puzzleRequest, puzzleGenerate, statsPush, statsGet, revues, revueGet, revueShare, revueNote, revueShots, revueIa, scrims, scrimSave, rempSeal, rempOpen, chat, chatSend, chatDelete, membres, membreDemande, membreDecision, salons, salonsSave, adminSetup, roles, rolesSave, activityPush, activityAll, staffNotes, staffNoteSave, sendBug, listBugs, closeBug, pools, savePools, planning, savePlanning, champions, init, unlock, isUnlocked, coachState, coachUnlock, coachLeave, chefUnlock, chefLeave, coachSave, generate, publish, unpublish, list, message, _test: { pickJson, cleanFiche, cleanSvg, scrypt, norm } };

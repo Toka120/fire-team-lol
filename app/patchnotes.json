@@ -1,6 +1,45 @@
 {
   "versions": [
     {
+      "v": "2.0.47",
+      "date": "2026-12-04",
+      "titre": "Rapports de bug, journal admin, retards et vue des équipes",
+      "items": [
+        [
+          "new",
+          "Vue des autres équipes plus simple : le créateur et les coachs de plusieurs équipes ont un sélecteur 👁️ Alpha / Bravo en haut de FIRE. Le choix suit dans Planning, Stats des joueurs et POOL (nouveau), avec un bandeau qui dit quelle équipe tu regardes et un bouton pour revenir."
+        ],
+        [
+          "new",
+          "Carte « Tes équipes » sur l’Accueil : chaque équipe, ses membres, les demandes en attente, et un accès direct à son planning, ses stats et ses pools."
+        ],
+        [
+          "new",
+          "Planning : bouton « 🕐 En retard » (5 min à 1 h). Les coachs sont prévenus tout de suite, et le retard s’affiche dans le planning. Aussi sur la carte de rappel avant l’entraînement."
+        ],
+        [
+          "new",
+          "Rapports de bug : les infos techniques sont jointes (version de Windows, mémoire, écran, fin du journal de FIRE et ses dernières erreurs), sans ton nom de session ni ton dossier perso. Tu peux décocher la case."
+        ],
+        [
+          "new",
+          "Si FIRE plante ou reste figé, il te propose de le signaler à la prochaine ouverture, avec le journal déjà prêt."
+        ],
+        [
+          "new",
+          "Centre de contrôle › Suivi et entretien : « Rapports de bug » (toutes les équipes, Nouveau / En cours / Réglés, « Je m’en occupe », répondre), « Qui est à jour » (la version de FIRE de chaque membre) et « Journal des actions » (qui a publié quoi, avec « ↶ Revenir à avant » pour la personnalisation)."
+        ],
+        [
+          "improve",
+          "La boîte « Rapports de bug reçus » des coachs montre aussi les rapports de leurs autres équipes."
+        ],
+        [
+          "improve",
+          "Le bouton ⇄ du coach des deux équipes dit clairement ce qu’il fait : « Coach de Bravo »."
+        ]
+      ]
+    },
+    {
       "v": "2.0.46",
       "date": "2026-12-04",
       "titre": "Correction : ouvrir le dossier des clips",
