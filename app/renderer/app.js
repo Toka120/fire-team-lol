@@ -3701,6 +3701,11 @@
   // =====================================================================================================
   const CAPO = { cap: load('fire.cap', null), at: 0, busy: '', msg: '', day: '', draft: null, act: null, actAt: 0, newObj: '', motEdit: null };
   const capOk = () => !SUB() && !!(S.coachState && (S.coachState.chef || S.coachState.coach || S.coachState.admin)) && !!window.fire.cap;
+  // Le coach décide de la compo ; le capitaine la propose (s'il n'y a aucun coach dans l'équipe, il valide lui-même).
+  const capCoach = () => !!(S.coachState && (S.coachState.coach || S.coachState.admin));
+  const capHasCoach = () => (S.coachs || []).length > 0;
+  const capValide = () => capCoach() || !capHasCoach();
+  const capCoachNames = () => (S.coachs || []).map((c) => c.pseudo || vocalName(c.slug)).join(', ');
   const CAP_POSTES = ['Top', 'Jungle', 'Mid', 'ADC', 'Support'];
   const posteOfP = (p) => CAP_POSTES.find((x) => String(p.role || '').toLowerCase().startsWith(x.toLowerCase())) || 'Mid';
   const capName = (slug) => { const p = S.players.find((x) => x.slug === slug); return p ? shortName(p.pseudo) : vocalName(slug); };
@@ -3774,7 +3779,11 @@
             tit.length ? h('span', { class: 'muted small' }, `titulaires ${titDispo}/${tit.length}`) : null),
           h('div', { class: 'plan-people' }, L.map((p) => { const s0 = rep[p.slug] ? PLAN_ST[rep[p.slug].statut] : null;
             return h('span', { class: 'plan-p ' + (s0 ? s0.cls : 'st-none'), title: rep[p.slug] && rep[p.slug].note ? rep[p.slug].note : '' }, h('span', null, s0 ? s0.ico : '⏳'), ' ', roleOf(p).ico, ' ', shortName(p.pseudo), isSub(p) ? h('small', { class: 'muted' }, ' (remp.)') : null); })),
-          compo ? h('p', { class: 'small cap-compo-line' }, '🧩 Compo : ' + CAP_POSTES.filter((x) => compo.postes[x]).map((x) => rsIco(x) + ' ' + capName(compo.postes[x])).join(' · ')) : null,
+          compo ? h('p', { class: 'small cap-compo-line' }, '🧩 Compo : ' + CAP_POSTES.filter((x) => compo.postes[x]).map((x) => rsIco(x) + ' ' + capName(compo.postes[x])).join(' · '), ' ',
+            compo.statut === 'validee' ? h('span', { class: 'cap-tag ok' }, '✅ validée par ' + vocalName(compo.valPar || compo.par)) : h('span', { class: 'cap-tag wait' }, `📝 proposée par ${vocalName(compo.par)} · en attente du coach`),
+            compo.prop ? h('span', { class: 'cap-tag wait' }, `💡 changement proposé par ${vocalName(compo.prop.par)}`) : null) : null,
+          capPropBox(d, compo),
+          ((CAPO.cap || {}).plans || {})[d] ? h('p', { class: 'small cap-compo-line' }, '🎓 Plan : ' + (CAPO.cap.plans[d].objectif || 'déroulé prévu') + ' · par ' + vocalName(CAPO.cap.plans[d].par)) : null,
           h('div', { class: 'row' },
             sans.length ? h('button', { class: 'btn-ghost small-btn', disabled: CAPO.busy ? true : null, onclick: async () => {
               const noms = sans.map((p) => '@' + shortName(p.pseudo)).join(' ');
@@ -3783,20 +3792,38 @@
               CAPO.busy = 'relance'; renderCapitaine();
               const ok = await capChat(txt); CAPO.busy = ''; if (ok) CAPO.msg = `📣 Relance envoyée à ${sans.length} joueur${sans.length > 1 ? 's' : ''}.`; renderCapitaine();
             } }, `📣 Relancer ceux qui n’ont pas répondu (${sans.length})`) : h('span', { class: 'small st-ok' }, '✓ Tout le monde a répondu'),
-            h('button', { class: CAPO.day === d ? 'btn-fire small-btn' : 'btn-ghost small-btn', onclick: () => { CAPO.day = CAPO.day === d ? '' : d; CAPO.draft = null; renderCapitaine(); } }, CAPO.day === d ? 'Fermer la compo' : compo ? '🧩 Modifier la compo' : '🧩 Faire la compo')),
-          CAPO.day === d ? capCompo(d) : null);
+            h('button', { class: CAPO.day === d ? 'btn-fire small-btn' : 'btn-ghost small-btn', onclick: () => { CAPO.day = CAPO.day === d ? '' : d; CAPO.draft = null; CAPO.planDay = ''; renderCapitaine(); } },
+              CAPO.day === d ? 'Fermer la compo' : capValide() ? (compo ? '🧩 Modifier la compo' : '🧩 Faire la compo') : (compo ? '🧩 Proposer un changement' : '🧩 Proposer une compo')),
+            capCoach() ? h('button', { class: CAPO.planDay === d ? 'btn-fire small-btn' : 'btn-ghost small-btn', onclick: () => { CAPO.planDay = CAPO.planDay === d ? '' : d; CAPO.planDraft = null; CAPO.day = ''; renderCapitaine(); } }, CAPO.planDay === d ? 'Fermer le plan' : ((CAPO.cap || {}).plans || {})[d] ? '🎓 Modifier le plan' : '🎓 Plan de session') : null),
+          CAPO.day === d ? capCompo(d) : null,
+          CAPO.planDay === d ? capPlan(d) : null);
       }));
+  }
+  // Proposition du capitaine (compo en attente, ou changement d'une compo validée) : le coach valide ou refuse.
+  function capPropBox(d, compo) {
+    if (!compo || !capCoach() || !capHasCoach()) return null;
+    const prop = compo.prop || (compo.statut === 'proposee' ? compo : null);
+    if (!prop) return null;
+    const line = CAP_POSTES.map((x) => rsIco(x) + ' ' + (prop.postes[x] ? capName(prop.postes[x]) : '—')).join(' · ');
+    return h('div', { class: 'cap-prop' }, h('b', null, `💡 ${vocalName(prop.par)} propose ${compo.prop ? 'un changement de compo' : 'cette compo'}`), h('p', { class: 'small' }, line + ((prop.remp || []).length ? ' · 🪑 ' + prop.remp.map(capName).join(', ') : '') + (prop.note ? ' · 📝 ' + prop.note : '')),
+      h('div', { class: 'row' },
+        h('button', { class: 'btn-fire small-btn', disabled: CAPO.busy ? true : null, onclick: () => capSet({ compo: { date: d, postes: prop.postes, remp: prop.remp, note: prop.note } }, '✅ Compo validée : elle s’affiche sur l’Accueil de l’équipe.') }, '✅ Valider'),
+        h('button', { class: 'btn-ghost small-btn', onclick: () => { CAPO.day = d; CAPO.planDay = ''; CAPO.draft = { postes: { ...prop.postes }, remp: [...(prop.remp || [])], note: prop.note || '' }; renderCapitaine(); } }, '✏️ Modifier avant de valider'),
+        compo.prop ? h('button', { class: 'linkbtn small bad', onclick: () => capSet({ propDel: d }, 'Proposition refusée : la compo validée reste en place.') }, 'Refuser') : null));
   }
   function capCompo(d) {
     const saved = ((CAPO.cap || {}).compos || {})[d];
-    const C = CAPO.draft = CAPO.draft || (saved ? JSON.parse(JSON.stringify(saved)) : capSuggest(d));
+    const C = CAPO.draft = CAPO.draft || (saved ? JSON.parse(JSON.stringify({ postes: saved.postes, remp: saved.remp, note: saved.note })) : capSuggest(d));
     const rep = S.plan.reponses[d] || {};
     const L = capRoster();
     const lab = (p) => { const r = rep[p.slug]; const s0 = r ? PLAN_ST[r.statut] : null; return `${s0 ? s0.ico : '⏳'} ${shortName(p.pseudo)} · ${posteOfP(p)}${isSub(p) ? ' (remp.)' : ''}`; };
     const used = new Set(Object.values(C.postes || {}));
     const txt = () => `🧩 Compo pour ${dayFr(d, { weekday: 'long', day: 'numeric', month: 'long' })} (${rangesTxt(S.plan.jours[d])}) :\n` + CAP_POSTES.map((x) => `${rsIco(x)} ${x} : ${C.postes[x] ? capName(C.postes[x]) : '— à trouver —'}`).join('\n') + ((C.remp || []).length ? `\n🪑 Remplaçants : ${C.remp.map(capName).join(', ')}` : '') + (C.note ? `\n📝 ${C.note}` : '');
+    const valide = capValide();
     return h('div', { class: 'cap-compo' },
-      h('p', { class: 'muted small' }, saved ? 'Compo enregistrée. Change un poste, puis enregistre ou annonce-la.' : 'Proposition automatique : les titulaires présents, sinon un remplaçant du même poste. Change ce que tu veux.'),
+      h('p', { class: 'muted small' }, valide
+        ? (saved ? 'Change un poste, puis valide ou annonce la compo.' : 'Proposition automatique : les titulaires présents, sinon un remplaçant du même poste. Change ce que tu veux.') + (capCoach() ? ' C’est toi qui décides : elle s’affiche tout de suite chez l’équipe.' : '')
+        : `C’est le coach qui décide de la compo (${capCoachNames()}). Prépare ta proposition : il la validera ou la modifiera dans cet espace.`),
       CAP_POSTES.map((po) => h('div', { class: 'cap-pos' }, h('span', { class: 'cap-pos-l' }, rsIco(po), ' ', po),
         h('select', { class: 'inp', onchange: (e) => { C.postes[po] = e.target.value; if (!e.target.value) delete C.postes[po]; C.remp = (C.remp || []).filter((x) => x !== e.target.value); renderCapitaine(); } },
           h('option', { value: '' }, '— personne —'),
@@ -3806,13 +3833,87 @@
           onchange: (e) => { const s0 = new Set(C.remp || []); if (e.target.checked) s0.add(p.slug); else s0.delete(p.slug); C.remp = [...s0]; } }), ' ', lab(p))))),
       h('input', { class: 'inp', maxlength: 200, placeholder: 'Note pour l’équipe (facultatif), ex. « on teste la compo dive »', value: C.note || '', oninput: (e) => { C.note = e.target.value; } }),
       h('div', { class: 'row' },
-        h('button', { class: 'btn-fire small-btn', disabled: CAPO.busy ? true : null, onclick: () => capSet({ compo: { date: d, ...C } }, '✅ Compo enregistrée : elle s’affiche sur l’Accueil de toute l’équipe.').then((ok) => { if (ok) CAPO.draft = null; }) }, '💾 Enregistrer'),
-        h('button', { class: 'btn-ghost small-btn', disabled: CAPO.busy ? true : null, onclick: async () => {
-          if (!confirm('Annoncer cette compo dans la discussion de l’équipe ?\n\n' + txt())) return;
-          if (await capSet({ compo: { date: d, ...C } })) { CAPO.draft = null; if (await capChat(txt())) { CAPO.msg = '📣 Compo annoncée dans la discussion.'; renderCapitaine(); } }
-        } }, '📣 Enregistrer et annoncer'),
+        valide ? [
+          h('button', { class: 'btn-fire small-btn', disabled: CAPO.busy ? true : null, onclick: () => capSet({ compo: { date: d, ...C } }, '✅ Compo validée : elle s’affiche sur l’Accueil de toute l’équipe.').then((ok) => { if (ok) { CAPO.draft = null; CAPO.day = ''; renderCapitaine(); } }) }, capCoach() ? '✅ Valider la compo' : '💾 Enregistrer'),
+          h('button', { class: 'btn-ghost small-btn', disabled: CAPO.busy ? true : null, onclick: async () => {
+            if (!confirm('Annoncer cette compo dans la discussion de l’équipe ?\n\n' + txt())) return;
+            if (await capSet({ compo: { date: d, ...C } })) { CAPO.draft = null; CAPO.day = ''; if (await capChat(txt())) { CAPO.msg = '📣 Compo validée et annoncée dans la discussion.'; renderCapitaine(); } }
+          } }, capCoach() ? '📣 Valider et annoncer' : '📣 Enregistrer et annoncer')]
+          : h('button', { class: 'btn-fire small-btn', disabled: CAPO.busy ? true : null, onclick: async () => {
+            const ok = await capSet({ compo: { date: d, ...C } }, `📝 Proposition envoyée au coach. Elle apparaît chez lui dans 👑 Capitaine, prête à valider.`);
+            if (!ok) return;
+            CAPO.draft = null; CAPO.day = ''; renderCapitaine();
+            if ((S.coachs || []).length && confirm('Prévenir le coach par message privé ?')) {
+              for (const c of S.coachs) await capDm(c.slug, `💡 Proposition de compo pour ${dayFr(d, { weekday: 'long', day: 'numeric', month: 'long' })} :\n` + CAP_POSTES.map((x) => `${rsIco(x)} ${x} : ${C.postes[x] ? capName(C.postes[x]) : '—'}`).join('\n') + '\nÀ valider dans 👑 Capitaine.');
+              CAPO.msg = '📝 Proposition envoyée, et le coach est prévenu en privé.'; renderCapitaine();
+            }
+          } }, '📝 Proposer au coach'),
         h('button', { class: 'linkbtn small', onclick: () => { CAPO.draft = capSuggest(d); renderCapitaine(); } }, '✨ Reproposer'),
-        saved ? h('button', { class: 'linkbtn small bad', onclick: () => { if (confirm('Supprimer la compo enregistrée de ce jour ?')) capSet({ compoDel: d }, 'Compo supprimée.').then(() => { CAPO.draft = null; renderCapitaine(); }); } }, 'Supprimer') : null));
+        saved && (valide || saved.statut === 'proposee') ? h('button', { class: 'linkbtn small bad', onclick: () => { if (confirm('Supprimer la compo de ce jour ?')) capSet({ compoDel: d }, 'Compo supprimée.').then(() => { CAPO.draft = null; renderCapitaine(); }); } }, 'Supprimer') : null));
+  }
+  // Message privé (coach prévenu d'une proposition).
+  async function capDm(to, text) {
+    const me = vocalMe();
+    if (!me || !to || to === me) return false;
+    const msg = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 8), from: me, to, text: text.slice(0, 500), at: Date.now() };
+    try { chatMerge([msg], true); } catch (e) { /* */ }
+    try { if (FV() && FV().chatSend) FV().chatSend(msg); } catch (e) { /* */ }
+    const r = await window.fire.chat.send(msg).catch(() => null);
+    return !!(r && r.ok);
+  }
+  // 🎓 Plan de session (coach) : objectif, déroulé, focus de chaque joueur. Affiché sur l'Accueil de l'équipe.
+  function capPlan(d) {
+    const saved = ((CAPO.cap || {}).plans || {})[d];
+    const P = CAPO.planDraft = CAPO.planDraft || (saved ? { objectif: saved.objectif, deroule: saved.deroule, focus: { ...saved.focus } } : { objectif: '', deroule: '', focus: {} });
+    const compo = ((CAPO.cap || {}).compos || {})[d];
+    const joueurs = compo ? [...Object.values(compo.postes), ...(compo.remp || [])] : capRoster().map((p) => p.slug);
+    return h('div', { class: 'cap-compo' },
+      h('p', { class: 'muted small' }, 'Le plan s’affiche sur l’Accueil de l’équipe le jour de la session : chacun voit l’objectif, le déroulé et SON focus.'),
+      h('input', { class: 'inp', maxlength: 200, placeholder: '🎯 Objectif de la session, ex. « Jouer autour du drake, vision à 1:30 avant chaque objectif »', value: P.objectif, oninput: (e) => { P.objectif = e.target.value; } }),
+      h('textarea', { class: 'inp', rows: 3, maxlength: 800, placeholder: '🗓️ Déroulé, ex. « 20 h : review de la dernière scrim · 20 h 30 : 2 scrims · 22 h : débrief »', oninput: (e) => { P.deroule = e.target.value; } }, P.deroule),
+      h('b', { class: 'small' }, '🔎 Focus de chaque joueur (facultatif)'),
+      joueurs.filter(Boolean).map((sl) => h('div', { class: 'cap-pos' }, h('span', { class: 'cap-pos-l' }, capName(sl)),
+        h('input', { class: 'inp', maxlength: 160, placeholder: 'ex. « ward le pixel bush avant 3:15 », « moins de morts en lane »', value: P.focus[sl] || '', oninput: (e) => { P.focus[sl] = e.target.value; } }))),
+      h('div', { class: 'row' },
+        h('button', { class: 'btn-fire small-btn', disabled: CAPO.busy ? true : null, onclick: () => capSet({ plan: { date: d, ...P } }, '✅ Plan de session enregistré : l’équipe le voit sur l’Accueil.').then((ok) => { if (ok) { CAPO.planDraft = null; CAPO.planDay = ''; renderCapitaine(); } }) }, '💾 Enregistrer le plan'),
+        h('button', { class: 'btn-ghost small-btn', disabled: CAPO.busy ? true : null, onclick: async () => {
+          const txt = `🎓 Plan pour ${dayFr(d, { weekday: 'long', day: 'numeric', month: 'long' })} :` + (P.objectif ? `\n🎯 ${P.objectif}` : '') + (P.deroule ? `\n🗓️ ${P.deroule}` : '') + (Object.values(P.focus).some(Boolean) ? '\n🔎 Le focus de chacun est sur ton Accueil.' : '');
+          if (!confirm('Annoncer ce plan dans la discussion de l’équipe ?\n\n' + txt)) return;
+          if (await capSet({ plan: { date: d, ...P } })) { CAPO.planDraft = null; CAPO.planDay = ''; if (await capChat(txt)) { CAPO.msg = '📣 Plan annoncé dans la discussion.'; renderCapitaine(); } }
+        } }, '📣 Enregistrer et annoncer')));
+  }
+  // 📝 Débriefs (coach) des sessions passées : ce qui a marché, à travailler, joueur du match, un mot pour chacun.
+  function capDebriefs() {
+    const t = todayYmd();
+    const past = Object.keys((S.plan && S.plan.jours) || {}).filter((d) => d <= t && d >= addDays(t, -14)).sort().reverse().slice(0, 4);
+    const coach = capCoach();
+    if (!past.length) return h('div', { class: 'card cap-card' }, h('div', { class: 'cap-h' }, h('h2', null, '📝 Débriefs du coach')), h('p', { class: 'muted' }, 'Pas encore de session passée ces deux dernières semaines.'));
+    return h('div', { class: 'card cap-card' }, h('div', { class: 'cap-h' }, h('h2', null, '📝 Débriefs du coach'), h('span', { class: 'spacer' }), h('span', { class: 'muted small' }, coach ? 'Le dernier débrief s’affiche 3 jours sur l’Accueil de l’équipe' : 'Écrits par les coachs')),
+      past.map((d) => {
+        const b = ((CAPO.cap || {}).debriefs || {})[d];
+        const editing = CAPO.debDay === d;
+        const compo = ((CAPO.cap || {}).compos || {})[d];
+        const joueurs = compo ? [...Object.values(compo.postes), ...(compo.remp || [])] : capRoster().map((p) => p.slug);
+        const B = editing ? (CAPO.debDraft = CAPO.debDraft || (b ? JSON.parse(JSON.stringify(b)) : { bien: '', travailler: '', mvp: '', resultat: '', notes: {} })) : null;
+        return h('div', { class: 'cap-day' + (editing ? ' on' : '') },
+          h('div', { class: 'cap-dayh' }, h('b', null, (d === t ? 'Aujourd’hui · ' : '') + dayFr(d, { weekday: 'long', day: 'numeric', month: 'short' })), h('span', { class: 'spacer' }),
+            b ? h('span', { class: 'cap-tag ok' }, '✅ débrief de ' + vocalName(b.par)) : h('span', { class: 'cap-tag wait' }, 'pas de débrief'),
+            coach ? h('button', { class: editing ? 'btn-fire small-btn' : 'btn-ghost small-btn', onclick: () => { CAPO.debDay = editing ? '' : d; CAPO.debDraft = null; renderCapitaine(); } }, editing ? 'Fermer' : b ? '✏️ Modifier' : '📝 Écrire le débrief') : null),
+          !editing && b ? h('div', { class: 'cap-deb' },
+            b.resultat ? h('span', { class: 'small' }, { victoire: '🏆 Victoire', defaite: '💀 Défaite', mixte: '⚖️ Résultats mitigés' }[b.resultat]) : null,
+            b.bien ? h('p', { class: 'small' }, h('b', null, '✅ Ce qui a marché : '), b.bien) : null,
+            b.travailler ? h('p', { class: 'small' }, h('b', null, '🔧 À travailler : '), b.travailler) : null,
+            b.mvp ? h('p', { class: 'small' }, h('b', null, '⭐ Joueur de la session : '), capName(b.mvp)) : null,
+            Object.keys(b.notes || {}).length ? h('div', { class: 'cap-deb-notes' }, Object.entries(b.notes).map(([sl, n]) => h('p', { class: 'small' }, h('b', null, capName(sl) + ' : '), n))) : null) : null,
+          editing ? h('div', { class: 'cap-compo' },
+            h('div', { class: 'row' }, [['victoire', '🏆 Victoire'], ['mixte', '⚖️ Mitigé'], ['defaite', '💀 Défaite']].map(([v, l]) => h('button', { class: 'chip', 'aria-pressed': String(B.resultat === v), onclick: () => { B.resultat = B.resultat === v ? '' : v; renderCapitaine(); } }, l))),
+            h('textarea', { class: 'inp', rows: 2, maxlength: 600, placeholder: '✅ Ce qui a marché', oninput: (e) => { B.bien = e.target.value; } }, B.bien),
+            h('textarea', { class: 'inp', rows: 2, maxlength: 600, placeholder: '🔧 À travailler pour la prochaine fois', oninput: (e) => { B.travailler = e.target.value; } }, B.travailler),
+            h('div', { class: 'cap-pos' }, h('span', { class: 'cap-pos-l' }, '⭐ Joueur de la session'), h('select', { class: 'inp', onchange: (e) => { B.mvp = e.target.value; } }, h('option', { value: '' }, '— personne —'), joueurs.filter(Boolean).map((sl) => h('option', { value: sl, selected: B.mvp === sl ? true : null }, capName(sl))))),
+            h('b', { class: 'small' }, '💬 Un mot pour chacun (facultatif, visible par l’équipe)'),
+            joueurs.filter(Boolean).map((sl) => h('div', { class: 'cap-pos' }, h('span', { class: 'cap-pos-l' }, capName(sl)), h('input', { class: 'inp', maxlength: 200, value: (B.notes || {})[sl] || '', oninput: (e) => { B.notes = B.notes || {}; B.notes[sl] = e.target.value; } }))),
+            h('div', { class: 'row' }, h('button', { class: 'btn-fire small-btn', disabled: CAPO.busy ? true : null, onclick: () => capSet({ debrief: { date: d, ...B } }, '✅ Débrief enregistré : l’équipe le voit sur l’Accueil.').then((ok) => { if (ok) { CAPO.debDay = ''; CAPO.debDraft = null; renderCapitaine(); } }) }, '💾 Enregistrer le débrief'))) : null);
+      }));
   }
   function capMotCard() {
     const cap = CAPO.cap || {};
@@ -3870,7 +3971,8 @@
     const L = capRoster(), tit = L.filter((p) => !isSub(p)), sub = L.filter((p) => isSub(p));
     const manque = CAP_POSTES.filter((x) => !tit.some((p) => posteOfP(p) === x));
     box.replaceChildren(h('div', { class: 'cap-page' },
-      h('div', { class: 'cap-top' }, h('div', null, h('h1', null, '👑 Espace capitaine'), h('p', { class: 'muted' }, `Tout pour faire tourner ${team} : qui vient, qui joue, ce qu’on vise, et qui décroche.`)),
+      h('div', { class: 'cap-top' }, h('div', null, h('h1', null, '👑 Espace capitaine et coach'), h('p', { class: 'muted' }, `Tout pour faire tourner ${team} : qui vient, qui joue, ce qu’on vise, et qui décroche.`),
+          h('p', { class: 'small cap-role' }, capCoach() ? '🎓 Tu es coach : tu valides les compos, tu prépares le plan de chaque session et tu écris les débriefs.' : capHasCoach() ? `👑 Tu es capitaine : tu proposes les compos, le coach (${capCoachNames()}) les valide. Tu gères les relances, le mot et les objectifs.` : '👑 Tu es capitaine : pas de coach dans l’équipe, c’est toi qui valides les compos.')),
         h('div', { class: 'row cap-quick' },
           h('button', { class: 'chip', onclick: () => { STF.tab = 'effectif'; go('carnet'); } }, `🛡️ Effectif · ${tit.length} titulaire${tit.length > 1 ? 's' : ''}, ${sub.length} remp.`),
           nPend ? h('button', { class: 'chip cap-alert', onclick: () => { STF.tab = 'demandes'; go('carnet'); } }, `⏳ ${nPend} demande${nPend > 1 ? 's' : ''} d’entrée`) : null,
@@ -3879,24 +3981,35 @@
       manque.length ? h('p', { class: 'small rs-warn' }, `⚠ Poste sans titulaire : ${manque.join(', ')}. Règle-le dans 🛡️ Effectif.`) : null,
       CAPO.msg ? h('p', { class: 'small rs-msg' }, CAPO.msg) : null,
       capSessions(),
-      h('div', { class: 'cap-grid' }, capMotCard(), capAssiduite())));
+      h('div', { class: 'cap-grid' }, capMotCard(), capAssiduite()),
+      capDebriefs()));
   }
   // Accueil de tout le monde : le mot du capitaine, les objectifs et la compo de la prochaine session.
   function capAccueilCard() {
     const cap = CAPO.cap;
     if (!cap || SUB()) return null;
-    const t = todayYmd();
+    const t = todayYmd(), me = vocalMe();
     const nextC = Object.keys(cap.compos || {}).filter((d) => d >= t).sort()[0];
+    const nextP = Object.keys(cap.plans || {}).filter((d) => d >= t).sort()[0];
+    const lastB = Object.keys(cap.debriefs || {}).filter((d) => d <= t && d >= addDays(t, -3)).sort().reverse()[0];
     const objs = (cap.objectifs || []);
-    if (!cap.mot && !objs.length && !nextC) return null;
-    const me = vocalMe(), c = nextC ? cap.compos[nextC] : null;
+    if (!cap.mot && !objs.length && !nextC && !nextP && !lastB) return null;
+    const c = nextC ? cap.compos[nextC] : null, pl = nextP ? cap.plans[nextP] : null, b = lastB ? cap.debriefs[lastB] : null;
     const mine = c && (Object.entries(c.postes).find(([, sl]) => sl === me) || ((c.remp || []).includes(me) ? ['Remplaçant'] : null));
-    return h('div', { class: 'card cap-acc' }, h('div', { class: 'cap-h' }, h('b', null, '👑 Le coin du capitaine'), h('span', { class: 'spacer' }), capOk() ? h('button', { class: 'linkbtn small', onclick: () => go('capitaine') }, 'Gérer →') : null),
+    const quand = (d) => (d === t ? 'aujourd’hui' : dayFr(d, { weekday: 'long', day: 'numeric', month: 'short' }));
+    return h('div', { class: 'card cap-acc' }, h('div', { class: 'cap-h' }, h('b', null, '👑 Le coin du capitaine et du coach'), h('span', { class: 'spacer' }), capOk() ? h('button', { class: 'linkbtn small', onclick: () => go('capitaine') }, 'Gérer →') : null),
       cap.mot ? h('p', { class: 'cap-mot-t' }, '« ' + cap.mot.texte + ' »', h('small', { class: 'muted' }, ' — ' + vocalName(cap.mot.par))) : null,
       objs.length ? h('div', { class: 'cap-objs-ro' }, objs.map((o) => h('span', { class: 'chip' + (o.fait ? ' done' : '') }, (o.fait ? '✅ ' : '🎯 ') + o.texte))) : null,
-      c ? h('div', { class: 'cap-acc-compo' }, h('small', { class: 'muted' }, `🧩 Compo pour ${nextC === t ? 'aujourd’hui' : dayFr(nextC, { weekday: 'long', day: 'numeric', month: 'short' })}`),
+      c ? h('div', { class: 'cap-acc-compo' }, h('small', { class: 'muted' }, `🧩 Compo pour ${quand(nextC)} · ` + (c.statut === 'validee' ? '✅ validée par ' + vocalName(c.valPar || c.par) : '📝 proposition, pas encore validée par le coach')),
         h('div', { class: 'row' }, CAP_POSTES.filter((x) => c.postes[x]).map((x) => h('span', { class: 'chip' + (c.postes[x] === me ? ' cap-me' : '') }, rsIco(x) + ' ' + capName(c.postes[x])))),
-        mine ? h('small', { class: 'cap-you' }, mine[0] === 'Remplaçant' ? '🪑 Tu es remplaçant pour cette session.' : `⭐ Tu joues ${mine[0]}.`) : null, c.note ? h('small', { class: 'muted' }, '📝 ' + c.note) : null) : null);
+        mine && c.statut === 'validee' ? h('small', { class: 'cap-you' }, mine[0] === 'Remplaçant' ? '🪑 Tu es remplaçant pour cette session.' : `⭐ Tu joues ${mine[0]}.`) : null, c.note ? h('small', { class: 'muted' }, '📝 ' + c.note) : null) : null,
+      pl ? h('div', { class: 'cap-acc-compo' }, h('small', { class: 'muted' }, `🎓 Plan du coach pour ${quand(nextP)} · ${vocalName(pl.par)}`),
+        pl.objectif ? h('p', { class: 'small' }, h('b', null, '🎯 '), pl.objectif) : null, pl.deroule ? h('p', { class: 'small cap-pre' }, '🗓️ ' + pl.deroule) : null,
+        pl.focus && pl.focus[me] ? h('p', { class: 'small cap-you' }, '🔎 Ton focus : ' + pl.focus[me]) : null) : null,
+      b ? h('div', { class: 'cap-acc-compo' }, h('small', { class: 'muted' }, `📝 Débrief ${lastB === t ? 'd’aujourd’hui' : 'de ' + quand(lastB)} · ${vocalName(b.par)}` + (b.resultat ? ' · ' + { victoire: '🏆 Victoire', defaite: '💀 Défaite', mixte: '⚖️ Mitigé' }[b.resultat] : '')),
+        b.bien ? h('p', { class: 'small' }, '✅ ' + b.bien) : null, b.travailler ? h('p', { class: 'small' }, '🔧 ' + b.travailler) : null,
+        b.mvp ? h('p', { class: 'small' }, `⭐ Joueur de la session : ${capName(b.mvp)}${b.mvp === me ? ' (toi ! 🎉)' : ''}`) : null,
+        b.notes && b.notes[me] ? h('p', { class: 'small cap-you' }, '💬 Pour toi : ' + b.notes[me]) : null) : null);
   }
   function renderCarnet() {
     const view = $('view');
@@ -14891,7 +15004,7 @@
     boutique: ['Effets de profil, pseudos animés et packs, tout gratuit avec tes Braises.', ['Regarde les articles par catégorie.', 'Achète avec tes Braises (gagnées en jouant et en te connectant).', 'Équipe tes articles dans ton profil.']],
     recompenses: ['Tes Braises, tes défis du jour et les événements.', ['Récupère ta connexion du jour.', 'Fais les défis pour gagner des Braises.', 'Dépense-les dans la Boutique.']],
     equipes: ['Les pages publiques des équipes FIRE.', ['Choisis une équipe.', 'Matchs, actus et clips de l’équipe.', 'Tu peux apparaître sur la page de ton équipe (option dans ton profil).']],
-    capitaine: ['L’espace du capitaine : sessions, relances, composition, objectifs et assiduité.', ['« 📣 Relancer » écrit dans la discussion à ceux qui n’ont pas répondu au planning.', '« 🧩 Faire la compo » propose les 5 joueurs selon les réponses : enregistre-la ou annonce-la.', 'Le mot du capitaine et les objectifs s’affichent sur l’Accueil de tout le monde.']],
+    capitaine: ['L’espace du capitaine et du coach : sessions, relances, compo, plan de session, débriefs, objectifs et assiduité.', ['Le capitaine propose la compo (🧩), le coach la valide ou la modifie.', 'Le coach prépare le plan de chaque session (🎓) et écrit le débrief (📝) : l’équipe les voit sur l’Accueil.', '« 📣 Relancer » écrit dans la discussion à ceux qui n’ont pas répondu au planning.']],
     carnet: ['Le suivi de l’équipe pour le staff : activité, notes, rôles, modération.', ['« Demandes » : accepte les nouveaux membres.', '« Activité » : ce que fait chacun dans FIRE.', '« Notes » : les notes du staff sur chaque joueur.']],
     annonces: ['Un message à toute l’équipe, avec qui l’a lu.', ['Écris ton annonce.', 'Choisis toute l’équipe ou quelques personnes.', 'Regarde qui l’a lue en dessous.']],
     patch: ['Les nouveautés de FIRE, et l’endroit pour signaler un bug.', ['La dernière version est en haut.', '« 🐞 Signaler un bug » si quelque chose ne marche pas.', 'Les réponses du staff à tes rapports arrivent ici.']],

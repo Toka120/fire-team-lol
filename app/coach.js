@@ -2915,32 +2915,65 @@ async function rosterMove(slug, from, to, info, who) {
 // capitaine.json (chiffré avec la clé de l'équipe) : lu par toute l'équipe, écrit par le capitaine, les coachs et les admins.
 const CAPITAINE = 'capitaine.json';
 const CAP_POSTES = ['Top', 'Jungle', 'Mid', 'ADC', 'Support'];
+// Composition : le capitaine la PROPOSE, un coach la VALIDE (s'il n'y a aucun coach dans l'équipe, le capitaine valide lui-même).
+// Le coach écrit aussi le plan de chaque session (objectif, déroulé, focus de chaque joueur) et le débrief après.
+const capPostes = (o) => { const out = {}; for (const p of CAP_POSTES) if (o && o[p]) out[p] = str(o[p], 80); return out; };
+const capList = (l, n) => (Array.isArray(l) ? l : []).map((x) => str(x, 80)).filter(Boolean).slice(0, n || 6);
+const isYmdS = (k) => /^\d{4}-\d{2}-\d{2}$/.test(k);
 function cleanCap(d) {
   d = d && typeof d === 'object' ? d : {};
   const mot = d.mot && typeof d.mot === 'object' ? { texte: str(d.mot.texte, 500), at: Number(d.mot.at) || 0, par: str(d.mot.par, 80) } : null;
   const objectifs = (Array.isArray(d.objectifs) ? d.objectifs : []).filter((o) => o && str(o.texte, 140)).slice(0, 12)
     .map((o) => ({ id: str(o.id, 20).replace(/[^\w-]/g, '') || crypto.randomBytes(4).toString('hex'), texte: str(o.texte, 140), fait: !!o.fait, at: Number(o.at) || 0, par: str(o.par, 80) }));
-  const compos = {};
-  for (const [date, c] of Object.entries(d.compos && typeof d.compos === 'object' ? d.compos : {})) {
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !c || typeof c !== 'object') continue;
-    const postes = {};
-    for (const p of CAP_POSTES) if (c.postes && c.postes[p]) postes[p] = str(c.postes[p], 80);
-    compos[date] = { postes, remp: (Array.isArray(c.remp) ? c.remp : []).map((x) => str(x, 80)).filter(Boolean).slice(0, 6), note: str(c.note, 200), at: Number(c.at) || 0, par: str(c.par, 80) };
-  }
-  // On garde les compositions des 30 derniers jours et à venir.
   const lim = new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10);
-  for (const k of Object.keys(compos)) if (k < lim) delete compos[k];
-  return { mot: mot && mot.texte ? mot : null, objectifs, compos };
+  const compos = {}, plans = {}, debriefs = {};
+  for (const [date, c] of Object.entries(d.compos && typeof d.compos === 'object' ? d.compos : {})) {
+    if (!isYmdS(date) || date < lim || !c || typeof c !== 'object') continue;
+    const x = { postes: capPostes(c.postes), remp: capList(c.remp), note: str(c.note, 200), at: Number(c.at) || 0, par: str(c.par, 80),
+      statut: c.statut === 'proposee' ? 'proposee' : 'validee', valPar: str(c.valPar, 80), valAt: Number(c.valAt) || 0 };
+    if (c.prop && typeof c.prop === 'object') x.prop = { postes: capPostes(c.prop.postes), remp: capList(c.prop.remp), note: str(c.prop.note, 200), at: Number(c.prop.at) || 0, par: str(c.prop.par, 80) };
+    compos[date] = x;
+  }
+  for (const [date, p] of Object.entries(d.plans && typeof d.plans === 'object' ? d.plans : {})) {
+    if (!isYmdS(date) || date < lim || !p || typeof p !== 'object') continue;
+    const focus = {};
+    for (const [sl, t] of Object.entries(p.focus && typeof p.focus === 'object' ? p.focus : {}).slice(0, 12)) if (str(t, 160)) focus[str(sl, 80)] = str(t, 160);
+    const x = { objectif: str(p.objectif, 200), deroule: str(p.deroule, 800), focus, at: Number(p.at) || 0, par: str(p.par, 80) };
+    if (x.objectif || x.deroule || Object.keys(focus).length) plans[date] = x;
+  }
+  for (const [date, b] of Object.entries(d.debriefs && typeof d.debriefs === 'object' ? d.debriefs : {})) {
+    if (!isYmdS(date) || date < lim || !b || typeof b !== 'object') continue;
+    const notes = {};
+    for (const [sl, t] of Object.entries(b.notes && typeof b.notes === 'object' ? b.notes : {}).slice(0, 12)) if (str(t, 200)) notes[str(sl, 80)] = str(t, 200);
+    const x = { bien: str(b.bien, 600), travailler: str(b.travailler, 600), mvp: str(b.mvp, 80), resultat: ['victoire', 'defaite', 'mixte', ''].includes(b.resultat) ? b.resultat : '', notes, at: Number(b.at) || 0, par: str(b.par, 80) };
+    if (x.bien || x.travailler || x.mvp || x.resultat || Object.keys(notes).length) debriefs[date] = x;
+  }
+  return { mot: mot && mot.texte ? mot : null, objectifs, compos, plans, debriefs };
 }
 async function capGet() {
   try { return { ok: true, cap: cleanCap(await teamRead(CAPITAINE)) }; } catch (e) { return { ok: false, error: String((e && e.message) || e), cap: cleanCap(null) }; }
 }
-// patch : { mot: texte|'' } | { objectif: { id?, texte?, fait?, del? } } | { compo: { date, postes, remp, note } } | { compoDel: date }
+// L'équipe a-t-elle au moins un coach (liste d'origine ou ajouté, pas caché) ?
+async function teamHasCoach() {
+  try {
+    const d = await teamRead(TEAM_COACHS);
+    const ret = new Set(Array.isArray(d && d.retires) ? d.retires.map(String) : []);
+    const all = [...coachSlugs(), ...coachClean(d && d.coachs).map((c) => c.slug)];
+    return all.some((sl) => !ret.has(sl));
+  } catch (e) { return coachSlugs().length > 0; }
+}
+// patch : { mot } | { objectif } | { compo: { date, postes, remp, note } } | { compoDel: date } | { propDel: date }
+//         | { plan: { date, objectif, deroule, focus } } | { debrief: { date, bien, travailler, mvp, resultat, notes } }
 async function capSet(patch, who) {
   if (!isStaffHere()) return { ok: false, error: "réservé au capitaine, aux coachs et aux admins de l'équipe" };
   patch = patch && typeof patch === 'object' ? patch : {};
   who = str(who, 80);
+  const coach = !!coachState().coach || adminOn();
+  const coachSeul = ['plan', 'debrief', 'propDel'].find((k) => patch[k] !== undefined);
+  if (coachSeul && !coach) return { ok: false, error: coachSeul === 'propDel' ? 'seul un coach peut refuser une proposition' : 'réservé aux coachs' };
+  const hasCoach = patch.compo || patch.compoDel ? await teamHasCoach() : true;
   try {
+    let etat = '';
     const d = await teamWrite(CAPITAINE, (cur) => {
       const c = cleanCap(cur);
       if (typeof patch.mot === 'string') c.mot = patch.mot.trim() ? { texte: str(patch.mot, 500), at: Date.now(), par: who } : null;
@@ -2951,11 +2984,24 @@ async function capSet(patch, who) {
         else if (x) { if (typeof o.fait === 'boolean') x.fait = o.fait; if (str(o.texte, 140)) x.texte = str(o.texte, 140); }
         else if (!id && str(o.texte, 140)) { if (c.objectifs.length >= 12) throw new Error('12 objectifs au plus'); c.objectifs.push({ id: crypto.randomBytes(4).toString('hex'), texte: str(o.texte, 140), fait: false, at: Date.now(), par: who }); }
       }
-      if (patch.compo && /^\d{4}-\d{2}-\d{2}$/.test(patch.compo.date || '')) c.compos[patch.compo.date] = { ...patch.compo, at: Date.now(), par: who };
-      if (typeof patch.compoDel === 'string') delete c.compos[patch.compoDel];
+      if (patch.compo && isYmdS(patch.compo.date || '')) {
+        const dt = patch.compo.date, cur0 = c.compos[dt];
+        const body = { postes: capPostes(patch.compo.postes), remp: capList(patch.compo.remp), note: str(patch.compo.note, 200), at: Date.now(), par: who };
+        if (coach || !hasCoach) { c.compos[dt] = { ...body, statut: 'validee', valPar: who, valAt: Date.now() }; etat = 'validee'; }
+        else if (cur0 && cur0.statut === 'validee') { cur0.prop = body; etat = 'prop'; } // le coach a déjà validé : le capitaine propose un changement
+        else { c.compos[dt] = { ...body, statut: 'proposee', valPar: '', valAt: 0 }; etat = 'proposee'; }
+      }
+      if (typeof patch.compoDel === 'string' && c.compos[patch.compoDel]) {
+        const x = c.compos[patch.compoDel];
+        if (!coach && hasCoach && x.statut === 'validee') throw new Error('cette compo est validée par le coach : seul un coach peut la supprimer');
+        delete c.compos[patch.compoDel];
+      }
+      if (typeof patch.propDel === 'string' && c.compos[patch.propDel]) delete c.compos[patch.propDel].prop;
+      if (patch.plan && isYmdS(patch.plan.date || '')) c.plans[patch.plan.date] = { ...patch.plan, at: Date.now(), par: who };
+      if (patch.debrief && isYmdS(patch.debrief.date || '')) c.debriefs[patch.debrief.date] = { ...patch.debrief, at: Date.now(), par: who };
       return cleanCap(c);
     }, 'Espace capitaine');
-    return { ok: true, cap: d };
+    return { ok: true, cap: d, etat, coach, hasCoach };
   } catch (e) { return { ok: false, error: String((e && e.message) || e) }; }
 }
 // ---------- Paramètres : mes réglages sur tous mes PC, et mes appareils ----------

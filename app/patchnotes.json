@@ -1,6 +1,37 @@
 {
   "versions": [
     {
+      "v": "2.0.54",
+      "date": "6 décembre 2026",
+      "titre": "🎓 Le coach dans l’espace capitaine",
+      "items": [
+        [
+          "new",
+          "La compo, c’est le coach qui décide : le capitaine la propose, le coach la valide, la modifie ou refuse un changement. Sans coach dans l’équipe, le capitaine valide lui-même."
+        ],
+        [
+          "new",
+          "Le capitaine peut prévenir le coach en privé quand il propose une compo."
+        ],
+        [
+          "new",
+          "🎓 Plan de session (coach) : objectif, déroulé et un focus pour chaque joueur. Chacun voit SON focus sur l’Accueil."
+        ],
+        [
+          "new",
+          "📝 Débrief (coach) après chaque session : résultat, ce qui a marché, à travailler, joueur de la session et un mot pour chacun."
+        ],
+        [
+          "improve",
+          "Sur l’Accueil : compo validée ou en attente, plan du coach, et dernier débrief pendant 3 jours."
+        ],
+        [
+          "improve",
+          "La rubrique s’appelle maintenant « Espace capitaine et coach », et chacun voit ce qu’il peut y faire."
+        ]
+      ]
+    },
+    {
       "v": "2.0.53",
       "date": "6 décembre 2026",
       "titre": "👑 L’espace capitaine",
