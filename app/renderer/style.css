@@ -4485,3 +4485,10 @@ html.mode-simple .qol-tools .qol-ico{width:42px;height:42px;font-size:18px}
 .se-exo-edit{display:flex;flex-direction:column;gap:6px}
 .se-exo-edit .cap-pos{grid-template-columns:28px 1fr}
 .se-exo-edit .cap-pos-l{opacity:.7;text-align:right}
+.ban-tools{gap:10px;align-items:center;margin:6px 0 10px}
+.ban-tools .inp{flex:1;min-width:220px}
+.ban-grps{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#tok-banner{position:fixed;left:50%;transform:translateX(-50%);bottom:18px;z-index:9000;max-width:min(920px,92vw);display:flex;gap:12px;align-items:center;padding:12px 16px;border-radius:14px;box-shadow:0 10px 40px rgba(0,0,0,.5);font-size:13.5px;line-height:1.4}
+#tok-banner.bad{background:#3b1114;border:1px solid #f87171;color:#fecaca}
+#tok-banner.soon{background:#33260c;border:1px solid #fbbf24;color:#fde68a}
+#tok-banner span{flex:1}

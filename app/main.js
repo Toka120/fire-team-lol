@@ -1899,6 +1899,12 @@ ipcMain.handle('diag:run', async () => {
   add('code', !!team, team ? 'Code d’équipe enregistré sur ce PC' : 'Pas de code d’équipe sur ce PC.', team ? '' : 'code');
   let read = null; try { read = team ? await coach.diagRead() : null; } catch (e) { read = { ok: false, error: String(e) }; }
   if (team) add('equipe', !!(read && read.ok), read && read.ok ? 'Fichiers de l’équipe lisibles (planning, discussion…)' : 'Les fichiers de l’équipe ne se lisent pas : ' + ((read && read.error) || 'erreur inconnue'), read && read.ok ? '' : 'reload');
+  if (team) {
+    const th = await coach.tokenHealth().catch(() => null);
+    const TXT = { refuse: 'GitHub refuse le jeton de l’équipe (expiré ou supprimé) : plus rien ne s’enregistre (discussion, planning, effectif…). Le créateur doit en mettre un nouveau.', bloque: 'GitHub bloque les envois de l’équipe pour l’instant.', lecture: 'Le jeton de l’équipe ne permet que de lire : rien ne peut s’enregistrer.', absent: 'Aucun jeton d’équipe : rien ne peut s’enregistrer.' };
+    if (th && th.ok) { const j = th.expAt ? Math.floor((th.expAt - Date.now()) / 86400000) : null; add('jeton', j == null || j > 7, j == null ? 'Envois vers l’équipe : OK' : j > 7 ? `Envois vers l’équipe : OK (jeton valable encore ${j} jours)` : `Le jeton de l’équipe expire dans ${Math.max(0, j)} jour${j > 1 ? 's' : ''} : le créateur doit le renouveler.`, ''); }
+    else if (th && th.code !== 'reseau' && th.code !== 'depot') add('jeton', false, TXT[th.code] || `Les envois vers l’équipe échouent (GitHub ${th.status || ''}).`, '');
+  }
   let free = null; try { const st = await fs.promises.statfs(app.getPath('userData')); free = Number(st.bavail) * Number(st.bsize); } catch (e) { free = null; }
   if (free != null) add('disque', free > 2e9, free > 2e9 ? `Espace disque : ${(free / 1e9).toFixed(0)} Go libres` : `Il reste peu de place sur le disque (${(free / 1e9).toFixed(1)} Go) : les mises à jour et les clips peuvent échouer.`, free > 2e9 ? '' : 'storage');
   const latest = await latestTag();
@@ -1928,6 +1934,7 @@ ipcMain.handle('device:info', () => {
 // Déconnexion demandée depuis un autre PC : on oublie les codes de l'équipe sur celui-ci (jamais sur le PC du créateur).
 ipcMain.handle('device:logout', () => coach.deviceLogout());
 ipcMain.on('diag:freeze', (e, f) => { if (f && Number(f.ms) > 1000) freezeNote('affichage' + (f.sec ? ' · ' + String(f.sec).slice(0, 20) : ''), Number(f.ms)); });
+ipcMain.handle('team:token', () => coach.tokenHealth());
 ipcMain.handle('cap:get', () => coach.capGet());
 ipcMain.handle('cap:set', async (e, patch, who) => {
   const r = await coach.capSet(patch, String(who || ''));

@@ -1,6 +1,29 @@
 {
   "versions": [
     {
+      "v": "2.0.57",
+      "date": "2026-12-06",
+      "titre": "Bannir : tous les membres · Effectif des autres équipes · Alerte jeton",
+      "items": [
+        [
+          "fix",
+          "« Bannir ou débannir » montre maintenant tous les membres de l’app : ton équipe, les autres équipes (titulaires, remplaçants, partis, en attente), les coachs, les modos, les admins et les bannis. Avec une recherche et l’équipe de chacun."
+        ],
+        [
+          "fix",
+          "Équipes et effectif : quand une équipe s’affiche en lecture seule chez le créateur (sa clé n’est pas sur ce PC), FIRE propose d’entrer son code pour pouvoir retirer ou déplacer ses joueurs. Avant, les boutons étaient grisés sans explication."
+        ],
+        [
+          "improve",
+          "Quand un retrait ou un changement d’effectif échoue, la raison s’affiche juste sous l’équipe concernée et en bas de l’écran."
+        ],
+        [
+          "new",
+          "Alerte « jeton de l’équipe » : si GitHub refuse le jeton (expiré ou supprimé), plus rien ne s’enregistre. FIRE le dit clairement au staff, avec le bouton pour le remplacer, et prévient 7 jours avant l’expiration. « Réparer FIRE » le vérifie aussi."
+        ]
+      ]
+    },
+    {
       "v": "2.0.56",
       "date": "2026-12-06",
       "titre": "🎯 Séances : objectif, exercices et débrief du coach pour toute l’équipe",

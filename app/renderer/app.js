@@ -4397,6 +4397,31 @@
 
   // Au lancement : si les stats ont moins de 30 minutes, pas besoin de tout relire sur dpm.lol (c'est le plus lourd).
   // Sinon, on attend 20 secondes que FIRE soit bien affiché avant de commencer.
+  // ⚠ Jeton GitHub de l'équipe : s'il est expiré ou supprimé, plus rien ne s'enregistre. On le dit clairement,
+  // au staff (avec le bouton pour le remplacer) et aux joueurs (pour qu'ils préviennent).
+  const TOK = { r: null, hide: 0 };
+  async function tokCheck() {
+    if (!window.fire.teamToken) return;
+    const r = await window.fire.teamToken().catch(() => null);
+    if (!r || r.code === 'reseau' || r.code === 'depot') return;
+    TOK.r = r; tokPaint();
+  }
+  function tokPaint() {
+    const r = TOK.r; let el = document.getElementById('tok-banner');
+    const days = r && r.ok && r.expAt ? Math.floor((r.expAt - Date.now()) / 86400000) : null;
+    const bad = r && !r.ok, soon = days != null && days <= 7;
+    const staff = (() => { try { return isAdmin() || !!(S.coachState && S.coachState.coach); } catch (e) { return false; } })();
+    if (!r || (!bad && !(soon && staff)) || Date.now() < TOK.hide) { if (el) el.remove(); return; }
+    if (!el) { el = h('div', { id: 'tok-banner', role: 'alert' }); document.body.append(el); }
+    const txt = bad ? (staff ? '⚠ GitHub refuse le jeton de l’équipe (expiré ou supprimé) : plus rien ne s’enregistre (discussion, planning, effectif, retraits…). Crée un nouveau jeton et colle-le dans « Jeton d’équipe ».'
+      : '⚠ Les envois vers l’équipe ne marchent plus (jeton de l’équipe expiré). Tes messages et réponses ne s’enregistrent pas : préviens le créateur ou le coach.')
+      : `⏳ Le jeton de l’équipe expire dans ${Math.max(0, days)} jour${days > 1 ? 's' : ''}. Après, plus rien ne s’enregistrera : crée-en un nouveau et colle-le dans « Jeton d’équipe ».`;
+    el.className = bad ? 'bad' : 'soon';
+    el.replaceChildren(h('span', null, txt),
+      staff ? h('button', { class: 'btn-fire small-btn', onclick: () => { S.setTab = 'compte'; go('settings'); } }, '⚙️ Remplacer le jeton') : null,
+      h('button', { class: 'linkbtn small', onclick: () => { TOK.hide = Date.now() + 3 * 3600000; tokPaint(); } }, 'Plus tard'));
+  }
+  setTimeout(tokCheck, 25000); setInterval(tokCheck, 6 * 3600000);
   function startupRefresh() {
     const list = S.players.filter((p) => p.slug);
     const ats = list.map((p) => (S.data[p.slug] && S.data[p.slug].at) || 0);
@@ -14226,6 +14251,7 @@
       RS.loading = false;
       if (r && r.ok) { RS.teams = r.teams; RS.cur = r.cur || 'alpha'; } else { RS.teams = RS.teams || []; RS.msg = '⚠ ' + ((r && r.error) || 'effectif illisible'); }
       if ((S.section === 'admin' && ADM.tab === 'teams') || (S.section === 'carnet' && STF.tab === 'effectif')) rsPaint();
+      else if (S.section === 'admin' && ADM.tab === 'team') renderAdmin();
     }).catch(() => { RS.loading = false; });
   }
   // Après un changement : la liste de l'Admin, et le roster de l'app si c'est mon équipe.
@@ -14238,7 +14264,7 @@
     RS.busy = key; RS.msg = ''; rsPaint();
     const r = await fn().catch((e) => ({ ok: false, error: String(e) }));
     RS.busy = '';
-    if (r && r.ok) { RS.msg = okMsg; await rsAfter(ids); } else RS.msg = '⚠ ' + ((r && r.error) || 'impossible');
+    if (r && r.ok) { RS.msg = okMsg; await rsAfter(ids); } else { RS.msg = '⚠ ' + ((r && r.error) || 'impossible'); RS.err = { key, txt: RS.msg }; try { setToast(RS.msg); } catch (e) { /* */ } }
     rsPaint();
     return !!(r && r.ok);
   }
@@ -14328,10 +14354,7 @@
       return h('div', { class: 'card adm-grp rs-team' }, h('div', { class: 'row' }, h('b', null, '👥 ' + t.name), h('span', { class: 'spacer' }), h('span', { class: 'small muted' }, '👁 Pas encore visible')),
         h('p', { class: 'muted small' }, 'Son effectif apparaîtra ici dès que son staff (ou le créateur) aura ouvert FIRE avec la dernière version. Tu pourras le voir, sans le modifier.'));
     }
-    if (t.ferme) {
-      return h('div', { class: 'card adm-grp rs-team' }, h('div', { class: 'row' }, h('b', null, '👥 ' + t.name), h('span', { class: 'spacer' }), h('span', { class: 'small muted' }, '⏸ Pas activée sur ce PC')),
-        h('p', { class: 'muted small' }, 'Entre le code de l’équipe pour gérer son effectif d’ici.'),
-        h('div', { class: 'row' },
+    const actBox = () => h('div', { class: 'row' },
           h('input', { class: 'inp', type: 'password', autocomplete: 'off', placeholder: 'Code de l’équipe ' + t.name, value: TA.code[t.id] || '', oninput: (e) => { TA.code[t.id] = e.target.value; } }),
           h('button', { class: 'btn-fire small-btn', disabled: TA.busy ? true : null, onclick: async () => {
             TA.busy = t.id; RS.msg = ''; rsPaint();
@@ -14340,7 +14363,10 @@
             if (r && r.ok) { TA.code[t.id] = ''; RS.msg = `✅ ${t.name} est activée : tu gères son effectif d’ici, et tes réglages Admin lui sont envoyés.`; TA.list = null; ANN.teams = null; rsLoad(); }
             else RS.msg = '⚠ ' + ((r && r.error) || 'activation impossible');
             rsPaint();
-          } }, TA.busy === t.id ? 'Activation…' : '⚡ Activer')));
+          } }, TA.busy === t.id ? 'Activation…' : '⚡ Activer'));
+    if (t.ferme) {
+      return h('div', { class: 'card adm-grp rs-team' }, h('div', { class: 'row' }, h('b', null, '👥 ' + t.name), h('span', { class: 'spacer' }), h('span', { class: 'small muted' }, '⏸ Pas activée sur ce PC')),
+        h('p', { class: 'muted small' }, 'Entre le code de l’équipe pour gérer son effectif d’ici.'), actBox());
     }
     const live = (t.joueurs || []).filter((p) => !p.out), gone = (t.joueurs || []).filter((p) => p.out);
     const tit = live.filter((p) => !p.sub), sub = live.filter((p) => p.sub);
@@ -14353,7 +14379,9 @@
       h('div', { class: 'row' }, h('b', null, '👥 ' + t.name), t.id === RS.cur ? h('span', { class: 'rs-badge' }, 'ton équipe') : null, t.edit ? h('span', { class: 'rs-badge edit' }, '✏️ tu peux modifier') : h('span', { class: 'rs-badge ro' }, '👁 lecture seule'), h('span', { class: 'spacer' }),
         h('span', { class: 'small muted' }, `${tit.length} titulaire${tit.length > 1 ? 's' : ''} · ${sub.length} remplaçant${sub.length > 1 ? 's' : ''}`)),
       t.erreur ? h('p', { class: 'bad small' }, '⚠ ' + t.erreur) : null,
-      !t.edit ? h('p', { class: 'muted small rs-rohint' }, `👁 Lecture seule : seul le staff de ${t.name} (capitaine, coachs, admins) ou le créateur peut la modifier.` + (t.at ? ` État du ${new Date(t.at).toLocaleString('fr-FR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}.` : '')) : null,
+      !t.edit && t.activable ? h('div', { class: 'rs-warn small' }, h('p', null, `🔒 Tu vois ${t.name} en lecture seule : sa clé n’est pas (ou plus) sur ce PC. Entre le code de l’équipe ${t.name} pour pouvoir retirer, déplacer ou modifier ses joueurs.`), actBox())
+        : !t.edit ? h('p', { class: 'muted small rs-rohint' }, `👁 Lecture seule : seul le staff de ${t.name} (capitaine, coachs, admins) ou le créateur peut la modifier.` + (t.at ? ` État du ${new Date(t.at).toLocaleString('fr-FR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}.` : '')) : null,
+      RS.err && RS.err.key.startsWith(t.id) && RS.msg === RS.err.txt ? h('p', { class: 'bad small rs-err' }, RS.err.txt) : null,
       t.edit && (manque.length || double.length) ? h('p', { class: 'small rs-warn' }, [manque.length ? '⚠ Poste sans titulaire : ' + manque.join(', ') + '.' : '', double.length ? ' Deux titulaires au même poste : ' + double.join(', ') + '.' : ''].join('')) : null,
       col('⭐ Titulaires', tit, false, 'Aucun titulaire. Glisse un joueur ici.'),
       col('🪑 Remplaçants', sub, true, 'Aucun remplaçant. Glisse un joueur ici, ou clique « ⬇ Remplaçant ».'),
@@ -14394,7 +14422,7 @@
   function staLoad() {
     if (!window.fire.staffAdm) return;
     STA.loading = true;
-    window.fire.staffAdm.all().then((r) => { STA.loading = false; if (r && r.ok) STA.d = r; else { STA.d = STA.d || { teams: [], ferme: [] }; STA.msg = '⚠ ' + ((r && r.error) || 'staff illisible'); } if (S.section === 'admin' && ADM.tab === 'staff') renderAdmin(); }).catch(() => { STA.loading = false; });
+    window.fire.staffAdm.all().then((r) => { STA.loading = false; if (r && r.ok) STA.d = r; else { STA.d = STA.d || { teams: [], ferme: [] }; STA.msg = '⚠ ' + ((r && r.error) || 'staff illisible'); } if (S.section === 'admin' && (ADM.tab === 'staff' || ADM.tab === 'team')) renderAdmin(); }).catch(() => { STA.loading = false; });
     CD.list = null; cdLoad();
     if (window.fire.appkeys) { AK.list = AK.list || []; akLoad(); }
   }
@@ -14726,14 +14754,39 @@
         h('p', { class: 'muted small' }, `${(D.fun || []).length ? (D.fun || []).length + ' phrase' + ((D.fun || []).length > 1 ? 's' : '') + ' à toi' : 'Aucune phrase à toi : FIRE garde ses phrases drôles d’origine'}. Pour un message important à toute l’équipe, utilise plutôt « 📢 Annonces » dans Communication.`));
     } else if (ADM.tab === 'team') {
       const B = D.bans || (D.bans = []);
-      const everyone = admRoster();
+      // Tout le monde : mon équipe, les autres équipes (titulaires, remplaçants, retirés, en attente), le staff, les admins
+      // et les bannis (même s'ils ne sont plus dans aucune liste, pour pouvoir les débannir).
+      if (!RS.teams && !RS.loading) rsLoad();
+      if (isCreator() && !STA.d && !STA.loading) staLoad();
+      const curName = (S.cfg && S.cfg.equipe) || 'Mon équipe';
+      const pool = new Map();
+      const addP = (slug, grp, pseudo) => { if (!slug) return; const x = pool.get(slug); if (x) { if (!x.grps.includes(grp)) x.grps.push(grp); if (!x.pseudo && pseudo) x.pseudo = pseudo; } else pool.set(slug, { slug, grps: [grp], pseudo: pseudo || '' }); };
+      const banName = (p) => { const v = vocalName(p.slug); return v === p.slug && p.pseudo ? shortName(p.pseudo) : v; };
+      for (const p of admRoster()) addP(p.slug, curName, p.pseudo);
+      for (const t of RS.teams || []) {
+        for (const p of t.joueurs || []) addP(p.slug, t.name + (p.out ? ' · parti' : p.sub ? ' · remplaçant' : ''), p.pseudo);
+        for (const m of t.attente || []) addP(m.slug, t.name + ' · en attente', m.pseudo);
+      }
+      for (const t of (STA.d && STA.d.teams) || []) {
+        for (const c of t.coachs || []) if (!c.retire) addP(c.slug, '🎓 coach ' + t.name, c.pseudo);
+        for (const m of t.modos || []) addP(m, '🧹 modo ' + t.name);
+      }
+      for (const a of (S.cfg && S.cfg.admins) || []) addP(a.slug, '🛡️ admin');
+      for (const b of B) addP(b.slug, '🚫 banni');
+      const everyone = [...pool.values()].sort((a, b) => (B.some((x) => x.slug === b.slug) - B.some((x) => x.slug === a.slug)) || banName(a).localeCompare(banName(b)));
+      const banQ = admNorm(ADM.banQ || '').trim();
+      const shown = banQ ? everyone.filter((p) => admNorm(banName(p) + ' ' + p.grps.join(' ')).includes(banQ)) : everyone;
       const banRow = (p) => { const b = B.find((x) => x.slug === p.slug);
-        return h('div', { class: 'adm-it' + (b ? ' off' : '') }, avatarEl(p.slug, 'adm-av'), h('b', { class: 'adm-ptitle' }, vocalName(p.slug)), b ? h('small', { class: 'bad' }, '🚫 banni' + (b.why ? ' · ' + b.why : '')) : null,
+        return h('div', { class: 'adm-it' + (b ? ' off' : '') }, avatarEl(p.slug, 'adm-av'), h('b', { class: 'adm-ptitle' }, banName(p)), h('small', { class: 'muted ban-grps' }, p.grps.filter((g) => g !== '🚫 banni').join(' · ')), b ? h('small', { class: 'bad' }, '🚫 banni' + (b.why ? ' · ' + b.why : '')) : null,
           b ? h('button', { class: 'btn-ghost small-btn', onclick: () => set({ bans: B.filter((x) => x.slug !== p.slug) }) }, '↺ Débannir')
-            : p.slug === vocalMe() ? h('small', { class: 'muted' }, 'c’est toi') : isCreatorSlug(p.slug) ? h('small', { class: 'muted' }, '👑 créateur, intouchable') : h('button', { class: 'btn-ghost small-btn adm-ban', onclick: () => { const why = prompt(`Bannir ${vocalName(p.slug)} ? Raison (facultatif) :`, ''); if (why === null) return; set({ bans: B.concat([{ slug: p.slug, why: String(why).slice(0, 200), at: Date.now() }]) }); } }, '🚫 Bannir')); };
+            : p.slug === vocalMe() ? h('small', { class: 'muted' }, 'c’est toi') : isCreatorSlug(p.slug) ? h('small', { class: 'muted' }, '👑 créateur, intouchable') : h('button', { class: 'btn-ghost small-btn adm-ban', onclick: () => { const why = prompt(`Bannir ${banName(p)} ? Raison (facultatif) :`, ''); if (why === null) return; set({ bans: B.concat([{ slug: p.slug, why: String(why).slice(0, 200), at: Date.now() }]) }); } }, '🚫 Bannir')); };
       body = h('div', { class: 'adm-sec' },
         h('div', { class: 'card adm-grp' }, h('b', null, '🚫 Bannir ou débannir'), h('p', { class: 'muted small' }, 'Un membre banni voit son FIRE se verrouiller (même s’il change de pseudo), il quitte le vocal, disparaît des listes et ses messages ne s’affichent plus. Ça s’applique à la publication. Pour une coupure totale, le coach peut aussi changer le code d’équipe.'),
-          everyone.map(banRow)),
+          h('div', { class: 'row ban-tools' }, h('input', { class: 'inp', type: 'search', placeholder: `🔎 Chercher parmi les ${everyone.length} membres (nom, équipe, rôle…)`, value: ADM.banQ || '',
+            oninput: (e) => { ADM.banQ = e.target.value; const pos = e.target.selectionStart; renderAdmin(); const i = document.querySelector('.ban-tools input'); if (i) { i.focus(); try { i.setSelectionRange(pos, pos); } catch (er) { /* */ } } } }),
+            RS.loading || STA.loading ? h('small', { class: 'muted' }, '⏳ Chargement des autres équipes…') : h('small', { class: 'muted' }, `${everyone.length} membre${everyone.length > 1 ? 's' : ''} · ${B.length} banni${B.length > 1 ? 's' : ''}`)),
+          shown.length ? shown.map(banRow) : h('p', { class: 'muted small' }, 'Personne ne correspond à cette recherche.'),
+          (RS.teams || []).some((t) => t.ferme) ? h('p', { class: 'muted small' }, '⏸ Les équipes pas encore activées sur ce PC n’apparaissent pas : active-les dans « Équipes et effectif ».') : null),
         h('div', { class: 'card' }, h('b', null, '👥 Membres, rôles et modérateurs'), h('p', { class: 'muted small' }, 'Valider les nouveaux, choisir les modérateurs, voir l’activité : dans le carnet de bord.'), h('button', { class: 'btn-ghost', onclick: () => go('carnet') }, 'Ouvrir le carnet de bord →')),
         null);
     } else if (ADM.tab === 'shop') {
