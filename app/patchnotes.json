@@ -1,6 +1,25 @@
 {
   "versions": [
     {
+      "v": "2.0.62",
+      "date": "2026-12-06",
+      "titre": "💬 Le chibi répond plus vite",
+      "items": [
+        [
+          "fix",
+          "Chibi : quand Gemini mettait trop longtemps à répondre, le message « pas de réponse (délai dépassé) » s’affichait sans rien essayer d’autre. FIRE passe maintenant tout de suite à un autre modèle Gemini."
+        ],
+        [
+          "improve",
+          "Le chibi demande à Gemini de moins « réfléchir » avant de répondre : les réponses arrivent bien plus vite. Chaque essai est limité à 30 secondes."
+        ],
+        [
+          "improve",
+          "Les questions restées sans réponse ne s’empilent plus : seule la dernière est envoyée."
+        ]
+      ]
+    },
+    {
       "v": "2.0.61",
       "date": "2026-12-06",
       "titre": "💬 Le chibi tient le coup quand Gemini est surchargé",

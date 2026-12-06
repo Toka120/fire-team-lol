@@ -809,14 +809,22 @@ async function gemModels(key, first, list) {
 async function iaCall(p, key, body, ms, models) {
   const P = IA_P[p];
   if (!P.json) delete body.response_format;
+  // Gemini « réfléchit » avant de répondre : pour le chibi on lui demande de réfléchir peu (réponse bien plus rapide).
+  let effort = p === 'gemini' && body.effort ? body.effort : null;
+  delete body.effort;
+  const t0 = Date.now(), budget = (ms || 120000) * 1.6;
   const list = p === 'gemini' ? await gemModels(key, body.model, models) : [body.model];
   let last = null;
   for (const model of list) {
     for (let essai = 0; essai < 2; essai++) {
+      if (Date.now() - t0 > budget) break;
       const wait = 1100 - (Date.now() - iaLast); // offres gratuites : on espace les demandes
       if (wait > 0) await iaSleep(wait);
       iaLast = Date.now();
-      const r = await http(P.url, { method: 'POST', headers: { Authorization: 'Bearer ' + key, 'content-type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ ...body, model }) }, ms || 120000);
+      let r;
+      try {
+        r = await http(P.url, { method: 'POST', headers: { Authorization: 'Bearer ' + key, 'content-type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ ...body, model, ...(effort ? { reasoning_effort: effort } : {}) }) }, ms || 120000);
+      } catch (e) { last = { status: 0, msg: String((e && e.message) || e) }; break; } // trop long ou coupé : modèle suivant
       let j = await r.json().catch(() => ({}));
       if (Array.isArray(j)) j = j[0] || {};
       if (r.ok) {
@@ -829,6 +837,7 @@ async function iaCall(p, key, body, ms, models) {
       last = { status: r.status, msg };
       if (r.status === 401 || (r.status === 400 && /api key/i.test(msg)) || r.status === 403) throw new Error(`clé ${P.name} refusée : vérifie-la dans les réglages coach (${P.site})`);
       if (r.status === 402) throw new Error(`${P.name} demande maintenant un abonnement ou le paiement à l'usage pour son API : choisis Gemini (gratuit) dans les réglages coach`);
+      if (r.status === 400 && effort && /reason|thinking/i.test(msg)) { effort = null; essai--; continue; } // ce modèle ne connaît pas le réglage : sans
       if (r.status === 404 || r.status === 429) break; // modèle absent ou quota de ce modèle atteint : on passe au suivant
       if (r.status >= 500) { if (essai === 0) { await iaSleep(1500); continue; } break; } // surchargé : on réessaie une fois, puis modèle suivant
       throw new Error(`erreur de ${P.name} (${r.status}) ${msg}`.trim());
@@ -837,6 +846,7 @@ async function iaCall(p, key, body, ms, models) {
   const st = last ? last.status : 0, detail = last && last.msg ? ` (${st} : ${last.msg})` : st ? ` (${st})` : '';
   if (st === 429) throw new Error(`limite gratuite de ${P.name} atteinte pour le moment : réessaie dans une minute (ou demain si c'est la limite du jour)${detail}`);
   if (st >= 500) throw new Error(`${P.name} est surchargé en ce moment, même après plusieurs essais : réessaie dans quelques minutes${detail}`);
+  if (st === 0) throw new Error(`${P.name} ne répond pas (trop lent ou connexion coupée), même avec ses autres modèles : réessaie dans un moment${detail}`);
   throw new Error(`${P.name} n'a pas pu répondre${detail}`);
 }
 // L'IA utilisée par le chibi : celle du coach sur son PC, sinon celle qu'il a partagée avec l'équipe (chiffrée avec le code d'équipe).
@@ -866,7 +876,7 @@ async function aiChat(req) {
     ctx.equipe ? 'Équipe : ' + str(ctx.equipe, 40) : '', ctx.page ? 'Page ouverte : ' + str(ctx.page, 40) : '', ctx.seance ? 'Objectif de la séance du jour : ' + str(ctx.seance, 200) : '',
     ctx.pages ? 'Rubriques de l’app (ID = nom) : ' + str(ctx.pages, 1500) : ''].filter(Boolean).join('\n');
   try {
-    const text = await iaCall(key.p, key.k, { model: key.p === 'gemini' ? (key.m || 'gemini-flash-latest') : IA_P[key.p].chat({}), max_tokens: 2048, temperature: 0.6, messages: [{ role: 'system', content: CHIBI_SYS + (info ? '\n\nContexte :\n' + info : '') }, ...hist] }, 60000, key.ms);
+    const text = await iaCall(key.p, key.k, { model: key.p === 'gemini' ? (key.m || 'gemini-flash-latest') : IA_P[key.p].chat({}), max_tokens: 2048, temperature: 0.6, effort: key.p === 'gemini' ? 'low' : null, messages: [{ role: 'system', content: CHIBI_SYS + (info ? '\n\nContexte :\n' + info : '') }, ...hist] }, 30000, key.ms);
     return { ok: true, text: str(text, 4000) };
   } catch (e) { return { ok: false, error: String((e && e.message) || e) }; }
 }

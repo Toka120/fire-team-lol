@@ -12907,7 +12907,7 @@
   async function aiSend(text) {
     text = String(text || '').trim();
     if (!text || AI.busy) return;
-    while (AI.msgs.length && AI.msgs[AI.msgs.length - 1].role === 'user' && AI.err) AI.msgs = AI.msgs.slice(0, -1);
+    while (AI.msgs.length && AI.msgs[AI.msgs.length - 1].role === 'user') AI.msgs = AI.msgs.slice(0, -1); // questions restées sans réponse : on ne garde que la nouvelle
     AI.msgs = [...AI.msgs, { role: 'user', content: text.slice(0, 1500), at: Date.now() }].slice(-30);
     AI.busy = true; AI.err = ''; save('fire.ai.chat', AI.msgs); aiPaint();
     const r = await window.fire.ai.chat({ messages: AI.msgs.map((m) => ({ role: m.role, content: m.content })), ctx: aiCtx() }).catch((e) => ({ ok: false, error: String(e) }));
