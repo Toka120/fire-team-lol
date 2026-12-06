@@ -1890,6 +1890,8 @@
     const move = (gIds, id, dir) => commit((m) => { const list = m.order.slice(); const g = sorted(gIds); const i = g.indexOf(id), j = i + dir; if (j < 0 || j >= g.length) return m; const a = list.indexOf(g[i]), b = list.indexOf(g[j]); [list[a], list[b]] = [list[b], list[a]]; return { ...m, order: list }; });
     const hidden = new Set(my.hide || []);
     return uxCard('🧭 Menu à ta façon', 'Range les rubriques de la barre de gauche dans l’ordre que tu veux (glisse-les ou utilise ↑ ↓), et masque celles dont tu ne te sers pas. Une rubrique masquée reste trouvable avec 🔎.',
+      window.FIREV2 && window.FIREV2.foldAll ? h('div', { class: 'row', style: 'gap:8px;margin-bottom:8px' }, h('span', { class: 'muted small' }, 'Catégories du menu (clique sur leur titre pour les replier) :'),
+        h('button', { class: 'btn-ghost small-btn', onclick: () => window.FIREV2.foldAll(false) }, '▾ Tout déplier'), h('button', { class: 'btn-ghost small-btn', onclick: () => window.FIREV2.foldAll(true) }, '▸ Tout replier')) : null,
       G.map(([title, ids]) => h('div', { class: 'menu-grp' }, h('div', { class: 'rs-colh' }, title || 'Autres'),
         sorted(ids).map((id, i, arr) => {
           const it = all.find((x) => x[0] === id);
@@ -3964,30 +3966,108 @@
         h('button', { class: 'btn-ghost small-btn', disabled: !CAPO.newObj.trim() || CAPO.busy ? true : null, onclick: () => capSet({ objectif: { texte: CAPO.newObj.trim() } }, '✅ Objectif ajouté.').then((ok) => { if (ok) { CAPO.newObj = ''; renderCapitaine(); } }) }, '➕ Ajouter')));
   }
   // Assiduité sur 4 semaines : réponses au planning et dernière ouverture de FIRE.
+  // 📊 Assiduité : ce que chaque joueur DIT (planning) et ce qu'il FAIT (vocal pendant la séance, activité dans FIRE),
+  // séance par séance. Un score simple : 1 point par séance où il est venu, moins s'il est en retard, prévient tard ou ne répond pas.
+  const ASSI = { per: 28, open: '', sort: 'score' };
+  function assiStats(p, days, act) {
+    const t = todayYmd(), evts = (act && act.evts) || [], first = evts.length ? evts[0].t : Infinity;
+    const vocal = evts.filter((e) => e.k === 'vocal').map((e) => e.t);
+    const jours = (S.plan && S.plan.jours) || {}, reps = (S.plan && S.plan.reponses) || {};
+    const cap = CAPO.cap || {};
+    const at = (d, min) => { const x = new Date(d + 'T00:00:00'); return x.getTime() + min * 60000; };
+    const out = { sessions: [], c: { present: 0, retard: 0, incertain: 0, absent: 0, none: 0 }, venu: 0, vocalKnown: 0, lapins: 0, prevenu: 0, absTard: 0, tard: 0, delais: [], pts: 0, serie: 0, mvp: 0, titu: 0 };
+    for (const d of days) {
+      const r = (reps[d] || {})[p.slug], st = r ? r.statut : 'none';
+      out.c[st]++;
+      const rg = dayRanges(jours[d]); const start = rg.length ? at(d, rg[0][0]) : at(d, 20 * 60), end = rg.length ? at(d, rg[rg.length - 1][1]) : at(d, 23 * 60);
+      // Vocal pendant la séance (de 30 min avant à la fin) : seulement si son activité remonte jusqu'à ce jour-là.
+      const known = first <= start;
+      const joins = vocal.filter((x) => x >= start - 30 * 60000 && x <= end);
+      const inVoc = known ? joins.length > 0 : null;
+      const late = inVoc && Math.min(...joins) > start + 10 * 60000;
+      if (known) out.vocalKnown++;
+      if (r && r.at) { const h0 = (start - r.at) / 3600000; out.delais.push(h0); if (h0 < 2 && st !== 'none') out.tard++; }
+      let pt = 0, kind = st;
+      if (st === 'present' || st === 'retard') {
+        if (inVoc === false) { kind = 'lapin'; out.lapins++; pt = 0; }
+        else { out.venu++; pt = st === 'retard' || late ? 0.75 : 1; if (late && st === 'present') kind = 'retard-reel'; }
+      } else if (st === 'incertain') { if (inVoc) { out.venu++; pt = 0.75; kind = 'venu'; } else pt = 0.3; }
+      else if (st === 'absent') { const prev = !(r && r.at) || start - r.at > 24 * 3600000; /* heure inconnue : bénéfice du doute */ if (prev) { out.prevenu++; pt = 0.5; } else { out.absTard++; pt = 0.25; } if (inVoc) { out.venu++; pt = 1; kind = 'venu'; } }
+      else { if (inVoc) { out.venu++; pt = 0.8; kind = 'venu'; } }
+      out.pts += pt;
+      out.sessions.push({ d, st, kind, inVoc, late, note: r && r.note, pt });
+    }
+    // Série : séances d'affilée (les plus récentes) où il est venu.
+    for (let k = out.sessions.length - 1; k >= 0; k--) { const x = out.sessions[k]; if (x.pt >= 0.75) out.serie++; else break; }
+    out.score = days.length ? Math.round(out.pts / days.length * 100) : null;
+    out.rep = days.length ? Math.round((days.length - out.c.none) / days.length * 100) : null;
+    // Tendance : 2e moitié de la période contre la 1re.
+    const half = Math.floor(out.sessions.length / 2);
+    if (out.sessions.length >= 4) { const a = out.sessions.slice(0, half), b = out.sessions.slice(half); const avg = (l) => l.reduce((s, x) => s + x.pt, 0) / l.length; out.trend = Math.round((avg(b) - avg(a)) * 100); }
+    const from = days[0] || addDays(t, -ASSI.per);
+    out.actifs = new Set(evts.filter((e) => e.t >= at(from, 0)).map((e) => new Date(e.t).toDateString())).size;
+    out.vu = act ? act.vu : 0;
+    for (const [d, b] of Object.entries(cap.debriefs || {})) if (d >= from && b.mvp === p.slug) out.mvp++;
+    for (const [d, c] of Object.entries(cap.compos || {})) if (d >= from && d < t && c.statut === 'validee' && Object.values(c.postes || {}).includes(p.slug)) out.titu++;
+    out.delai = out.delais.length ? out.delais.sort((x, y) => x - y)[Math.floor(out.delais.length / 2)] : null;
+    return out;
+  }
+  const ASSI_K = { present: ['✅', 'Venu', 'ok'], 'retard-reel': ['🕐', 'Venu en retard', 'late'], retard: ['🕐', 'En retard', 'late'], venu: ['✅', 'Venu sans prévenir', 'ok'], incertain: ['❔', 'Incertain, pas venu', 'warn'], absent: ['❌', 'Absent (prévenu)', 'abs'], lapin: ['👻', 'Avait dit oui, pas venu', 'bad'], none: ['⏳', 'Pas de réponse', 'none'] };
   function capAssiduite() {
-    const L = capRoster(), t = todayYmd(), from = addDays(t, -28);
-    const days = Object.keys((S.plan && S.plan.jours) || {}).filter((d) => d >= from && d < t);
+    const L = capRoster(), t = todayYmd(), from = addDays(t, -ASSI.per);
+    const days = Object.keys((S.plan && S.plan.jours) || {}).filter((d) => d >= from && d < t).sort();
     if (window.fire.staff && window.fire.staff.actAll && Date.now() - CAPO.actAt > 5 * 60000) {
       CAPO.actAt = Date.now();
       window.fire.staff.actAll({ list: L.map((p) => p.slug) }).then((r) => { if (r && r.ok) { CAPO.act = r.act; if (S.section === 'capitaine' && !typing()) renderCapitaine(); } }).catch(() => {});
     }
-    const rows = L.map((p) => {
-      const c = { present: 0, retard: 0, incertain: 0, absent: 0, none: 0 };
-      days.forEach((d) => { const r = (S.plan.reponses[d] || {})[p.slug]; c[r ? r.statut : 'none']++; });
-      const rep = days.length ? Math.round((days.length - c.none) / days.length * 100) : null;
-      const vu = CAPO.act && CAPO.act[p.slug] ? CAPO.act[p.slug].vu : 0;
-      return { p, c, rep, vu };
-    }).sort((a, b) => (a.rep ?? 101) - (b.rep ?? 101));
-    return h('div', { class: 'card cap-card' }, h('div', { class: 'cap-h' }, h('h2', null, '📊 Assiduité (4 dernières semaines)'), h('span', { class: 'spacer' }), h('span', { class: 'muted small' }, `${days.length} session${days.length > 1 ? 's' : ''} passée${days.length > 1 ? 's' : ''}`)),
-      !days.length ? h('p', { class: 'muted' }, 'Pas encore de session passée sur les 4 dernières semaines.') : null,
-      h('div', { class: 'cap-tbl' }, h('div', { class: 'cap-tr cap-th' }, h('span', null, 'Joueur'), h('span', null, 'Répond'), h('span', { title: 'Présent' }, '✅'), h('span', { title: 'En retard' }, '🕐'), h('span', { title: 'Absent' }, '❌'), h('span', { title: 'Sans réponse' }, '⏳'), h('span', null, 'Dans FIRE'), h('span', null, '')),
-        rows.map(({ p, c, rep, vu }) => h('div', { class: 'cap-tr' + (rep !== null && rep < 50 ? ' low' : '') },
-          h('span', { class: 'cap-who' }, roleOf(p).ico, ' ', shortName(p.pseudo), isSub(p) ? h('small', { class: 'muted' }, ' remp.') : null),
-          h('span', null, rep === null ? '—' : h('b', { class: rep >= 80 ? 'st-ok' : rep >= 50 ? 'st-warn' : 'st-bad' }, rep + ' %')),
-          h('span', null, String(c.present)), h('span', null, String(c.retard)), h('span', null, String(c.absent)), h('span', null, String(c.none)),
-          h('span', { class: 'muted small' }, vu ? ago(vu) : CAPO.act ? 'jamais' : '…'),
-          h('span', null, p.slug !== vocalMe() ? h('button', { class: 'linkbtn small', title: 'Lui écrire en privé', onclick: () => { go('chat'); setTimeout(() => chatConv(p.slug), 50); } }, '💬') : null)))),
-      h('p', { class: 'muted small' }, '« Répond » : part des sessions où il a dit présent, en retard, incertain ou absent. En rouge : moins d’une session sur deux.'));
+    const rows = L.map((p) => ({ p, s: assiStats(p, days, CAPO.act && CAPO.act[p.slug]) }));
+    const SORT = { score: (a, b) => (a.s.score ?? 101) - (b.s.score ?? 101), nom: (a, b) => shortName(a.p.pseudo).localeCompare(shortName(b.p.pseudo)), lapins: (a, b) => b.s.lapins - a.s.lapins, actif: (a, b) => a.s.actifs - b.s.actifs };
+    rows.sort(SORT[ASSI.sort] || SORT.score);
+    const scored = rows.filter((r) => r.s.score !== null);
+    const avg = (f) => scored.length ? Math.round(scored.reduce((x, r) => x + f(r), 0) / scored.length) : null;
+    const best = scored.slice().sort((a, b) => b.s.score - a.s.score || b.s.serie - a.s.serie)[0];
+    const relance = rows.filter((r) => r.s.score !== null && (r.s.score < 50 || r.s.lapins >= 2));
+    const lapins = rows.reduce((x, r) => x + r.s.lapins, 0);
+    const col = (v) => (v == null ? '' : v >= 80 ? 'st-ok' : v >= 50 ? 'st-warn' : 'st-bad');
+    const kpi = (ico, label, val, sub, cls) => h('div', { class: 'assi-kpi ' + (cls || '') }, h('small', null, ico + ' ' + label), h('b', null, val), sub ? h('small', { class: 'muted' }, sub) : null);
+    const th = (k, label, title) => h('button', { class: 'assi-th' + (ASSI.sort === k ? ' on' : ''), title, onclick: () => { ASSI.sort = k; renderCapitaine(); } }, label);
+    const detail = (p, s) => h('div', { class: 'assi-det' },
+      h('div', { class: 'assi-dots' }, s.sessions.map((x) => { const k = ASSI_K[x.kind] || ASSI_K.none; return h('span', { class: 'assi-dot ' + k[2], title: `${dayFr(x.d, { weekday: 'short', day: 'numeric', month: 'short' })} : ${k[1]}${x.note ? ' · « ' + x.note + ' »' : ''}${x.inVoc === null ? ' · vocal inconnu' : x.inVoc ? ' · vu dans le vocal' : ' · pas vu dans le vocal'}` }, k[0]); })),
+      h('div', { class: 'assi-facts' },
+        h('span', null, `✅ ${s.c.present} présent · 🕐 ${s.c.retard} retard · ❔ ${s.c.incertain} incertain · ❌ ${s.c.absent} absent · ⏳ ${s.c.none} sans réponse`),
+        h('span', null, `❌ Absences prévenues la veille ou avant : ${s.prevenu} · le jour même : ${s.absTard}`),
+        s.delai != null ? h('span', null, `⏱️ Répond en général ${s.delai >= 48 ? Math.round(s.delai / 24) + ' jours' : s.delai >= 1 ? Math.round(s.delai) + ' h' : 'moins d’une heure'} avant la séance` + (s.tard ? ` · ${s.tard} réponse${s.tard > 1 ? 's' : ''} à moins de 2 h` : '')) : null,
+        h('span', null, `🎙️ Vocal vérifié sur ${s.vocalKnown}/${days.length} séance${days.length > 1 ? 's' : ''}` + (s.lapins ? ` · 👻 ${s.lapins} fois « présent » sans venir` : '')),
+        h('span', null, `📅 Actif dans FIRE ${s.actifs} jour${s.actifs > 1 ? 's' : ''} sur ${ASSI.per}` + (s.vu ? ` · dernière fois ${ago(s.vu)}` : '')),
+        s.titu || s.mvp ? h('span', null, `🧩 Titulaire dans ${s.titu} compo${s.titu > 1 ? 's' : ''} validée${s.titu > 1 ? 's' : ''}` + (s.mvp ? ` · ⭐ ${s.mvp} fois joueur de la séance` : '')) : null),
+      p.slug !== vocalMe() ? h('div', { class: 'row' },
+        h('button', { class: 'btn-ghost small-btn', onclick: () => { go('chat'); setTimeout(() => chatConv(p.slug), 50); } }, '💬 Lui écrire'),
+        s.score !== null && s.score < 80 ? h('button', { class: 'btn-ghost small-btn', onclick: async () => { const ok = await capDm(p.slug, `Salut ${shortName(p.pseudo)} ! Petit point assiduité : ${s.score} % sur les ${ASSI.per} derniers jours${s.c.none ? `, ${s.c.none} séance${s.c.none > 1 ? 's' : ''} sans réponse au planning` : ''}${s.lapins ? `, ${s.lapins} fois « présent » sans venir` : ''}. Pense à répondre au 📅 Planning, même si tu ne peux pas venir 🙏`); CAPO.msg = ok ? `✅ Message envoyé à ${shortName(p.pseudo)}.` : '⚠ Message pas envoyé.'; renderCapitaine(); } }, '📩 Envoyer un rappel') : null) : null);
+    return h('div', { class: 'card cap-card assi' },
+      h('div', { class: 'cap-h' }, h('h2', null, '📊 Assiduité'), h('span', { class: 'spacer' }),
+        h('div', { class: 'sal-chips' }, [[14, '2 sem.'], [28, '4 sem.'], [56, '8 sem.']].map(([n, l]) => h('button', { class: 'chip' + (ASSI.per === n ? ' on' : ''), onclick: () => { ASSI.per = n; renderCapitaine(); } }, l)))),
+      !days.length ? h('p', { class: 'muted' }, 'Pas encore de séance passée sur cette période.') : [
+        h('div', { class: 'assi-kpis' },
+          kpi('📈', 'Assiduité moyenne', avg((r) => r.s.score) == null ? '—' : avg((r) => r.s.score) + ' %', `${days.length} séance${days.length > 1 ? 's' : ''}`, col(avg((r) => r.s.score))),
+          kpi('📅', 'Réponses au planning', avg((r) => r.s.rep) == null ? '—' : avg((r) => r.s.rep) + ' %', 'avant la séance', col(avg((r) => r.s.rep))),
+          kpi('👻', 'Lapins', String(lapins), '« présent » mais pas venu', lapins ? 'st-bad' : 'st-ok'),
+          best ? kpi('🏅', 'Le plus assidu', shortName(best.p.pseudo), `${best.s.score} %` + (best.s.serie > 1 ? ` · 🔥 ${best.s.serie} d’affilée` : ''), 'st-ok') : null,
+          relance.length ? h('div', { class: 'assi-kpi st-bad' }, h('small', null, '📣 À relancer'), h('b', null, relance.map((r) => shortName(r.p.pseudo)).join(', '))) : null),
+        h('div', { class: 'assi-tbl' },
+          h('div', { class: 'assi-tr assi-head' }, th('nom', 'Joueur'), th('score', 'Score', 'Assiduité sur la période'), h('span', null, 'Séances'), h('span', { title: 'Réponses au planning' }, 'Répond'), h('span', { title: 'Venu (vérifié dans le vocal quand c’est possible)' }, 'Venu'), th('lapins', '👻', 'A dit présent mais n’est pas venu'), h('span', { title: 'Séances d’affilée où il est venu' }, '🔥'), h('span', { title: 'Évolution entre le début et la fin de la période' }, 'Tendance'), th('actif', 'Actif FIRE', 'Jours où il a ouvert FIRE')),
+          rows.map(({ p, s }) => [h('button', { class: 'assi-tr' + (ASSI.open === p.slug ? ' open' : '') + (s.score !== null && s.score < 50 ? ' low' : ''), onclick: () => { ASSI.open = ASSI.open === p.slug ? '' : p.slug; renderCapitaine(); } },
+            h('span', { class: 'cap-who' }, roleOf(p).ico, ' ', shortName(p.pseudo), isSub(p) ? h('small', { class: 'muted' }, ' remp.') : null),
+            h('span', { class: 'assi-score' }, s.score === null ? '—' : [h('i', { class: col(s.score), style: `width:${s.score}%` }), h('b', { class: col(s.score) }, s.score + ' %')]),
+            h('span', { class: 'assi-mini' }, s.sessions.slice(-8).map((x) => h('i', { class: (ASSI_K[x.kind] || ASSI_K.none)[2] }))),
+            h('span', null, s.rep === null ? '—' : s.rep + ' %'),
+            h('span', null, `${s.venu}/${days.length}`),
+            h('span', { class: s.lapins ? 'st-bad' : 'muted' }, String(s.lapins)),
+            h('span', null, s.serie ? '🔥 ' + s.serie : '—'),
+            h('span', { class: s.trend == null ? 'muted' : s.trend > 5 ? 'st-ok' : s.trend < -5 ? 'st-bad' : 'muted' }, s.trend == null ? '—' : s.trend > 5 ? '↗ en hausse' : s.trend < -5 ? '↘ en baisse' : '→ stable'),
+            h('span', { class: 'muted small' }, CAPO.act ? `${s.actifs} j · ${s.vu ? ago(s.vu) : 'jamais'}` : '…')),
+          ASSI.open === p.slug ? detail(p, s) : null])),
+        h('div', { class: 'assi-legend small muted' }, Object.values(ASSI_K).filter((k, i, a) => a.findIndex((y) => y[2] === k[2]) === i).map((k) => h('span', null, h('i', { class: 'assi-dot-s ' + k[2] }), ' ', k[1]))),
+        h('p', { class: 'muted small' }, 'Score : 1 point par séance où il est venu, ¾ s’il est en retard, ½ s’il a prévenu de son absence la veille, ¼ le jour même, 0 sans réponse ou s’il a dit « présent » sans venir. « Venu » est vérifié avec le vocal de FIRE quand son activité le permet. Clique sur un joueur pour le détail.')]);
   }
   function renderCapitaine() {
     const box = $('view');
@@ -4009,7 +4089,8 @@
       manque.length ? h('p', { class: 'small rs-warn' }, `⚠ Poste sans titulaire : ${manque.join(', ')}. Règle-le dans 🛡️ Effectif.`) : null,
       CAPO.msg ? h('p', { class: 'small rs-msg' }, CAPO.msg) : null,
       capSessions(),
-      h('div', { class: 'cap-grid' }, capMotCard(), capAssiduite()),
+      capMotCard(),
+      capAssiduite(),
       capDebriefs()));
   }
   // Accueil de tout le monde : le mot du capitaine, les objectifs et la compo de la prochaine session.
@@ -4044,7 +4125,7 @@
   // =====================================================================================================
   const SE = { day: '', open: {} };
   // Texte long du coach (souvent collé depuis Discord) : paragraphes, listes « - » / « 1. », titres « # », **gras**.
-  function richText(txt, key) {
+  function richText(txt, key, noFold) {
     const inline = (t) => String(t).split(/(\*\*[^*]+\*\*|__[^_]+__)/).filter(Boolean).map((x) => (/^\*\*.+\*\*$/.test(x) ? h('b', null, x.slice(2, -2)) : /^__.+__$/.test(x) ? h('u', null, x.slice(2, -2)) : x));
     const out = []; let list = null;
     for (const line of String(txt || '').split('\n')) {
@@ -4056,7 +4137,7 @@
       if ((m = t.match(/^#{1,3}\s+(.*)$/))) out.push(h('h4', null, ...inline(m[1])));
       else out.push(h('p', null, ...inline(t)));
     }
-    const long = String(txt || '').length > 700;
+    const long = !noFold && String(txt || '').length > 700;
     const open = !long || SE.open[key];
     return h('div', { class: 'rich' + (open ? '' : ' folded') }, h('div', { class: 'rich-body' }, out),
       long ? h('button', { class: 'linkbtn small rich-more', onclick: () => { SE.open[key] = !SE.open[key]; (S.section === 'seances' ? renderSeances : renderCapitaine)(); } }, open ? 'Réduire ↑' : 'Lire tout ↓') : null);
@@ -4418,8 +4499,19 @@
       : `⏳ Le jeton de l’équipe expire dans ${Math.max(0, days)} jour${days > 1 ? 's' : ''}. Après, plus rien ne s’enregistrera : crée-en un nouveau et colle-le dans « Jeton d’équipe ».`;
     el.className = bad ? 'bad' : 'soon';
     el.replaceChildren(h('span', null, txt),
-      staff ? h('button', { class: 'btn-fire small-btn', onclick: () => { S.setTab = 'compte'; go('settings'); } }, '⚙️ Remplacer le jeton') : null,
+      staff ? h('button', { class: 'btn-fire small-btn', onclick: () => tokGoto() }, '⚙️ Remplacer le jeton') : null,
       h('button', { class: 'linkbtn small', onclick: () => { TOK.hide = Date.now() + 3 * 3600000; tokPaint(); } }, 'Plus tard'));
+  }
+  // Les jetons se collent dans « 📣 Parole du coach › ⚙️ Réglages coach » : on y va, on ouvre le bloc et on met le curseur dans la bonne case.
+  function tokGoto() {
+    go('coach');
+    setTimeout(() => {
+      const d = [...document.querySelectorAll('details.settings')].find((x) => /Réglages coach/.test(x.textContent));
+      if (!d) return;
+      d.open = true; d.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      const f = [...d.querySelectorAll('label.fld')].find((l) => /Jeton d.équipe/.test(l.textContent));
+      if (f) { f.classList.add('tok-flash'); const i = f.querySelector('input'); if (i) i.focus(); setTimeout(() => f.classList.remove('tok-flash'), 4000); }
+    }, 200);
   }
   setTimeout(tokCheck, 25000); setInterval(tokCheck, 6 * 3600000);
   function startupRefresh() {
@@ -5812,7 +5904,7 @@
     const hero = h('header', { class: 'acc-hero rw-hero' },
       h('div', { class: 'acc-hero-txt' }, h('small', { class: 'acc-kick' }, 'FIRE Team · reviens chaque jour'), h('h1', null, '🎁 Récompenses'),
         h('p', { class: 'muted' }, 'Gagne des Braises en te connectant et en réussissant tes défis. Elles débloquent des apparences dans la boutique.')),
-      h('div', { class: 'rw-wallet' }, h('div', { class: 'rw-b' }, h('span', null, '🔥'), h('b', null, String(st.b || 0)), h('small', null, 'Braises')),
+      h('div', { class: 'rw-wallet' }, rwClaimable(st) > 1 ? h('button', { class: 'btn-fire rw-all', onclick: rwClaimAll }, `🎁 Tout récupérer (${rwClaimable(st)})`) : null, h('div', { class: 'rw-b' }, h('span', null, '🔥'), h('b', null, String(st.b || 0)), h('small', null, 'Braises')),
         h('div', { class: 'rw-lvl' }, h('small', null, `Niveau ${lvl}`), h('span', { class: 'rw-bar' }, h('i', { style: `width:${Math.round(into / 2.5)}%` })), h('small', { class: 'muted' }, `${250 - into} Braises avant le niveau ${lvl + 1}`))));
     // Connexion du jour
     const cur = st.streak ? (st.streak - 1) % 7 : -1;
@@ -5832,7 +5924,9 @@
         got ? null : done ? h('button', { class: 'btn-fire small-btn', onclick: () => rwClaim(k) }, 'Récupérer')
           : x.game && !me ? h('button', { class: 'btn-ghost small-btn', onclick: () => go('stats') }, 'Mes stats') : x.sec ? h('button', { class: 'btn-ghost small-btn', onclick: () => go(x.sec) }, 'Y aller') : null);
     };
+    const nClaim = rwClaimable(st);
     const defis = h('div', { class: 'card rw-defis' }, h('div', { class: 'row' }, h('h2', null, '🎯 Défis du jour'), h('span', { class: 'spacer' }),
+      nClaim > 1 ? h('button', { class: 'btn-fire small-btn rw-all', onclick: rwClaimAll }, `🎁 Tout récupérer (${nClaim})`) : null,
       me && day.picks.some((k) => RW_DEFIS[k].game) ? h('button', { class: 'btn-ghost small-btn', disabled: RWB.games ? true : null, onclick: rwRefreshGames }, RWB.games ? 'Lecture…' : '⟳ Vérifier mes games') : null),
       h('p', { class: 'muted small' }, 'Six nouveaux défis chaque jour à minuit : trois sur tes games classées (vérifiés tout seuls avec tes stats) et trois dans FIRE.'),
       day.picks.map(defi));
@@ -6178,6 +6272,22 @@
     rwSave(st); renderNav(); if (S.section === 'recompenses' && !typing()) render();
     if (quiet) return;
     popup('🎁 Cadeau récupéré', [g.n ? `+${g.n} Braises` : '', g.item ? lookLabel(g.item.k, g.item.v) + ' ajouté à ta boutique' : ''].filter(Boolean).join(' · '), g.item ? 'boutique' : null);
+  }
+  // « Tout récupérer » : défis du jour réussis, défi de la semaine, objectif d'équipe, événements et cadeaux, en un clic.
+  function rwClaimAll() {
+    const st0 = rwWeek(rwSt()), b0 = st0.b || 0, day = rwDay(st0);
+    let n = 0;
+    for (const k of day.picks) if (!day.claimed[k] && rwDone(st0, k)) { rwClaim(k); n++; }
+    let st = rwWeek(rwSt());
+    if (!st.wkClaim && (st.wkD || 0) >= RW_WEEK.need) { st.wkClaim = true; st.badges = [{ id: 'regulier', wk: st.wk, at: Date.now() }, ...(st.badges || [])].slice(0, 30); rwGain(st, RW_WEEK.gain, 'Défi de la semaine'); rwSave(st); n++; }
+    st = rwWeek(rwSt());
+    const g = !basicView() && S.players.length ? rwTeamGoal() : null;
+    if (g && !st.teamClaim && g.n >= g.need) { st.teamClaim = true; rwGain(st, g.gain, 'Objectif d’équipe'); rwSave(st); n++; }
+    for (const e of rwEvents()) { const s2 = rwWeek(rwSt()); if (e.kind !== 'mult' && !(s2.evGot || {})[e.id]) { const pr = rwEvProg(e, s2); if (pr.n >= pr.goal) { rwEvClaim(e); n++; } } }
+    for (const gi of ((RWR.data && RWR.data.gifts) || [])) if (!((rwSt().gifts) || {})[gi.id]) { rwGiftClaim(gi, true); n++; }
+    const gain = (rwSt().b || 0) - b0;
+    renderNav(); render();
+    if (n) popup('🎁 Tout récupéré', `${n} récompense${n > 1 ? 's' : ''}` + (gain > 0 ? ` · +${gain} Braises 🔥` : ''), null);
   }
   function rwEvClaim(e) {
     const st = rwWeek(rwSt()); st.evGot = st.evGot || {};
@@ -10480,24 +10590,34 @@
     const a = h('input', { class: 'inp', type: 'password', autocomplete: 'off', placeholder: st.claude ? 'Clé enregistrée ✓ (laisse vide pour la garder)' : 'sk-ant-…' });
     const g = h('input', { class: 'inp', type: 'password', autocomplete: 'off', placeholder: st.github ? 'Jeton enregistré ✓ (laisse vide pour le garder)' : 'github_pat_…' });
     const eq = h('input', { class: 'inp', type: 'password', autocomplete: 'off', placeholder: S.poolWrite ? 'Jeton d\'équipe actif ✓ (laisse vide pour le garder)' : 'github_pat_… (dépôt fire-lol-data)' });
+    const mi = h('input', { class: 'inp', type: 'password', autocomplete: 'off', placeholder: st.mistral ? 'Clé enregistrée ✓ (laisse vide pour la garder)' : 'Clé Mistral (gratuite)' });
+    const iaSel = h('select', { class: 'inp' }, [['mistral', '🆓 Mistral (gratuit, sans recherche web)'], ['claude', '💳 Claude (payant, avec recherche web)']].map(([v, l]) => h('option', { value: v, selected: (st.ia || 'mistral') === v ? true : null }, l)));
+    const share = h('input', { type: 'checkbox', checked: st.iaShare ? true : null });
     const btn = h('button', { class: 'btn-ghost', onclick: async () => {
-      if (!a.value && !g.value && !eq.value) return;
+      const iaChanged = iaSel.value !== (st.ia || 'mistral'), shareChanged = share.checked !== !!st.iaShare;
+      if (!a.value && !g.value && !eq.value && !mi.value && !iaChanged && !shareChanged) return;
       btn.disabled = true; btn.textContent = 'Vérification…';
-      const r = await window.fire.coach.save({ anthropic: a.value, github: g.value, equipe: eq.value });
+      const r = await window.fire.coach.save({ anthropic: a.value, github: g.value, equipe: eq.value, mistral: mi.value, ia: iaSel.value, ...(shareChanged ? { iaShare: share.checked } : {}) });
       if (eq.value) { loadPools(); loadPlanning(); }
-      S.coachState = { coach: r.coach, claude: r.claude, github: r.github };
+      S.coachState = { ...S.coachState, coach: r.coach, claude: r.claude, github: r.github, mistral: r.mistral, ia: r.ia, iaShare: r.iaShare };
+      AI.on = null; aiCheck();
       S.settingsMsg = (r.messages || []).join(' ') || r.error || '';
+      if (eq.value || g.value) setTimeout(tokCheck, 1500);
       render();
     } }, 'Enregistrer');
-    return h('details', { class: 'card settings', open: !(st.claude && st.github) ? true : null },
-      h('summary', null, `⚙️ Réglages coach · Claude ${st.claude ? '✓' : '✗'} · GitHub ${st.github ? '✓' : '✗'}`),
-      h('p', { class: 'muted small' }, "Ces clés restent sur cet ordinateur, chiffrées par Windows. Elles ne sont jamais envoyées aux joueurs."),
-      h('label', { class: 'fld' }, h('span', null, "Clé de l'API Claude (pour les fiches avec recherche)"), a),
+    return h('details', { class: 'card settings', open: !((st.claude || st.mistral) && st.github) ? true : null },
+      h('summary', null, `⚙️ Réglages coach · IA ${st.mistral || st.claude ? '✓' : '✗'} · GitHub ${st.github ? '✓' : '✗'}`),
+      h('p', { class: 'muted small' }, "Ces clés restent sur cet ordinateur, chiffrées par Windows. Elles ne sont jamais envoyées aux joueurs (sauf la clé Mistral si tu actives le chibi pour l'équipe, voir plus bas)."),
+      h('label', { class: 'fld' }, h('span', null, 'IA qui écrit les fiches'), iaSel),
+      h('label', { class: 'fld' }, h('span', null, '🆓 Clé Mistral (gratuite) : fiches et chibi qui parle'), mi),
+      h('label', { class: 'fld' }, h('span', null, "💳 Clé de l'API Claude (payante, fiches avec recherche web)"), a),
+      h('label', { class: 'row small ia-share' }, share, h('span', null, '💬 Le chibi parle à toute l’équipe avec ma clé Mistral. La clé est envoyée chiffrée aux membres de l’équipe ; l’offre gratuite est partagée entre tous (environ 1 réponse par seconde).')),
       h('label', { class: 'fld' }, h('span', null, 'Jeton GitHub (pour publier les fiches)'), g),
       h('label', { class: 'fld' }, h('span', null, `Jeton d'équipe (pour que chaque joueur puisse modifier sa tierlist) ${S.poolWrite ? '· actif ✓' : '· pas encore activé'}`), eq),
       h('div', { class: 'row' }, btn, S.settingsMsg ? h('span', { class: 'small' }, S.settingsMsg) : null),
       h('details', { class: 'help' }, h('summary', null, 'Comment obtenir ces clés ?'),
         h('ol', { class: 'small' },
+          h('li', null, 'Clé Mistral (gratuite) : sur ', h('a', { href: 'https://console.mistral.ai/', target: '_blank' }, 'console.mistral.ai'), ', crée un compte, vérifie ton numéro de téléphone, choisis l’offre « Experiment » (gratuite, sans carte bancaire), puis « API Keys » → « Create new key ». Avec l’offre gratuite, Mistral peut utiliser tes demandes pour entraîner ses modèles.'),
           h('li', null, 'Clé Claude : sur ', h('a', { href: 'https://console.anthropic.com/settings/keys', target: '_blank' }, 'console.anthropic.com'), ', crée un compte, ajoute du crédit (Billing), puis « Create Key ». Chaque fiche générée est facturée sur ce compte.'),
           h('li', null, 'Jeton GitHub : sur ', h('a', { href: 'https://github.com/settings/personal-access-tokens/new', target: '_blank' }, 'github.com → Fine-grained token'), ', choisis « Only select repositories » → Toka120/fire-team-lol, puis Permissions → Contents : « Read and write ». Le propriétaire du dépôt (Toka120) doit le créer ou donner accès au coach.'),
           h('li', null, "Jeton d'équipe : crée d'abord le dépôt ", h('b', null, 'Toka120/fire-lol-data'), ' (public, avec un README), puis un « Fine-grained token » limité à ce dépôt seulement, avec Contents : « Read and write ». Il est envoyé chiffré aux joueurs et ne donne aucun accès au code de l\'application.'))));
@@ -10524,7 +10644,7 @@
       d.mode === 'message' ? titre : null,
       sujet,
       h('div', { class: 'row' }, h('label', { class: 'fld-inline' }, 'Pour ', cible), h('label', { class: 'fld-inline' }, 'Ranger dans ', rub)),
-      h('div', { class: 'row' }, main, d.mode === 'fiche' && !S.coachState.claude ? h('span', { class: 'bad small' }, "Ajoute la clé de l'API Claude dans les réglages coach.") : null));
+      h('div', { class: 'row' }, main, d.mode === 'fiche' && !S.coachState.claude && !S.coachState.mistral ? h('span', { class: 'bad small' }, "Ajoute une clé d'IA (Mistral, gratuite) dans les réglages coach, juste en dessous.") : null));
     if (d.busy) box.append(h('p', { class: 'busy' }, h('span', { class: 'spin' }), h('span', { id: 'busy-t' }, busyText())));
     if (d.err) box.append(h('p', { class: 'bad' }, '⚠ ' + d.err));
     if (d.fiche) {
@@ -10568,7 +10688,7 @@
         : await window.fire.coach.generate({ sujet: d.sujet, cible: d.cible, precedent: modif ? d.fiche : null, modif: modif ? d.modif : '' });
     } catch (e) { r = { ok: false, error: String(e) }; }
     d.busy = false;
-    if (r && r.ok) { d.fiche = { ...r.fiche, rubrique: d.rubrique }; if (modif) d.modif = ''; d.info = r.recherches ? `${r.recherches} recherche${r.recherches > 1 ? 's' : ''} sur le web` : ''; }
+    if (r && r.ok) { d.fiche = { ...r.fiche, rubrique: d.rubrique }; if (modif) d.modif = ''; d.info = r.ia === 'mistral' ? '🆓 Écrite par Mistral, sans recherche web : relis les détails avant de publier.' : r.recherches ? `${r.recherches} recherche${r.recherches > 1 ? 's' : ''} sur le web` : ''; }
     else d.err = (r && r.error) || 'erreur inconnue';
     if (S.section === 'coach') render();
   }
@@ -12758,6 +12878,7 @@
   function petWake() { PET.asleep = false; if (PET.el) PET.el.classList.remove('sleep'); petAnim('hop', 600); petSay(pickOne(PET_TALK.wake)); }
   function petClick() {
     PET.last = Date.now();
+    aiToggle();
     if (PET.asleep) { petWake(); return; }
     const now = Date.now(); PET.clicks = PET.clicks.filter((x) => now - x < 1800).concat(now);
     if (PET.clicks.length >= 5) { PET.clicks = []; petAnim('dizzy', 1600); petSay('@_@ Ça tourne…'); return; }
@@ -12765,6 +12886,70 @@
     petAnim(k, k === 'spin' ? 700 : 800);
     if (k === 'happy') petHeart(); else petSay(pickOne(PET_TALK.click));
   }
+  // ===== 💬 Le chibi qui parle (Mistral) : une petite fenêtre à côté du compagnon =====
+  const AI = { on: null, open: false, busy: false, msgs: load('fire.ai.chat', []), el: null, err: '' };
+  async function aiCheck() {
+    if (!window.fire.ai) { AI.on = false; return; }
+    const r = await window.fire.ai.state().catch(() => null);
+    AI.on = !!(r && r.on); if (AI.open) aiPaint();
+  }
+  function aiToggle() { AI.open = !AI.open; if (AI.open && AI.on === null) aiCheck(); aiPaint(); if (AI.open) setTimeout(() => { const i = AI.el && AI.el.querySelector('textarea'); if (i) i.focus(); }, 60); }
+  function aiCtx() {
+    const me = vocalMe(), p = (S.players || []).find((x) => x.slug === me);
+    const t = todayYmd(), pl = ((CAPO.cap && CAPO.cap.plans) || {})[t];
+    const cur = (S.navItems || []).find((x) => x[0] === S.section);
+    return { moi: me ? vocalName(me) : '', poste: p ? (p.role || '') : '', pool: p ? (p.pool || '') : '', equipe: (S.cfg && S.cfg.equipe) || '', page: cur ? cur[2] : S.section,
+      seance: pl && pl.objectif ? pl.objectif : '', pages: (S.navItems || []).filter((x) => !String(x[0]).startsWith('p_')).map((x) => x[0] + '=' + x[2]).join(', ') };
+  }
+  async function aiSend(text) {
+    text = String(text || '').trim();
+    if (!text || AI.busy) return;
+    AI.msgs = [...AI.msgs, { role: 'user', content: text.slice(0, 1500), at: Date.now() }].slice(-30);
+    AI.busy = true; AI.err = ''; save('fire.ai.chat', AI.msgs); aiPaint();
+    const r = await window.fire.ai.chat({ messages: AI.msgs.map((m) => ({ role: m.role, content: m.content })), ctx: aiCtx() }).catch((e) => ({ ok: false, error: String(e) }));
+    AI.busy = false;
+    if (r && r.ok) { AI.msgs = [...AI.msgs, { role: 'assistant', content: r.text, at: Date.now() }].slice(-30); save('fire.ai.chat', AI.msgs); petAnim('happy', 700); try { actLog('app', 'Parle au chibi'); } catch (e) { /* */ } }
+    else if (r && r.error === 'off') { AI.on = false; }
+    else AI.err = (r && r.error) || 'pas de réponse';
+    aiPaint();
+  }
+  function aiBubble(m) {
+    if (m.role === 'user') return h('div', { class: 'ai-m me' }, m.content);
+    let txt = String(m.content || ''); let go = null;
+    const mm = txt.match(/\[\[ouvrir:([\w-]+)\]\]/);
+    if (mm) { txt = txt.replace(mm[0], '').trim(); const it = (S.navItems || []).find((x) => x[0] === mm[1]); if (it) go = h('button', { class: 'chip ai-go', onclick: () => { go_(it[0]); } }, `${it[1]} Ouvrir ${it[2]} →`); }
+    return h('div', { class: 'ai-m bot' }, richText(txt, '', true), go);
+  }
+  const go_ = (id) => go(id);
+  function aiPaint() {
+    if (!AI.open) { if (AI.el) { AI.el.remove(); AI.el = null; } if (PET.el) PET.el.classList.remove('ai-on'); return; }
+    if (!AI.el) { AI.el = h('div', { id: 'ai-panel', role: 'dialog', 'aria-label': 'Parler au compagnon' }); document.body.append(AI.el); }
+    if (PET.el) PET.el.classList.add('ai-on');
+    if (PET.el) { const r = PET.el.getBoundingClientRect(); AI.el.style.right = Math.max(22, Math.round(window.innerWidth - r.left + 14)) + 'px'; } else AI.el.style.right = '22px';
+    const name = PET.id && PETS[PET.id] ? PETS[PET.id][0] : 'Ton compagnon';
+    const coach = !!(S.coachState && S.coachState.coach);
+    const keep = AI.el.querySelector('textarea'); const draft = keep ? keep.value : '';
+    const inp = h('textarea', { class: 'inp', rows: 2, maxlength: 1500, placeholder: AI.on ? `Pose ta question à ${name}…` : '', disabled: !AI.on || AI.busy ? true : null,
+      onkeydown: (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); aiSend(e.target.value); } else if (e.key === 'Escape') aiToggle(); } });
+    inp.value = AI.busy ? '' : draft;
+    const IDEAS = ['Comment mieux gérer ma wave ?', 'Donne-moi un exercice de 10 min pour mon poste', 'Je tilt, des conseils ?', 'Où je trouve le planning ?'];
+    const list = h('div', { class: 'ai-list' },
+      !AI.msgs.length && AI.on ? h('div', { class: 'ai-hello' }, h('p', null, `Coucou ! Je suis ${name} 👋 Pose-moi une question sur LoL ou sur FIRE.`), h('div', { class: 'ai-ideas' }, IDEAS.map((q) => h('button', { class: 'chip', onclick: () => aiSend(q) }, q)))) : null,
+      AI.msgs.map(aiBubble),
+      AI.busy ? h('div', { class: 'ai-m bot ai-typing' }, h('i'), h('i'), h('i')) : null,
+      AI.err ? h('p', { class: 'bad small' }, '⚠ ' + AI.err) : null);
+    AI.el.replaceChildren(
+      h('div', { class: 'ai-h' }, h('b', null, `💬 ${name}`), h('small', { class: 'muted' }, AI.on ? 'IA · Mistral' : ''), h('span', { class: 'spacer' }),
+        AI.msgs.length ? h('button', { class: 'linkbtn small', title: 'Nouvelle conversation', onclick: () => { AI.msgs = []; save('fire.ai.chat', []); aiPaint(); } }, '🗑') : null,
+        h('button', { class: 'linkbtn', title: 'Fermer', onclick: aiToggle }, '✕')),
+      AI.on === false ? h('div', { class: 'ai-off' }, h('p', null, coach ? '🔑 Pour que je parle, ajoute une clé Mistral (gratuite) dans 📣 Parole du coach › ⚙️ Réglages coach, et coche « Le chibi parle à toute l’équipe » pour que tout le monde en profite.' : '😴 Je ne peux pas encore parler : le coach doit activer l’IA du chibi dans ses réglages.'),
+        coach ? h('button', { class: 'btn-fire small-btn', onclick: () => { aiToggle(); go('coach'); setTimeout(() => { const d = [...document.querySelectorAll('details.settings')].find((x) => /Réglages coach/.test(x.textContent)); if (d) { d.open = true; d.scrollIntoView({ block: 'center' }); } }, 200); } }, '⚙️ Ouvrir les réglages coach') : null)
+        : AI.on === null ? h('p', { class: 'muted small ai-off' }, 'Je me réveille…') : list,
+      AI.on ? h('div', { class: 'ai-in' }, inp, h('button', { class: 'btn-fire small-btn', disabled: AI.busy ? true : null, onclick: () => aiSend(inp.value) }, AI.busy ? '…' : '➤')) : null,
+      AI.on ? h('small', { class: 'muted ai-note' }, 'Réponses générées par une IA : elles peuvent se tromper.') : null);
+    list.scrollTop = list.scrollHeight;
+  }
+  setTimeout(aiCheck, 8000); setInterval(aiCheck, 10 * 60000);
   function petHeart() { if (!PET.el) return; for (let i = 0; i < 3; i++) { const c = h('i', { class: 'pet-heart', style: `left:${30 + i * 18}%;animation-delay:${i * 0.15}s` }, '💗'); PET.el.append(c); setTimeout(() => c.remove(), 1600); } }
   function petReact(kind) {
     if (!PET.el) return;
@@ -15375,7 +15560,7 @@
   const ERR_HELP = [
     [/code d.?équipe (manquant|n.?est plus)|entre (à nouveau|de nouveau) le code|code d'équipe manquant/i, 'Ton code d’équipe n’est plus sur ce PC.', '🔑 Entrer mon code', () => codeModal()],
     [/jeton d.?équipe|pas encore activé le jeton|n'est pas connecté (à l'équipe|au dépôt)/i, 'FIRE n’est pas encore relié aux fichiers de l’équipe : le coach doit l’activer.', '💬 Prévenir le coach', () => go('chat')],
-    [/jeton GitHub refusé/i, 'Le jeton GitHub du coach a expiré ou a été retiré.', '⚙️ Réglages coach', () => { S.setTab = 'compte'; go('settings'); }],
+    [/jeton GitHub refusé|refusé la lecture \(401\)|refusé l.envoi \(401\)/i, 'Le jeton GitHub de l’équipe a expiré ou a été retiré.', '⚙️ Réglages coach', () => tokGoto()],
     [/délai dépassé|pas de réponse|Failed to fetch|ENOTFOUND|ECONNRE|hors ligne|pas de connexion|net::ERR/i, 'Pas de connexion internet, ou le serveur ne répond pas.', '⟳ Réessayer', () => refreshContent(true)],
     [/\((403|429)\)|limite de l.?API|rate limit/i, 'GitHub limite les envois pour quelques minutes.', '⟳ Réessayer plus tard', () => refreshContent(true)],
     [/a changé pendant (l.?envoi|l.?enregistrement)/i, 'Quelqu’un a modifié la même chose en même temps.', '⟳ Réessayer', () => refreshContent(true)],

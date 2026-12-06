@@ -41,11 +41,27 @@
   const GROUPS = [['Équipe', ['accueil', 'recompenses', 'stats', 'pool', 'planning', 'seances']], ['Jeu', ['draft', 'train', 'jeux']],
     ['Apprendre', ['parcours', 'apprendre', 'puzzle', 'puzdraft', 'guides', 'coach', 'worlds', 'lolpatch']], ['Outils', ['revue', 'scrims', 'parties', 'outils', 'reunion']], ['Social', ['chat', 'idees', 'vocal', 'clips', 'stream', 'boutique']], [null, ['admin', 'annonces', 'carnet', 'patch', 'settings']]];
 
+  // Sous-catégories des grandes catégories (une rubrique rangée nulle part reste dans la catégorie, à la fin).
+  const SUBS = {
+    'Apprendre': [['Se former', ['parcours', 'apprendre', 'puzzle', 'puzdraft']], ['Fiches et coach', ['guides', 'coach']], ['Actu LoL', ['worlds', 'lolpatch']]],
+    'Social': [['Parler', ['chat', 'vocal', 'idees']], ['Partager', ['clips', 'stream', 'boutique']]],
+  };
+  // Catégories repliables : repliées par défaut sauf « Équipe » ; celle de la page ouverte est toujours dépliée.
+  const FOLD_KEY = 'fire.nav.fold';
+  const DEF_CLOSED = ['Apprendre', 'Outils', 'Social', 'Autres', 'Pages', 'Apprendre/Fiches et coach', 'Apprendre/Actu LoL', 'Social/Partager'];
+  const foldGet = () => { try { return JSON.parse(localStorage.getItem(FOLD_KEY) || '{}') || {}; } catch (e) { return {}; } };
+  // Menu étroit (icônes seules) : pas de titres visibles, donc tout reste déplié.
+  const NARROW = window.matchMedia ? window.matchMedia('(max-width: 1279px)') : null;
+  if (NARROW) { try { NARROW.addEventListener('change', () => { if (lastNav) nav(...lastNav); }); } catch (e) { /* */ } }
+  const isClosed = (k) => { if (NARROW && NARROW.matches) return false; const f = foldGet(); return k in f ? !!f[k] : DEF_CLOSED.includes(k); };
+  function foldSet(k, closed) { const f = foldGet(); f[k] = closed; try { localStorage.setItem(FOLD_KEY, JSON.stringify(f)); } catch (e) { /* */ } }
+  let lastNav = null;
   // items : [{ id, label, badge, cls }] ; go(id) ouvre la rubrique.
   // custom : catégories choisies par le créateur dans le menu Admin ([[titre, [ids]]]). Une rubrique rangée nulle part
   // va dans « Autres » : rien ne disparaît par erreur.
   // opts (facultatif) : { fav: [ids] épinglés en haut, more: [ids] rangés dans « Plus » (replié), moreOpen, onMore(v), onPin(id), onAll() }.
   function nav(box, items, current, go, custom, opts) {
+    lastNav = [box, items, current, go, custom, opts];
     opts = opts || {};
     const by = Object.fromEntries(items.map((x) => [x.id, x]));
     const foot = GROUPS[GROUPS.length - 1];
@@ -74,10 +90,10 @@
         t.addEventListener('click', () => opts.onMore && opts.onMore(!open));
         g.append(t);
         if (!open) return g;
-      } else if (title) { const t = document.createElement('p'); t.className = 'v2-group-t'; t.textContent = title; g.append(t); }
-      for (const id of ids) {
+      }
+      const btnOf = (id) => {
         const it = by[id];
-        if (!it) continue;
+        if (!it) return document.createComment("");
         const b = document.createElement('button');
         b.className = 'navbtn' + (it.cls ? ' ' + it.cls : '');
         if (current === id) b.setAttribute('aria-current', 'page');
@@ -96,7 +112,45 @@
           pin.addEventListener('click', (e) => { e.stopPropagation(); opts.onPin(id); });
           b.append(pin);
         }
-        g.append(b);
+        return b;
+      };
+      // En-tête repliable : ▸ / ▾, avec le total des pastilles quand c'est replié pour ne rien rater.
+      const fold = (key, label, list, cls) => {
+        const open = !isClosed(key) || list.includes(current);
+        const t = document.createElement('button'); t.type = 'button'; t.className = cls + (open ? ' open' : '');
+        t.setAttribute('aria-expanded', String(open));
+        const ar = document.createElement('span'); ar.className = 'v2-fold-ar'; ar.textContent = '▸'; t.append(ar);
+        const l = document.createElement('span'); l.className = 'v2-fold-l'; l.textContent = label; t.append(l);
+        if (!open) {
+          const n = list.reduce((x, id) => x + (by[id] && by[id].badge && !by[id].soft ? Number(by[id].badge) || 1 : 0), 0);
+          const soft = list.some((id) => by[id] && by[id].badge);
+          const c = document.createElement('span'); c.className = 'v2-fold-n' + (n ? ' hot' : soft ? ' soft' : ''); c.textContent = n ? String(n) : String(list.filter((id) => by[id]).length); t.append(c);
+        }
+        t.title = open ? 'Replier' : 'Déplier : ' + list.map((id) => by[id] && by[id].label).filter(Boolean).join(', ');
+        t.addEventListener('click', () => { foldSet(key, open); if (lastNav) nav(...lastNav); });
+        return [t, open];
+      };
+      const subs = !kind && title && SUBS[title] ? SUBS[title].map(([st, sids]) => [st, sids.filter((id) => ids.includes(id))]).filter(([, l]) => l.length) : null;
+      if (!title || kind === 'more') { for (const id of ids) if (by[id]) g.append(btnOf(id)); }
+      else if (kind === 'fav') { const t = document.createElement('p'); t.className = 'v2-group-t'; t.textContent = title; g.append(t); for (const id of ids) if (by[id]) g.append(btnOf(id)); }
+      else {
+        const [hd, open] = fold(title, title, ids, 'v2-group-t v2-fold');
+        g.append(hd);
+        if (open) {
+          const inSub = new Set((subs || []).flatMap(([, l]) => l));
+          const loose = ids.filter((id) => !inSub.has(id));
+          const body = document.createElement('div'); body.className = 'v2-fold-body';
+          for (const id of loose) if (by[id]) body.append(btnOf(id));
+          for (const [st, l] of subs || []) {
+            if (l.length < 2 && !loose.length) { for (const id of l) body.append(btnOf(id)); continue; }
+            const sg = document.createElement('div'); sg.className = 'v2-sub';
+            const [sh, so] = fold(title + '/' + st, st, l, 'v2-sub-t');
+            sg.append(sh);
+            if (so) for (const id of l) if (by[id]) sg.append(btnOf(id));
+            body.append(sg);
+          }
+          g.append(body);
+        }
       }
       if (kind === 'more' && opts.onAll) { const a = document.createElement('button'); a.type = 'button'; a.className = 'v2-more-all'; a.textContent = opts.allLabel || 'Tout remettre dans le menu'; a.addEventListener('click', () => opts.onAll()); g.append(a); }
       return g;
@@ -318,5 +372,5 @@
     document.documentElement.classList.add('v2');
     mount();
   }
-  window.FIREV2 = { on, icon, nav, groups: () => GROUPS.slice(0, -1).map(([t, ids]) => [t, ids.slice()]), decorate, set: (v) => { try { localStorage.setItem('fire.ui.v1', JSON.stringify(!v)); } catch (e) { /* stockage indisponible */ } location.reload(); } };
+  window.FIREV2 = { on, icon, nav, foldAll: (closed) => { for (const k of [...Object.keys(SUBS), ...GROUPS.map((x) => x[0]).filter(Boolean), ...Object.entries(SUBS).flatMap(([g, l]) => l.map(([st]) => g + '/' + st))]) foldSet(k, closed); if (lastNav) nav(...lastNav); }, groups: () => GROUPS.slice(0, -1).map(([t, ids]) => [t, ids.slice()]), decorate, set: (v) => { try { localStorage.setItem('fire.ui.v1', JSON.stringify(!v)); } catch (e) { /* stockage indisponible */ } location.reload(); } };
 }());

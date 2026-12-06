@@ -1,6 +1,41 @@
 {
   "versions": [
     {
+      "v": "2.0.58",
+      "date": "2026-12-06",
+      "titre": "💬 Le chibi parle · IA gratuite pour les fiches · Menu repliable · Assiduité détaillée",
+      "items": [
+        [
+          "new",
+          "Clique sur ton compagnon chibi en bas à droite : une petite fenêtre s’ouvre à côté de lui et tu peux lui parler. Il répond à tes questions sur LoL (wave, vision, mental, exercices…) et sur FIRE, et peut t’ouvrir la bonne rubrique en un clic."
+        ],
+        [
+          "new",
+          "IA gratuite : le coach peut maintenant écrire les fiches avec Mistral (offre gratuite, sans carte bancaire), au lieu de Claude qui est payant. Le choix se fait dans 📣 Parole du coach › ⚙️ Réglages coach. Une case permet de faire parler le chibi pour toute l’équipe avec la clé du coach."
+        ],
+        [
+          "new",
+          "Le menu de gauche est rangé en catégories et sous-catégories qu’on replie ou déplie d’un clic. Une catégorie repliée affiche ses notifications. La page ouverte reste toujours visible, et FIRE retient tes choix. « Tout déplier » et « Tout replier » dans Paramètres › Menu."
+        ],
+        [
+          "new",
+          "Assiduité beaucoup plus complète dans l’espace capitaine & coach : un score par joueur, la présence vérifiée dans le vocal, les « lapins » (a dit présent sans venir), les absences prévenues ou non, le délai de réponse, la série, la tendance, les jours actifs dans FIRE, sur 2, 4 ou 8 semaines. Clique sur un joueur pour voir chaque séance, et envoie-lui un rappel."
+        ],
+        [
+          "new",
+          "Récompenses : bouton « 🎁 Tout récupérer » pour prendre d’un coup les défis réussis, le défi de la semaine, l’objectif d’équipe, les événements et les cadeaux."
+        ],
+        [
+          "fix",
+          "Le bouton « Remplacer le jeton » de l’alerte rouge ouvre directement la bonne case dans 📣 Parole du coach › ⚙️ Réglages coach. FIRE revérifie le jeton juste après l’enregistrement."
+        ],
+        [
+          "fix",
+          "Enregistrer des clés dans les réglages coach ne fait plus perdre temporairement les droits du créateur jusqu’au prochain lancement."
+        ]
+      ]
+    },
+    {
       "v": "2.0.57",
       "date": "2026-12-06",
       "titre": "Bannir : tous les membres · Effectif des autres équipes · Alerte jeton",

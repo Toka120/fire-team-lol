@@ -304,7 +304,7 @@ function coachState() {
   const dv = devCert();
   const deleg = !admin && !!(dv && dv.niveau === 'admin');
   const adm = admin || deleg;
-  return { coach: on || adm, claude: on && !!c.anthropic, github: on && !!c.github, chef: chefOn() || adm, admin: adm, createur: admin, dev: admin ? '' : (dv ? dv.niveau : ''), devWho: dv ? dv.who : '', remplacant: false };
+  return { coach: on || adm, claude: on && !!c.anthropic, mistral: (on || adm) && !!c.mistral, ia: on || adm ? (c.ia === 'claude' && c.anthropic ? 'claude' : c.mistral ? 'mistral' : c.anthropic ? 'claude' : '') : '', iaShare: (on || adm) && !!c.iaShare, github: on && !!c.github, chef: chefOn() || adm, admin: adm, createur: admin, dev: admin ? '' : (dv ? dv.niveau : ''), devWho: dv ? dv.who : '', remplacant: false };
 }
 
 // ---------- Chef d'équipe : peut modifier le planning (code chef, donné par le coach) ----------
@@ -627,6 +627,22 @@ async function coachSave(keys) {
     const r = await http('https://api.anthropic.com/v1/models', { headers: { 'x-api-key': k, 'anthropic-version': '2023-06-01' } });
     if (r.ok) { c.anthropic = k; out.messages.push('Clé Claude enregistrée ✓'); } else { out.ok = false; out.messages.push(`Clé Claude refusée (erreur ${r.status}). Vérifie-la sur console.anthropic.com.`); }
   }
+  if (keys.mistral) {
+    const k = String(keys.mistral).trim();
+    const r = await http('https://api.mistral.ai/v1/models', { headers: { Authorization: 'Bearer ' + k } }).catch(() => ({ ok: false, status: 0 }));
+    if (r.ok) { c.mistral = k; out.messages.push('Clé Mistral enregistrée ✓'); } else { out.ok = false; out.messages.push(`Clé Mistral refusée (erreur ${r.status}). Vérifie-la sur console.mistral.ai → API Keys.`); }
+  }
+  if (keys.ia === 'claude' || keys.ia === 'mistral') c.ia = keys.ia;
+  if (typeof keys.iaShare === 'boolean' && keys.iaShare !== !!c.iaShare) {
+    if (keys.iaShare && !c.mistral) { out.ok = false; out.messages.push('Ajoute d’abord la clé Mistral pour la partager avec l’équipe.'); }
+    else {
+      try {
+        await teamWrite(IA_FILE, () => (keys.iaShare ? { k: c.mistral, at: Date.now() } : { k: '', at: Date.now() }), keys.iaShare ? 'IA du chibi activée' : 'IA du chibi coupée');
+        c.iaShare = keys.iaShare; iaShared = { k: keys.iaShare ? c.mistral : '', at: Date.now() };
+        out.messages.push(keys.iaShare ? 'L’IA du chibi est activée pour toute l’équipe ✓' : 'L’IA du chibi est coupée pour l’équipe.');
+      } catch (e) { out.ok = false; out.messages.push('Partage de l’IA impossible : ' + ((e && e.message) || e)); }
+    }
+  }
   if (keys.github) {
     const t = String(keys.github).trim();
     const r = await http('https://api.github.com/repos/' + REPO, { headers: ghHeaders(t) });
@@ -741,10 +757,74 @@ async function claude(key, body) {
   return j;
 }
 
+// ---------- Mistral (offre gratuite « Experiment ») : fiches et chibi qui parle ----------
+const MISTRAL_FICHE = 'mistral-large-latest', MISTRAL_CHAT = 'mistral-small-latest';
+const IA_FILE = 'ia.json';
+let iaShared = null, iaLast = 0;
+async function mistral(key, body, ms) {
+  const wait = 1100 - (Date.now() - iaLast); // offre gratuite : environ 1 demande par seconde
+  if (wait > 0) await new Promise((r) => setTimeout(r, wait));
+  iaLast = Date.now();
+  const r = await http('https://api.mistral.ai/v1/chat/completions', {
+    method: 'POST', headers: { Authorization: 'Bearer ' + key, 'content-type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(body),
+  }, ms || 120000);
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) {
+    const msg = String((j && (j.message || (j.error && j.error.message))) || '').slice(0, 160);
+    if (r.status === 401) throw new Error('clé Mistral refusée : vérifie-la dans les réglages coach');
+    if (r.status === 429) throw new Error('trop de demandes en même temps (offre gratuite) : réessaie dans quelques secondes');
+    if (r.status >= 500) throw new Error('Mistral est surchargé, réessaie dans un moment');
+    throw new Error(`erreur de Mistral (${r.status}) ${msg}`.trim());
+  }
+  const t = j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content;
+  return Array.isArray(t) ? t.map((x) => x.text || '').join('') : String(t || '');
+}
+// La clé utilisée par le chibi : celle du coach sur son PC, sinon celle qu'il a partagée avec l'équipe (chiffrée avec le code d'équipe).
+async function iaKey() {
+  const c = readSecret('coach.bin') || {};
+  if (coachState().coach && c.mistral) return c.mistral;
+  if (iaShared && Date.now() - iaShared.at < 10 * 60000) return iaShared.k || '';
+  try { const d = await teamRead(IA_FILE); iaShared = { k: (d && typeof d.k === 'string' && d.k) || '', at: Date.now() }; } catch (e) { iaShared = { k: '', at: Date.now() - 9 * 60000 }; }
+  return iaShared.k;
+}
+async function aiState() { const k = await iaKey().catch(() => ''); return { ok: true, on: !!k }; }
+const CHIBI_SYS = `Tu es le compagnon chibi de FIRE Team, une app pour une équipe amateur de League of Legends (serveur EUW).
+Tu parles en français, avec un ton chaleureux, motivant et un peu taquin, comme un coéquipier. Réponses courtes : 2 à 6 phrases, ou une petite liste.
+Tu aides sur League of Legends (macro, micro, wave, vision, objectifs, draft, mental, champions, routines d'entraînement) et sur l'utilisation de l'app.
+Si une rubrique de l'app répond au besoin, termine par une ligne [[ouvrir:ID]] avec l'ID exact de la rubrique (une seule), pris dans la liste fournie.
+Ne prétends jamais connaître les stats exactes du joueur ou des infos que tu n'as pas : dis-le simplement. Pas de propos blessants, pas de triche, pas de scripts ni de logiciels interdits par Riot.
+N'invente pas de patchs ou de chiffres précis récents : reste sur des principes solides. Formatage autorisé : **gras** et listes « - ».`;
+async function aiChat(req) {
+  const key = await iaKey().catch(() => '');
+  if (!key) return { ok: false, error: 'off' };
+  const ctx = req && typeof req.ctx === 'object' ? req.ctx : {};
+  const hist = (Array.isArray(req && req.messages) ? req.messages : []).slice(-12)
+    .map((m) => ({ role: m && m.role === 'assistant' ? 'assistant' : 'user', content: str(m && m.content, 2000) })).filter((m) => m.content);
+  if (!hist.length || hist[hist.length - 1].role !== 'user') return { ok: false, error: 'message vide' };
+  const info = [ctx.moi ? 'Joueur : ' + str(ctx.moi, 60) : '', ctx.poste ? 'Poste : ' + str(ctx.poste, 30) : '', ctx.pool ? 'Champions : ' + str(ctx.pool, 160) : '',
+    ctx.equipe ? 'Équipe : ' + str(ctx.equipe, 40) : '', ctx.page ? 'Page ouverte : ' + str(ctx.page, 40) : '', ctx.seance ? 'Objectif de la séance du jour : ' + str(ctx.seance, 200) : '',
+    ctx.pages ? 'Rubriques de l’app (ID = nom) : ' + str(ctx.pages, 1500) : ''].filter(Boolean).join('\n');
+  try {
+    const text = await mistral(key, { model: MISTRAL_CHAT, max_tokens: 700, temperature: 0.6, messages: [{ role: 'system', content: CHIBI_SYS + (info ? '\n\nContexte :\n' + info : '') }, ...hist] }, 60000);
+    return { ok: true, text: str(text, 4000) };
+  } catch (e) { return { ok: false, error: String((e && e.message) || e) }; }
+}
+async function generateMistral(c, req, sujet, cible, ask) {
+  const messages = [{ role: 'system', content: SYSTEM + `\n\nIMPORTANT : tu n'as PAS accès à internet. N'invente aucun lien : laisse « videos » et « sources » vides sauf pour des pages que tu connais avec certitude (par exemple la page wiki officielle d'un champion). Réponds uniquement par l'objet JSON demandé.` },
+    { role: 'user', content: ask }];
+  if (req.precedent && req.modif) {
+    const prev = { ...req.precedent }; delete prev.sujet; delete prev.cible; delete prev.type;
+    messages.push({ role: 'assistant', content: JSON.stringify(prev) });
+    messages.push({ role: 'user', content: `Modifie cette fiche selon la demande du coach : ${str(req.modif, 1500)}\nRenvoie la fiche complète, au même format JSON.` });
+  }
+  const text = await mistral(c.mistral, { model: MISTRAL_FICHE, max_tokens: 12000, temperature: 0.4, response_format: { type: 'json_object' }, messages }, 300000);
+  return { ok: true, fiche: cleanFiche(pickJson(text), { sujet, cible }), recherches: 0, ia: 'mistral' };
+}
 async function generate(req) {
   const c = readSecret('coach.bin') || {};
   if (!coachState().coach) return { ok: false, error: 'mode coach non activé' };
-  if (!c.anthropic) return { ok: false, error: "ajoute d'abord la clé de l'API Claude dans les réglages coach" };
+  const useMistral = !!c.mistral && (c.ia === 'mistral' || !c.anthropic);
+  if (!c.anthropic && !useMistral) return { ok: false, error: "ajoute d'abord une clé d'IA (Mistral gratuite, ou Claude) dans les réglages coach" };
   const sujet = str(req.sujet, 2000);
   if (!sujet) return { ok: false, error: 'écris un sujet' };
   const cible = str(req.cible, 40) || "Toute l'équipe";
@@ -757,6 +837,7 @@ async function generate(req) {
     messages.push({ role: 'assistant', content: JSON.stringify(prev) });
     messages.push({ role: 'user', content: `Modifie cette fiche selon la demande du coach : ${str(req.modif, 1500)}\nRenvoie la fiche complète, au même format JSON.` });
   }
+  if (useMistral) { try { return await generateMistral(c, req, sujet, cible, ask); } catch (e) { return { ok: false, error: String((e && e.message) || e) }; } }
   try {
     let text = '';
     let searches = 0;
@@ -3522,4 +3603,4 @@ async function appsRelay() {
 const appsRelay0 = appsRelay;
 appsRelay = async function () { const r = await appsRelay0(); try { await launcherRelay(); } catch (e) { /* */ } return r; };
 
-module.exports = { tokenHealth, capGet, capSet, diagRead, prefsPull, prefsPush, devicesSync, deviceLogout, staffAll, staffCoach, staffModo, rosterTick, rosterAll, rosterMine, rosterSet, rosterMove, poolsOf, bugsHub, bugStatut, bugAnswer, journalAdd, journalGet, journalRestore, activityOf, discordState, discordSet, discordTick, discordEvent, discordSend, codesList, codeMake, codeRevoke, codesGet, multiState, multiSwitch, teamsMine, teamMembre, devKeyMake, devSet, devClear, planningOf, coachsList, coachsAdd, maintGet, rwRemoteGet, rwRemotePost, rwPush, rwBoard, teamsInfo, teamActivate, activeTeam, publicGet, publicPost, publicOptin, publicOptins, planKeyMake, planGet, planSet, planClear, appSelfKey, appKeysList, appKeyMake, appKeyRevoke, appsRelay, _apps: { canonJ, appCert, relayOne, outboxDir }, appCfgGet, appCfgPost, appAssetPut, appAssetGet, clipShare, clipFeed, clipThumb, clipOp, clipFetch, _clipCrypto: { sealBuf, openBuf }, forumGet, forumOp, bugReply, bugReplies, annonceGet, annoncePost, annonceLu, annonceLus, puzzleBank, puzzleRequest, puzzleGenerate, statsPush, statsGet, revues, revueGet, revueShare, revueNote, revueShots, revueIa, scrims, scrimSave, rempSeal, rempOpen, chat, chatSend, chatDelete, membres, membreDemande, membreDecision, salons, salonsSave, adminSetup, roles, rolesSave, activityPush, activityAll, staffNotes, staffNoteSave, sendBug, listBugs, closeBug, pools, savePools, planning, savePlanning, champions, init, unlock, isUnlocked, coachState, coachUnlock, coachLeave, chefUnlock, chefLeave, coachSave, generate, publish, unpublish, list, message, _test: { pickJson, cleanFiche, cleanSvg, scrypt, norm } };
+module.exports = { aiChat, aiState, tokenHealth, capGet, capSet, diagRead, prefsPull, prefsPush, devicesSync, deviceLogout, staffAll, staffCoach, staffModo, rosterTick, rosterAll, rosterMine, rosterSet, rosterMove, poolsOf, bugsHub, bugStatut, bugAnswer, journalAdd, journalGet, journalRestore, activityOf, discordState, discordSet, discordTick, discordEvent, discordSend, codesList, codeMake, codeRevoke, codesGet, multiState, multiSwitch, teamsMine, teamMembre, devKeyMake, devSet, devClear, planningOf, coachsList, coachsAdd, maintGet, rwRemoteGet, rwRemotePost, rwPush, rwBoard, teamsInfo, teamActivate, activeTeam, publicGet, publicPost, publicOptin, publicOptins, planKeyMake, planGet, planSet, planClear, appSelfKey, appKeysList, appKeyMake, appKeyRevoke, appsRelay, _apps: { canonJ, appCert, relayOne, outboxDir }, appCfgGet, appCfgPost, appAssetPut, appAssetGet, clipShare, clipFeed, clipThumb, clipOp, clipFetch, _clipCrypto: { sealBuf, openBuf }, forumGet, forumOp, bugReply, bugReplies, annonceGet, annoncePost, annonceLu, annonceLus, puzzleBank, puzzleRequest, puzzleGenerate, statsPush, statsGet, revues, revueGet, revueShare, revueNote, revueShots, revueIa, scrims, scrimSave, rempSeal, rempOpen, chat, chatSend, chatDelete, membres, membreDemande, membreDecision, salons, salonsSave, adminSetup, roles, rolesSave, activityPush, activityAll, staffNotes, staffNoteSave, sendBug, listBugs, closeBug, pools, savePools, planning, savePlanning, champions, init, unlock, isUnlocked, coachState, coachUnlock, coachLeave, chefUnlock, chefLeave, coachSave, generate, publish, unpublish, list, message, _test: { pickJson, cleanFiche, cleanSvg, scrypt, norm } };
