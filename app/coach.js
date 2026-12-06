@@ -631,7 +631,7 @@ async function coachSave(keys) {
   if (keys.gemini) {
     const k = String(keys.gemini).trim();
     const m = await geminiPick(k).catch((e) => ({ err: String((e && e.message) || e) }));
-    if (m && m.model) { c.gemini = k; c.geminiModel = m.model; out.messages.push(`Clé Gemini enregistrée ✓ (${m.model})`); } else { out.ok = false; out.messages.push(`Clé Gemini refusée${m && m.err ? ' : ' + m.err : ''}. Vérifie-la sur aistudio.google.com → Get API key.`); }
+    if (m && m.model) { c.gemini = k; c.geminiModel = m.model; c.geminiModels = m.models; out.messages.push(`Clé Gemini enregistrée ✓ (${m.model})`); } else { out.ok = false; out.messages.push(`Clé Gemini refusée${m && m.err ? ' : ' + m.err : ''}. Vérifie-la sur aistudio.google.com → Get API key.`); }
   }
   if (keys.mistral) {
     const k = String(keys.mistral).trim();
@@ -647,7 +647,7 @@ async function coachSave(keys) {
     if (wantShare && !ch) { out.ok = false; out.messages.push('Ajoute d’abord une clé Gemini (gratuite) ou Mistral pour faire parler le chibi.'); }
     else {
       try {
-        const v = wantShare ? { p: ch.p, k: ch.k, m: ch.m || '', at: Date.now() } : { k: '', at: Date.now() };
+        const v = wantShare ? { p: ch.p, k: ch.k, m: ch.m || '', ms: ch.ms || [], at: Date.now() } : { k: '', at: Date.now() };
         await teamWrite(IA_FILE, () => v, wantShare ? 'IA du chibi activée' : 'IA du chibi coupée');
         c.iaShare = wantShare; iaShared = { ...v, at: Date.now() };
         out.messages.push(wantShare ? `Le chibi parle à toute l’équipe (${IA_P[ch.p].name}) ✓` : 'L’IA du chibi est coupée pour l’équipe.');
@@ -779,7 +779,7 @@ let iaShared = null, iaLast = 0;
 // L'IA des fiches : celle choisie si sa clé est là, sinon la première disponible (gratuites d'abord).
 function iaFiche(c) { if (c.ia && (c.ia === 'claude' ? c.anthropic : c[c.ia])) return c.ia; return c.gemini ? 'gemini' : c.mistral ? 'mistral' : c.anthropic ? 'claude' : ''; }
 // L'IA du chibi : Gemini ou Mistral (jamais Claude, payant).
-function chibiOf(c) { const p = c.ia === 'mistral' && c.mistral ? 'mistral' : c.ia === 'gemini' && c.gemini ? 'gemini' : c.gemini ? 'gemini' : c.mistral ? 'mistral' : ''; return p ? { p, k: c[p], m: p === 'gemini' ? (c.geminiModel || '') : '' } : null; }
+function chibiOf(c) { const p = c.ia === 'mistral' && c.mistral ? 'mistral' : c.ia === 'gemini' && c.gemini ? 'gemini' : c.gemini ? 'gemini' : c.mistral ? 'mistral' : ''; return p ? { p, k: c[p], m: p === 'gemini' ? (c.geminiModel || '') : '', ms: p === 'gemini' ? (c.geminiModels || []) : [] } : null; }
 // Gemini : on choisit tout seul le meilleur modèle « Flash » de l'offre gratuite parmi ceux que la clé peut utiliser.
 async function geminiPick(key) {
   const r = await http('https://generativelanguage.googleapis.com/v1beta/models?pageSize=200', { headers: { 'x-goog-api-key': key } }, 20000);
@@ -790,36 +790,63 @@ async function geminiPick(key) {
   const stable = ids.filter((id) => /^gemini-[\d.]+-flash$/.test(id)).sort((a, b) => ver(b) - ver(a));
   const model = stable[0] || (ids.includes('gemini-flash-latest') ? 'gemini-flash-latest' : ids.filter((id) => /flash/.test(id) && !/lite|image|tts|live|audio|embed|exp|thinking/.test(id)).sort((a, b) => ver(b) - ver(a))[0]);
   if (!model) throw new Error('aucun modèle Gemini Flash disponible avec cette clé');
-  return { model };
+  // Modèles de secours (chaque modèle a son propre quota gratuit) : les autres Flash, l'alias « latest », puis les Flash-Lite.
+  const lite = ids.filter((id) => /^gemini-[\d.]+-flash-lite$/.test(id)).sort((a, b) => ver(b) - ver(a));
+  const models = [...new Set([model, ...stable, ...(ids.includes('gemini-flash-latest') ? ['gemini-flash-latest'] : []), ...lite, ...(ids.includes('gemini-flash-lite-latest') ? ['gemini-flash-lite-latest'] : [])])].slice(0, 5);
+  return { model, models };
 }
-async function iaCall(p, key, body, ms) {
-  const P = IA_P[p];
-  const wait = 1100 - (Date.now() - iaLast); // offres gratuites : on espace les demandes
-  if (wait > 0) await new Promise((r) => setTimeout(r, wait));
-  iaLast = Date.now();
-  if (!P.json) delete body.response_format;
-  const r = await http(P.url, { method: 'POST', headers: { Authorization: 'Bearer ' + key, 'content-type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(body) }, ms || 120000);
-  let j = await r.json().catch(() => ({}));
-  if (Array.isArray(j)) j = j[0] || {};
-  if (!r.ok) {
-    const msg = String((j && (j.message || (j.error && j.error.message))) || '').slice(0, 160);
-    if (r.status === 401 || (r.status === 400 && /api key/i.test(msg)) || r.status === 403) throw new Error(`clé ${P.name} refusée : vérifie-la dans les réglages coach (${P.site})`);
-    if (r.status === 402) throw new Error(`${P.name} demande maintenant un abonnement ou le paiement à l'usage pour son API : choisis Gemini (gratuit) dans les réglages coach`);
-    if (r.status === 429) throw new Error(`limite gratuite de ${P.name} atteinte pour le moment : réessaie dans une minute (ou demain si c'est la limite du jour)`);
-    if (r.status >= 500) throw new Error(`${P.name} est surchargé, réessaie dans un moment`);
-    throw new Error(`erreur de ${P.name} (${r.status}) ${msg}`.trim());
+const iaSleep = (ms) => new Promise((r) => setTimeout(r, ms));
+let gemFallback = { key: '', list: null };
+// Les modèles Gemini à essayer, dans l'ordre. Pour une clé enregistrée avant la 2.0.61, on retrouve la liste une fois.
+async function gemModels(key, first, list) {
+  let L = Array.isArray(list) && list.length ? list.slice() : null;
+  if (!L) {
+    if (gemFallback.key !== key) { gemFallback = { key, list: null }; try { gemFallback.list = (await geminiPick(key)).models; } catch (e) { gemFallback.list = []; } }
+    L = gemFallback.list || [];
   }
-  const t = j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content;
-  return Array.isArray(t) ? t.map((x) => x.text || '').join('') : String(t || '');
+  return [...new Set([first, ...L, 'gemini-flash-latest'].filter(Boolean))].slice(0, 5);
+}
+async function iaCall(p, key, body, ms, models) {
+  const P = IA_P[p];
+  if (!P.json) delete body.response_format;
+  const list = p === 'gemini' ? await gemModels(key, body.model, models) : [body.model];
+  let last = null;
+  for (const model of list) {
+    for (let essai = 0; essai < 2; essai++) {
+      const wait = 1100 - (Date.now() - iaLast); // offres gratuites : on espace les demandes
+      if (wait > 0) await iaSleep(wait);
+      iaLast = Date.now();
+      const r = await http(P.url, { method: 'POST', headers: { Authorization: 'Bearer ' + key, 'content-type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ ...body, model }) }, ms || 120000);
+      let j = await r.json().catch(() => ({}));
+      if (Array.isArray(j)) j = j[0] || {};
+      if (r.ok) {
+        const t = j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content;
+        const txt = Array.isArray(t) ? t.map((x) => x.text || '').join('') : String(t || '');
+        if (txt.trim()) return txt;
+        last = { status: 200, msg: 'réponse vide' }; break; // réponse vide : modèle suivant
+      }
+      const msg = String((j && (j.message || (j.error && j.error.message))) || '').replace(/\s+/g, ' ').slice(0, 140);
+      last = { status: r.status, msg };
+      if (r.status === 401 || (r.status === 400 && /api key/i.test(msg)) || r.status === 403) throw new Error(`clé ${P.name} refusée : vérifie-la dans les réglages coach (${P.site})`);
+      if (r.status === 402) throw new Error(`${P.name} demande maintenant un abonnement ou le paiement à l'usage pour son API : choisis Gemini (gratuit) dans les réglages coach`);
+      if (r.status === 404 || r.status === 429) break; // modèle absent ou quota de ce modèle atteint : on passe au suivant
+      if (r.status >= 500) { if (essai === 0) { await iaSleep(1500); continue; } break; } // surchargé : on réessaie une fois, puis modèle suivant
+      throw new Error(`erreur de ${P.name} (${r.status}) ${msg}`.trim());
+    }
+  }
+  const st = last ? last.status : 0, detail = last && last.msg ? ` (${st} : ${last.msg})` : st ? ` (${st})` : '';
+  if (st === 429) throw new Error(`limite gratuite de ${P.name} atteinte pour le moment : réessaie dans une minute (ou demain si c'est la limite du jour)${detail}`);
+  if (st >= 500) throw new Error(`${P.name} est surchargé en ce moment, même après plusieurs essais : réessaie dans quelques minutes${detail}`);
+  throw new Error(`${P.name} n'a pas pu répondre${detail}`);
 }
 // L'IA utilisée par le chibi : celle du coach sur son PC, sinon celle qu'il a partagée avec l'équipe (chiffrée avec le code d'équipe).
 async function iaKey() {
   const c = readSecret('coach.bin') || {};
   if (coachState().coach) { const ch = chibiOf(c); if (ch) return ch; }
   if (!(iaShared && Date.now() - iaShared.at < 10 * 60000)) {
-    try { const d = await teamRead(IA_FILE); iaShared = { p: d && IA_P[d.p] ? d.p : 'mistral', k: (d && typeof d.k === 'string' && d.k) || '', m: (d && d.m) || '', at: Date.now() }; } catch (e) { iaShared = { k: '', at: Date.now() - 9 * 60000 }; }
+    try { const d = await teamRead(IA_FILE); iaShared = { p: d && IA_P[d.p] ? d.p : 'mistral', k: (d && typeof d.k === 'string' && d.k) || '', m: (d && d.m) || '', ms: Array.isArray(d && d.ms) ? d.ms.map(String).slice(0, 5) : [], at: Date.now() }; } catch (e) { iaShared = { k: '', at: Date.now() - 9 * 60000 }; }
   }
-  return iaShared.k ? { p: iaShared.p || 'mistral', k: iaShared.k, m: iaShared.m || '' } : null;
+  return iaShared.k ? { p: iaShared.p || 'mistral', k: iaShared.k, m: iaShared.m || '', ms: iaShared.ms || [] } : null;
 }
 async function aiState() { const k = await iaKey().catch(() => null); return { ok: true, on: !!k, ia: k ? IA_P[k.p].name : '' }; }
 const CHIBI_SYS = `Tu es le compagnon chibi de FIRE Team, une app pour une équipe amateur de League of Legends (serveur EUW).
@@ -839,7 +866,7 @@ async function aiChat(req) {
     ctx.equipe ? 'Équipe : ' + str(ctx.equipe, 40) : '', ctx.page ? 'Page ouverte : ' + str(ctx.page, 40) : '', ctx.seance ? 'Objectif de la séance du jour : ' + str(ctx.seance, 200) : '',
     ctx.pages ? 'Rubriques de l’app (ID = nom) : ' + str(ctx.pages, 1500) : ''].filter(Boolean).join('\n');
   try {
-    const text = await iaCall(key.p, key.k, { model: key.p === 'gemini' ? (key.m || 'gemini-flash-latest') : IA_P[key.p].chat({}), max_tokens: 900, temperature: 0.6, messages: [{ role: 'system', content: CHIBI_SYS + (info ? '\n\nContexte :\n' + info : '') }, ...hist] }, 60000);
+    const text = await iaCall(key.p, key.k, { model: key.p === 'gemini' ? (key.m || 'gemini-flash-latest') : IA_P[key.p].chat({}), max_tokens: 2048, temperature: 0.6, messages: [{ role: 'system', content: CHIBI_SYS + (info ? '\n\nContexte :\n' + info : '') }, ...hist] }, 60000, key.ms);
     return { ok: true, text: str(text, 4000) };
   } catch (e) { return { ok: false, error: String((e && e.message) || e) }; }
 }
@@ -851,7 +878,7 @@ async function generateFree(p, c, req, sujet, cible, ask) {
     messages.push({ role: 'assistant', content: JSON.stringify(prev) });
     messages.push({ role: 'user', content: `Modifie cette fiche selon la demande du coach : ${str(req.modif, 1500)}\nRenvoie la fiche complète, au même format JSON.` });
   }
-  const text = await iaCall(p, c[p], { model: IA_P[p].fiche(c), max_tokens: 12000, temperature: 0.4, response_format: { type: 'json_object' }, messages }, 300000);
+  const text = await iaCall(p, c[p], { model: IA_P[p].fiche(c), max_tokens: 12000, temperature: 0.4, response_format: { type: 'json_object' }, messages }, 300000, p === 'gemini' ? c.geminiModels : null);
   return { ok: true, fiche: cleanFiche(pickJson(text), { sujet, cible }), recherches: 0, ia: p };
 }
 async function generate(req) {

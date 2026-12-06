@@ -4552,3 +4552,5 @@ html.mode-simple .qol-tools .qol-ico{width:42px;height:42px;font-size:18px}
 #fire-pet.ai-on .pet-home{filter:drop-shadow(0 0 10px color-mix(in srgb,var(--accent,#ff6b3d) 70%,transparent))}
 .ia-share{gap:8px;align-items:flex-start;margin:4px 0 8px;line-height:1.45}
 .ia-share input{margin-top:3px}
+.ai-err{display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+.ai-err p{margin:0}

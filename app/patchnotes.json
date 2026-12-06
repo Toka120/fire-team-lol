@@ -1,6 +1,25 @@
 {
   "versions": [
     {
+      "v": "2.0.61",
+      "date": "2026-12-06",
+      "titre": "💬 Le chibi tient le coup quand Gemini est surchargé",
+      "items": [
+        [
+          "fix",
+          "Quand Gemini est surchargé, le chibi réessaie tout seul, puis passe à un autre modèle Gemini gratuit. Chaque modèle a son propre quota, donc ça marche aussi quand la limite d’un modèle est atteinte. Avant, il s’arrêtait sur « Gemini est surchargé »."
+        ],
+        [
+          "improve",
+          "S’il n’y arrive vraiment pas, le message donne le code exact de l’erreur, avec un bouton « ↻ Réessayer ». Les questions restées sans réponse ne s’empilent plus."
+        ],
+        [
+          "improve",
+          "Fiches du coach écrites par Gemini : mêmes essais automatiques et mêmes modèles de secours."
+        ]
+      ]
+    },
+    {
       "v": "2.0.60",
       "date": "2026-12-06",
       "titre": "Le menu du profil s’ouvre de nouveau pendant une game",

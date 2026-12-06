@@ -12907,6 +12907,7 @@
   async function aiSend(text) {
     text = String(text || '').trim();
     if (!text || AI.busy) return;
+    while (AI.msgs.length && AI.msgs[AI.msgs.length - 1].role === 'user' && AI.err) AI.msgs = AI.msgs.slice(0, -1);
     AI.msgs = [...AI.msgs, { role: 'user', content: text.slice(0, 1500), at: Date.now() }].slice(-30);
     AI.busy = true; AI.err = ''; save('fire.ai.chat', AI.msgs); aiPaint();
     const r = await window.fire.ai.chat({ messages: AI.msgs.map((m) => ({ role: m.role, content: m.content })), ctx: aiCtx() }).catch((e) => ({ ok: false, error: String(e) }));
@@ -12940,7 +12941,7 @@
       !AI.msgs.length && AI.on ? h('div', { class: 'ai-hello' }, h('p', null, `Coucou ! Je suis ${name} 👋 Pose-moi une question sur LoL ou sur FIRE.`), h('div', { class: 'ai-ideas' }, IDEAS.map((q) => h('button', { class: 'chip', onclick: () => aiSend(q) }, q)))) : null,
       AI.msgs.map(aiBubble),
       AI.busy ? h('div', { class: 'ai-m bot ai-typing' }, h('i'), h('i'), h('i')) : null,
-      AI.err ? h('p', { class: 'bad small' }, '⚠ ' + AI.err) : null);
+      AI.err ? h('div', { class: 'ai-err' }, h('p', { class: 'bad small' }, '⚠ ' + AI.err), h('button', { class: 'btn-ghost small-btn', onclick: () => { const last = AI.msgs[AI.msgs.length - 1]; if (!last || last.role !== 'user') return; AI.msgs = AI.msgs.slice(0, -1); aiSend(last.content); } }, '↻ Réessayer')) : null);
     AI.el.replaceChildren(
       h('div', { class: 'ai-h' }, h('b', null, `💬 ${name}`), h('small', { class: 'muted' }, AI.on ? 'IA' + (AI.ia ? ' · ' + AI.ia : '') : ''), h('span', { class: 'spacer' }),
         AI.msgs.length ? h('button', { class: 'linkbtn small', title: 'Nouvelle conversation', onclick: () => { AI.msgs = []; save('fire.ai.chat', []); aiPaint(); } }, '🗑') : null,
