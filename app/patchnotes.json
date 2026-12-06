@@ -1,6 +1,25 @@
 {
   "versions": [
     {
+      "v": "2.0.59",
+      "date": "2026-12-06",
+      "titre": "🆓 Gemini gratuit pour le chibi et les fiches",
+      "items": [
+        [
+          "new",
+          "Gemini de Google est maintenant l’IA gratuite de FIRE : le chibi qui parle et les fiches du coach. Il faut juste une clé gratuite d’aistudio.google.com, sans carte bancaire. FIRE choisit tout seul le meilleur modèle disponible."
+        ],
+        [
+          "fix",
+          "Mistral a rendu son API payante (paiement à l’usage) : le chibi affichait « erreur 402 ». Il l’explique maintenant clairement et propose Gemini. Mistral reste disponible si tu actives son paiement à l’usage."
+        ],
+        [
+          "improve",
+          "Quand le coach ajoute ou change sa clé, le chibi de toute l’équipe passe tout seul sur la nouvelle IA."
+        ]
+      ]
+    },
+    {
       "v": "2.0.58",
       "date": "2026-12-06",
       "titre": "💬 Le chibi parle · IA gratuite pour les fiches · Menu repliable · Assiduité détaillée",

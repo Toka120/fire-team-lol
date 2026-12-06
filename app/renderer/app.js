@@ -10590,34 +10590,37 @@
     const a = h('input', { class: 'inp', type: 'password', autocomplete: 'off', placeholder: st.claude ? 'Clé enregistrée ✓ (laisse vide pour la garder)' : 'sk-ant-…' });
     const g = h('input', { class: 'inp', type: 'password', autocomplete: 'off', placeholder: st.github ? 'Jeton enregistré ✓ (laisse vide pour le garder)' : 'github_pat_…' });
     const eq = h('input', { class: 'inp', type: 'password', autocomplete: 'off', placeholder: S.poolWrite ? 'Jeton d\'équipe actif ✓ (laisse vide pour le garder)' : 'github_pat_… (dépôt fire-lol-data)' });
-    const mi = h('input', { class: 'inp', type: 'password', autocomplete: 'off', placeholder: st.mistral ? 'Clé enregistrée ✓ (laisse vide pour la garder)' : 'Clé Mistral (gratuite)' });
-    const iaSel = h('select', { class: 'inp' }, [['mistral', '🆓 Mistral (gratuit, sans recherche web)'], ['claude', '💳 Claude (payant, avec recherche web)']].map(([v, l]) => h('option', { value: v, selected: (st.ia || 'mistral') === v ? true : null }, l)));
+    const ge = h('input', { class: 'inp', type: 'password', autocomplete: 'off', placeholder: st.gemini ? 'Clé enregistrée ✓ (laisse vide pour la garder)' : 'Clé Gemini (gratuite) : AIza…' });
+    const mi = h('input', { class: 'inp', type: 'password', autocomplete: 'off', placeholder: st.mistral ? 'Clé enregistrée ✓ (laisse vide pour la garder)' : 'Clé Mistral' });
+    const iaSel = h('select', { class: 'inp' }, [['gemini', '🆓 Gemini de Google (gratuit, sans recherche web)'], ['mistral', 'Mistral (API payante à l’usage)'], ['claude', '💳 Claude (payant, avec recherche web)']].map(([v, l]) => h('option', { value: v, selected: (st.ia || 'gemini') === v ? true : null }, l)));
     const share = h('input', { type: 'checkbox', checked: st.iaShare ? true : null });
     const btn = h('button', { class: 'btn-ghost', onclick: async () => {
-      const iaChanged = iaSel.value !== (st.ia || 'mistral'), shareChanged = share.checked !== !!st.iaShare;
-      if (!a.value && !g.value && !eq.value && !mi.value && !iaChanged && !shareChanged) return;
+      const iaChanged = iaSel.value !== (st.ia || 'gemini'), shareChanged = share.checked !== !!st.iaShare;
+      if (!a.value && !g.value && !eq.value && !mi.value && !ge.value && !iaChanged && !shareChanged) return;
       btn.disabled = true; btn.textContent = 'Vérification…';
-      const r = await window.fire.coach.save({ anthropic: a.value, github: g.value, equipe: eq.value, mistral: mi.value, ia: iaSel.value, ...(shareChanged ? { iaShare: share.checked } : {}) });
+      const r = await window.fire.coach.save({ anthropic: a.value, github: g.value, equipe: eq.value, mistral: mi.value, gemini: ge.value, ia: iaSel.value, ...(shareChanged ? { iaShare: share.checked } : {}) });
       if (eq.value) { loadPools(); loadPlanning(); }
-      S.coachState = { ...S.coachState, coach: r.coach, claude: r.claude, github: r.github, mistral: r.mistral, ia: r.ia, iaShare: r.iaShare };
+      S.coachState = { ...S.coachState, coach: r.coach, claude: r.claude, github: r.github, mistral: r.mistral, gemini: r.gemini, ia: r.ia, iaShare: r.iaShare };
       AI.on = null; aiCheck();
       S.settingsMsg = (r.messages || []).join(' ') || r.error || '';
       if (eq.value || g.value) setTimeout(tokCheck, 1500);
       render();
     } }, 'Enregistrer');
     return h('details', { class: 'card settings', open: !((st.claude || st.mistral) && st.github) ? true : null },
-      h('summary', null, `⚙️ Réglages coach · IA ${st.mistral || st.claude ? '✓' : '✗'} · GitHub ${st.github ? '✓' : '✗'}`),
+      h('summary', null, `⚙️ Réglages coach · IA ${st.gemini || st.mistral || st.claude ? '✓' : '✗'} · GitHub ${st.github ? '✓' : '✗'}`),
       h('p', { class: 'muted small' }, "Ces clés restent sur cet ordinateur, chiffrées par Windows. Elles ne sont jamais envoyées aux joueurs (sauf la clé Mistral si tu actives le chibi pour l'équipe, voir plus bas)."),
       h('label', { class: 'fld' }, h('span', null, 'IA qui écrit les fiches'), iaSel),
-      h('label', { class: 'fld' }, h('span', null, '🆓 Clé Mistral (gratuite) : fiches et chibi qui parle'), mi),
+      h('label', { class: 'fld' }, h('span', null, '🆓 Clé Gemini (gratuite) : fiches et chibi qui parle'), ge),
+      h('label', { class: 'fld' }, h('span', null, 'Clé Mistral (facultatif : son API est maintenant payante à l’usage)'), mi),
       h('label', { class: 'fld' }, h('span', null, "💳 Clé de l'API Claude (payante, fiches avec recherche web)"), a),
-      h('label', { class: 'row small ia-share' }, share, h('span', null, '💬 Le chibi parle à toute l’équipe avec ma clé Mistral. La clé est envoyée chiffrée aux membres de l’équipe ; l’offre gratuite est partagée entre tous (environ 1 réponse par seconde).')),
+      h('label', { class: 'row small ia-share' }, share, h('span', null, '💬 Le chibi parle à toute l’équipe avec ma clé (Gemini en priorité). La clé est envoyée chiffrée aux membres de l’équipe, et les quotas gratuits sont partagés entre tous.')),
       h('label', { class: 'fld' }, h('span', null, 'Jeton GitHub (pour publier les fiches)'), g),
       h('label', { class: 'fld' }, h('span', null, `Jeton d'équipe (pour que chaque joueur puisse modifier sa tierlist) ${S.poolWrite ? '· actif ✓' : '· pas encore activé'}`), eq),
       h('div', { class: 'row' }, btn, S.settingsMsg ? h('span', { class: 'small' }, S.settingsMsg) : null),
       h('details', { class: 'help' }, h('summary', null, 'Comment obtenir ces clés ?'),
         h('ol', { class: 'small' },
-          h('li', null, 'Clé Mistral (gratuite) : sur ', h('a', { href: 'https://console.mistral.ai/', target: '_blank' }, 'console.mistral.ai'), ', crée un compte, vérifie ton numéro de téléphone, choisis l’offre « Experiment » (gratuite, sans carte bancaire), puis « API Keys » → « Create new key ». Avec l’offre gratuite, Mistral peut utiliser tes demandes pour entraîner ses modèles.'),
+          h('li', null, 'Clé Gemini (gratuite) : sur ', h('a', { href: 'https://aistudio.google.com/apikey', target: '_blank' }, 'aistudio.google.com'), ', connecte-toi avec un compte Google, puis « Create API key ». Pas de carte bancaire. L’offre gratuite a des quotas par minute et par jour, et Google peut utiliser les demandes pour améliorer ses modèles.'),
+          h('li', null, 'Clé Mistral : sur ', h('a', { href: 'https://console.mistral.ai/', target: '_blank' }, 'console.mistral.ai'), ' → « Clés API ». Sur un compte gratuit, il faut activer « API Pay-As-You-Go » (payant à l’usage) dans Admin › Abonnement.'),
           h('li', null, 'Clé Claude : sur ', h('a', { href: 'https://console.anthropic.com/settings/keys', target: '_blank' }, 'console.anthropic.com'), ', crée un compte, ajoute du crédit (Billing), puis « Create Key ». Chaque fiche générée est facturée sur ce compte.'),
           h('li', null, 'Jeton GitHub : sur ', h('a', { href: 'https://github.com/settings/personal-access-tokens/new', target: '_blank' }, 'github.com → Fine-grained token'), ', choisis « Only select repositories » → Toka120/fire-team-lol, puis Permissions → Contents : « Read and write ». Le propriétaire du dépôt (Toka120) doit le créer ou donner accès au coach.'),
           h('li', null, "Jeton d'équipe : crée d'abord le dépôt ", h('b', null, 'Toka120/fire-lol-data'), ' (public, avec un README), puis un « Fine-grained token » limité à ce dépôt seulement, avec Contents : « Read and write ». Il est envoyé chiffré aux joueurs et ne donne aucun accès au code de l\'application.'))));
@@ -10644,7 +10647,7 @@
       d.mode === 'message' ? titre : null,
       sujet,
       h('div', { class: 'row' }, h('label', { class: 'fld-inline' }, 'Pour ', cible), h('label', { class: 'fld-inline' }, 'Ranger dans ', rub)),
-      h('div', { class: 'row' }, main, d.mode === 'fiche' && !S.coachState.claude && !S.coachState.mistral ? h('span', { class: 'bad small' }, "Ajoute une clé d'IA (Mistral, gratuite) dans les réglages coach, juste en dessous.") : null));
+      h('div', { class: 'row' }, main, d.mode === 'fiche' && !S.coachState.claude && !S.coachState.mistral && !S.coachState.gemini ? h('span', { class: 'bad small' }, "Ajoute une clé d'IA (Gemini, gratuite) dans les réglages coach, juste en dessous.") : null));
     if (d.busy) box.append(h('p', { class: 'busy' }, h('span', { class: 'spin' }), h('span', { id: 'busy-t' }, busyText())));
     if (d.err) box.append(h('p', { class: 'bad' }, '⚠ ' + d.err));
     if (d.fiche) {
@@ -10688,7 +10691,7 @@
         : await window.fire.coach.generate({ sujet: d.sujet, cible: d.cible, precedent: modif ? d.fiche : null, modif: modif ? d.modif : '' });
     } catch (e) { r = { ok: false, error: String(e) }; }
     d.busy = false;
-    if (r && r.ok) { d.fiche = { ...r.fiche, rubrique: d.rubrique }; if (modif) d.modif = ''; d.info = r.ia === 'mistral' ? '🆓 Écrite par Mistral, sans recherche web : relis les détails avant de publier.' : r.recherches ? `${r.recherches} recherche${r.recherches > 1 ? 's' : ''} sur le web` : ''; }
+    if (r && r.ok) { d.fiche = { ...r.fiche, rubrique: d.rubrique }; if (modif) d.modif = ''; d.info = r.ia === 'mistral' || r.ia === 'gemini' ? `🆓 Écrite par ${r.ia === 'gemini' ? 'Gemini' : 'Mistral'}, sans recherche web : relis les détails avant de publier.` : r.recherches ? `${r.recherches} recherche${r.recherches > 1 ? 's' : ''} sur le web` : ''; }
     else d.err = (r && r.error) || 'erreur inconnue';
     if (S.section === 'coach') render();
   }
@@ -12891,7 +12894,7 @@
   async function aiCheck() {
     if (!window.fire.ai) { AI.on = false; return; }
     const r = await window.fire.ai.state().catch(() => null);
-    AI.on = !!(r && r.on); if (AI.open) aiPaint();
+    AI.on = !!(r && r.on); AI.ia = (r && r.ia) || ''; if (AI.open) aiPaint();
   }
   function aiToggle() { AI.open = !AI.open; if (AI.open && AI.on === null) aiCheck(); aiPaint(); if (AI.open) setTimeout(() => { const i = AI.el && AI.el.querySelector('textarea'); if (i) i.focus(); }, 60); }
   function aiCtx() {
@@ -12939,10 +12942,10 @@
       AI.busy ? h('div', { class: 'ai-m bot ai-typing' }, h('i'), h('i'), h('i')) : null,
       AI.err ? h('p', { class: 'bad small' }, '⚠ ' + AI.err) : null);
     AI.el.replaceChildren(
-      h('div', { class: 'ai-h' }, h('b', null, `💬 ${name}`), h('small', { class: 'muted' }, AI.on ? 'IA · Mistral' : ''), h('span', { class: 'spacer' }),
+      h('div', { class: 'ai-h' }, h('b', null, `💬 ${name}`), h('small', { class: 'muted' }, AI.on ? 'IA' + (AI.ia ? ' · ' + AI.ia : '') : ''), h('span', { class: 'spacer' }),
         AI.msgs.length ? h('button', { class: 'linkbtn small', title: 'Nouvelle conversation', onclick: () => { AI.msgs = []; save('fire.ai.chat', []); aiPaint(); } }, '🗑') : null,
         h('button', { class: 'linkbtn', title: 'Fermer', onclick: aiToggle }, '✕')),
-      AI.on === false ? h('div', { class: 'ai-off' }, h('p', null, coach ? '🔑 Pour que je parle, ajoute une clé Mistral (gratuite) dans 📣 Parole du coach › ⚙️ Réglages coach, et coche « Le chibi parle à toute l’équipe » pour que tout le monde en profite.' : '😴 Je ne peux pas encore parler : le coach doit activer l’IA du chibi dans ses réglages.'),
+      AI.on === false ? h('div', { class: 'ai-off' }, h('p', null, coach ? '🔑 Pour que je parle, ajoute une clé Gemini (gratuite) dans 📣 Parole du coach › ⚙️ Réglages coach, et coche « Le chibi parle à toute l’équipe » pour que tout le monde en profite.' : '😴 Je ne peux pas encore parler : le coach doit activer l’IA du chibi dans ses réglages.'),
         coach ? h('button', { class: 'btn-fire small-btn', onclick: () => { aiToggle(); go('coach'); setTimeout(() => { const d = [...document.querySelectorAll('details.settings')].find((x) => /Réglages coach/.test(x.textContent)); if (d) { d.open = true; d.scrollIntoView({ block: 'center' }); } }, 200); } }, '⚙️ Ouvrir les réglages coach') : null)
         : AI.on === null ? h('p', { class: 'muted small ai-off' }, 'Je me réveille…') : list,
       AI.on ? h('div', { class: 'ai-in' }, inp, h('button', { class: 'btn-fire small-btn', disabled: AI.busy ? true : null, onclick: () => aiSend(inp.value) }, AI.busy ? '…' : '➤')) : null,

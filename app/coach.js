@@ -304,7 +304,7 @@ function coachState() {
   const dv = devCert();
   const deleg = !admin && !!(dv && dv.niveau === 'admin');
   const adm = admin || deleg;
-  return { coach: on || adm, claude: on && !!c.anthropic, mistral: (on || adm) && !!c.mistral, ia: on || adm ? (c.ia === 'claude' && c.anthropic ? 'claude' : c.mistral ? 'mistral' : c.anthropic ? 'claude' : '') : '', iaShare: (on || adm) && !!c.iaShare, github: on && !!c.github, chef: chefOn() || adm, admin: adm, createur: admin, dev: admin ? '' : (dv ? dv.niveau : ''), devWho: dv ? dv.who : '', remplacant: false };
+  return { coach: on || adm, claude: on && !!c.anthropic, mistral: (on || adm) && !!c.mistral, gemini: (on || adm) && !!c.gemini, ia: on || adm ? iaFiche(c) : '', iaShare: (on || adm) && !!c.iaShare, github: on && !!c.github, chef: chefOn() || adm, admin: adm, createur: admin, dev: admin ? '' : (dv ? dv.niveau : ''), devWho: dv ? dv.who : '', remplacant: false };
 }
 
 // ---------- Chef d'équipe : peut modifier le planning (code chef, donné par le coach) ----------
@@ -627,19 +627,30 @@ async function coachSave(keys) {
     const r = await http('https://api.anthropic.com/v1/models', { headers: { 'x-api-key': k, 'anthropic-version': '2023-06-01' } });
     if (r.ok) { c.anthropic = k; out.messages.push('Clé Claude enregistrée ✓'); } else { out.ok = false; out.messages.push(`Clé Claude refusée (erreur ${r.status}). Vérifie-la sur console.anthropic.com.`); }
   }
+  const shareBefore = c.iaShare ? JSON.stringify(chibiOf(c)) : '';
+  if (keys.gemini) {
+    const k = String(keys.gemini).trim();
+    const m = await geminiPick(k).catch((e) => ({ err: String((e && e.message) || e) }));
+    if (m && m.model) { c.gemini = k; c.geminiModel = m.model; out.messages.push(`Clé Gemini enregistrée ✓ (${m.model})`); } else { out.ok = false; out.messages.push(`Clé Gemini refusée${m && m.err ? ' : ' + m.err : ''}. Vérifie-la sur aistudio.google.com → Get API key.`); }
+  }
   if (keys.mistral) {
     const k = String(keys.mistral).trim();
     const r = await http('https://api.mistral.ai/v1/models', { headers: { Authorization: 'Bearer ' + k } }).catch(() => ({ ok: false, status: 0 }));
     if (r.ok) { c.mistral = k; out.messages.push('Clé Mistral enregistrée ✓'); } else { out.ok = false; out.messages.push(`Clé Mistral refusée (erreur ${r.status}). Vérifie-la sur console.mistral.ai → API Keys.`); }
   }
-  if (keys.ia === 'claude' || keys.ia === 'mistral') c.ia = keys.ia;
-  if (typeof keys.iaShare === 'boolean' && keys.iaShare !== !!c.iaShare) {
-    if (keys.iaShare && !c.mistral) { out.ok = false; out.messages.push('Ajoute d’abord la clé Mistral pour la partager avec l’équipe.'); }
+  if (['claude', 'mistral', 'gemini'].includes(keys.ia)) c.ia = keys.ia;
+  if (keys.gemini && c.gemini === String(keys.gemini).trim() && keys.ia !== 'claude') c.ia = 'gemini'; // nouvelle clé gratuite : elle passe en premier
+  const wantShare = typeof keys.iaShare === 'boolean' ? keys.iaShare : !!c.iaShare;
+  const shareNow = wantShare ? JSON.stringify(chibiOf(c)) : '';
+  if (wantShare !== !!c.iaShare || (wantShare && shareNow !== shareBefore)) {
+    const ch = chibiOf(c);
+    if (wantShare && !ch) { out.ok = false; out.messages.push('Ajoute d’abord une clé Gemini (gratuite) ou Mistral pour faire parler le chibi.'); }
     else {
       try {
-        await teamWrite(IA_FILE, () => (keys.iaShare ? { k: c.mistral, at: Date.now() } : { k: '', at: Date.now() }), keys.iaShare ? 'IA du chibi activée' : 'IA du chibi coupée');
-        c.iaShare = keys.iaShare; iaShared = { k: keys.iaShare ? c.mistral : '', at: Date.now() };
-        out.messages.push(keys.iaShare ? 'L’IA du chibi est activée pour toute l’équipe ✓' : 'L’IA du chibi est coupée pour l’équipe.');
+        const v = wantShare ? { p: ch.p, k: ch.k, m: ch.m || '', at: Date.now() } : { k: '', at: Date.now() };
+        await teamWrite(IA_FILE, () => v, wantShare ? 'IA du chibi activée' : 'IA du chibi coupée');
+        c.iaShare = wantShare; iaShared = { ...v, at: Date.now() };
+        out.messages.push(wantShare ? `Le chibi parle à toute l’équipe (${IA_P[ch.p].name}) ✓` : 'L’IA du chibi est coupée pour l’équipe.');
       } catch (e) { out.ok = false; out.messages.push('Partage de l’IA impossible : ' + ((e && e.message) || e)); }
     }
   }
@@ -757,37 +768,60 @@ async function claude(key, body) {
   return j;
 }
 
-// ---------- Mistral (offre gratuite « Experiment ») : fiches et chibi qui parle ----------
-const MISTRAL_FICHE = 'mistral-large-latest', MISTRAL_CHAT = 'mistral-small-latest';
+// ---------- IA gratuites : Gemini (Google AI Studio) et Mistral, pour les fiches et le chibi qui parle ----------
+// Les deux parlent le format « chat completions » : un seul appel pour les deux.
+const IA_P = {
+  gemini: { name: 'Gemini', url: 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions', fiche: (c) => c.geminiModel || 'gemini-flash-latest', chat: (c) => c.geminiModel || 'gemini-flash-latest', json: false, site: 'aistudio.google.com' },
+  mistral: { name: 'Mistral', url: 'https://api.mistral.ai/v1/chat/completions', fiche: () => 'mistral-large-latest', chat: () => 'mistral-small-latest', json: true, site: 'console.mistral.ai' },
+};
 const IA_FILE = 'ia.json';
 let iaShared = null, iaLast = 0;
-async function mistral(key, body, ms) {
-  const wait = 1100 - (Date.now() - iaLast); // offre gratuite : environ 1 demande par seconde
+// L'IA des fiches : celle choisie si sa clé est là, sinon la première disponible (gratuites d'abord).
+function iaFiche(c) { if (c.ia && (c.ia === 'claude' ? c.anthropic : c[c.ia])) return c.ia; return c.gemini ? 'gemini' : c.mistral ? 'mistral' : c.anthropic ? 'claude' : ''; }
+// L'IA du chibi : Gemini ou Mistral (jamais Claude, payant).
+function chibiOf(c) { const p = c.ia === 'mistral' && c.mistral ? 'mistral' : c.ia === 'gemini' && c.gemini ? 'gemini' : c.gemini ? 'gemini' : c.mistral ? 'mistral' : ''; return p ? { p, k: c[p], m: p === 'gemini' ? (c.geminiModel || '') : '' } : null; }
+// Gemini : on choisit tout seul le meilleur modèle « Flash » de l'offre gratuite parmi ceux que la clé peut utiliser.
+async function geminiPick(key) {
+  const r = await http('https://generativelanguage.googleapis.com/v1beta/models?pageSize=200', { headers: { 'x-goog-api-key': key } }, 20000);
+  if (!r.ok) { const j = await r.json().catch(() => ({})); throw new Error(`erreur ${r.status}${j && j.error && j.error.message ? ' : ' + String(j.error.message).slice(0, 100) : ''}`); }
+  const j = await r.json().catch(() => ({}));
+  const ids = (j.models || []).filter((m) => (m.supportedGenerationMethods || []).includes('generateContent')).map((m) => String(m.name || '').replace(/^models\//, ''));
+  const ver = (id) => { const m = id.match(/gemini-(\d+(?:\.\d+)?)/); return m ? parseFloat(m[1]) : 0; };
+  const stable = ids.filter((id) => /^gemini-[\d.]+-flash$/.test(id)).sort((a, b) => ver(b) - ver(a));
+  const model = stable[0] || (ids.includes('gemini-flash-latest') ? 'gemini-flash-latest' : ids.filter((id) => /flash/.test(id) && !/lite|image|tts|live|audio|embed|exp|thinking/.test(id)).sort((a, b) => ver(b) - ver(a))[0]);
+  if (!model) throw new Error('aucun modèle Gemini Flash disponible avec cette clé');
+  return { model };
+}
+async function iaCall(p, key, body, ms) {
+  const P = IA_P[p];
+  const wait = 1100 - (Date.now() - iaLast); // offres gratuites : on espace les demandes
   if (wait > 0) await new Promise((r) => setTimeout(r, wait));
   iaLast = Date.now();
-  const r = await http('https://api.mistral.ai/v1/chat/completions', {
-    method: 'POST', headers: { Authorization: 'Bearer ' + key, 'content-type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(body),
-  }, ms || 120000);
-  const j = await r.json().catch(() => ({}));
+  if (!P.json) delete body.response_format;
+  const r = await http(P.url, { method: 'POST', headers: { Authorization: 'Bearer ' + key, 'content-type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(body) }, ms || 120000);
+  let j = await r.json().catch(() => ({}));
+  if (Array.isArray(j)) j = j[0] || {};
   if (!r.ok) {
     const msg = String((j && (j.message || (j.error && j.error.message))) || '').slice(0, 160);
-    if (r.status === 401) throw new Error('clé Mistral refusée : vérifie-la dans les réglages coach');
-    if (r.status === 429) throw new Error('trop de demandes en même temps (offre gratuite) : réessaie dans quelques secondes');
-    if (r.status >= 500) throw new Error('Mistral est surchargé, réessaie dans un moment');
-    throw new Error(`erreur de Mistral (${r.status}) ${msg}`.trim());
+    if (r.status === 401 || (r.status === 400 && /api key/i.test(msg)) || r.status === 403) throw new Error(`clé ${P.name} refusée : vérifie-la dans les réglages coach (${P.site})`);
+    if (r.status === 402) throw new Error(`${P.name} demande maintenant un abonnement ou le paiement à l'usage pour son API : choisis Gemini (gratuit) dans les réglages coach`);
+    if (r.status === 429) throw new Error(`limite gratuite de ${P.name} atteinte pour le moment : réessaie dans une minute (ou demain si c'est la limite du jour)`);
+    if (r.status >= 500) throw new Error(`${P.name} est surchargé, réessaie dans un moment`);
+    throw new Error(`erreur de ${P.name} (${r.status}) ${msg}`.trim());
   }
   const t = j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content;
   return Array.isArray(t) ? t.map((x) => x.text || '').join('') : String(t || '');
 }
-// La clé utilisée par le chibi : celle du coach sur son PC, sinon celle qu'il a partagée avec l'équipe (chiffrée avec le code d'équipe).
+// L'IA utilisée par le chibi : celle du coach sur son PC, sinon celle qu'il a partagée avec l'équipe (chiffrée avec le code d'équipe).
 async function iaKey() {
   const c = readSecret('coach.bin') || {};
-  if (coachState().coach && c.mistral) return c.mistral;
-  if (iaShared && Date.now() - iaShared.at < 10 * 60000) return iaShared.k || '';
-  try { const d = await teamRead(IA_FILE); iaShared = { k: (d && typeof d.k === 'string' && d.k) || '', at: Date.now() }; } catch (e) { iaShared = { k: '', at: Date.now() - 9 * 60000 }; }
-  return iaShared.k;
+  if (coachState().coach) { const ch = chibiOf(c); if (ch) return ch; }
+  if (!(iaShared && Date.now() - iaShared.at < 10 * 60000)) {
+    try { const d = await teamRead(IA_FILE); iaShared = { p: d && IA_P[d.p] ? d.p : 'mistral', k: (d && typeof d.k === 'string' && d.k) || '', m: (d && d.m) || '', at: Date.now() }; } catch (e) { iaShared = { k: '', at: Date.now() - 9 * 60000 }; }
+  }
+  return iaShared.k ? { p: iaShared.p || 'mistral', k: iaShared.k, m: iaShared.m || '' } : null;
 }
-async function aiState() { const k = await iaKey().catch(() => ''); return { ok: true, on: !!k }; }
+async function aiState() { const k = await iaKey().catch(() => null); return { ok: true, on: !!k, ia: k ? IA_P[k.p].name : '' }; }
 const CHIBI_SYS = `Tu es le compagnon chibi de FIRE Team, une app pour une équipe amateur de League of Legends (serveur EUW).
 Tu parles en français, avec un ton chaleureux, motivant et un peu taquin, comme un coéquipier. Réponses courtes : 2 à 6 phrases, ou une petite liste.
 Tu aides sur League of Legends (macro, micro, wave, vision, objectifs, draft, mental, champions, routines d'entraînement) et sur l'utilisation de l'app.
@@ -795,7 +829,7 @@ Si une rubrique de l'app répond au besoin, termine par une ligne [[ouvrir:ID]] 
 Ne prétends jamais connaître les stats exactes du joueur ou des infos que tu n'as pas : dis-le simplement. Pas de propos blessants, pas de triche, pas de scripts ni de logiciels interdits par Riot.
 N'invente pas de patchs ou de chiffres précis récents : reste sur des principes solides. Formatage autorisé : **gras** et listes « - ».`;
 async function aiChat(req) {
-  const key = await iaKey().catch(() => '');
+  const key = await iaKey().catch(() => null);
   if (!key) return { ok: false, error: 'off' };
   const ctx = req && typeof req.ctx === 'object' ? req.ctx : {};
   const hist = (Array.isArray(req && req.messages) ? req.messages : []).slice(-12)
@@ -805,11 +839,11 @@ async function aiChat(req) {
     ctx.equipe ? 'Équipe : ' + str(ctx.equipe, 40) : '', ctx.page ? 'Page ouverte : ' + str(ctx.page, 40) : '', ctx.seance ? 'Objectif de la séance du jour : ' + str(ctx.seance, 200) : '',
     ctx.pages ? 'Rubriques de l’app (ID = nom) : ' + str(ctx.pages, 1500) : ''].filter(Boolean).join('\n');
   try {
-    const text = await mistral(key, { model: MISTRAL_CHAT, max_tokens: 700, temperature: 0.6, messages: [{ role: 'system', content: CHIBI_SYS + (info ? '\n\nContexte :\n' + info : '') }, ...hist] }, 60000);
+    const text = await iaCall(key.p, key.k, { model: key.p === 'gemini' ? (key.m || 'gemini-flash-latest') : IA_P[key.p].chat({}), max_tokens: 900, temperature: 0.6, messages: [{ role: 'system', content: CHIBI_SYS + (info ? '\n\nContexte :\n' + info : '') }, ...hist] }, 60000);
     return { ok: true, text: str(text, 4000) };
   } catch (e) { return { ok: false, error: String((e && e.message) || e) }; }
 }
-async function generateMistral(c, req, sujet, cible, ask) {
+async function generateFree(p, c, req, sujet, cible, ask) {
   const messages = [{ role: 'system', content: SYSTEM + `\n\nIMPORTANT : tu n'as PAS accès à internet. N'invente aucun lien : laisse « videos » et « sources » vides sauf pour des pages que tu connais avec certitude (par exemple la page wiki officielle d'un champion). Réponds uniquement par l'objet JSON demandé.` },
     { role: 'user', content: ask }];
   if (req.precedent && req.modif) {
@@ -817,14 +851,14 @@ async function generateMistral(c, req, sujet, cible, ask) {
     messages.push({ role: 'assistant', content: JSON.stringify(prev) });
     messages.push({ role: 'user', content: `Modifie cette fiche selon la demande du coach : ${str(req.modif, 1500)}\nRenvoie la fiche complète, au même format JSON.` });
   }
-  const text = await mistral(c.mistral, { model: MISTRAL_FICHE, max_tokens: 12000, temperature: 0.4, response_format: { type: 'json_object' }, messages }, 300000);
-  return { ok: true, fiche: cleanFiche(pickJson(text), { sujet, cible }), recherches: 0, ia: 'mistral' };
+  const text = await iaCall(p, c[p], { model: IA_P[p].fiche(c), max_tokens: 12000, temperature: 0.4, response_format: { type: 'json_object' }, messages }, 300000);
+  return { ok: true, fiche: cleanFiche(pickJson(text), { sujet, cible }), recherches: 0, ia: p };
 }
 async function generate(req) {
   const c = readSecret('coach.bin') || {};
   if (!coachState().coach) return { ok: false, error: 'mode coach non activé' };
-  const useMistral = !!c.mistral && (c.ia === 'mistral' || !c.anthropic);
-  if (!c.anthropic && !useMistral) return { ok: false, error: "ajoute d'abord une clé d'IA (Mistral gratuite, ou Claude) dans les réglages coach" };
+  const prov = iaFiche(c);
+  if (!prov) return { ok: false, error: "ajoute d'abord une clé d'IA (Gemini gratuite, Mistral ou Claude) dans les réglages coach" };
   const sujet = str(req.sujet, 2000);
   if (!sujet) return { ok: false, error: 'écris un sujet' };
   const cible = str(req.cible, 40) || "Toute l'équipe";
@@ -837,7 +871,7 @@ async function generate(req) {
     messages.push({ role: 'assistant', content: JSON.stringify(prev) });
     messages.push({ role: 'user', content: `Modifie cette fiche selon la demande du coach : ${str(req.modif, 1500)}\nRenvoie la fiche complète, au même format JSON.` });
   }
-  if (useMistral) { try { return await generateMistral(c, req, sujet, cible, ask); } catch (e) { return { ok: false, error: String((e && e.message) || e) }; } }
+  if (prov !== 'claude') { try { return await generateFree(prov, c, req, sujet, cible, ask); } catch (e) { return { ok: false, error: String((e && e.message) || e) }; } }
   try {
     let text = '';
     let searches = 0;
