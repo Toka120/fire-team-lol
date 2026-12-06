@@ -35,7 +35,7 @@ contextBridge.exposeInMainWorld('fire', {
   storage: { info: call('storage:info'), clipdir: call('storage:clipdir'), open: call('storage:open') },
   lolauto: { get: call('lolauto:get'), set: call('lolauto:set') },
   updprefs: { get: call('updprefs:get'), set: call('updprefs:set'), versions: call('update:versions'), rollback: call('update:rollback') },
-  diag: { run: call('diag:run') },
+  diag: { run: call('diag:run'), freeze: (f) => { try { ipcRenderer.send('diag:freeze', f); } catch (e) { /* */ } return Promise.resolve(true); } },
   device: { info: call('device:info'), logout: call('device:logout'), sync: call('devices:sync') },
   prefsSync: { pull: call('prefs:pull'), push: call('prefs:push') },
   staffAdm: { all: call('staff:all'), coach: call('staff:coach'), modo: call('staff:modo') },

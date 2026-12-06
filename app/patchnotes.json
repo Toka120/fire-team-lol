@@ -1,6 +1,33 @@
 {
   "versions": [
     {
+      "v": "2.0.55",
+      "date": "6 décembre 2026",
+      "titre": "Un lancement sans « Ne répond pas »",
+      "items": [
+        [
+          "fix",
+          "FIRE ne relit plus les stats de tout le monde sur dpm.lol à chaque lancement : si elles ont moins de 30 minutes, il les garde. Sinon, il attend 20 secondes que la fenêtre soit bien ouverte."
+        ],
+        [
+          "fix",
+          "Au démarrage, les chargements (guides, fiches, pools, patchs, champions, parties d’équipe) se font en étapes espacées au lieu de tous en même temps."
+        ],
+        [
+          "improve",
+          "Les pages dpm.lol lues en arrière-plan sont plus légères (sans images) et 2 à la fois au lieu de 3 : le PC respire pendant la mise à jour des stats."
+        ],
+        [
+          "improve",
+          "Le fichier des parties d’équipe se lit et s’écrit sans bloquer FIRE."
+        ],
+        [
+          "new",
+          "🩺 Réparer FIRE indique si FIRE s’est figé depuis son lancement, combien de temps et à quel moment : joins-le à un rapport de bug si ça arrive encore."
+        ]
+      ]
+    },
+    {
       "v": "2.0.54",
       "date": "6 décembre 2026",
       "titre": "🎓 Le coach dans l’espace capitaine",

@@ -229,6 +229,11 @@
       setTimeout(() => c.close(), 1200);
     } catch (e) { /* pas de son */ }
   }
+  // Moments où l'affichage se fige plus d'une seconde : notés dans le journal de FIRE (Réparer FIRE les montre).
+  try {
+    new PerformanceObserver((l) => { for (const e of l.getEntries()) if (e.duration > 1000 && window.fire && window.fire.diag && window.fire.diag.freeze) window.fire.diag.freeze({ ms: Math.round(e.duration), at: Math.round(e.startTime), sec: (typeof S !== 'undefined' && S.section) || '' }).catch(() => {}); })
+      .observe({ type: 'longtask', buffered: true });
+  } catch (e) { /* pas pris en charge */ }
   // PREF_HOOK : branché plus bas (Paramètres : « Annuler » et réglages sur tous mes PC).
   let PREF_HOOK = null;
   const save = (k, v) => {
@@ -518,17 +523,19 @@
     chatInit();
     actInit();
     modInit(); voiceTrayInit();
-    loadGuides();
     window.fire.coach.state().then((c) => { S.coachState = c; try { renderNav(); appCapture(); } catch (e) { /* */ } if (SUB()) { subInit(); renderNav(); if (!SUB_OK.has(S.section)) go('stats'); else if (!typing()) render(); } else if (S.section === 'coach' && !typing()) render(); }).catch(() => {});
-    loadFiches();
-    loadPools();
     loadPlanning();
-    loadPatch();
-    loadLolPatch();
+    // Démarrage en douceur : la fenêtre s'affiche d'abord, le reste se charge en étapes espacées (plus de « Ne répond pas »).
+    const later = (ms, fn) => setTimeout(() => { try { fn(); } catch (e) { console.error(e); } }, ms);
+    later(1200, loadGuides);
+    later(1800, loadFiches);
+    later(2400, loadPools);
+    later(3200, loadPatch);
+    later(4000, loadLolPatch);
     setInterval(() => loadLolPatch(true), 6 * 3600 * 1000);
-    loadChampions();
-    window.fire.team([]).then((r) => { if (r && r.games) { S.teamGames = r.games; if (S.section === 'stats' && !typing()) render(); } }).catch(() => {});
-    refreshAll();
+    later(4800, loadChampions);
+    later(6000, () => window.fire.team([]).then((r) => { if (r && r.games) { S.teamGames = r.games; if (S.section === 'stats' && !typing()) render(); } }).catch(() => {}));
+    startupRefresh();
     S.timer = setInterval(refreshContent, REFRESH_EVERY);
     // Personnalisation du créateur (menu Admin) : appliquée tout de suite (copie gardée), puis relue en ligne.
     try { appCfgApply(); } catch (e) { /* */ }
@@ -634,7 +641,7 @@
     loadFiches();
     loadPools();
     loadPlanning();
-    refreshAll();
+    if (!S.lastRefresh || Date.now() - S.lastRefresh > 9 * 60000) refreshAll();
     if (window.fire.update) window.fire.update.check().catch(() => {});
   }
 
@@ -4256,6 +4263,25 @@
     return Math.min(n, 120);
   }
 
+  // Au lancement : si les stats ont moins de 30 minutes, pas besoin de tout relire sur dpm.lol (c'est le plus lourd).
+  // Sinon, on attend 20 secondes que FIRE soit bien affiché avant de commencer.
+  function startupRefresh() {
+    const list = S.players.filter((p) => p.slug);
+    const ats = list.map((p) => (S.data[p.slug] && S.data[p.slug].at) || 0);
+    const fresh = list.length && ats.every((t) => t && Date.now() - t < 30 * 60000);
+    if (fresh) {
+      list.forEach((p) => { S.status[p.slug] = { state: 'ok', at: S.data[p.slug].at }; });
+      S.lastRefresh = Math.min(...ats);
+      renderStatus();
+      // Prochaine lecture quand les plus anciennes auront 30 minutes.
+      setTimeout(() => { if (!S.refreshing) refreshAll(); }, Math.max(60000, 30 * 60000 - (Date.now() - S.lastRefresh)));
+      return;
+    }
+    list.forEach((p) => { if (S.data[p.slug] && S.data[p.slug].at) S.status[p.slug] = { state: 'ok', at: S.data[p.slug].at }; });
+    const known = ats.filter(Boolean);
+    if (known.length) { S.lastRefresh = Math.min(...known); renderStatus(); }
+    setTimeout(() => { if (!S.refreshing) refreshAll(); }, 20000);
+  }
   async function refreshAll() {
     if (S.refreshing) return;
     const list = S.players.filter((p) => p.slug);
@@ -4291,7 +4317,7 @@
         if (S.section === 'stats' && (S.view === 'hub' || S.player === p.slug)) render();
       }
     };
-    await Promise.all([worker(), worker(), worker()]);
+    await Promise.all([worker(), worker()]); // 2 pages dpm.lol à la fois (3 alourdissait le PC)
     S.refreshing = false;
     S.lastRefresh = Date.now();
     $('refresh').disabled = false;

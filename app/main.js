@@ -200,11 +200,11 @@ function createMainWindow(forceShow) {
   let hangAt = 0, hangTimer = null;
   const diag = diagLog;
   mainWin.on('unresponsive', () => {
-    hangAt = Date.now(); diag('affichage bloqué');
+    hangAt = Date.now(); diag(`affichage bloqué, ${Math.round((Date.now() - T_START) / 1000)} s après le lancement`);
     clearTimeout(hangTimer);
     hangTimer = setTimeout(() => { if (hangAt && mainWin && !mainWin.isDestroyed()) { markCrash('FIRE est resté figé 20 secondes et s’est rechargé'); mainWin.webContents.forcefullyCrashRenderer(); mainWin.webContents.reload(); } }, 20000);
   });
-  mainWin.on('responsive', () => { if (hangAt) diag(`débloqué après ${Math.round((Date.now() - hangAt) / 1000)} s`); hangAt = 0; clearTimeout(hangTimer); });
+  mainWin.on('responsive', () => { if (hangAt) { diag(`débloqué après ${Math.round((Date.now() - hangAt) / 1000)} s`); FREEZES.push({ what: 'fenêtre « Ne répond pas »', ms: Date.now() - hangAt, t: Math.round((hangAt - T_START) / 1000), at: Date.now() }); } hangAt = 0; clearTimeout(hangTimer); });
   mainWin.webContents.on('render-process-gone', (e, d) => { diag('affichage arrêté : ' + (d && d.reason)); if (d && d.reason !== 'clean-exit') markCrash(({ crashed: 'L’affichage de FIRE a planté', oom: 'FIRE a manqué de mémoire', killed: 'Windows a arrêté l’affichage de FIRE', 'launch-failed': 'L’affichage de FIRE n’a pas pu démarrer', 'integrity-failure': 'Un fichier de FIRE est abîmé', abnormal: 'L’affichage de FIRE s’est arrêté' })[d.reason] || 'L’affichage de FIRE s’est arrêté (' + d.reason + ')'); if (d && d.reason !== 'clean-exit' && mainWin && !mainWin.isDestroyed()) setTimeout(() => { try { mainWin.webContents.reload(); } catch (err) { /* */ } }, 1500); });
   if (sb.max) { if (!hidden && !minimized) mainWin.maximize(); else mainWin.once('show', () => { try { mainWin.maximize(); } catch (e) { /* */ } }); }
   trackBounds(mainWin);
@@ -985,6 +985,15 @@ const CLIP_MAX = 150 * 1024 * 1024;
 // ---------- Journal technique (diagnostic.log) et plantages : joints aux rapports de bug ----------
 const diagLog = (line) => { try { const f = path.join(app.getPath('userData'), 'diagnostic.log'); try { if (fs.statSync(f).size > 400000) fs.writeFileSync(f, fs.readFileSync(f, 'utf8').slice(-200000)); } catch (e) { /* nouveau fichier */ } fs.appendFileSync(f, `${new Date().toISOString()} ${line}\n`); } catch (e) { /* */ } };
 const crashFile = () => path.join(app.getPath('userData'), 'crash.json');
+// Chien de garde : si le cœur de FIRE ne répond plus pendant plus d'une seconde, on le note (avec le moment depuis le lancement).
+const T_START = Date.now();
+const FREEZES = [];
+function freezeNote(what, ms) {
+  const x = { what, ms: Math.round(ms), t: Math.round((Date.now() - T_START) / 1000), at: Date.now() };
+  FREEZES.push(x); if (FREEZES.length > 30) FREEZES.shift();
+  diagLog(`figé (${what}) ${x.ms} ms, ${x.t} s après le lancement`);
+}
+{ let last = Date.now(); setInterval(() => { const n = Date.now(), lag = n - last - 250; if (lag > 1000) freezeNote('cœur de FIRE', lag); last = n; }, 250).unref(); }
 function markCrash(reason) { diagLog('plantage : ' + reason); try { fs.writeFileSync(crashFile(), JSON.stringify({ at: Date.now(), reason: String(reason).slice(0, 200), version: app.getVersion() })); } catch (e) { /* */ } }
 process.on('uncaughtException', (err) => { diagLog('erreur interne : ' + String((err && err.stack) || err).slice(0, 600)); markCrash('Erreur interne de FIRE'); });
 process.on('unhandledRejection', (err) => { diagLog('promesse rejetée : ' + String((err && err.stack) || err).slice(0, 400)); });
@@ -1563,12 +1572,22 @@ async function fetchPlayer(player, days) {
   const r2 = await fetchPlayerOnce({ ...player, slug: alt }, days);
   return r2.ok ? { ...r2, altSlug: alt } : r;
 }
+// Pages dpm.lol allégées (sans images ni WebGL) : bien moins lourdes pour le PC. Si elles échouent 3 fois de suite
+// sans aucune réussite, FIRE repasse aux pages complètes pour le reste de la session.
+const DPM_LITE = { on: true, ok: false, fails: 0 };
+function dpmLiteResult(ok) {
+  if (!DPM_LITE.on) return;
+  if (ok) { DPM_LITE.ok = true; return; }
+  if (!DPM_LITE.ok && ++DPM_LITE.fails >= 3) { DPM_LITE.on = false; diagLog('dpm.lol : pages allégées en échec, retour aux pages complètes'); }
+}
 async function fetchPlayerOnce(player, days) {
+  const lite = DPM_LITE.on;
   const win = new BrowserWindow({
     show: false,
+    paintWhenInitiallyHidden: false,
     width: 1280,
     height: 900,
-    webPreferences: { session: dpmSession(), backgroundThrottling: false, contextIsolation: true, sandbox: true }
+    webPreferences: { session: dpmSession(), backgroundThrottling: false, contextIsolation: true, sandbox: true, images: !lite, webgl: !lite, spellcheck: false }
   });
   win.webContents.setAudioMuted(true);
   const id = win.webContents.id;
@@ -1600,8 +1619,10 @@ async function fetchPlayerOnce(player, days) {
     // Jusqu'à 70 pages de 15 games pour un joueur dont on veut toute l'année (stats_depuis), 14 sinon.
     const pages = Math.max(1, Math.min(70, Number(player.pages) || 14));
     const data = await win.webContents.executeJavaScript(`(${grab.toString()})(${JSON.stringify(puuid)}, ${cutoff}, ${pages}, ${player.full ? 'true' : 'false'})`);
+    if (lite) dpmLiteResult(true);
     return { ok: true, puuid, at: Date.now(), ...data };
   } catch (e) {
+    if (lite) dpmLiteResult(false);
     return { ok: false, error: String((e && e.message) || e) };
   } finally {
     captured.delete(id);
@@ -1615,16 +1636,16 @@ ipcMain.handle('dpm:fetch', (e, player, days) => fetchPlayer(player, days || 31)
 // Une partie terminée ne change plus : on garde chaque résumé dans team.json et on ne relit que les nouvelles.
 const TEAM_CACHE = 'team.json';
 let teamBusy = null;
-function readTeamCache() {
-  try { return JSON.parse(fs.readFileSync(cachePath(TEAM_CACHE), 'utf8')) || {}; } catch (e) { return {}; }
+async function readTeamCache() {
+  try { return JSON.parse(await fs.promises.readFile(cachePath(TEAM_CACHE), 'utf8')) || {}; } catch (e) { return {}; }
 }
 
 async function fetchTeam(reqs) {
-  const cache = readTeamCache();
+  const cache = await readTeamCache();
   const todo = (reqs || []).filter((r) => r && r.id && r.puuid && !(cache[r.id] && !cache[r.id].err)).slice(0, 40);
   if (todo.length) {
-    const win = new BrowserWindow({ show: false, width: 1280, height: 900,
-      webPreferences: { session: dpmSession(), backgroundThrottling: false, contextIsolation: true, sandbox: true } });
+    const win = new BrowserWindow({ show: false, paintWhenInitiallyHidden: false, width: 1280, height: 900,
+      webPreferences: { session: dpmSession(), backgroundThrottling: false, contextIsolation: true, sandbox: true, images: !DPM_LITE.on, webgl: !DPM_LITE.on, spellcheck: false } });
     win.webContents.setAudioMuted(true);
     try {
       await win.loadURL(DPM).catch(() => { /* la page peut se recharger (protection anti-robot) */ });
@@ -1636,7 +1657,7 @@ async function fetchTeam(reqs) {
         const got = await win.webContents.executeJavaScript(`(${teamGrab.toString()})(${JSON.stringify(puuid)}, ${JSON.stringify(ids)}, 'EUW1')`).catch(() => ({}));
         for (const [id, g] of Object.entries(got || {})) if (g && !g.err) cache[id] = g;
       }
-      try { fs.writeFileSync(cachePath(TEAM_CACHE), JSON.stringify(cache)); } catch (e) { /* ignore */ }
+      try { await fs.promises.writeFile(cachePath(TEAM_CACHE), JSON.stringify(cache)); } catch (e) { /* ignore */ }
     } finally {
       if (!win.isDestroyed()) win.destroy();
     }
@@ -1646,7 +1667,7 @@ async function fetchTeam(reqs) {
 
 ipcMain.handle('dpm:team', async (e, reqs) => {
   if (teamBusy) await teamBusy.catch(() => {});
-  teamBusy = fetchTeam(reqs).catch((err) => ({ ok: false, error: String((err && err.message) || err), games: readTeamCache() }));
+  teamBusy = fetchTeam(reqs).catch(async (err) => ({ ok: false, error: String((err && err.message) || err), games: await readTeamCache() }));
   return teamBusy;
 });
 
@@ -1886,6 +1907,9 @@ ipcMain.handle('diag:run', async () => {
   const cache = await session.defaultSession.getCacheSize().catch(() => 0);
   add('cache', cache < 800e6, cache < 800e6 ? `Cache : ${Math.round(cache / 1e6)} Mo` : `Le cache est gros (${Math.round(cache / 1e6)} Mo) : le vider peut rendre FIRE plus rapide.`, cache < 800e6 ? '' : 'cache');
   if (updateState.state === 'error') add('maj', false, 'La dernière mise à jour a échoué : ' + String(updateState.error || '').slice(0, 140), 'update');
+  const fz = FREEZES.filter((x) => x.ms >= 1000);
+  if (fz.length) { const worst = fz.reduce((a, b) => (b.ms > a.ms ? b : a)); add('fige', false, `FIRE s’est figé ${fz.length} fois depuis son lancement (le plus long : ${(worst.ms / 1000).toFixed(1)} s, ${worst.what}, ${worst.t} s après l’ouverture). Joins ce diagnostic à un rapport de bug pour qu’on trouve la cause.`, ''); }
+  else add('fige', true, 'Aucun blocage depuis le lancement de FIRE', '');
   const hold = updPrefs().hold;
   if (hold) add('pause', false, `Les mises à jour sont en pause (tu es revenu à la ${hold}).`, 'resume');
   return { at: Date.now(), version: app.getVersion(), items: out };
@@ -1903,6 +1927,7 @@ ipcMain.handle('device:info', () => {
 });
 // Déconnexion demandée depuis un autre PC : on oublie les codes de l'équipe sur celui-ci (jamais sur le PC du créateur).
 ipcMain.handle('device:logout', () => coach.deviceLogout());
+ipcMain.on('diag:freeze', (e, f) => { if (f && Number(f.ms) > 1000) freezeNote('affichage' + (f.sec ? ' · ' + String(f.sec).slice(0, 20) : ''), Number(f.ms)); });
 ipcMain.handle('cap:get', () => coach.capGet());
 ipcMain.handle('cap:set', async (e, patch, who) => {
   const r = await coach.capSet(patch, String(who || ''));
