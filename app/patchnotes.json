@@ -1,6 +1,17 @@
 {
   "versions": [
     {
+      "v": "2.0.60",
+      "date": "2026-12-06",
+      "titre": "Le menu du profil s’ouvre de nouveau pendant une game",
+      "items": [
+        [
+          "fix",
+          "Pendant une partie de LoL, FIRE passe en mode allégé. Le menu du profil, les paramètres et d’autres fenêtres s’ouvraient mais restaient invisibles. Le mode allégé coupe maintenant les animations au lieu de les figer : tout s’affiche normalement, et FIRE reste aussi léger pendant la game."
+        ]
+      ]
+    },
+    {
       "v": "2.0.59",
       "date": "2026-12-06",
       "titre": "🆓 Gemini gratuit pour le chibi et les fiches",
