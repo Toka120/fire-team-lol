@@ -1,6 +1,41 @@
 {
   "versions": [
     {
+      "v": "2.0.53",
+      "date": "6 décembre 2026",
+      "titre": "👑 L’espace capitaine",
+      "items": [
+        [
+          "new",
+          "Nouvelle rubrique « 👑 Capitaine » pour le capitaine, les coachs et les admins de l’équipe."
+        ],
+        [
+          "new",
+          "Prochaines sessions : qui vient, qui est en retard, qui n’a pas répondu, et combien de titulaires sont là, jour par jour."
+        ],
+        [
+          "new",
+          "📣 Relancer : un message dans la discussion à ceux qui n’ont pas répondu au planning, en un clic."
+        ],
+        [
+          "new",
+          "🧩 Composition : FIRE propose les 5 joueurs selon les réponses (titulaire présent, sinon un remplaçant du même poste). Change ce que tu veux, enregistre ou annonce-la dans la discussion."
+        ],
+        [
+          "new",
+          "📌 Mot du capitaine et 🎯 objectifs de l’équipe, affichés sur l’Accueil de tout le monde."
+        ],
+        [
+          "new",
+          "Sur l’Accueil, chaque joueur voit la compo de la prochaine session, et son poste s’il joue."
+        ],
+        [
+          "new",
+          "📊 Assiduité sur 4 semaines : taux de réponse, présences, retards, absences, dernière ouverture de FIRE, et un bouton pour écrire en privé."
+        ]
+      ]
+    },
+    {
       "v": "2.0.52",
       "date": "4 décembre 2026",
       "titre": "Paramètres : plus fluide, et ton FIRE à ta main",

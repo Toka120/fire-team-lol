@@ -1903,6 +1903,12 @@ ipcMain.handle('device:info', () => {
 });
 // Déconnexion demandée depuis un autre PC : on oublie les codes de l'équipe sur celui-ci (jamais sur le PC du créateur).
 ipcMain.handle('device:logout', () => coach.deviceLogout());
+ipcMain.handle('cap:get', () => coach.capGet());
+ipcMain.handle('cap:set', async (e, patch, who) => {
+  const r = await coach.capSet(patch, String(who || ''));
+  if (r && r.ok) { const p = patch || {}; coach.journalAdd('team', typeof p.mot === 'string' ? 'Mot du capitaine ' + (p.mot.trim() ? 'publié' : 'retiré') : p.objectif ? 'Objectifs de l’équipe modifiés' : p.compo ? 'Composition du ' + p.compo.date + ' enregistrée' : 'Espace capitaine modifié').catch(() => {}); }
+  return r;
+});
 ipcMain.handle('prefs:pull', (e, me) => coach.prefsPull(String(me || '')));
 ipcMain.handle('prefs:push', (e, me, prefs, from) => coach.prefsPush(String(me || ''), prefs, String(from || '')));
 ipcMain.handle('devices:sync', (e, me, dev, op) => coach.devicesSync(String(me || ''), dev, op));

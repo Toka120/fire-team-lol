@@ -31,6 +31,7 @@ contextBridge.exposeInMainWorld('fire', {
   solo: { open: call('solo:open') },
   discord: { state: call('discord:state'), set: call('discord:set'), test: call('discord:test'), patch: call('discord:patch') },
   codes: { list: call('codes:list'), make: call('codes:make'), revoke: call('codes:revoke') },
+  cap: { get: call('cap:get'), set: call('cap:set') },
   storage: { info: call('storage:info'), clipdir: call('storage:clipdir'), open: call('storage:open') },
   lolauto: { get: call('lolauto:get'), set: call('lolauto:set') },
   updprefs: { get: call('updprefs:get'), set: call('updprefs:set'), versions: call('update:versions'), rollback: call('update:rollback') },

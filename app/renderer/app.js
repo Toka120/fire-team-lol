@@ -3693,6 +3693,211 @@
   // Temps passé dans FIRE sur une période : écarts de moins de 10 min entre deux actions.
   function timeIn(evts, since) { let ms = 0, prev = null; for (const e of evts) { if (e.t < since) { prev = e.t; continue; } if (prev && e.t - prev < 600000) ms += e.t - prev; prev = e.t; } return ms; }
   const dur = (ms) => { const m = Math.round(ms / 60000); return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')}`; };
+
+  // =====================================================================================================
+  // 👑 Espace capitaine : sessions à venir et relances, composition, mot du capitaine et objectifs, assiduité.
+  // Pour le capitaine, les coachs et les admins de l'équipe. Le mot du capitaine, les objectifs et la compo du jour
+  // s'affichent sur l'Accueil de tout le monde.
+  // =====================================================================================================
+  const CAPO = { cap: load('fire.cap', null), at: 0, busy: '', msg: '', day: '', draft: null, act: null, actAt: 0, newObj: '', motEdit: null };
+  const capOk = () => !SUB() && !!(S.coachState && (S.coachState.chef || S.coachState.coach || S.coachState.admin)) && !!window.fire.cap;
+  const CAP_POSTES = ['Top', 'Jungle', 'Mid', 'ADC', 'Support'];
+  const posteOfP = (p) => CAP_POSTES.find((x) => String(p.role || '').toLowerCase().startsWith(x.toLowerCase())) || 'Mid';
+  const capName = (slug) => { const p = S.players.find((x) => x.slug === slug); return p ? shortName(p.pseudo) : vocalName(slug); };
+  function capLoad(force) {
+    if (!window.fire.cap || SUB()) return;
+    if (!force && Date.now() - CAPO.at < 4 * 60000) return;
+    CAPO.at = Date.now();
+    window.fire.cap.get().then((r) => {
+      if (!r || !r.ok) return;
+      const before = JSON.stringify(CAPO.cap);
+      CAPO.cap = r.cap; save('fire.cap', r.cap);
+      if (before !== JSON.stringify(r.cap) && !typing()) { if (S.section === 'capitaine') renderCapitaine(); else if (S.section === 'accueil') renderAccueil(); }
+    }).catch(() => {});
+  }
+  setTimeout(() => capLoad(true), 6000);
+  setInterval(() => capLoad(), 5 * 60000);
+  async function capSet(patch, okMsg) {
+    CAPO.busy = JSON.stringify(patch).slice(0, 40); CAPO.msg = ''; renderCapitaine();
+    const r = await window.fire.cap.set(patch, vocalMe()).catch((e) => ({ ok: false, error: String(e) }));
+    CAPO.busy = '';
+    if (r && r.ok) { CAPO.cap = r.cap; save('fire.cap', r.cap); CAPO.msg = okMsg || ''; } else CAPO.msg = '⚠ ' + ((r && r.error) || 'pas enregistré');
+    renderCapitaine();
+    return !!(r && r.ok);
+  }
+  // Message dans la discussion d'équipe, au nom du capitaine (après confirmation).
+  async function capChat(text) {
+    const me = vocalMe();
+    if (!me) { CAPO.msg = '⚠ Choisis d’abord qui tu es dans FIRE.'; renderCapitaine(); return false; }
+    const msg = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 8), from: me, text: text.slice(0, 500), at: Date.now() };
+    try { chatMerge([msg], true); } catch (e) { /* */ }
+    try { if (FV() && FV().chatSend) FV().chatSend(msg); } catch (e) { /* hall pas prêt */ }
+    const r = await window.fire.chat.send(msg).catch((e) => ({ ok: false, error: String(e) }));
+    if (r && r.ok) { try { chatMerge(r.msgs); } catch (e) { /* */ } return true; }
+    CAPO.msg = '⚠ Message pas enregistré : ' + ((r && r.error) || 'erreur'); renderCapitaine();
+    return false;
+  }
+  const capRoster = () => S.players.filter((p) => p.slug && !p.pending);
+  // Proposition automatique : pour chaque poste, le titulaire s'il est là, sinon un remplaçant du même poste, sinon un remplaçant libre.
+  function capSuggest(date) {
+    const rep = ((S.plan && S.plan.reponses) || {})[date] || {};
+    const here = (p) => { const r = rep[p.slug]; return r && (r.statut === 'present' || r.statut === 'retard'); };
+    const maybe = (p) => { const r = rep[p.slug]; return !r || r.statut === 'incertain'; };
+    const L = capRoster(), used = new Set(), postes = {};
+    const take = (fn) => { const p = L.find((x) => !used.has(x.slug) && fn(x)); if (p) used.add(p.slug); return p; };
+    for (const po of CAP_POSTES) {
+      const p = take((x) => !isSub(x) && posteOfP(x) === po && here(x)) || take((x) => isSub(x) && posteOfP(x) === po && here(x)) || take((x) => isSub(x) && here(x)) || take((x) => !isSub(x) && posteOfP(x) === po && maybe(x));
+      if (p) postes[po] = p.slug;
+    }
+    return { postes, remp: L.filter((x) => !used.has(x.slug) && here(x)).map((x) => x.slug).slice(0, 6), note: '' };
+  }
+  function capDays() {
+    const t = todayYmd();
+    return Object.keys((S.plan && S.plan.jours) || {}).filter((d) => d >= t).sort().slice(0, 7);
+  }
+  function capSessions() {
+    const days = capDays(), L = capRoster();
+    if (!S.plan) return h('div', { class: 'card' }, h('p', { class: 'muted' }, 'Chargement du planning…'));
+    return h('div', { class: 'card cap-card' }, h('div', { class: 'cap-h' }, h('h2', null, '📅 Prochaines sessions'), h('span', { class: 'spacer' }),
+        h('button', { class: 'btn-ghost small-btn', onclick: () => { S.planTab = 'equipe'; S.planWeek = mondayOf(todayYmd()); go('planning'); } }, '✏️ Modifier le planning')),
+      !days.length ? h('p', { class: 'muted' }, 'Aucune session prévue. Ajoute la semaine dans 📅 Planning : les joueurs pourront répondre.') : days.map((d) => {
+        const j = S.plan.jours[d], rep = S.plan.reponses[d] || {};
+        const type = PLAN_TYPES.find((x) => x[0] === j.type) || PLAN_TYPES[0];
+        const st = (p) => (rep[p.slug] ? rep[p.slug].statut : 'none');
+        const tit = L.filter((p) => !isSub(p)), sans = L.filter((p) => st(p) === 'none');
+        const dispo = L.filter((p) => ['present', 'retard'].includes(st(p))).length, titDispo = tit.filter((p) => ['present', 'retard'].includes(st(p))).length;
+        const compo = ((CAPO.cap || {}).compos || {})[d];
+        return h('div', { class: 'cap-day' + (CAPO.day === d ? ' on' : '') },
+          h('div', { class: 'cap-dayh' }, h('b', null, (d === todayYmd() ? 'Aujourd’hui · ' : '') + dayFr(d, { weekday: 'long', day: 'numeric', month: 'short' })),
+            h('span', { class: 'plan-hours' }, '🕒 ', rangesTxt(j)), h('span', { class: 'plan-type' }, type[1]), h('span', { class: 'spacer' }),
+            h('span', { class: dispo >= 5 ? 'plan-five ok' : 'plan-five' }, dispo >= 5 ? `${dispo} dispo ✓` : `${dispo}/5 dispo`),
+            tit.length ? h('span', { class: 'muted small' }, `titulaires ${titDispo}/${tit.length}`) : null),
+          h('div', { class: 'plan-people' }, L.map((p) => { const s0 = rep[p.slug] ? PLAN_ST[rep[p.slug].statut] : null;
+            return h('span', { class: 'plan-p ' + (s0 ? s0.cls : 'st-none'), title: rep[p.slug] && rep[p.slug].note ? rep[p.slug].note : '' }, h('span', null, s0 ? s0.ico : '⏳'), ' ', roleOf(p).ico, ' ', shortName(p.pseudo), isSub(p) ? h('small', { class: 'muted' }, ' (remp.)') : null); })),
+          compo ? h('p', { class: 'small cap-compo-line' }, '🧩 Compo : ' + CAP_POSTES.filter((x) => compo.postes[x]).map((x) => rsIco(x) + ' ' + capName(compo.postes[x])).join(' · ')) : null,
+          h('div', { class: 'row' },
+            sans.length ? h('button', { class: 'btn-ghost small-btn', disabled: CAPO.busy ? true : null, onclick: async () => {
+              const noms = sans.map((p) => '@' + shortName(p.pseudo)).join(' ');
+              const txt = `📣 Rappel du capitaine : ${noms}, vous n’avez pas encore répondu pour ${dayFr(d, { weekday: 'long', day: 'numeric', month: 'long' })} (${rangesTxt(j)}). Répondez dans 📅 Planning, merci !`;
+              if (!confirm('Envoyer ce message dans la discussion de l’équipe ?\n\n' + txt)) return;
+              CAPO.busy = 'relance'; renderCapitaine();
+              const ok = await capChat(txt); CAPO.busy = ''; if (ok) CAPO.msg = `📣 Relance envoyée à ${sans.length} joueur${sans.length > 1 ? 's' : ''}.`; renderCapitaine();
+            } }, `📣 Relancer ceux qui n’ont pas répondu (${sans.length})`) : h('span', { class: 'small st-ok' }, '✓ Tout le monde a répondu'),
+            h('button', { class: CAPO.day === d ? 'btn-fire small-btn' : 'btn-ghost small-btn', onclick: () => { CAPO.day = CAPO.day === d ? '' : d; CAPO.draft = null; renderCapitaine(); } }, CAPO.day === d ? 'Fermer la compo' : compo ? '🧩 Modifier la compo' : '🧩 Faire la compo')),
+          CAPO.day === d ? capCompo(d) : null);
+      }));
+  }
+  function capCompo(d) {
+    const saved = ((CAPO.cap || {}).compos || {})[d];
+    const C = CAPO.draft = CAPO.draft || (saved ? JSON.parse(JSON.stringify(saved)) : capSuggest(d));
+    const rep = S.plan.reponses[d] || {};
+    const L = capRoster();
+    const lab = (p) => { const r = rep[p.slug]; const s0 = r ? PLAN_ST[r.statut] : null; return `${s0 ? s0.ico : '⏳'} ${shortName(p.pseudo)} · ${posteOfP(p)}${isSub(p) ? ' (remp.)' : ''}`; };
+    const used = new Set(Object.values(C.postes || {}));
+    const txt = () => `🧩 Compo pour ${dayFr(d, { weekday: 'long', day: 'numeric', month: 'long' })} (${rangesTxt(S.plan.jours[d])}) :\n` + CAP_POSTES.map((x) => `${rsIco(x)} ${x} : ${C.postes[x] ? capName(C.postes[x]) : '— à trouver —'}`).join('\n') + ((C.remp || []).length ? `\n🪑 Remplaçants : ${C.remp.map(capName).join(', ')}` : '') + (C.note ? `\n📝 ${C.note}` : '');
+    return h('div', { class: 'cap-compo' },
+      h('p', { class: 'muted small' }, saved ? 'Compo enregistrée. Change un poste, puis enregistre ou annonce-la.' : 'Proposition automatique : les titulaires présents, sinon un remplaçant du même poste. Change ce que tu veux.'),
+      CAP_POSTES.map((po) => h('div', { class: 'cap-pos' }, h('span', { class: 'cap-pos-l' }, rsIco(po), ' ', po),
+        h('select', { class: 'inp', onchange: (e) => { C.postes[po] = e.target.value; if (!e.target.value) delete C.postes[po]; C.remp = (C.remp || []).filter((x) => x !== e.target.value); renderCapitaine(); } },
+          h('option', { value: '' }, '— personne —'),
+          L.slice().sort((a, b) => (posteOfP(a) === po ? 0 : 1) - (posteOfP(b) === po ? 0 : 1) || (isSub(a) ? 1 : 0) - (isSub(b) ? 1 : 0)).map((p) => h('option', { value: p.slug, selected: C.postes[po] === p.slug ? true : null, disabled: used.has(p.slug) && C.postes[po] !== p.slug ? true : null }, lab(p)))))),
+      h('div', { class: 'cap-pos' }, h('span', { class: 'cap-pos-l' }, '🪑 Remplaçants'),
+        h('div', { class: 'cap-remp' }, L.filter((p) => !used.has(p.slug)).map((p) => h('label', { class: 'chip' }, h('input', { type: 'checkbox', checked: (C.remp || []).includes(p.slug) ? true : null,
+          onchange: (e) => { const s0 = new Set(C.remp || []); if (e.target.checked) s0.add(p.slug); else s0.delete(p.slug); C.remp = [...s0]; } }), ' ', lab(p))))),
+      h('input', { class: 'inp', maxlength: 200, placeholder: 'Note pour l’équipe (facultatif), ex. « on teste la compo dive »', value: C.note || '', oninput: (e) => { C.note = e.target.value; } }),
+      h('div', { class: 'row' },
+        h('button', { class: 'btn-fire small-btn', disabled: CAPO.busy ? true : null, onclick: () => capSet({ compo: { date: d, ...C } }, '✅ Compo enregistrée : elle s’affiche sur l’Accueil de toute l’équipe.').then((ok) => { if (ok) CAPO.draft = null; }) }, '💾 Enregistrer'),
+        h('button', { class: 'btn-ghost small-btn', disabled: CAPO.busy ? true : null, onclick: async () => {
+          if (!confirm('Annoncer cette compo dans la discussion de l’équipe ?\n\n' + txt())) return;
+          if (await capSet({ compo: { date: d, ...C } })) { CAPO.draft = null; if (await capChat(txt())) { CAPO.msg = '📣 Compo annoncée dans la discussion.'; renderCapitaine(); } }
+        } }, '📣 Enregistrer et annoncer'),
+        h('button', { class: 'linkbtn small', onclick: () => { CAPO.draft = capSuggest(d); renderCapitaine(); } }, '✨ Reproposer'),
+        saved ? h('button', { class: 'linkbtn small bad', onclick: () => { if (confirm('Supprimer la compo enregistrée de ce jour ?')) capSet({ compoDel: d }, 'Compo supprimée.').then(() => { CAPO.draft = null; renderCapitaine(); }); } }, 'Supprimer') : null));
+  }
+  function capMotCard() {
+    const cap = CAPO.cap || {};
+    const mot = cap.mot;
+    const editing = CAPO.motEdit !== null;
+    return h('div', { class: 'card cap-card' }, h('div', { class: 'cap-h' }, h('h2', null, '📌 Mot du capitaine et objectifs'), h('span', { class: 'spacer' }), h('span', { class: 'muted small' }, 'Affichés sur l’Accueil de toute l’équipe')),
+      editing ? h('div', null,
+        h('textarea', { class: 'inp', rows: 3, maxlength: 500, placeholder: 'Ex. « Grosse semaine : scrim mercredi, on garde la même compo. Soyez à l’heure ! »', oninput: (e) => { CAPO.motEdit = e.target.value; } }, CAPO.motEdit),
+        h('div', { class: 'row' }, h('button', { class: 'btn-fire small-btn', disabled: CAPO.busy ? true : null, onclick: () => capSet({ mot: CAPO.motEdit || '' }, (CAPO.motEdit || '').trim() ? '✅ Mot publié sur l’Accueil.' : 'Mot retiré.').then((ok) => { if (ok) CAPO.motEdit = null; renderCapitaine(); }) }, 'Publier'),
+          h('button', { class: 'linkbtn small', onclick: () => { CAPO.motEdit = null; renderCapitaine(); } }, 'Annuler')))
+        : h('div', { class: 'cap-mot' }, mot ? [h('p', { class: 'cap-mot-t' }, '« ' + mot.texte + ' »'), h('small', { class: 'muted' }, `${vocalName(mot.par)} · ${ago(mot.at)}`)] : h('p', { class: 'muted' }, 'Pas de mot pour l’instant.'),
+          h('div', { class: 'row' }, h('button', { class: 'btn-ghost small-btn', onclick: () => { CAPO.motEdit = mot ? mot.texte : ''; renderCapitaine(); } }, mot ? '✏️ Modifier' : '✏️ Écrire un mot'),
+            mot ? h('button', { class: 'linkbtn small bad', onclick: () => capSet({ mot: '' }, 'Mot retiré.') }, 'Retirer') : null)),
+      h('h3', { class: 'cap-sub' }, '🎯 Objectifs de l’équipe'),
+      (cap.objectifs || []).length ? h('div', { class: 'cap-objs' }, cap.objectifs.map((o) => h('div', { class: 'cap-obj' + (o.fait ? ' done' : '') },
+        h('input', { type: 'checkbox', checked: o.fait ? true : null, 'aria-label': 'Atteint', onchange: (e) => capSet({ objectif: { id: o.id, fait: e.target.checked } }, e.target.checked ? '🎉 Objectif atteint !' : '') }),
+        h('span', { class: 'cap-obj-t' }, o.texte), h('button', { class: 'linkbtn small', title: 'Supprimer', onclick: () => capSet({ objectif: { id: o.id, del: true } }) }, '🗑️')))) : h('p', { class: 'muted small' }, 'Aucun objectif. Ex. « 3 scrims cette semaine », « tout le monde à l’heure », « Top : 60 % de victoires ».'),
+      h('div', { class: 'row' }, h('input', { class: 'inp', maxlength: 140, placeholder: 'Nouvel objectif…', value: CAPO.newObj, oninput: (e) => { CAPO.newObj = e.target.value; },
+        onkeydown: (e) => { if (e.key === 'Enter' && CAPO.newObj.trim()) capSet({ objectif: { texte: CAPO.newObj.trim() } }, '✅ Objectif ajouté.').then((ok) => { if (ok) { CAPO.newObj = ''; renderCapitaine(); } }); } }),
+        h('button', { class: 'btn-ghost small-btn', disabled: !CAPO.newObj.trim() || CAPO.busy ? true : null, onclick: () => capSet({ objectif: { texte: CAPO.newObj.trim() } }, '✅ Objectif ajouté.').then((ok) => { if (ok) { CAPO.newObj = ''; renderCapitaine(); } }) }, '➕ Ajouter')));
+  }
+  // Assiduité sur 4 semaines : réponses au planning et dernière ouverture de FIRE.
+  function capAssiduite() {
+    const L = capRoster(), t = todayYmd(), from = addDays(t, -28);
+    const days = Object.keys((S.plan && S.plan.jours) || {}).filter((d) => d >= from && d < t);
+    if (window.fire.staff && window.fire.staff.actAll && Date.now() - CAPO.actAt > 5 * 60000) {
+      CAPO.actAt = Date.now();
+      window.fire.staff.actAll({ list: L.map((p) => p.slug) }).then((r) => { if (r && r.ok) { CAPO.act = r.act; if (S.section === 'capitaine' && !typing()) renderCapitaine(); } }).catch(() => {});
+    }
+    const rows = L.map((p) => {
+      const c = { present: 0, retard: 0, incertain: 0, absent: 0, none: 0 };
+      days.forEach((d) => { const r = (S.plan.reponses[d] || {})[p.slug]; c[r ? r.statut : 'none']++; });
+      const rep = days.length ? Math.round((days.length - c.none) / days.length * 100) : null;
+      const vu = CAPO.act && CAPO.act[p.slug] ? CAPO.act[p.slug].vu : 0;
+      return { p, c, rep, vu };
+    }).sort((a, b) => (a.rep ?? 101) - (b.rep ?? 101));
+    return h('div', { class: 'card cap-card' }, h('div', { class: 'cap-h' }, h('h2', null, '📊 Assiduité (4 dernières semaines)'), h('span', { class: 'spacer' }), h('span', { class: 'muted small' }, `${days.length} session${days.length > 1 ? 's' : ''} passée${days.length > 1 ? 's' : ''}`)),
+      !days.length ? h('p', { class: 'muted' }, 'Pas encore de session passée sur les 4 dernières semaines.') : null,
+      h('div', { class: 'cap-tbl' }, h('div', { class: 'cap-tr cap-th' }, h('span', null, 'Joueur'), h('span', null, 'Répond'), h('span', { title: 'Présent' }, '✅'), h('span', { title: 'En retard' }, '🕐'), h('span', { title: 'Absent' }, '❌'), h('span', { title: 'Sans réponse' }, '⏳'), h('span', null, 'Dans FIRE'), h('span', null, '')),
+        rows.map(({ p, c, rep, vu }) => h('div', { class: 'cap-tr' + (rep !== null && rep < 50 ? ' low' : '') },
+          h('span', { class: 'cap-who' }, roleOf(p).ico, ' ', shortName(p.pseudo), isSub(p) ? h('small', { class: 'muted' }, ' remp.') : null),
+          h('span', null, rep === null ? '—' : h('b', { class: rep >= 80 ? 'st-ok' : rep >= 50 ? 'st-warn' : 'st-bad' }, rep + ' %')),
+          h('span', null, String(c.present)), h('span', null, String(c.retard)), h('span', null, String(c.absent)), h('span', null, String(c.none)),
+          h('span', { class: 'muted small' }, vu ? ago(vu) : CAPO.act ? 'jamais' : '…'),
+          h('span', null, p.slug !== vocalMe() ? h('button', { class: 'linkbtn small', title: 'Lui écrire en privé', onclick: () => { go('chat'); setTimeout(() => chatConv(p.slug), 50); } }, '💬') : null)))),
+      h('p', { class: 'muted small' }, '« Répond » : part des sessions où il a dit présent, en retard, incertain ou absent. En rouge : moins d’une session sur deux.'));
+  }
+  function renderCapitaine() {
+    const box = $('view');
+    if (!box || S.section !== 'capitaine') return;
+    if (!capOk()) { box.replaceChildren(h('div', { class: 'card' }, h('h2', null, '👑 Espace capitaine'), h('p', { class: 'muted' }, 'Réservé au capitaine, aux coachs et aux admins de l’équipe.'))); return; }
+    capLoad();
+    const nPend = pendingCount();
+    const team = (S.cfg && (S.cfg.equipe || S.cfg.team_name)) || 'l’équipe';
+    const L = capRoster(), tit = L.filter((p) => !isSub(p)), sub = L.filter((p) => isSub(p));
+    const manque = CAP_POSTES.filter((x) => !tit.some((p) => posteOfP(p) === x));
+    box.replaceChildren(h('div', { class: 'cap-page' },
+      h('div', { class: 'cap-top' }, h('div', null, h('h1', null, '👑 Espace capitaine'), h('p', { class: 'muted' }, `Tout pour faire tourner ${team} : qui vient, qui joue, ce qu’on vise, et qui décroche.`)),
+        h('div', { class: 'row cap-quick' },
+          h('button', { class: 'chip', onclick: () => { STF.tab = 'effectif'; go('carnet'); } }, `🛡️ Effectif · ${tit.length} titulaire${tit.length > 1 ? 's' : ''}, ${sub.length} remp.`),
+          nPend ? h('button', { class: 'chip cap-alert', onclick: () => { STF.tab = 'demandes'; go('carnet'); } }, `⏳ ${nPend} demande${nPend > 1 ? 's' : ''} d’entrée`) : null,
+          h('button', { class: 'chip', onclick: () => { STF.tab = 'notes'; go('carnet'); } }, '📒 Notes du staff'),
+          h('button', { class: 'chip', onclick: () => go('chat') }, '💬 Discussion'))),
+      manque.length ? h('p', { class: 'small rs-warn' }, `⚠ Poste sans titulaire : ${manque.join(', ')}. Règle-le dans 🛡️ Effectif.`) : null,
+      CAPO.msg ? h('p', { class: 'small rs-msg' }, CAPO.msg) : null,
+      capSessions(),
+      h('div', { class: 'cap-grid' }, capMotCard(), capAssiduite())));
+  }
+  // Accueil de tout le monde : le mot du capitaine, les objectifs et la compo de la prochaine session.
+  function capAccueilCard() {
+    const cap = CAPO.cap;
+    if (!cap || SUB()) return null;
+    const t = todayYmd();
+    const nextC = Object.keys(cap.compos || {}).filter((d) => d >= t).sort()[0];
+    const objs = (cap.objectifs || []);
+    if (!cap.mot && !objs.length && !nextC) return null;
+    const me = vocalMe(), c = nextC ? cap.compos[nextC] : null;
+    const mine = c && (Object.entries(c.postes).find(([, sl]) => sl === me) || ((c.remp || []).includes(me) ? ['Remplaçant'] : null));
+    return h('div', { class: 'card cap-acc' }, h('div', { class: 'cap-h' }, h('b', null, '👑 Le coin du capitaine'), h('span', { class: 'spacer' }), capOk() ? h('button', { class: 'linkbtn small', onclick: () => go('capitaine') }, 'Gérer →') : null),
+      cap.mot ? h('p', { class: 'cap-mot-t' }, '« ' + cap.mot.texte + ' »', h('small', { class: 'muted' }, ' — ' + vocalName(cap.mot.par))) : null,
+      objs.length ? h('div', { class: 'cap-objs-ro' }, objs.map((o) => h('span', { class: 'chip' + (o.fait ? ' done' : '') }, (o.fait ? '✅ ' : '🎯 ') + o.texte))) : null,
+      c ? h('div', { class: 'cap-acc-compo' }, h('small', { class: 'muted' }, `🧩 Compo pour ${nextC === t ? 'aujourd’hui' : dayFr(nextC, { weekday: 'long', day: 'numeric', month: 'short' })}`),
+        h('div', { class: 'row' }, CAP_POSTES.filter((x) => c.postes[x]).map((x) => h('span', { class: 'chip' + (c.postes[x] === me ? ' cap-me' : '') }, rsIco(x) + ' ' + capName(c.postes[x])))),
+        mine ? h('small', { class: 'cap-you' }, mine[0] === 'Remplaçant' ? '🪑 Tu es remplaçant pour cette session.' : `⭐ Tu joues ${mine[0]}.`) : null, c.note ? h('small', { class: 'muted' }, '📝 ' + c.note) : null) : null);
+  }
   function renderCarnet() {
     const view = $('view');
     if (!isStaff()) { view.replaceChildren(h('div', { class: 'card' }, h('p', null, 'Le carnet de bord est réservé au staff (créateur, coachs, chef d’équipe, modérateurs).'))); return; }
@@ -4025,7 +4230,7 @@
     try { vocalLiveBanner(); } catch (e) { /* salon pas encore prêt */ }
     $('period-box').hidden = S.section !== 'stats' || S.view === 'team' || basicView();
     const back = $('back');
-    back.hidden = S.section === 'admin' || String(S.section).startsWith('p_') || S.section === 'carnet' || S.section === 'annonces' || S.section === 'boutique' || S.section === 'parcours' || S.section === 'puzzle' || S.section === 'apprendre' || S.section === 'puzdraft' || S.section === 'accueil' || S.section === 'scrims' || S.section === 'revue' || S.section === 'clips' || S.section === 'reunion' || S.section === 'outils' || S.section === 'parties' || S.section === 'chat' || S.section === 'web' || S.section === 'settings' || S.section === 'pool' || S.section === 'planning' || S.section === 'jeux' || S.section === 'worlds' || S.section === 'patch' || S.section === 'lolpatch' || S.section === 'train' || S.section === 'vocal' || S.section === 'draft' || !(S.section === 'stats' ? (S.view === 'player' || S.view === 'team') : S.section === 'guides' ? !!(S.theme || S.guideCat) : !!S.ficheId);
+    back.hidden = S.section === 'admin' || String(S.section).startsWith('p_') || S.section === 'carnet' || S.section === 'capitaine' || S.section === 'annonces' || S.section === 'boutique' || S.section === 'parcours' || S.section === 'puzzle' || S.section === 'apprendre' || S.section === 'puzdraft' || S.section === 'accueil' || S.section === 'scrims' || S.section === 'revue' || S.section === 'clips' || S.section === 'reunion' || S.section === 'outils' || S.section === 'parties' || S.section === 'chat' || S.section === 'web' || S.section === 'settings' || S.section === 'pool' || S.section === 'planning' || S.section === 'jeux' || S.section === 'worlds' || S.section === 'patch' || S.section === 'lolpatch' || S.section === 'train' || S.section === 'vocal' || S.section === 'draft' || !(S.section === 'stats' ? (S.view === 'player' || S.view === 'team') : S.section === 'guides' ? !!(S.theme || S.guideCat) : !!S.ficheId);
     const gc = catOf(S.guideCat);
     back.textContent = S.section === 'stats' ? '← Équipe' : S.section === 'guides' ? (S.theme && gc ? `← ${gc.titre}` : '← Lanes et principes') : '← Parole du coach';
     if (worksBlocked(S.section)) renderWorks();
@@ -4038,6 +4243,7 @@
     else if (S.section === 'web') renderWeb();
     else if (S.section === 'chat') renderChatPage();
     else if (S.section === 'carnet') renderCarnet();
+    else if (S.section === 'capitaine') renderCapitaine();
     else if (S.section === 'annonces') renderAnnonces();
     else if (S.section === 'boutique') renderBoutique();
     else if (S.section === 'recompenses') renderRecompenses();
@@ -4256,7 +4462,7 @@
   const ACC_CATS = [['Équipe', '👥', 'Vos stats, vos pools et votre planning', ['stats', 'pool', 'planning', 'scrims']],
     ['Jeu', '🎮', 'Avant, pendant et entre les games', ['draft', 'train', 'jeux']],
     ['Apprendre', '🎓', 'Progresser en jouant, à ton rythme', ['parcours', 'apprendre', 'puzzle', 'puzdraft', 'guides', 'coach', 'worlds', 'lolpatch']],
-    ['Outils', '🧰', 'Revoir et analyser vos parties', ['revue', 'parties', 'outils', 'reunion', 'annonces', 'carnet']],
+    ['Outils', '🧰', 'Revoir et analyser vos parties', ['revue', 'parties', 'outils', 'reunion', 'annonces', 'capitaine', 'carnet']],
     ['Social', '💬', 'Parler, jouer et regarder ensemble', ['chat', 'idees', 'vocal', 'clips', 'stream', 'boutique']],
     ['FIRE', '⚙️', 'Nouveautés et réglages', ['patch', 'settings']]];
   const ACC_DESC = {
@@ -4502,6 +4708,7 @@
       hid.has('news') ? null : newsTicker(),
       editor,
       teamsCard(),
+      capAccueilCard(),
       SUB() || (MOBILE && !S.plan) || hid.has('plan') ? null : todayPlanCard(),
       ws.filter(Boolean).length ? h('div', { class: 'acc-ws-grid' }, ...ws.filter(Boolean)) : null,
       top.length ? h('section', { class: 'acc-cat' }, h('div', { class: 'acc-ch' }, h('div', null, h('h2', null, pinned ? '📌 Épinglé' : 'Tes raccourcis'), h('small', { class: 'muted' }, pinned ? 'Les rubriques que tu as choisies' : 'Les rubriques que tu ouvres le plus · « Personnaliser » pour choisir les tiennes'))),
@@ -9112,10 +9319,10 @@
     const upd = !u.store && ((u.auto && u.state === 'ready') || (u.latest && newer(u.latest, S.version))) ? '1' : null;
     const items = [['accueil', '🏠', 'Accueil'], ['recompenses', '🎁', 'Récompenses', (() => { try { return rwClaimable() || null; } catch (e) { return null; } })()], ['stats', '📊', 'Stats des joueurs', Object.keys(liveAll()).length ? String(Object.keys(liveAll()).length) : null, Object.keys(liveAll()).length ? 'navlive' : null], ['pool', '🧙', 'POOL', newsCount('pool') || null], ['planning', '📅', 'Planning', planTodo() || null], ['jeux', '🎮', 'Détente', newsCount('jeux') || null], ['train', '🎯', 'Micro'],
       ['chat', '💬', 'Discussion', chatUnread() || null], ['idees', '💡', 'Boîte à idées'], ['vocal', '🎙️', 'Vocal', vocalBadge(), vocalLive() ? 'navlive' : null], ['clips', '🎬', 'Clips', cfUnseen() || null], ['boutique', '🛍️', 'Boutique', shopNew() ? 'NEW' : null], ['equipes', '🌐', 'Équipes', pubUnseen() || null], ['stream', '🟣', 'Stream', TWITCH.live ? 'LIVE' : null, TWITCH.live ? 'navlive' : null], ['draft', '⚡', 'Draft', draftBadge()], ['worlds', '🏆', 'E-sport'], ['guides', '📚', 'Lanes et principes', newsCount('guides') || null], ['scrims', '🤝', 'Scrims'], ['parcours', '🗺️', 'Parcours'], ['apprendre', '🎓', 'Apprendre en jouant'], ['puzdraft', '🧩', 'Puzzles de draft', pzDue() ? '!' : null], ['puzzle', '🧩', 'Puzzle du jour', window.FIRE_PUZZLES && !(gpSave().days || {})[gpToday()] ? '!' : null],
-      ['coach', '📣', 'Parole du coach', n || null], ['revue', '🎞️', 'Revue de parties'], ['parties', '🔬', 'Analyse de parties'], ['outils', '🧰', 'Outils'], ...(meetOk() ? [['reunion', '🧑‍🏫', 'Salle de réunion']] : []), ...(annMine() ? [['annonces', '📢', 'Annonces']] : []), ...(isStaff() ? [['carnet', '📒', 'Carnet de bord', pendingCount() || null]] : []), ['patch', '🆕', 'Patch notes', bugRepUnseen() ? String(bugRepUnseen()) : patchUnseen() ? '!' : null], ['lolpatch', '📜', 'Patchs LoL', lolUnseen() ? '!' : null], ['settings', '⚙️', 'Paramètres', upd]];
+      ['coach', '📣', 'Parole du coach', n || null], ['revue', '🎞️', 'Revue de parties'], ['parties', '🔬', 'Analyse de parties'], ['outils', '🧰', 'Outils'], ...(meetOk() ? [['reunion', '🧑‍🏫', 'Salle de réunion']] : []), ...(annMine() ? [['annonces', '📢', 'Annonces']] : []), ...(capOk() ? [['capitaine', '👑', 'Capitaine']] : []), ...(isStaff() ? [['carnet', '📒', 'Carnet de bord', pendingCount() || null]] : []), ['patch', '🆕', 'Patch notes', bugRepUnseen() ? String(bugRepUnseen()) : patchUnseen() ? '!' : null], ['lolpatch', '📜', 'Patchs LoL', lolUnseen() ? '!' : null], ['settings', '⚙️', 'Paramètres', upd]];
     if (SUB()) { const keep = items.filter(([id]) => SUB_OK.has(id)); items.length = 0; items.push(...keep); }
     if (basicView()) { const st = items.find((x) => x[0] === 'stats'); if (st) st[2] = 'Mes stats'; }
-    if (basicView()) { const keep = items.filter(([id]) => !['annonces', 'carnet', 'reunion'].includes(id) && (id !== 'admin' || !S.basic)); items.length = 0; items.push(...keep); }
+    if (basicView()) { const keep = items.filter(([id]) => !['annonces', 'carnet', 'capitaine', 'reunion'].includes(id) && (id !== 'admin' || !S.basic)); items.length = 0; items.push(...keep); }
     if (MOBILE) { const keep = items.filter(([id]) => !MOBILE_OFF.has(id)); items.length = 0; items.push(...keep); }
     try { navCustom(items); } catch (e) { console.error(e); }
     if (planGate()) for (const it of items) if (!planOk(it[0])) { it[3] = it[0] === 'patch' ? null : '🔒'; it[4] = ((it[4] || '') + ' navlock').trim(); }
@@ -14173,7 +14380,7 @@
         h('p', { class: 'muted small' }, 'Pour masquer une rubrique entière (Boutique, Clips, Détente…), passe par « Menu et catégories ».'));
     } else if (ADM.tab === 'menu') {
       const G = admGroups(D);
-      const all = (S.navAll || []).filter(([id]) => !['admin', 'settings', 'patch', 'annonces', 'carnet'].includes(id));
+      const all = (S.navAll || []).filter(([id]) => !['admin', 'settings', 'patch', 'annonces', 'carnet', 'capitaine'].includes(id));
       const labelOf = (id) => (all.find((x) => x[0] === id) || [id, '', id])[2];
       const placed = new Set(G.flatMap(([, ids]) => ids));
       const loose = all.map(([id]) => id).filter((id) => !placed.has(id));
@@ -14684,6 +14891,7 @@
     boutique: ['Effets de profil, pseudos animés et packs, tout gratuit avec tes Braises.', ['Regarde les articles par catégorie.', 'Achète avec tes Braises (gagnées en jouant et en te connectant).', 'Équipe tes articles dans ton profil.']],
     recompenses: ['Tes Braises, tes défis du jour et les événements.', ['Récupère ta connexion du jour.', 'Fais les défis pour gagner des Braises.', 'Dépense-les dans la Boutique.']],
     equipes: ['Les pages publiques des équipes FIRE.', ['Choisis une équipe.', 'Matchs, actus et clips de l’équipe.', 'Tu peux apparaître sur la page de ton équipe (option dans ton profil).']],
+    capitaine: ['L’espace du capitaine : sessions, relances, composition, objectifs et assiduité.', ['« 📣 Relancer » écrit dans la discussion à ceux qui n’ont pas répondu au planning.', '« 🧩 Faire la compo » propose les 5 joueurs selon les réponses : enregistre-la ou annonce-la.', 'Le mot du capitaine et les objectifs s’affichent sur l’Accueil de tout le monde.']],
     carnet: ['Le suivi de l’équipe pour le staff : activité, notes, rôles, modération.', ['« Demandes » : accepte les nouveaux membres.', '« Activité » : ce que fait chacun dans FIRE.', '« Notes » : les notes du staff sur chaque joueur.']],
     annonces: ['Un message à toute l’équipe, avec qui l’a lu.', ['Écris ton annonce.', 'Choisis toute l’équipe ou quelques personnes.', 'Regarde qui l’a lue en dessous.']],
     patch: ['Les nouveautés de FIRE, et l’endroit pour signaler un bug.', ['La dernière version est en haut.', '« 🐞 Signaler un bug » si quelque chose ne marche pas.', 'Les réponses du staff à tes rapports arrivent ici.']],
@@ -14795,7 +15003,7 @@
     if (!x || !x.sec || Date.now() - (x.at || 0) > 14 * 86400000) return false;
     const known = (S.navItems || []).some((it) => it[0] === x.sec) || ['settings', 'patch'].includes(x.sec);
     // L'Admin (et ce qui dépend du rôle) n'apparaît qu'une fois les droits lus : on attend un peu, sans gêner si on a déjà bougé.
-    if (!known && ['admin', 'annonces', 'carnet'].includes(x.sec)) {
+    if (!known && ['admin', 'annonces', 'carnet', 'capitaine'].includes(x.sec)) {
       const t0 = Date.now(), from = S.section;
       const iv = setInterval(() => {
         if (S.section !== from && S.section !== 'accueil') { clearInterval(iv); return; }
@@ -15205,7 +15413,7 @@
   const PLAN_BASIC = new Set(['equipes', 'accueil', 'recompenses', 'stats', 'draft', 'clips', 'boutique', 'outils', 'worlds', 'lolpatch', 'stream', 'settings', 'web']);
   const PLAN_JOUEUR = new Set([...PLAN_BASIC, 'guides', 'apprendre', 'puzzle', 'puzdraft', 'parcours', 'train', 'jeux', 'patch']);
   // Premium Équipe (Bravo et les autres équipes) : l'espace d'équipe, sans Lanes et principes ni coaching.
-  const PLAN_EQUIPE = new Set([...PLAN_JOUEUR, 'stats', 'pool', 'planning', 'draft', 'scrims', 'chat', 'idees', 'vocal', 'annonces', 'carnet']);
+  const PLAN_EQUIPE = new Set([...PLAN_JOUEUR, 'stats', 'pool', 'planning', 'draft', 'scrims', 'chat', 'idees', 'vocal', 'annonces', 'carnet', 'capitaine']);
   const PLAN_NAMES = { basique: 'Classique', joueur: 'Premium Joueur', complet: 'Premium Complet', equipe: 'Premium Équipe', elite: 'Premium Élite' };
   // Aperçu du créateur : FIRE affiché comme dans une autre formule, sans rien perdre (Admin et Paramètres restent ouverts).
   const PLAN = () => S.planPreview || (S.basic ? (['joueur', 'complet'].includes(S.planKey) || (S.coachState && S.coachState.dev) ? 'joueur' : 'basique') : S.cfg && S.cfg.team_id ? 'equipe' : 'elite');

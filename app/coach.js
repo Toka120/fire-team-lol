@@ -2911,6 +2911,53 @@ async function rosterMove(slug, from, to, info, who) {
   if (!b.ok) return { ok: false, error: 'arrivé dans la nouvelle équipe mais pas retiré de l’ancienne : ' + b.error };
   return { ok: true };
 }
+// ---------- Espace capitaine : mot du capitaine, objectifs de l'équipe, compositions ----------
+// capitaine.json (chiffré avec la clé de l'équipe) : lu par toute l'équipe, écrit par le capitaine, les coachs et les admins.
+const CAPITAINE = 'capitaine.json';
+const CAP_POSTES = ['Top', 'Jungle', 'Mid', 'ADC', 'Support'];
+function cleanCap(d) {
+  d = d && typeof d === 'object' ? d : {};
+  const mot = d.mot && typeof d.mot === 'object' ? { texte: str(d.mot.texte, 500), at: Number(d.mot.at) || 0, par: str(d.mot.par, 80) } : null;
+  const objectifs = (Array.isArray(d.objectifs) ? d.objectifs : []).filter((o) => o && str(o.texte, 140)).slice(0, 12)
+    .map((o) => ({ id: str(o.id, 20).replace(/[^\w-]/g, '') || crypto.randomBytes(4).toString('hex'), texte: str(o.texte, 140), fait: !!o.fait, at: Number(o.at) || 0, par: str(o.par, 80) }));
+  const compos = {};
+  for (const [date, c] of Object.entries(d.compos && typeof d.compos === 'object' ? d.compos : {})) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !c || typeof c !== 'object') continue;
+    const postes = {};
+    for (const p of CAP_POSTES) if (c.postes && c.postes[p]) postes[p] = str(c.postes[p], 80);
+    compos[date] = { postes, remp: (Array.isArray(c.remp) ? c.remp : []).map((x) => str(x, 80)).filter(Boolean).slice(0, 6), note: str(c.note, 200), at: Number(c.at) || 0, par: str(c.par, 80) };
+  }
+  // On garde les compositions des 30 derniers jours et à venir.
+  const lim = new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10);
+  for (const k of Object.keys(compos)) if (k < lim) delete compos[k];
+  return { mot: mot && mot.texte ? mot : null, objectifs, compos };
+}
+async function capGet() {
+  try { return { ok: true, cap: cleanCap(await teamRead(CAPITAINE)) }; } catch (e) { return { ok: false, error: String((e && e.message) || e), cap: cleanCap(null) }; }
+}
+// patch : { mot: texte|'' } | { objectif: { id?, texte?, fait?, del? } } | { compo: { date, postes, remp, note } } | { compoDel: date }
+async function capSet(patch, who) {
+  if (!isStaffHere()) return { ok: false, error: "réservé au capitaine, aux coachs et aux admins de l'équipe" };
+  patch = patch && typeof patch === 'object' ? patch : {};
+  who = str(who, 80);
+  try {
+    const d = await teamWrite(CAPITAINE, (cur) => {
+      const c = cleanCap(cur);
+      if (typeof patch.mot === 'string') c.mot = patch.mot.trim() ? { texte: str(patch.mot, 500), at: Date.now(), par: who } : null;
+      if (patch.objectif && typeof patch.objectif === 'object') {
+        const o = patch.objectif, id = str(o.id, 20).replace(/[^\w-]/g, '');
+        const x = id && c.objectifs.find((y) => y.id === id);
+        if (x && o.del) c.objectifs = c.objectifs.filter((y) => y !== x);
+        else if (x) { if (typeof o.fait === 'boolean') x.fait = o.fait; if (str(o.texte, 140)) x.texte = str(o.texte, 140); }
+        else if (!id && str(o.texte, 140)) { if (c.objectifs.length >= 12) throw new Error('12 objectifs au plus'); c.objectifs.push({ id: crypto.randomBytes(4).toString('hex'), texte: str(o.texte, 140), fait: false, at: Date.now(), par: who }); }
+      }
+      if (patch.compo && /^\d{4}-\d{2}-\d{2}$/.test(patch.compo.date || '')) c.compos[patch.compo.date] = { ...patch.compo, at: Date.now(), par: who };
+      if (typeof patch.compoDel === 'string') delete c.compos[patch.compoDel];
+      return cleanCap(c);
+    }, 'Espace capitaine');
+    return { ok: true, cap: d };
+  } catch (e) { return { ok: false, error: String((e && e.message) || e) }; }
+}
 // ---------- Paramètres : mes réglages sur tous mes PC, et mes appareils ----------
 // Fichiers de l'équipe, chiffrés avec sa clé, un par membre : reglages/<moi>.json et appareils/<moi>.json.
 const meSlug = (s) => String(s || '').replace(/[^\w%.~-]/g, '').slice(0, 80);
@@ -3394,4 +3441,4 @@ async function appsRelay() {
 const appsRelay0 = appsRelay;
 appsRelay = async function () { const r = await appsRelay0(); try { await launcherRelay(); } catch (e) { /* */ } return r; };
 
-module.exports = { diagRead, prefsPull, prefsPush, devicesSync, deviceLogout, staffAll, staffCoach, staffModo, rosterTick, rosterAll, rosterMine, rosterSet, rosterMove, poolsOf, bugsHub, bugStatut, bugAnswer, journalAdd, journalGet, journalRestore, activityOf, discordState, discordSet, discordTick, discordEvent, discordSend, codesList, codeMake, codeRevoke, codesGet, multiState, multiSwitch, teamsMine, teamMembre, devKeyMake, devSet, devClear, planningOf, coachsList, coachsAdd, maintGet, rwRemoteGet, rwRemotePost, rwPush, rwBoard, teamsInfo, teamActivate, activeTeam, publicGet, publicPost, publicOptin, publicOptins, planKeyMake, planGet, planSet, planClear, appSelfKey, appKeysList, appKeyMake, appKeyRevoke, appsRelay, _apps: { canonJ, appCert, relayOne, outboxDir }, appCfgGet, appCfgPost, appAssetPut, appAssetGet, clipShare, clipFeed, clipThumb, clipOp, clipFetch, _clipCrypto: { sealBuf, openBuf }, forumGet, forumOp, bugReply, bugReplies, annonceGet, annoncePost, annonceLu, annonceLus, puzzleBank, puzzleRequest, puzzleGenerate, statsPush, statsGet, revues, revueGet, revueShare, revueNote, revueShots, revueIa, scrims, scrimSave, rempSeal, rempOpen, chat, chatSend, chatDelete, membres, membreDemande, membreDecision, salons, salonsSave, adminSetup, roles, rolesSave, activityPush, activityAll, staffNotes, staffNoteSave, sendBug, listBugs, closeBug, pools, savePools, planning, savePlanning, champions, init, unlock, isUnlocked, coachState, coachUnlock, coachLeave, chefUnlock, chefLeave, coachSave, generate, publish, unpublish, list, message, _test: { pickJson, cleanFiche, cleanSvg, scrypt, norm } };
+module.exports = { capGet, capSet, diagRead, prefsPull, prefsPush, devicesSync, deviceLogout, staffAll, staffCoach, staffModo, rosterTick, rosterAll, rosterMine, rosterSet, rosterMove, poolsOf, bugsHub, bugStatut, bugAnswer, journalAdd, journalGet, journalRestore, activityOf, discordState, discordSet, discordTick, discordEvent, discordSend, codesList, codeMake, codeRevoke, codesGet, multiState, multiSwitch, teamsMine, teamMembre, devKeyMake, devSet, devClear, planningOf, coachsList, coachsAdd, maintGet, rwRemoteGet, rwRemotePost, rwPush, rwBoard, teamsInfo, teamActivate, activeTeam, publicGet, publicPost, publicOptin, publicOptins, planKeyMake, planGet, planSet, planClear, appSelfKey, appKeysList, appKeyMake, appKeyRevoke, appsRelay, _apps: { canonJ, appCert, relayOne, outboxDir }, appCfgGet, appCfgPost, appAssetPut, appAssetGet, clipShare, clipFeed, clipThumb, clipOp, clipFetch, _clipCrypto: { sealBuf, openBuf }, forumGet, forumOp, bugReply, bugReplies, annonceGet, annoncePost, annonceLu, annonceLus, puzzleBank, puzzleRequest, puzzleGenerate, statsPush, statsGet, revues, revueGet, revueShare, revueNote, revueShots, revueIa, scrims, scrimSave, rempSeal, rempOpen, chat, chatSend, chatDelete, membres, membreDemande, membreDecision, salons, salonsSave, adminSetup, roles, rolesSave, activityPush, activityAll, staffNotes, staffNoteSave, sendBug, listBugs, closeBug, pools, savePools, planning, savePlanning, champions, init, unlock, isUnlocked, coachState, coachUnlock, coachLeave, chefUnlock, chefLeave, coachSave, generate, publish, unpublish, list, message, _test: { pickJson, cleanFiche, cleanSvg, scrypt, norm } };
