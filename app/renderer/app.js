@@ -3724,7 +3724,7 @@
       if (!r || !r.ok) return;
       const before = JSON.stringify(CAPO.cap);
       CAPO.cap = r.cap; save('fire.cap', r.cap);
-      if (before !== JSON.stringify(r.cap) && !typing()) { if (S.section === 'capitaine') renderCapitaine(); else if (S.section === 'accueil') renderAccueil(); }
+      if (before !== JSON.stringify(r.cap) && !typing()) { if (S.section === 'capitaine') renderCapitaine(); else if (S.section === 'seances') renderSeances(); else if (S.section === 'accueil') renderAccueil(); renderNav(); }
     }).catch(() => {});
   }
   setTimeout(() => capLoad(true), 6000);
@@ -3734,7 +3734,7 @@
     const r = await window.fire.cap.set(patch, vocalMe()).catch((e) => ({ ok: false, error: String(e) }));
     CAPO.busy = '';
     if (r && r.ok) { CAPO.cap = r.cap; save('fire.cap', r.cap); CAPO.msg = okMsg || ''; } else CAPO.msg = '⚠ ' + ((r && r.error) || 'pas enregistré');
-    renderCapitaine();
+    if (S.section === 'seances') renderSeances(); else renderCapitaine();
     return !!(r && r.ok);
   }
   // Message dans la discussion d'équipe, au nom du capitaine (après confirmation).
@@ -3868,58 +3868,79 @@
     const r = await window.fire.chat.send(msg).catch(() => null);
     return !!(r && r.ok);
   }
-  // 🎓 Plan de session (coach) : objectif, déroulé, focus de chaque joueur. Affiché sur l'Accueil de l'équipe.
+  // 🎓 Avant la séance (coach) : objectif, déroulé, exercices à cocher à la fin, message long, focus de chaque joueur.
+  const exoId = () => 'e' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
   function capPlan(d) {
     const saved = ((CAPO.cap || {}).plans || {})[d];
-    const P = CAPO.planDraft = CAPO.planDraft || (saved ? { objectif: saved.objectif, deroule: saved.deroule, focus: { ...saved.focus } } : { objectif: '', deroule: '', focus: {} });
+    const P = CAPO.planDraft = CAPO.planDraft || (saved ? { objectif: saved.objectif, deroule: saved.deroule, texte: saved.texte || '', exos: (saved.exos || []).map((e) => ({ id: e.id, texte: e.texte })), focus: { ...saved.focus } } : { objectif: '', deroule: '', texte: '', exos: [], focus: {} });
     const compo = ((CAPO.cap || {}).compos || {})[d];
     const joueurs = compo ? [...Object.values(compo.postes), ...(compo.remp || [])] : capRoster().map((p) => p.slug);
-    return h('div', { class: 'cap-compo' },
-      h('p', { class: 'muted small' }, 'Le plan s’affiche sur l’Accueil de l’équipe le jour de la session : chacun voit l’objectif, le déroulé et SON focus.'),
-      h('input', { class: 'inp', maxlength: 200, placeholder: '🎯 Objectif de la session, ex. « Jouer autour du drake, vision à 1:30 avant chaque objectif »', value: P.objectif, oninput: (e) => { P.objectif = e.target.value; } }),
-      h('textarea', { class: 'inp', rows: 3, maxlength: 800, placeholder: '🗓️ Déroulé, ex. « 20 h : review de la dernière scrim · 20 h 30 : 2 scrims · 22 h : débrief »', oninput: (e) => { P.deroule = e.target.value; } }, P.deroule),
-      h('b', { class: 'small' }, '🔎 Focus de chaque joueur (facultatif)'),
+    const addExo = () => { const t = (CAPO.newExo || '').trim(); if (!t) return; P.exos.push({ id: exoId(), texte: t }); CAPO.newExo = ''; renderCapitaine(); };
+    return h('div', { class: 'cap-compo se-edit' },
+      h('div', { class: 'se-edit-h avant' }, '🎯 AVANT LA SÉANCE', h('small', null, ' — ce que l’équipe doit savoir en arrivant')),
+      h('input', { class: 'inp', maxlength: 200, placeholder: '🎯 Objectif de la séance, en une phrase. Ex. « Jouer autour du drake : vision 1:30 avant chaque objectif »', value: P.objectif, oninput: (e) => { P.objectif = e.target.value; } }),
+      h('textarea', { class: 'inp', rows: 2, maxlength: 800, placeholder: '🗓️ Déroulé, ex. « 20 h : review · 20 h 30 : 2 scrims · 22 h : débrief »', oninput: (e) => { P.deroule = e.target.value; } }, P.deroule),
+      h('textarea', { class: 'inp se-long', rows: 6, maxlength: 6000, placeholder: '💬 Ton message avant la séance (facultatif). Tu peux coller ton pavé Discord : les listes avec « - », les titres avec « # » et le **gras** sont gardés.', oninput: (e) => { P.texte = e.target.value; } }, P.texte),
+      h('div', { class: 'se-edit-h exos' }, '📋 EXERCICES', h('small', null, ' — à cocher à la fin : fait ou pas fait')),
+      P.exos.length ? h('div', { class: 'se-exo-edit' }, P.exos.map((x, i) => h('div', { class: 'cap-pos' }, h('span', { class: 'cap-pos-l' }, `${i + 1}.`),
+        h('div', { class: 'row' }, h('input', { class: 'inp', maxlength: 160, value: x.texte, oninput: (e) => { x.texte = e.target.value; } }),
+          h('button', { class: 'linkbtn small', title: 'Monter', disabled: i === 0 ? true : null, onclick: () => { [P.exos[i - 1], P.exos[i]] = [P.exos[i], P.exos[i - 1]]; renderCapitaine(); } }, '↑'),
+          h('button', { class: 'linkbtn small bad', title: 'Retirer', onclick: () => { P.exos.splice(i, 1); renderCapitaine(); } }, '🗑️'))))) : h('p', { class: 'muted small' }, 'Aucun exercice. Ex. « 10 min de last-hit sans items », « 2 games en se focalisant sur les timers », « review de 3 morts chacun ».'),
+      h('div', { class: 'row' }, h('input', { class: 'inp', maxlength: 160, placeholder: 'Nouvel exercice…', value: CAPO.newExo || '', oninput: (e) => { CAPO.newExo = e.target.value; }, onkeydown: (e) => { if (e.key === 'Enter') addExo(); } }),
+        h('button', { class: 'btn-ghost small-btn', onclick: addExo }, '➕ Ajouter')),
+      h('b', { class: 'small' }, '🔎 Focus de chaque joueur (facultatif : chacun voit le sien)'),
       joueurs.filter(Boolean).map((sl) => h('div', { class: 'cap-pos' }, h('span', { class: 'cap-pos-l' }, capName(sl)),
-        h('input', { class: 'inp', maxlength: 160, placeholder: 'ex. « ward le pixel bush avant 3:15 », « moins de morts en lane »', value: P.focus[sl] || '', oninput: (e) => { P.focus[sl] = e.target.value; } }))),
+        h('input', { class: 'inp', maxlength: 160, placeholder: 'ex. « ward le pixel bush avant 3:15 »', value: P.focus[sl] || '', oninput: (e) => { P.focus[sl] = e.target.value; } }))),
       h('div', { class: 'row' },
-        h('button', { class: 'btn-fire small-btn', disabled: CAPO.busy ? true : null, onclick: () => capSet({ plan: { date: d, ...P } }, '✅ Plan de session enregistré : l’équipe le voit sur l’Accueil.').then((ok) => { if (ok) { CAPO.planDraft = null; CAPO.planDay = ''; renderCapitaine(); } }) }, '💾 Enregistrer le plan'),
+        h('button', { class: 'btn-fire small-btn', disabled: CAPO.busy ? true : null, onclick: () => capSet({ plan: { date: d, ...P, exos: P.exos.filter((x) => x.texte.trim()) } }, '✅ Séance préparée : l’équipe la voit dans 🎯 Séances.').then((ok) => { if (ok) { CAPO.planDraft = null; CAPO.planDay = ''; renderCapitaine(); } }) }, '💾 Enregistrer'),
         h('button', { class: 'btn-ghost small-btn', disabled: CAPO.busy ? true : null, onclick: async () => {
-          const txt = `🎓 Plan pour ${dayFr(d, { weekday: 'long', day: 'numeric', month: 'long' })} :` + (P.objectif ? `\n🎯 ${P.objectif}` : '') + (P.deroule ? `\n🗓️ ${P.deroule}` : '') + (Object.values(P.focus).some(Boolean) ? '\n🔎 Le focus de chacun est sur ton Accueil.' : '');
-          if (!confirm('Annoncer ce plan dans la discussion de l’équipe ?\n\n' + txt)) return;
-          if (await capSet({ plan: { date: d, ...P } })) { CAPO.planDraft = null; CAPO.planDay = ''; if (await capChat(txt)) { CAPO.msg = '📣 Plan annoncé dans la discussion.'; renderCapitaine(); } }
-        } }, '📣 Enregistrer et annoncer')));
+          const txt = `🎯 Séance de ${dayFr(d, { weekday: 'long', day: 'numeric', month: 'long' })}` + (P.objectif ? `\nObjectif : ${P.objectif}` : '') + (P.exos.length ? `\n📋 ${P.exos.length} exercice${P.exos.length > 1 ? 's' : ''} au programme` : '') + '\nTout est dans 🎯 Séances.';
+          if (!confirm('Prévenir l’équipe dans la discussion ?\n\n' + txt)) return;
+          if (await capSet({ plan: { date: d, ...P, exos: P.exos.filter((x) => x.texte.trim()) } })) { CAPO.planDraft = null; CAPO.planDay = ''; if (await capChat(txt)) { CAPO.msg = '📣 Séance annoncée dans la discussion.'; renderCapitaine(); } }
+        } }, '📣 Enregistrer et prévenir l’équipe')));
   }
-  // 📝 Débriefs (coach) des sessions passées : ce qui a marché, à travailler, joueur du match, un mot pour chacun.
+  // 📝 Après la séance (coach) : exercices cochés, résultat, ce qui a marché, à travailler, joueur de la séance, débrief complet.
+  const EXO_ST = [[true, '✅', 'Fait'], [false, '❌', 'Pas fait'], [null, '⏳', 'Pas encore']];
+  function exoChecks(d, editable) {
+    const pl = ((CAPO.cap || {}).plans || {})[d];
+    const exos = (pl && pl.exos) || [];
+    if (!exos.length) return null;
+    const done = exos.filter((e) => e.fait === true).length;
+    return h('div', { class: 'se-exos' }, h('div', { class: 'se-prog' }, h('i', { style: `width:${Math.round(done / exos.length * 100)}%` })), h('small', { class: 'muted' }, `${done}/${exos.length} exercice${exos.length > 1 ? 's' : ''} fait${done > 1 ? 's' : ''}`),
+      exos.map((e) => h('div', { class: 'se-exo' + (e.fait === true ? ' ok' : e.fait === false ? ' ko' : '') },
+        h('span', { class: 'se-exo-ico' }, e.fait === true ? '✅' : e.fait === false ? '❌' : '⏳'),
+        h('div', { class: 'se-exo-t' }, h('span', null, e.texte), e.note ? h('small', { class: 'muted' }, '💬 ' + e.note) : null),
+        editable ? h('div', { class: 'se-exo-btns' }, EXO_ST.map(([v, ico, l]) => h('button', { class: 'chip', 'aria-pressed': String(e.fait === v), title: l, onclick: () => capSet({ exo: { date: d, id: e.id, fait: v } }, v === true ? '✅ Exercice fait.' : v === false ? 'Exercice noté « pas fait ».' : '').then(() => { if (S.section === 'seances') renderSeances(); }) }, ico + ' ' + l)),
+          h('button', { class: 'linkbtn small', title: 'Ajouter une note', onclick: () => { const n = prompt('Note sur cet exercice (facultatif) :', e.note || ''); if (n !== null) capSet({ exo: { date: d, id: e.id, note: n } }).then(() => { if (S.section === 'seances') renderSeances(); }); } }, '💬')) : null)));
+  }
   function capDebriefs() {
     const t = todayYmd();
     const past = Object.keys((S.plan && S.plan.jours) || {}).filter((d) => d <= t && d >= addDays(t, -14)).sort().reverse().slice(0, 4);
     const coach = capCoach();
-    if (!past.length) return h('div', { class: 'card cap-card' }, h('div', { class: 'cap-h' }, h('h2', null, '📝 Débriefs du coach')), h('p', { class: 'muted' }, 'Pas encore de session passée ces deux dernières semaines.'));
-    return h('div', { class: 'card cap-card' }, h('div', { class: 'cap-h' }, h('h2', null, '📝 Débriefs du coach'), h('span', { class: 'spacer' }), h('span', { class: 'muted small' }, coach ? 'Le dernier débrief s’affiche 3 jours sur l’Accueil de l’équipe' : 'Écrits par les coachs')),
+    if (!past.length) return h('div', { class: 'card cap-card' }, h('div', { class: 'cap-h' }, h('h2', null, '📝 Après les séances')), h('p', { class: 'muted' }, 'Pas encore de séance passée ces deux dernières semaines.'));
+    return h('div', { class: 'card cap-card' }, h('div', { class: 'cap-h' }, h('h2', null, '📝 Après les séances : exercices et débriefs'), h('span', { class: 'spacer' }), h('button', { class: 'linkbtn small', onclick: () => go('seances') }, '👁 Voir comme l’équipe')),
       past.map((d) => {
         const b = ((CAPO.cap || {}).debriefs || {})[d];
         const editing = CAPO.debDay === d;
         const compo = ((CAPO.cap || {}).compos || {})[d];
         const joueurs = compo ? [...Object.values(compo.postes), ...(compo.remp || [])] : capRoster().map((p) => p.slug);
-        const B = editing ? (CAPO.debDraft = CAPO.debDraft || (b ? JSON.parse(JSON.stringify(b)) : { bien: '', travailler: '', mvp: '', resultat: '', notes: {} })) : null;
+        const B = editing ? (CAPO.debDraft = CAPO.debDraft || (b ? JSON.parse(JSON.stringify(b)) : { bien: '', travailler: '', texte: '', mvp: '', resultat: '', notes: {} })) : null;
         return h('div', { class: 'cap-day' + (editing ? ' on' : '') },
           h('div', { class: 'cap-dayh' }, h('b', null, (d === t ? 'Aujourd’hui · ' : '') + dayFr(d, { weekday: 'long', day: 'numeric', month: 'short' })), h('span', { class: 'spacer' }),
             b ? h('span', { class: 'cap-tag ok' }, '✅ débrief de ' + vocalName(b.par)) : h('span', { class: 'cap-tag wait' }, 'pas de débrief'),
-            coach ? h('button', { class: editing ? 'btn-fire small-btn' : 'btn-ghost small-btn', onclick: () => { CAPO.debDay = editing ? '' : d; CAPO.debDraft = null; renderCapitaine(); } }, editing ? 'Fermer' : b ? '✏️ Modifier' : '📝 Écrire le débrief') : null),
-          !editing && b ? h('div', { class: 'cap-deb' },
-            b.resultat ? h('span', { class: 'small' }, { victoire: '🏆 Victoire', defaite: '💀 Défaite', mixte: '⚖️ Résultats mitigés' }[b.resultat]) : null,
-            b.bien ? h('p', { class: 'small' }, h('b', null, '✅ Ce qui a marché : '), b.bien) : null,
-            b.travailler ? h('p', { class: 'small' }, h('b', null, '🔧 À travailler : '), b.travailler) : null,
-            b.mvp ? h('p', { class: 'small' }, h('b', null, '⭐ Joueur de la session : '), capName(b.mvp)) : null,
-            Object.keys(b.notes || {}).length ? h('div', { class: 'cap-deb-notes' }, Object.entries(b.notes).map(([sl, n]) => h('p', { class: 'small' }, h('b', null, capName(sl) + ' : '), n))) : null) : null,
-          editing ? h('div', { class: 'cap-compo' },
+            coach ? h('button', { class: editing ? 'btn-fire small-btn' : 'btn-ghost small-btn', onclick: () => { CAPO.debDay = editing ? '' : d; CAPO.debDraft = null; renderCapitaine(); } }, editing ? 'Fermer' : b ? '✏️ Modifier le débrief' : '📝 Écrire le débrief') : null),
+          exoChecks(d, capOk()),
+          !editing && b ? seDebrief(b, false) : null,
+          editing ? h('div', { class: 'cap-compo se-edit' },
+            h('div', { class: 'se-edit-h apres' }, '📝 APRÈS LA SÉANCE', h('small', null, ' — le retour du coach')),
             h('div', { class: 'row' }, [['victoire', '🏆 Victoire'], ['mixte', '⚖️ Mitigé'], ['defaite', '💀 Défaite']].map(([v, l]) => h('button', { class: 'chip', 'aria-pressed': String(B.resultat === v), onclick: () => { B.resultat = B.resultat === v ? '' : v; renderCapitaine(); } }, l))),
-            h('textarea', { class: 'inp', rows: 2, maxlength: 600, placeholder: '✅ Ce qui a marché', oninput: (e) => { B.bien = e.target.value; } }, B.bien),
-            h('textarea', { class: 'inp', rows: 2, maxlength: 600, placeholder: '🔧 À travailler pour la prochaine fois', oninput: (e) => { B.travailler = e.target.value; } }, B.travailler),
-            h('div', { class: 'cap-pos' }, h('span', { class: 'cap-pos-l' }, '⭐ Joueur de la session'), h('select', { class: 'inp', onchange: (e) => { B.mvp = e.target.value; } }, h('option', { value: '' }, '— personne —'), joueurs.filter(Boolean).map((sl) => h('option', { value: sl, selected: B.mvp === sl ? true : null }, capName(sl))))),
-            h('b', { class: 'small' }, '💬 Un mot pour chacun (facultatif, visible par l’équipe)'),
+            h('textarea', { class: 'inp', rows: 2, maxlength: 600, placeholder: '✅ Ce qui a marché (en bref)', oninput: (e) => { B.bien = e.target.value; } }, B.bien),
+            h('textarea', { class: 'inp', rows: 2, maxlength: 600, placeholder: '🔧 À travailler pour la prochaine fois (en bref)', oninput: (e) => { B.travailler = e.target.value; } }, B.travailler),
+            h('textarea', { class: 'inp se-long', rows: 8, maxlength: 6000, placeholder: '📜 Débrief complet (facultatif) : colle ici ton pavé. Les listes avec « - », les titres avec « # » et le **gras** sont gardés.', oninput: (e) => { B.texte = e.target.value; } }, B.texte || ''),
+            h('div', { class: 'cap-pos' }, h('span', { class: 'cap-pos-l' }, '⭐ Joueur de la séance'), h('select', { class: 'inp', onchange: (e) => { B.mvp = e.target.value; } }, h('option', { value: '' }, '— personne —'), joueurs.filter(Boolean).map((sl) => h('option', { value: sl, selected: B.mvp === sl ? true : null }, capName(sl))))),
+            h('b', { class: 'small' }, '💬 Un mot pour chacun (facultatif)'),
             joueurs.filter(Boolean).map((sl) => h('div', { class: 'cap-pos' }, h('span', { class: 'cap-pos-l' }, capName(sl)), h('input', { class: 'inp', maxlength: 200, value: (B.notes || {})[sl] || '', oninput: (e) => { B.notes = B.notes || {}; B.notes[sl] = e.target.value; } }))),
-            h('div', { class: 'row' }, h('button', { class: 'btn-fire small-btn', disabled: CAPO.busy ? true : null, onclick: () => capSet({ debrief: { date: d, ...B } }, '✅ Débrief enregistré : l’équipe le voit sur l’Accueil.').then((ok) => { if (ok) { CAPO.debDay = ''; CAPO.debDraft = null; renderCapitaine(); } }) }, '💾 Enregistrer le débrief'))) : null);
+            h('div', { class: 'row' }, h('button', { class: 'btn-fire small-btn', disabled: CAPO.busy ? true : null, onclick: () => capSet({ debrief: { date: d, ...B } }, '✅ Débrief publié : l’équipe le voit dans 🎯 Séances.').then((ok) => { if (ok) { CAPO.debDay = ''; CAPO.debDraft = null; renderCapitaine(); } }) }, '💾 Publier le débrief'))) : null);
       }));
   }
   function capMotCard() {
@@ -4010,13 +4031,124 @@
       c ? h('div', { class: 'cap-acc-compo' }, h('small', { class: 'muted' }, `🧩 Compo pour ${quand(nextC)} · ` + (c.statut === 'validee' ? '✅ validée par ' + vocalName(c.valPar || c.par) : '📝 proposition, pas encore validée par le coach')),
         h('div', { class: 'row' }, CAP_POSTES.filter((x) => c.postes[x]).map((x) => h('span', { class: 'chip' + (c.postes[x] === me ? ' cap-me' : '') }, rsIco(x) + ' ' + capName(c.postes[x])))),
         mine && c.statut === 'validee' ? h('small', { class: 'cap-you' }, mine[0] === 'Remplaçant' ? '🪑 Tu es remplaçant pour cette session.' : `⭐ Tu joues ${mine[0]}.`) : null, c.note ? h('small', { class: 'muted' }, '📝 ' + c.note) : null) : null,
-      pl ? h('div', { class: 'cap-acc-compo' }, h('small', { class: 'muted' }, `🎓 Plan du coach pour ${quand(nextP)} · ${vocalName(pl.par)}`),
-        pl.objectif ? h('p', { class: 'small' }, h('b', null, '🎯 '), pl.objectif) : null, pl.deroule ? h('p', { class: 'small cap-pre' }, '🗓️ ' + pl.deroule) : null,
-        pl.focus && pl.focus[me] ? h('p', { class: 'small cap-you' }, '🔎 Ton focus : ' + pl.focus[me]) : null) : null,
-      b ? h('div', { class: 'cap-acc-compo' }, h('small', { class: 'muted' }, `📝 Débrief ${lastB === t ? 'd’aujourd’hui' : 'de ' + quand(lastB)} · ${vocalName(b.par)}` + (b.resultat ? ' · ' + { victoire: '🏆 Victoire', defaite: '💀 Défaite', mixte: '⚖️ Mitigé' }[b.resultat] : '')),
-        b.bien ? h('p', { class: 'small' }, '✅ ' + b.bien) : null, b.travailler ? h('p', { class: 'small' }, '🔧 ' + b.travailler) : null,
-        b.mvp ? h('p', { class: 'small' }, `⭐ Joueur de la session : ${capName(b.mvp)}${b.mvp === me ? ' (toi ! 🎉)' : ''}`) : null,
-        b.notes && b.notes[me] ? h('p', { class: 'small cap-you' }, '💬 Pour toi : ' + b.notes[me]) : null) : null);
+      pl ? h('button', { class: 'cap-acc-link avant', onclick: () => { SE.day = nextP; go('seances'); } }, h('span', null, `🎯 Séance de ${quand(nextP)}`), h('b', null, pl.objectif || 'Le coach a préparé la séance'),
+        pl.focus && pl.focus[me] ? h('small', { class: 'cap-you' }, '🔎 Ton focus : ' + pl.focus[me]) : null, (pl.exos || []).length ? h('small', { class: 'muted' }, `📋 ${pl.exos.length} exercice${pl.exos.length > 1 ? 's' : ''} au programme`) : null, h('span', { class: 'cap-acc-go' }, 'Voir la séance →')) : null,
+      b ? h('button', { class: 'cap-acc-link apres', onclick: () => { SE.day = lastB; go('seances'); } }, h('span', null, `📝 Débrief ${lastB === t ? 'd’aujourd’hui' : 'de ' + quand(lastB)}` + (b.resultat ? ' · ' + { victoire: '🏆 Victoire', defaite: '💀 Défaite', mixte: '⚖️ Mitigé' }[b.resultat] : '')),
+        h('b', null, b.travailler ? '🔧 ' + b.travailler : b.bien ? '✅ ' + b.bien : 'Le coach a écrit le débrief'),
+        b.notes && b.notes[me] ? h('small', { class: 'cap-you' }, '💬 Le coach a un mot pour toi') : null, b.mvp === me ? h('small', { class: 'cap-you' }, '⭐ Tu es le joueur de la séance ! 🎉') : null, h('span', { class: 'cap-acc-go' }, 'Lire le débrief →')) : null);
+  }
+
+  // =====================================================================================================
+  // 🎯 Séances : la page de toute l'équipe. Pour chaque séance : AVANT (objectif, déroulé, message du coach, ton focus),
+  // les EXERCICES (fait / pas fait), et APRÈS (débrief). Le coach et le capitaine préparent tout dans leur espace.
+  // =====================================================================================================
+  const SE = { day: '', open: {} };
+  // Texte long du coach (souvent collé depuis Discord) : paragraphes, listes « - » / « 1. », titres « # », **gras**.
+  function richText(txt, key) {
+    const inline = (t) => String(t).split(/(\*\*[^*]+\*\*|__[^_]+__)/).filter(Boolean).map((x) => (/^\*\*.+\*\*$/.test(x) ? h('b', null, x.slice(2, -2)) : /^__.+__$/.test(x) ? h('u', null, x.slice(2, -2)) : x));
+    const out = []; let list = null;
+    for (const line of String(txt || '').split('\n')) {
+      const t = line.trim();
+      if (!t) { list = null; continue; }
+      let m;
+      if ((m = t.match(/^(?:[-•*▪►➤]|\d+[.)])\s+(.*)$/))) { const ord = /^\d/.test(t); if (!list || list.ord !== ord) { list = h(ord ? 'ol' : 'ul'); list.ord = ord; out.push(list); } list.append(h('li', null, ...inline(m[1]))); continue; }
+      list = null;
+      if ((m = t.match(/^#{1,3}\s+(.*)$/))) out.push(h('h4', null, ...inline(m[1])));
+      else out.push(h('p', null, ...inline(t)));
+    }
+    const long = String(txt || '').length > 700;
+    const open = !long || SE.open[key];
+    return h('div', { class: 'rich' + (open ? '' : ' folded') }, h('div', { class: 'rich-body' }, out),
+      long ? h('button', { class: 'linkbtn small rich-more', onclick: () => { SE.open[key] = !SE.open[key]; (S.section === 'seances' ? renderSeances : renderCapitaine)(); } }, open ? 'Réduire ↑' : 'Lire tout ↓') : null);
+  }
+  function seDebrief(b, full, me) {
+    const RES = { victoire: ['🏆', 'Victoire', 'win'], defaite: ['💀', 'Défaite', 'loss'], mixte: ['⚖️', 'Mitigé', 'mix'] };
+    return h('div', { class: 'se-deb' },
+      b.resultat ? h('span', { class: 'se-res ' + RES[b.resultat][2] }, RES[b.resultat][0] + ' ' + RES[b.resultat][1]) : null,
+      h('div', { class: 'se-two' },
+        b.bien ? h('div', { class: 'se-mini good' }, h('b', null, '✅ Ce qui a marché'), h('p', null, b.bien)) : null,
+        b.travailler ? h('div', { class: 'se-mini work' }, h('b', null, '🔧 À travailler'), h('p', null, b.travailler)) : null),
+      b.mvp ? h('p', { class: 'se-mvp' }, `⭐ Joueur de la séance : ${capName(b.mvp)}`, me && b.mvp === me ? h('b', null, ' — toi ! 🎉') : null) : null,
+      me && b.notes && b.notes[me] ? h('div', { class: 'se-foryou' }, h('b', null, '💬 Pour toi'), h('p', null, b.notes[me])) : null,
+      full && b.notes && Object.keys(b.notes).filter((sl) => sl !== me).length ? h('details', { class: 'se-notes' }, h('summary', null, '💬 Les mots du coach pour chacun'),
+        Object.entries(b.notes).filter(([sl]) => sl !== me).map(([sl, n]) => h('p', { class: 'small' }, h('b', null, capName(sl) + ' : '), n))) : null,
+      b.texte ? h('div', { class: 'se-long-wrap' }, h('b', { class: 'small' }, '📜 Le débrief complet'), richText(b.texte, 'deb' + (b.at || ''))) : null,
+      h('small', { class: 'muted' }, `Débrief de ${vocalName(b.par)} · ${ago(b.at)}`));
+  }
+  function seDays() {
+    const t = todayYmd(), from = addDays(t, -30), to = addDays(t, 14);
+    const cap = CAPO.cap || {};
+    const set = new Set([...Object.keys((S.plan && S.plan.jours) || {}), ...Object.keys(cap.plans || {}), ...Object.keys(cap.debriefs || {}), ...Object.keys(cap.compos || {})]);
+    return [...set].filter((d) => d >= from && d <= to).sort();
+  }
+  const seSeen = () => load('fire.seances.seen', {});
+  // Nouveautés pour le joueur : un plan ou un débrief qu'il n'a pas encore ouvert.
+  function seUnseen() {
+    const cap = CAPO.cap; if (!cap || SUB()) return 0;
+    const seen = seSeen(), t = todayYmd();
+    let n = 0;
+    for (const [d, b] of Object.entries(cap.debriefs || {})) if (d >= addDays(t, -7) && (b.at || 0) > (seen[d] || 0)) n++;
+    for (const [d, p] of Object.entries(cap.plans || {})) if (d >= t && (p.at || 0) > (seen[d] || 0) && !(cap.debriefs || {})[d]) n++;
+    return n;
+  }
+  function seDefault(days) {
+    const t = todayYmd(), cap = CAPO.cap || {};
+    if (days.includes(t)) return t;
+    const next = days.find((d) => d > t && (cap.plans || {})[d]) || days.find((d) => d > t);
+    const lastDeb = days.filter((d) => d < t && (cap.debriefs || {})[d]).pop();
+    if (lastDeb && addDays(t, -2) <= lastDeb) return lastDeb;
+    return next || days.filter((d) => d < t).pop() || '';
+  }
+  function renderSeances() {
+    const box = $('view');
+    if (!box || S.section !== 'seances') return;
+    capLoad();
+    const cap = CAPO.cap || {};
+    const days = seDays();
+    if (!SE.day || !days.includes(SE.day)) SE.day = seDefault(days);
+    const t = todayYmd(), me = vocalMe(), d = SE.day;
+    if (d) { const seen = seSeen(); const stamp = Math.max(((cap.debriefs || {})[d] || {}).at || 0, ((cap.plans || {})[d] || {}).at || 0); if (stamp && (seen[d] || 0) < stamp) { seen[d] = stamp; save('fire.seances.seen', seen); setTimeout(renderNav, 0); } }
+    const item = (x) => {
+      const pl = (cap.plans || {})[x], db = (cap.debriefs || {})[x], j = ((S.plan && S.plan.jours) || {})[x];
+      const type = j ? (PLAN_TYPES.find((y) => y[0] === j.type) || PLAN_TYPES[0])[1] : '';
+      const ex = (pl && pl.exos) || [], done = ex.filter((e) => e.fait === true).length;
+      const isNew = Math.max((db || {}).at || 0, (pl || {}).at || 0) > (seSeen()[x] || 0);
+      return h('button', { class: 'se-item' + (x === d ? ' on' : '') + (x === t ? ' today' : '') + (x < t ? ' past' : ''), onclick: () => { SE.day = x; renderSeances(); } },
+        h('span', { class: 'se-item-d' }, h('b', null, x === t ? 'Aujourd’hui' : dayFr(x, { weekday: 'short', day: 'numeric', month: 'short' })), type ? h('small', null, type) : null),
+        h('span', { class: 'se-item-b' }, pl && pl.objectif ? h('span', { class: 'se-dot avant', title: 'Objectif prêt' }, '🎯') : null, ex.length ? h('span', { class: 'se-dot exos', title: 'Exercices' }, `📋 ${done}/${ex.length}`) : null, db ? h('span', { class: 'se-dot apres', title: 'Débrief' }, '📝') : null,
+          isNew && (pl || db) ? h('span', { class: 'se-new' }, 'nouveau') : null));
+    };
+    const fut = days.filter((x) => x >= t), past = days.filter((x) => x < t).reverse();
+    const pl = (cap.plans || {})[d], db = (cap.debriefs || {})[d], j = ((S.plan && S.plan.jours) || {})[d], compo = (cap.compos || {})[d];
+    const type = j ? (PLAN_TYPES.find((y) => y[0] === j.type) || PLAN_TYPES[0])[1] : '';
+    const myAns = j && S.plan.reponses[d] && S.plan.reponses[d][me];
+    const mine = compo && compo.statut === 'validee' && (Object.entries(compo.postes).find(([, sl]) => sl === me) || ((compo.remp || []).includes(me) ? ['Remplaçant'] : null));
+    const step = (n, cls, title, sub, filled, body, empty) => h('section', { class: 'se-block ' + cls + (filled ? '' : ' empty') },
+      h('div', { class: 'se-block-h' }, h('span', { class: 'se-num' }, n), h('div', null, h('h3', null, title), h('small', null, sub))), filled ? body : h('p', { class: 'muted se-empty' }, empty));
+    const detail = !d ? h('div', { class: 'card se-none' }, h('h2', null, '🎯 Pas encore de séance'), h('p', { class: 'muted' }, 'Quand le planning aura des séances, le coach y mettra l’objectif, les exercices et le débrief. Tu les retrouveras ici.')) : h('div', { class: 'se-detail' },
+      h('div', { class: 'se-hero' + (d === t ? ' today' : '') },
+        h('div', null, h('small', { class: 'se-kick' }, d === t ? 'AUJOURD’HUI' : d < t ? 'SÉANCE PASSÉE' : 'PROCHAINE SÉANCE'), h('h2', null, dayFr(d, { weekday: 'long', day: 'numeric', month: 'long' })),
+          h('div', { class: 'row se-hero-meta' }, j ? h('span', { class: 'plan-hours' }, '🕒 ', rangesTxt(j)) : null, type ? h('span', { class: 'plan-type' }, type) : null,
+            myAns ? h('span', { class: 'plan-p ' + PLAN_ST[myAns.statut].cls }, PLAN_ST[myAns.statut].ico + ' ' + PLAN_ST[myAns.statut].txt) : j && d >= t ? h('button', { class: 'chip', onclick: () => { S.planTab = 'equipe'; S.planWeek = mondayOf(d); go('planning'); } }, '⏳ Répondre au planning') : null)),
+        compo ? h('div', { class: 'se-compo' }, h('small', null, compo.statut === 'validee' ? '🧩 La compo' : '🧩 Compo proposée (pas encore validée)'),
+          h('div', { class: 'row' }, CAP_POSTES.filter((x) => compo.postes[x]).map((x) => h('span', { class: 'chip' + (compo.postes[x] === me ? ' cap-me' : '') }, rsIco(x) + ' ' + capName(compo.postes[x])))),
+          mine ? h('small', { class: 'cap-you' }, mine[0] === 'Remplaçant' ? '🪑 Tu es remplaçant.' : `⭐ Tu joues ${mine[0]}.`) : null) : null),
+      step('1', 'avant', '🎯 Avant la séance', 'L’objectif du coach : ce qu’on vise', !!(pl && (pl.objectif || pl.deroule || pl.texte || (pl.focus || {})[me])), pl ? h('div', null,
+        pl.objectif ? h('p', { class: 'se-obj' }, pl.objectif) : null,
+        pl.deroule ? h('div', { class: 'se-line' }, h('b', null, '🗓️ Déroulé'), h('p', { class: 'cap-pre' }, pl.deroule)) : null,
+        pl.focus && pl.focus[me] ? h('div', { class: 'se-foryou' }, h('b', null, '🔎 Ton focus'), h('p', null, pl.focus[me])) : null,
+        pl.texte ? h('div', { class: 'se-long-wrap' }, h('b', { class: 'small' }, '💬 Le message du coach'), richText(pl.texte, 'plan' + d)) : null,
+        h('small', { class: 'muted' }, `Préparé par ${vocalName(pl.par)} · ${ago(pl.at)}`)) : null, d < t ? 'Pas d’objectif écrit pour cette séance.' : 'Le coach n’a pas encore préparé cette séance. Elle s’affichera ici dès qu’il l’aura fait.'),
+      step('2', 'exos', '📋 Les exercices', 'Cochés à la fin : fait ou pas fait', !!(pl && (pl.exos || []).length), exoChecks(d, capOk()), 'Pas d’exercice prévu pour cette séance.'),
+      step('3', 'apres', '📝 Après la séance', 'Le débrief du coach : ce qui s’est passé', !!db, db ? seDebrief(db, true, me) : null, d >= t ? 'Le débrief arrivera après la séance.' : 'Pas de débrief pour cette séance.'),
+      capOk() ? h('div', { class: 'row se-staff' }, h('span', { class: 'muted small' }, capCoach() ? '🎓 Tu es coach :' : '👑 Tu es capitaine :'),
+        h('button', { class: 'btn-ghost small-btn', onclick: () => { if (capCoach()) { CAPO.planDay = d; CAPO.planDraft = null; } go('capitaine'); } }, capCoach() ? '✏️ Préparer / modifier cette séance' : '👑 Ouvrir l’espace capitaine')) : null);
+    box.replaceChildren(h('div', { class: 'se-page' },
+      h('div', { class: 'se-top' }, h('h1', null, '🎯 Séances'), h('p', { class: 'muted' }, 'Avant, pendant et après chaque séance : l’objectif du coach, les exercices, et le débrief.')),
+      h('div', { class: 'se-layout' },
+        h('aside', { class: 'se-list' }, fut.length ? [h('div', { class: 'rs-colh' }, 'À venir'), ...fut.map(item)] : null, past.length ? [h('div', { class: 'rs-colh' }, 'Passées'), ...past.map(item)] : null,
+          !days.length ? h('p', { class: 'muted small' }, 'Aucune séance sur les 30 derniers jours.') : null),
+        detail)));
   }
   function renderCarnet() {
     const view = $('view');
@@ -4369,7 +4501,7 @@
     try { vocalLiveBanner(); } catch (e) { /* salon pas encore prêt */ }
     $('period-box').hidden = S.section !== 'stats' || S.view === 'team' || basicView();
     const back = $('back');
-    back.hidden = S.section === 'admin' || String(S.section).startsWith('p_') || S.section === 'carnet' || S.section === 'capitaine' || S.section === 'annonces' || S.section === 'boutique' || S.section === 'parcours' || S.section === 'puzzle' || S.section === 'apprendre' || S.section === 'puzdraft' || S.section === 'accueil' || S.section === 'scrims' || S.section === 'revue' || S.section === 'clips' || S.section === 'reunion' || S.section === 'outils' || S.section === 'parties' || S.section === 'chat' || S.section === 'web' || S.section === 'settings' || S.section === 'pool' || S.section === 'planning' || S.section === 'jeux' || S.section === 'worlds' || S.section === 'patch' || S.section === 'lolpatch' || S.section === 'train' || S.section === 'vocal' || S.section === 'draft' || !(S.section === 'stats' ? (S.view === 'player' || S.view === 'team') : S.section === 'guides' ? !!(S.theme || S.guideCat) : !!S.ficheId);
+    back.hidden = S.section === 'admin' || String(S.section).startsWith('p_') || S.section === 'carnet' || S.section === 'capitaine' || S.section === 'seances' || S.section === 'annonces' || S.section === 'boutique' || S.section === 'parcours' || S.section === 'puzzle' || S.section === 'apprendre' || S.section === 'puzdraft' || S.section === 'accueil' || S.section === 'scrims' || S.section === 'revue' || S.section === 'clips' || S.section === 'reunion' || S.section === 'outils' || S.section === 'parties' || S.section === 'chat' || S.section === 'web' || S.section === 'settings' || S.section === 'pool' || S.section === 'planning' || S.section === 'jeux' || S.section === 'worlds' || S.section === 'patch' || S.section === 'lolpatch' || S.section === 'train' || S.section === 'vocal' || S.section === 'draft' || !(S.section === 'stats' ? (S.view === 'player' || S.view === 'team') : S.section === 'guides' ? !!(S.theme || S.guideCat) : !!S.ficheId);
     const gc = catOf(S.guideCat);
     back.textContent = S.section === 'stats' ? '← Équipe' : S.section === 'guides' ? (S.theme && gc ? `← ${gc.titre}` : '← Lanes et principes') : '← Parole du coach';
     if (worksBlocked(S.section)) renderWorks();
@@ -4383,6 +4515,7 @@
     else if (S.section === 'chat') renderChatPage();
     else if (S.section === 'carnet') renderCarnet();
     else if (S.section === 'capitaine') renderCapitaine();
+    else if (S.section === 'seances') renderSeances();
     else if (S.section === 'annonces') renderAnnonces();
     else if (S.section === 'boutique') renderBoutique();
     else if (S.section === 'recompenses') renderRecompenses();
@@ -4598,13 +4731,14 @@
 
 
   // ===== Accueil : toutes les rubriques, rangées par catégorie, avec une phrase pour chacune =====
-  const ACC_CATS = [['Équipe', '👥', 'Vos stats, vos pools et votre planning', ['stats', 'pool', 'planning', 'scrims']],
+  const ACC_CATS = [['Équipe', '👥', 'Vos stats, vos pools et votre planning', ['stats', 'pool', 'planning', 'seances', 'scrims']],
     ['Jeu', '🎮', 'Avant, pendant et entre les games', ['draft', 'train', 'jeux']],
     ['Apprendre', '🎓', 'Progresser en jouant, à ton rythme', ['parcours', 'apprendre', 'puzzle', 'puzdraft', 'guides', 'coach', 'worlds', 'lolpatch']],
     ['Outils', '🧰', 'Revoir et analyser vos parties', ['revue', 'parties', 'outils', 'reunion', 'annonces', 'capitaine', 'carnet']],
     ['Social', '💬', 'Parler, jouer et regarder ensemble', ['chat', 'idees', 'vocal', 'clips', 'stream', 'boutique']],
     ['FIRE', '⚙️', 'Nouveautés et réglages', ['patch', 'settings']]];
   const ACC_DESC = {
+    seances: 'Avant, pendant et après chaque séance : objectif, exercices et débrief du coach.',
     boutique: 'Effets de profil, pseudos animés et packs, tout gratuit.',
     stats: 'Les stats de chaque joueur et de l’équipe, les games en direct.', pool: 'Les champions de chacun : obligatoires, maîtrisés, à travailler.', planning: 'Qui joue quand, et les créneaux de coaching individuel.',
     scrims: 'Vos scrims : adversaires, résultats, notes.', draft: 'Tier list, matchups, one-tricks et la draft en direct.', train: 'Esquive, skillshots, last hit : ta mécanique.',
@@ -9456,7 +9590,7 @@
     const b = (id, label, badge, cls) => h('button', { class: 'navbtn' + (cls ? ' ' + cls : ''), 'aria-current': S.section === id ? 'page' : null, onclick: () => go(id) }, label, badge ? h('span', { class: 'nbadge' }, badge) : null);
     const u = S.upd || {};
     const upd = !u.store && ((u.auto && u.state === 'ready') || (u.latest && newer(u.latest, S.version))) ? '1' : null;
-    const items = [['accueil', '🏠', 'Accueil'], ['recompenses', '🎁', 'Récompenses', (() => { try { return rwClaimable() || null; } catch (e) { return null; } })()], ['stats', '📊', 'Stats des joueurs', Object.keys(liveAll()).length ? String(Object.keys(liveAll()).length) : null, Object.keys(liveAll()).length ? 'navlive' : null], ['pool', '🧙', 'POOL', newsCount('pool') || null], ['planning', '📅', 'Planning', planTodo() || null], ['jeux', '🎮', 'Détente', newsCount('jeux') || null], ['train', '🎯', 'Micro'],
+    const items = [['accueil', '🏠', 'Accueil'], ['recompenses', '🎁', 'Récompenses', (() => { try { return rwClaimable() || null; } catch (e) { return null; } })()], ['stats', '📊', 'Stats des joueurs', Object.keys(liveAll()).length ? String(Object.keys(liveAll()).length) : null, Object.keys(liveAll()).length ? 'navlive' : null], ['pool', '🧙', 'POOL', newsCount('pool') || null], ['planning', '📅', 'Planning', planTodo() || null], ...(!SUB() && window.fire.cap ? [['seances', '🎯', 'Séances', (() => { try { return seUnseen() || null; } catch (e) { return null; } })()]] : []), ['jeux', '🎮', 'Détente', newsCount('jeux') || null], ['train', '🎯', 'Micro'],
       ['chat', '💬', 'Discussion', chatUnread() || null], ['idees', '💡', 'Boîte à idées'], ['vocal', '🎙️', 'Vocal', vocalBadge(), vocalLive() ? 'navlive' : null], ['clips', '🎬', 'Clips', cfUnseen() || null], ['boutique', '🛍️', 'Boutique', shopNew() ? 'NEW' : null], ['equipes', '🌐', 'Équipes', pubUnseen() || null], ['stream', '🟣', 'Stream', TWITCH.live ? 'LIVE' : null, TWITCH.live ? 'navlive' : null], ['draft', '⚡', 'Draft', draftBadge()], ['worlds', '🏆', 'E-sport'], ['guides', '📚', 'Lanes et principes', newsCount('guides') || null], ['scrims', '🤝', 'Scrims'], ['parcours', '🗺️', 'Parcours'], ['apprendre', '🎓', 'Apprendre en jouant'], ['puzdraft', '🧩', 'Puzzles de draft', pzDue() ? '!' : null], ['puzzle', '🧩', 'Puzzle du jour', window.FIRE_PUZZLES && !(gpSave().days || {})[gpToday()] ? '!' : null],
       ['coach', '📣', 'Parole du coach', n || null], ['revue', '🎞️', 'Revue de parties'], ['parties', '🔬', 'Analyse de parties'], ['outils', '🧰', 'Outils'], ...(meetOk() ? [['reunion', '🧑‍🏫', 'Salle de réunion']] : []), ...(annMine() ? [['annonces', '📢', 'Annonces']] : []), ...(capOk() ? [['capitaine', '👑', 'Capitaine']] : []), ...(isStaff() ? [['carnet', '📒', 'Carnet de bord', pendingCount() || null]] : []), ['patch', '🆕', 'Patch notes', bugRepUnseen() ? String(bugRepUnseen()) : patchUnseen() ? '!' : null], ['lolpatch', '📜', 'Patchs LoL', lolUnseen() ? '!' : null], ['settings', '⚙️', 'Paramètres', upd]];
     if (SUB()) { const keep = items.filter(([id]) => SUB_OK.has(id)); items.length = 0; items.push(...keep); }
@@ -15030,6 +15164,7 @@
     boutique: ['Effets de profil, pseudos animés et packs, tout gratuit avec tes Braises.', ['Regarde les articles par catégorie.', 'Achète avec tes Braises (gagnées en jouant et en te connectant).', 'Équipe tes articles dans ton profil.']],
     recompenses: ['Tes Braises, tes défis du jour et les événements.', ['Récupère ta connexion du jour.', 'Fais les défis pour gagner des Braises.', 'Dépense-les dans la Boutique.']],
     equipes: ['Les pages publiques des équipes FIRE.', ['Choisis une équipe.', 'Matchs, actus et clips de l’équipe.', 'Tu peux apparaître sur la page de ton équipe (option dans ton profil).']],
+    seances: ['Chaque séance de l’équipe : avant (l’objectif du coach), les exercices, et après (le débrief).', ['Choisis une séance à gauche : à venir en haut, passées en dessous.', '🎯 Avant : l’objectif, le déroulé, TON focus et le message du coach.', '📋 Les exercices cochés, puis 📝 le débrief, avec un mot pour toi.']],
     capitaine: ['L’espace du capitaine et du coach : sessions, relances, compo, plan de session, débriefs, objectifs et assiduité.', ['Le capitaine propose la compo (🧩), le coach la valide ou la modifie.', 'Le coach prépare le plan de chaque session (🎓) et écrit le débrief (📝) : l’équipe les voit sur l’Accueil.', '« 📣 Relancer » écrit dans la discussion à ceux qui n’ont pas répondu au planning.']],
     carnet: ['Le suivi de l’équipe pour le staff : activité, notes, rôles, modération.', ['« Demandes » : accepte les nouveaux membres.', '« Activité » : ce que fait chacun dans FIRE.', '« Notes » : les notes du staff sur chaque joueur.']],
     annonces: ['Un message à toute l’équipe, avec qui l’a lu.', ['Écris ton annonce.', 'Choisis toute l’équipe ou quelques personnes.', 'Regarde qui l’a lue en dessous.']],
@@ -15552,7 +15687,7 @@
   const PLAN_BASIC = new Set(['equipes', 'accueil', 'recompenses', 'stats', 'draft', 'clips', 'boutique', 'outils', 'worlds', 'lolpatch', 'stream', 'settings', 'web']);
   const PLAN_JOUEUR = new Set([...PLAN_BASIC, 'guides', 'apprendre', 'puzzle', 'puzdraft', 'parcours', 'train', 'jeux', 'patch']);
   // Premium Équipe (Bravo et les autres équipes) : l'espace d'équipe, sans Lanes et principes ni coaching.
-  const PLAN_EQUIPE = new Set([...PLAN_JOUEUR, 'stats', 'pool', 'planning', 'draft', 'scrims', 'chat', 'idees', 'vocal', 'annonces', 'carnet', 'capitaine']);
+  const PLAN_EQUIPE = new Set([...PLAN_JOUEUR, 'stats', 'pool', 'planning', 'seances', 'draft', 'scrims', 'chat', 'idees', 'vocal', 'annonces', 'carnet', 'capitaine']);
   const PLAN_NAMES = { basique: 'Classique', joueur: 'Premium Joueur', complet: 'Premium Complet', equipe: 'Premium Équipe', elite: 'Premium Élite' };
   // Aperçu du créateur : FIRE affiché comme dans une autre formule, sans rien perdre (Admin et Paramètres restent ouverts).
   const PLAN = () => S.planPreview || (S.basic ? (['joueur', 'complet'].includes(S.planKey) || (S.coachState && S.coachState.dev) ? 'joueur' : 'basique') : S.cfg && S.cfg.team_id ? 'equipe' : 'elite');

@@ -2938,15 +2938,18 @@ function cleanCap(d) {
     if (!isYmdS(date) || date < lim || !p || typeof p !== 'object') continue;
     const focus = {};
     for (const [sl, t] of Object.entries(p.focus && typeof p.focus === 'object' ? p.focus : {}).slice(0, 12)) if (str(t, 160)) focus[str(sl, 80)] = str(t, 160);
-    const x = { objectif: str(p.objectif, 200), deroule: str(p.deroule, 800), focus, at: Number(p.at) || 0, par: str(p.par, 80) };
-    if (x.objectif || x.deroule || Object.keys(focus).length) plans[date] = x;
+    // Exercices du coach : cochés à la fin (fait : true = fait, false = pas fait, null = pas encore).
+    const exos = (Array.isArray(p.exos) ? p.exos : []).filter((e) => e && str(e.texte, 160)).slice(0, 15)
+      .map((e) => ({ id: str(e.id, 20).replace(/[^\w-]/g, '') || crypto.randomBytes(4).toString('hex'), texte: str(e.texte, 160), fait: e.fait === true ? true : e.fait === false ? false : null, note: str(e.note, 200), par: str(e.par, 80), at: Number(e.at) || 0 }));
+    const x = { objectif: str(p.objectif, 200), deroule: str(p.deroule, 800), texte: str(p.texte, 6000), exos, focus, at: Number(p.at) || 0, par: str(p.par, 80) };
+    if (x.objectif || x.deroule || x.texte || exos.length || Object.keys(focus).length) plans[date] = x;
   }
   for (const [date, b] of Object.entries(d.debriefs && typeof d.debriefs === 'object' ? d.debriefs : {})) {
     if (!isYmdS(date) || date < lim || !b || typeof b !== 'object') continue;
     const notes = {};
     for (const [sl, t] of Object.entries(b.notes && typeof b.notes === 'object' ? b.notes : {}).slice(0, 12)) if (str(t, 200)) notes[str(sl, 80)] = str(t, 200);
-    const x = { bien: str(b.bien, 600), travailler: str(b.travailler, 600), mvp: str(b.mvp, 80), resultat: ['victoire', 'defaite', 'mixte', ''].includes(b.resultat) ? b.resultat : '', notes, at: Number(b.at) || 0, par: str(b.par, 80) };
-    if (x.bien || x.travailler || x.mvp || x.resultat || Object.keys(notes).length) debriefs[date] = x;
+    const x = { bien: str(b.bien, 600), travailler: str(b.travailler, 600), texte: str(b.texte, 6000), mvp: str(b.mvp, 80), resultat: ['victoire', 'defaite', 'mixte', ''].includes(b.resultat) ? b.resultat : '', notes, at: Number(b.at) || 0, par: str(b.par, 80) };
+    if (x.bien || x.travailler || x.texte || x.mvp || x.resultat || Object.keys(notes).length) debriefs[date] = x;
   }
   return { mot: mot && mot.texte ? mot : null, objectifs, compos, plans, debriefs };
 }
@@ -2970,6 +2973,7 @@ async function capSet(patch, who) {
   who = str(who, 80);
   const coach = !!coachState().coach || adminOn();
   const coachSeul = ['plan', 'debrief', 'propDel'].find((k) => patch[k] !== undefined);
+  // Cocher un exercice (fait / pas fait) : le coach, le capitaine ou un admin.
   if (coachSeul && !coach) return { ok: false, error: coachSeul === 'propDel' ? 'seul un coach peut refuser une proposition' : 'réservé aux coachs' };
   const hasCoach = patch.compo || patch.compoDel ? await teamHasCoach() : true;
   try {
@@ -2997,7 +3001,20 @@ async function capSet(patch, who) {
         delete c.compos[patch.compoDel];
       }
       if (typeof patch.propDel === 'string' && c.compos[patch.propDel]) delete c.compos[patch.propDel].prop;
-      if (patch.plan && isYmdS(patch.plan.date || '')) c.plans[patch.plan.date] = { ...patch.plan, at: Date.now(), par: who };
+      if (patch.plan && isYmdS(patch.plan.date || '')) {
+        // Les coches déjà faites restent quand le coach modifie son plan.
+        const before = (c.plans[patch.plan.date] && c.plans[patch.plan.date].exos) || [];
+        const exos = (Array.isArray(patch.plan.exos) ? patch.plan.exos : []).map((e) => { const o = before.find((y) => y.id === e.id); return o ? { ...e, fait: o.fait, note: o.note } : { ...e, fait: null }; });
+        c.plans[patch.plan.date] = { ...patch.plan, exos, at: Date.now(), par: who };
+      }
+      if (patch.exo && isYmdS(patch.exo.date || '')) {
+        const pl = c.plans[patch.exo.date];
+        const e = pl && (pl.exos || []).find((y) => y.id === str(patch.exo.id, 20));
+        if (!e) throw new Error('cet exercice n’existe plus');
+        if ('fait' in patch.exo) e.fait = patch.exo.fait === true ? true : patch.exo.fait === false ? false : null;
+        if (typeof patch.exo.note === 'string') e.note = str(patch.exo.note, 200);
+        e.par = who; e.at = Date.now();
+      }
       if (patch.debrief && isYmdS(patch.debrief.date || '')) c.debriefs[patch.debrief.date] = { ...patch.debrief, at: Date.now(), par: who };
       return cleanCap(c);
     }, 'Espace capitaine');

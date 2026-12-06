@@ -38,7 +38,7 @@
     guides: 'Lanes et principes', coach: 'Parole du coach', worlds: 'E-sport', lolpatch: 'Patchs LoL', chat: 'Discussion', idees: 'Boîte à idées', vocal: 'Vocal', carnet: 'Carnet de bord', annonces: 'Annonces', boutique: 'Boutique', clips: 'Clips', reunion: 'Salle de réunion', outils: 'Outils', parties: 'Analyse de parties', parcours: 'Parcours', puzzle: 'Puzzle du jour', apprendre: 'Apprendre en jouant', puzdraft: 'Puzzles de draft', scrims: 'Scrims', stream: 'Stream', revue: 'Revue de parties',
     patch: 'Patch notes', settings: 'Paramètres', admin: 'Admin',
   };
-  const GROUPS = [['Équipe', ['accueil', 'recompenses', 'stats', 'pool', 'planning']], ['Jeu', ['draft', 'train', 'jeux']],
+  const GROUPS = [['Équipe', ['accueil', 'recompenses', 'stats', 'pool', 'planning', 'seances']], ['Jeu', ['draft', 'train', 'jeux']],
     ['Apprendre', ['parcours', 'apprendre', 'puzzle', 'puzdraft', 'guides', 'coach', 'worlds', 'lolpatch']], ['Outils', ['revue', 'scrims', 'parties', 'outils', 'reunion']], ['Social', ['chat', 'idees', 'vocal', 'clips', 'stream', 'boutique']], [null, ['admin', 'annonces', 'carnet', 'patch', 'settings']]];
 
   // items : [{ id, label, badge, cls }] ; go(id) ouvre la rubrique.

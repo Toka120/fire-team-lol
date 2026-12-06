@@ -1931,7 +1931,7 @@ ipcMain.on('diag:freeze', (e, f) => { if (f && Number(f.ms) > 1000) freezeNote('
 ipcMain.handle('cap:get', () => coach.capGet());
 ipcMain.handle('cap:set', async (e, patch, who) => {
   const r = await coach.capSet(patch, String(who || ''));
-  if (r && r.ok) { const p = patch || {}; coach.journalAdd('team', typeof p.mot === 'string' ? 'Mot du capitaine ' + (p.mot.trim() ? 'publié' : 'retiré') : p.objectif ? 'Objectifs de l’équipe modifiés' : p.compo ? 'Composition du ' + p.compo.date + (r.etat === 'validee' ? ' validée' : ' proposée au coach') : p.plan ? 'Plan de session du ' + p.plan.date : p.debrief ? 'Débrief du ' + p.debrief.date : 'Espace capitaine modifié').catch(() => {}); }
+  if (r && r.ok) { const p = patch || {}; coach.journalAdd('team', typeof p.mot === 'string' ? 'Mot du capitaine ' + (p.mot.trim() ? 'publié' : 'retiré') : p.objectif ? 'Objectifs de l’équipe modifiés' : p.compo ? 'Composition du ' + p.compo.date + (r.etat === 'validee' ? ' validée' : ' proposée au coach') : p.plan ? 'Plan de session du ' + p.plan.date : p.debrief ? 'Débrief du ' + p.debrief.date : p.exo ? 'Exercice coché (' + p.exo.date + ')' : 'Espace capitaine modifié').catch(() => {}); }
   return r;
 });
 ipcMain.handle('prefs:pull', (e, me) => coach.prefsPull(String(me || '')));

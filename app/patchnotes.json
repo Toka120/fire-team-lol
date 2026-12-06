@@ -1,6 +1,37 @@
 {
   "versions": [
     {
+      "v": "2.0.56",
+      "date": "2026-12-06",
+      "titre": "🎯 Séances : objectif, exercices et débrief du coach pour toute l’équipe",
+      "items": [
+        [
+          "new",
+          "Nouvelle page « 🎯 Séances » pour toute l’équipe : pour chaque séance, trois blocs bien séparés et colorés. 🎯 Avant (l’objectif du coach), 📋 les exercices, 📝 Après (le débrief)."
+        ],
+        [
+          "new",
+          "Le coach prépare une liste d’exercices dans l’espace capitaine & coach. À la fin de la séance, il les coche : ✅ fait, ❌ pas fait, avec une petite note si besoin. Le capitaine peut aussi cocher."
+        ],
+        [
+          "new",
+          "Le long message du coach (le « pavé ») est enfin bien lisible, avant comme après la séance : les listes « - », les titres « # » et le **gras** collés depuis Discord sont gardés. Les très longs textes se replient avec « Lire tout »."
+        ],
+        [
+          "new",
+          "Chaque joueur voit son focus, le mot du coach pour lui et s’il est le joueur de la séance. La compo du jour s’affiche avec ton poste en évidence."
+        ],
+        [
+          "improve",
+          "Dans le menu, « Séances » affiche un badge quand un nouvel objectif ou un nouveau débrief t’attend. L’accueil y mène en un clic."
+        ],
+        [
+          "improve",
+          "Espace capitaine & coach : l’éditeur sépare clairement « Avant la séance », « Exercices » et « Après ». Un bouton « Voir comme l’équipe » montre la page telle que les joueurs la voient."
+        ]
+      ]
+    },
+    {
       "v": "2.0.55",
       "date": "6 décembre 2026",
       "titre": "Un lancement sans « Ne répond pas »",
