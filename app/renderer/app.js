@@ -3803,7 +3803,7 @@
             } }, `📣 Relancer ceux qui n’ont pas répondu (${sans.length})`) : h('span', { class: 'small st-ok' }, '✓ Tout le monde a répondu'),
             h('button', { class: CAPO.day === d ? 'btn-fire small-btn' : 'btn-ghost small-btn', onclick: () => { CAPO.day = CAPO.day === d ? '' : d; CAPO.draft = null; CAPO.planDay = ''; renderCapitaine(); } },
               CAPO.day === d ? 'Fermer la compo' : capValide() ? (compo ? '🧩 Modifier la compo' : '🧩 Faire la compo') : (compo ? '🧩 Proposer un changement' : '🧩 Proposer une compo')),
-            capCoach() ? h('button', { class: CAPO.planDay === d ? 'btn-fire small-btn' : 'btn-ghost small-btn', onclick: () => { CAPO.planDay = CAPO.planDay === d ? '' : d; CAPO.planDraft = null; CAPO.day = ''; renderCapitaine(); } }, CAPO.planDay === d ? 'Fermer le plan' : ((CAPO.cap || {}).plans || {})[d] ? '🎓 Modifier le plan' : '🎓 Plan de session') : null),
+            capPlanOk() ? h('button', { class: CAPO.planDay === d ? 'btn-fire small-btn' : 'btn-ghost small-btn', onclick: () => { CAPO.planDay = CAPO.planDay === d ? '' : d; CAPO.planDraft = null; CAPO.day = ''; renderCapitaine(); } }, CAPO.planDay === d ? 'Fermer le plan' : ((CAPO.cap || {}).plans || {})[d] ? '🎓 Modifier le plan' : '🎓 Plan de session') : null),
           CAPO.day === d ? capCompo(d) : null,
           CAPO.planDay === d ? capPlan(d) : null);
       }));
@@ -3878,7 +3878,17 @@
     const compo = ((CAPO.cap || {}).compos || {})[d];
     const joueurs = compo ? [...Object.values(compo.postes), ...(compo.remp || [])] : capRoster().map((p) => p.slug);
     const addExo = () => { const t = (CAPO.newExo || '').trim(); if (!t) return; P.exos.push({ id: exoId(), texte: t }); CAPO.newExo = ''; renderCapitaine(); };
+    if (saved && saved.adv && P.adv === undefined) P.adv = { ...saved.adv };
+    const lib = capCap().lib || { exos: [], seances: [] };
+    const prev = Object.keys(capCap().plans || {}).filter((x) => x < d).sort().pop();
+    const has = (t) => P.exos.some((e) => e.texte.trim().toLowerCase() === t.toLowerCase());
+    const A = P.adv || (P.adv = { equipe: '', picks: '', draft: '', notes: '' });
     return h('div', { class: 'cap-compo se-edit' },
+      h('div', { class: 'row pl-tools' },
+        prev ? h('button', { class: 'btn-ghost small-btn', title: 'Copier l’objectif, le déroulé, le message et les exercices de la séance précédente', onclick: () => { const x = capCap().plans[prev]; if ((P.objectif || P.exos.length) && !confirm('Remplacer ce que tu as écrit par la séance du ' + dayFr(prev, { weekday: 'long', day: 'numeric' }) + ' ?')) return; CAPO.planDraft = { objectif: x.objectif, deroule: x.deroule, texte: x.texte || '', exos: (x.exos || []).map((e) => ({ id: exoId(), texte: e.texte })), focus: {}, adv: P.adv }; renderCapitaine(); } }, '↺ Reprendre la séance précédente') : null,
+        lib.seances.length ? h('select', { class: 'inp pl-type', onchange: (e) => { const x = lib.seances.find((y) => y.id === e.target.value); if (!x) return; if ((P.objectif || P.exos.length) && !confirm('Remplacer ce que tu as écrit par la séance type « ' + x.nom + ' » ?')) { e.target.value = ''; return; } CAPO.planDraft = { ...capFromType(x), adv: P.adv }; renderCapitaine(); } }, h('option', { value: '' }, '📄 Séance type…'), lib.seances.map((x) => h('option', { value: x.id }, x.nom))) : null,
+        capAiBtn('plan', '✨ L’IA prépare la séance', (r) => { if ((P.objectif || P.exos.length) && !confirm('Remplacer ce que tu as écrit par la proposition de l’IA ?')) return; Object.assign(P, { objectif: r.plan.objectif, deroule: r.plan.deroule, texte: r.plan.texte, exos: r.plan.exos.map((t) => ({ id: exoId(), texte: t })) }); CAPO.msg = '✨ Séance proposée par l’IA : relis et modifie avant d’enregistrer.'; }),
+        h('button', { class: 'btn-ghost small-btn', title: 'Garder cette séance pour la réutiliser', onclick: () => { const nom = prompt('Nom de la séance type (ex. « Séance vision », « Prépa scrim ») :', P.objectif ? P.objectif.slice(0, 50) : ''); if (!nom || !nom.trim()) return; capSet({ lib: { addSeance: { nom, objectif: P.objectif, deroule: P.deroule, texte: P.texte, exos: P.exos.map((e) => e.texte).filter(Boolean) } } }, '📄 Séance type enregistrée dans 📚 Bibliothèque.'); } }, '💾 Enregistrer comme séance type')),
       h('div', { class: 'se-edit-h avant' }, '🎯 AVANT LA SÉANCE', h('small', null, ' — ce que l’équipe doit savoir en arrivant')),
       h('input', { class: 'inp', maxlength: 200, placeholder: '🎯 Objectif de la séance, en une phrase. Ex. « Jouer autour du drake : vision 1:30 avant chaque objectif »', value: P.objectif, oninput: (e) => { P.objectif = e.target.value; } }),
       h('textarea', { class: 'inp', rows: 2, maxlength: 800, placeholder: '🗓️ Déroulé, ex. « 20 h : review · 20 h 30 : 2 scrims · 22 h : débrief »', oninput: (e) => { P.deroule = e.target.value; } }, P.deroule),
@@ -3887,9 +3897,19 @@
       P.exos.length ? h('div', { class: 'se-exo-edit' }, P.exos.map((x, i) => h('div', { class: 'cap-pos' }, h('span', { class: 'cap-pos-l' }, `${i + 1}.`),
         h('div', { class: 'row' }, h('input', { class: 'inp', maxlength: 160, value: x.texte, oninput: (e) => { x.texte = e.target.value; } }),
           h('button', { class: 'linkbtn small', title: 'Monter', disabled: i === 0 ? true : null, onclick: () => { [P.exos[i - 1], P.exos[i]] = [P.exos[i], P.exos[i - 1]]; renderCapitaine(); } }, '↑'),
+          lib.exos.some((e) => e.texte.toLowerCase() === x.texte.trim().toLowerCase()) ? null : h('button', { class: 'linkbtn small', title: 'Garder dans la bibliothèque', onclick: () => { if (x.texte.trim()) capSet({ lib: { addExo: { texte: x.texte } } }, '📚 Exercice gardé dans la bibliothèque.'); } }, '📚'),
           h('button', { class: 'linkbtn small bad', title: 'Retirer', onclick: () => { P.exos.splice(i, 1); renderCapitaine(); } }, '🗑️'))))) : h('p', { class: 'muted small' }, 'Aucun exercice. Ex. « 10 min de last-hit sans items », « 2 games en se focalisant sur les timers », « review de 3 morts chacun ».'),
       h('div', { class: 'row' }, h('input', { class: 'inp', maxlength: 160, placeholder: 'Nouvel exercice…', value: CAPO.newExo || '', oninput: (e) => { CAPO.newExo = e.target.value; }, onkeydown: (e) => { if (e.key === 'Enter') addExo(); } }),
-        h('button', { class: 'btn-ghost small-btn', onclick: addExo }, '➕ Ajouter')),
+        h('button', { class: 'btn-ghost small-btn', onclick: addExo }, '➕ Ajouter'),
+        capAiBtn('exos', '✨ Idées', (r) => { for (const t of r.exos) if (!has(t)) P.exos.push({ id: exoId(), texte: t }); CAPO.msg = '✨ Exercices proposés par l’IA ajoutés : retire ceux qui ne te plaisent pas.'; }, () => ({ sujet: P.objectif || '' }))),
+      lib.exos.length ? h('details', { class: 'pl-lib' }, h('summary', null, `📚 Ajouter depuis la bibliothèque (${lib.exos.length})`),
+        h('div', { class: 'row' }, lib.exos.map((e) => h('button', { class: 'chip' + (has(e.texte) ? ' on' : ''), disabled: has(e.texte) ? true : null, title: e.cat || '', onclick: () => { P.exos.push({ id: exoId(), texte: e.texte }); renderCapitaine(); } }, (has(e.texte) ? '✓ ' : '+ ') + e.texte)))) : null,
+      h('details', { class: 'pl-adv', open: CAPO.advOpen || A.equipe || A.picks || A.draft || A.notes ? true : null }, h('summary', null, '⚔️ Préparer l’adversaire (scrim, match) — facultatif'),
+        h('input', { class: 'inp', maxlength: 60, placeholder: 'Équipe adverse', value: A.equipe, oninput: (e) => { A.equipe = e.target.value; } }),
+        h('input', { class: 'inp', maxlength: 300, placeholder: 'Leurs champions préférés (ex. « Jungle : Lee Sin, Viego · Mid : Ahri »)', value: A.picks, oninput: (e) => { A.picks = e.target.value; } }),
+        h('textarea', { class: 'inp', rows: 3, maxlength: 1500, placeholder: '📝 Notre plan de draft (bans, premiers picks, compo visée)', oninput: (e) => { A.draft = e.target.value; } }, A.draft),
+        h('textarea', { class: 'inp', rows: 3, maxlength: 1500, placeholder: '🧠 À savoir sur eux (style de jeu, joueur clé, habitudes)', oninput: (e) => { A.notes = e.target.value; } }, A.notes),
+        h('small', { class: 'muted' }, 'L’équipe le voit dans 🎯 Séances, bloc « Avant ».')),
       h('b', { class: 'small' }, '🔎 Focus de chaque joueur (facultatif : chacun voit le sien)'),
       joueurs.filter(Boolean).map((sl) => h('div', { class: 'cap-pos' }, h('span', { class: 'cap-pos-l' }, capName(sl)),
         h('input', { class: 'inp', maxlength: 160, placeholder: 'ex. « ward le pixel bush avant 3:15 »', value: P.focus[sl] || '', oninput: (e) => { P.focus[sl] = e.target.value; } }))),
@@ -3915,12 +3935,59 @@
         editable ? h('div', { class: 'se-exo-btns' }, EXO_ST.map(([v, ico, l]) => h('button', { class: 'chip', 'aria-pressed': String(e.fait === v), title: l, onclick: () => capSet({ exo: { date: d, id: e.id, fait: v } }, v === true ? '✅ Exercice fait.' : v === false ? 'Exercice noté « pas fait ».' : '').then(() => { if (S.section === 'seances') renderSeances(); }) }, ico + ' ' + l)),
           h('button', { class: 'linkbtn small', title: 'Ajouter une note', onclick: () => { const n = prompt('Note sur cet exercice (facultatif) :', e.note || ''); if (n !== null) capSet({ exo: { date: d, id: e.id, note: n } }).then(() => { if (S.section === 'seances') renderSeances(); }); } }, '💬')) : null)));
   }
+  const RESS = { top: ['😄', 'Au top'], ok: ['🙂', 'Ça va'], fatigue: ['😴', 'Fatigué'], tilt: ['😤', 'Tilté'] };
+  // Les avis des joueurs sur une séance (vue du staff) : moyenne, ressentis, ce qu'ils ont appris.
+  function capRetoursBox(d) {
+    const m = (capCap().retours || {})[d] || {}, v = Object.entries(m);
+    if (!v.length) return d >= addDays(todayYmd(), -7) ? h('small', { class: 'muted' }, '🗣️ Pas encore d’avis des joueurs sur cette séance.') : null;
+    const avg = v.reduce((a, [, r]) => a + r.note, 0) / v.length;
+    return h('details', { class: 'ret-box' }, h('summary', null, `🗣️ ${v.length} avis des joueurs · ${avg.toFixed(1)} ★`, ...Object.keys(RESS).map((k) => { const n = v.filter(([, r]) => r.ressenti === k).length; return n ? ` · ${RESS[k][0]} ${n}` : ''; })),
+      v.sort((a, b) => b[1].at - a[1].at).map(([sl, r]) => h('div', { class: 'ret-it' }, h('b', null, r.anon ? '🙈 Anonyme' : capName(sl)), h('span', { class: 'ret-stars' }, '★'.repeat(r.note) + '☆'.repeat(5 - r.note)), r.ressenti ? h('span', null, RESS[r.ressenti][0] + ' ' + RESS[r.ressenti][1]) : null,
+        r.appris ? h('p', { class: 'small' }, '💡 ' + r.appris) : null)));
+  }
+  // Mon avis sur une séance passée (page 🎯 Séances, pour chaque joueur).
+  const RET = { d: '', note: 0, appris: '', ressenti: '', anon: false, msg: '', busy: false };
+  function seRetourCard(d) {
+    if (SUB() || !window.fire.capRetour) return null;
+    const me = vocalMe(), t = todayYmd();
+    if (!me || d > t || d < addDays(t, -7)) return null;
+    const mine = ((capCap().retours || {})[d] || {})[me];
+    if (RET.d !== d) Object.assign(RET, { d, note: mine ? mine.note : 0, appris: mine ? mine.appris : '', ressenti: mine ? mine.ressenti : '', anon: mine ? mine.anon : false, msg: '', edit: !mine });
+    if (mine && !RET.edit) return h('section', { class: 'se-block retour' }, h('div', { class: 'se-block-h' }, h('span', { class: 'se-num' }, '★'), h('div', null, h('h3', null, '🗣️ Ton avis sur la séance'), h('small', null, 'Merci, le staff l’a reçu.'))),
+      h('p', null, h('span', { class: 'ret-stars' }, '★'.repeat(mine.note) + '☆'.repeat(5 - mine.note)), mine.ressenti ? ' · ' + RESS[mine.ressenti].join(' ') : '', mine.anon ? h('small', { class: 'muted' }, ' · 🙈 sans ton nom') : null),
+      mine.appris ? h('p', { class: 'small' }, '💡 ' + mine.appris) : null, h('button', { class: 'linkbtn small', onclick: () => { RET.edit = true; renderSeances(); } }, '✏️ Modifier'));
+    const send = async () => {
+      if (!RET.note) { RET.msg = '⚠ Choisis d’abord une note.'; renderSeances(); return; }
+      RET.busy = true; RET.msg = ''; renderSeances();
+      const r = await window.fire.capRetour({ retour: { date: d, note: RET.note, appris: RET.appris, ressenti: RET.ressenti, anon: RET.anon } }, me).catch((e) => ({ ok: false, error: String(e) }));
+      RET.busy = false;
+      if (r && r.ok) { CAPO.cap = r.cap; save('fire.cap', r.cap); RET.edit = false; RET.d = ''; } else RET.msg = '⚠ ' + ((r && r.error) || 'pas envoyé');
+      renderSeances();
+    };
+    return h('section', { class: 'se-block retour' }, h('div', { class: 'se-block-h' }, h('span', { class: 'se-num' }, '★'), h('div', null, h('h3', null, '🗣️ Ton avis sur la séance'), h('small', null, '30 secondes, ça aide le coach à faire mieux'))),
+      h('div', { class: 'ret-stars-in', role: 'radiogroup', 'aria-label': 'Note sur 5' }, [1, 2, 3, 4, 5].map((n) => h('button', { class: 'ret-star' + (n <= RET.note ? ' on' : ''), 'aria-label': n + ' sur 5', onclick: () => { RET.note = n; renderSeances(); } }, '★'))),
+      h('div', { class: 'row' }, Object.entries(RESS).map(([k, [ico, l]]) => h('button', { class: 'chip', 'aria-pressed': String(RET.ressenti === k), onclick: () => { RET.ressenti = RET.ressenti === k ? '' : k; renderSeances(); } }, ico + ' ' + l))),
+      h('textarea', { class: 'inp', rows: 2, maxlength: 500, placeholder: '💡 Ce que j’ai appris, ce qui m’a manqué… (facultatif)', oninput: (e) => { RET.appris = e.target.value; } }, RET.appris),
+      h('label', { class: 'row small' }, h('input', { type: 'checkbox', checked: RET.anon ? true : null, onchange: (e) => { RET.anon = e.target.checked; } }), ' 🙈 Ne pas afficher mon nom au staff'),
+      h('div', { class: 'row' }, h('button', { class: 'btn-fire small-btn', disabled: RET.busy ? true : null, onclick: send }, RET.busy ? 'Envoi…' : '📨 Envoyer mon avis'), mine ? h('button', { class: 'btn-ghost small-btn', onclick: () => { RET.edit = false; RET.d = ''; renderSeances(); } }, 'Annuler') : null),
+      RET.msg ? h('p', { class: 'small bad' }, RET.msg) : null);
+  }
+  // Mes objectifs perso (donnés par le staff), sur la page 🎯 Séances.
+  function seMesObjectifs() {
+    const me = vocalMe(); if (!me || SUB()) return null;
+    const objs = (((capCap().joueurs || {})[me]) || {}).objs || [];
+    if (!objs.length) return null;
+    const done = objs.filter((o) => o.fait).length;
+    return h('div', { class: 'card se-objs' }, h('div', { class: 'row' }, h('b', null, '🎯 Mes objectifs'), h('small', { class: 'muted' }, `${done}/${objs.length} atteint${done > 1 ? 's' : ''} · donnés par le staff`)),
+      h('div', { class: 'se-prog' }, h('i', { style: `width:${Math.round(done / objs.length * 100)}%` })),
+      objs.map((o) => h('button', { class: 'se-obj' + (o.fait ? ' done' : ''), onclick: async () => { const r = await window.fire.capRetour({ objFait: { id: o.id, fait: !o.fait } }, me).catch(() => null); if (r && r.ok) { CAPO.cap = r.cap; save('fire.cap', r.cap); if (!o.fait) petAnim('happy', 900); } renderSeances(); } }, h('span', null, o.fait ? '✅' : '⬜'), h('span', null, o.texte))));
+  }
   function capDebriefs() {
     const t = todayYmd();
     const past = Object.keys((S.plan && S.plan.jours) || {}).filter((d) => d <= t && d >= addDays(t, -14)).sort().reverse().slice(0, 4);
-    const coach = capCoach();
-    if (!past.length) return h('div', { class: 'card cap-card' }, h('div', { class: 'cap-h' }, h('h2', null, '📝 Après les séances')), h('p', { class: 'muted' }, 'Pas encore de séance passée ces deux dernières semaines.'));
-    return h('div', { class: 'card cap-card' }, h('div', { class: 'cap-h' }, h('h2', null, '📝 Après les séances : exercices et débriefs'), h('span', { class: 'spacer' }), h('button', { class: 'linkbtn small', onclick: () => go('seances') }, '👁 Voir comme l’équipe')),
+    const coach = capPlanOk();
+    if (!past.length) return h('div', { class: 'card cap-card cap-debs' }, h('div', { class: 'cap-h' }, h('h2', null, '📝 Après les séances')), h('p', { class: 'muted' }, 'Pas encore de séance passée ces deux dernières semaines.'));
+    return h('div', { class: 'card cap-card cap-debs' }, h('div', { class: 'cap-h' }, h('h2', null, '📝 Après les séances : exercices, débriefs et avis'), h('span', { class: 'spacer' }), h('button', { class: 'linkbtn small', onclick: () => go('seances') }, '👁 Voir comme l’équipe')),
       past.map((d) => {
         const b = ((CAPO.cap || {}).debriefs || {})[d];
         const editing = CAPO.debDay === d;
@@ -3932,12 +3999,14 @@
             b ? h('span', { class: 'cap-tag ok' }, '✅ débrief de ' + vocalName(b.par)) : h('span', { class: 'cap-tag wait' }, 'pas de débrief'),
             coach ? h('button', { class: editing ? 'btn-fire small-btn' : 'btn-ghost small-btn', onclick: () => { CAPO.debDay = editing ? '' : d; CAPO.debDraft = null; renderCapitaine(); } }, editing ? 'Fermer' : b ? '✏️ Modifier le débrief' : '📝 Écrire le débrief') : null),
           exoChecks(d, capOk()),
+          capRetoursBox(d),
           !editing && b ? seDebrief(b, false) : null,
           editing ? h('div', { class: 'cap-compo se-edit' },
             h('div', { class: 'se-edit-h apres' }, '📝 APRÈS LA SÉANCE', h('small', null, ' — le retour du coach')),
             h('div', { class: 'row' }, [['victoire', '🏆 Victoire'], ['mixte', '⚖️ Mitigé'], ['defaite', '💀 Défaite']].map(([v, l]) => h('button', { class: 'chip', 'aria-pressed': String(B.resultat === v), onclick: () => { B.resultat = B.resultat === v ? '' : v; renderCapitaine(); } }, l))),
             h('textarea', { class: 'inp', rows: 2, maxlength: 600, placeholder: '✅ Ce qui a marché (en bref)', oninput: (e) => { B.bien = e.target.value; } }, B.bien),
             h('textarea', { class: 'inp', rows: 2, maxlength: 600, placeholder: '🔧 À travailler pour la prochaine fois (en bref)', oninput: (e) => { B.travailler = e.target.value; } }, B.travailler),
+            B.texte && B.texte.length > 200 ? capAiBtn('resume', '✨ Résumer mon pavé en 3 points', (r) => { B.texte = '**En bref :**\n' + r.points.map((x) => '- ' + x).join('\n') + '\n\n' + B.texte.replace(/^\*\*En bref :\*\*\n(?:- .*\n)+\n/, ''); CAPO.msg = '✨ Résumé ajouté en haut du débrief : relis-le avant de publier.'; }, () => ({ texte: B.texte })) : null,
             h('textarea', { class: 'inp se-long', rows: 8, maxlength: 6000, placeholder: '📜 Débrief complet (facultatif) : colle ici ton pavé. Les listes avec « - », les titres avec « # » et le **gras** sont gardés.', oninput: (e) => { B.texte = e.target.value; } }, B.texte || ''),
             h('div', { class: 'cap-pos' }, h('span', { class: 'cap-pos-l' }, '⭐ Joueur de la séance'), h('select', { class: 'inp', onchange: (e) => { B.mvp = e.target.value; } }, h('option', { value: '' }, '— personne —'), joueurs.filter(Boolean).map((sl) => h('option', { value: sl, selected: B.mvp === sl ? true : null }, capName(sl))))),
             h('b', { class: 'small' }, '💬 Un mot pour chacun (facultatif)'),
@@ -4069,6 +4138,295 @@
         h('div', { class: 'assi-legend small muted' }, Object.values(ASSI_K).filter((k, i, a) => a.findIndex((y) => y[2] === k[2]) === i).map((k) => h('span', null, h('i', { class: 'assi-dot-s ' + k[2] }), ' ', k[1]))),
         h('p', { class: 'muted small' }, 'Score : 1 point par séance où il est venu, ¾ s’il est en retard, ½ s’il a prévenu de son absence la veille, ¼ le jour même, 0 sans réponse ou s’il a dit « présent » sans venir. « Venu » est vérifié avec le vocal de FIRE quand son activité le permet. Clique sur un joueur pour le détail.')]);
   }
+  // =====================================================================================================
+  // 👑 Espace capitaine & coach, en onglets : tableau de bord, séances, joueurs, stats, bibliothèque, notes privées, réglages.
+  // =====================================================================================================
+  const CAPX = { tab: load('fire.cap.tab', 'bord'), who: '', libCat: '', libNew: '', libNewCat: '', ai: '', priv: null, privAt: 0, privMsg: '', privTxt: '', pnote: '', newObj: '' };
+  const capPlanOk = () => capCoach() || !capHasCoach();
+  const capCap = () => CAPO.cap || {};
+  // Prochaine séance et dernière séance passée (planning).
+  function capNextDay() { const t = todayYmd(); return Object.keys((S.plan && S.plan.jours) || {}).filter((d) => d >= t).sort()[0] || ''; }
+  function capLastDay() { const t = todayYmd(); return Object.keys((S.plan && S.plan.jours) || {}).filter((d) => d < t && d >= addDays(t, -10)).sort().pop() || ''; }
+  const capStart = (d) => { const rg = dayRanges(((S.plan && S.plan.jours) || {})[d]); const x = new Date(d + 'T00:00:00').getTime(); return x + (rg.length ? rg[0][0] : 20 * 60) * 60000; };
+  function capGoPlan(d) { CAPX.tab = 'seances'; save('fire.cap.tab', 'seances'); CAPO.planDay = d; CAPO.planDraft = null; CAPO.day = ''; renderCapitaine(); setTimeout(() => { const x = document.querySelector('.cap-compo.se-edit'); if (x) x.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 80); }
+  function capGoDeb(d) { CAPX.tab = 'seances'; save('fire.cap.tab', 'seances'); CAPO.debDay = d; CAPO.debDraft = null; renderCapitaine(); setTimeout(() => { const x = document.querySelector('.cap-debs'); if (x) x.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 80); }
+  // ---------- 📋 Tableau de bord : ce qui reste à faire, d'un coup d'œil ----------
+  function capDashboard() {
+    const cap = capCap(), t = todayYmd(), L = capRoster();
+    const nd = capNextDay(), ld = capLastDay();
+    const items = [];
+    const it = (ok, ico, txt, btn) => items.push(h('div', { class: 'cd-it ' + (ok === true ? 'ok' : ok === false ? 'todo' : 'info') }, h('span', { class: 'cd-ico' }, ok === true ? '✅' : ok === false ? ico : 'ℹ️'), h('span', { class: 'cd-t' }, txt), btn || null));
+    const btn = (label, fn) => h('button', { class: 'btn-ghost small-btn', onclick: fn }, label);
+    if (nd) {
+      const j = S.plan.jours[nd], rep = S.plan.reponses[nd] || {}, quand = nd === t ? 'aujourd’hui' : dayFr(nd, { weekday: 'long', day: 'numeric' }), de = nd === t ? 'd’aujourd’hui' : 'de ' + quand;
+      const sans = L.filter((p) => !rep[p.slug]);
+      const pl = (cap.plans || {})[nd], cp = (cap.compos || {})[nd];
+      it(!!pl, '🎯', pl ? `Séance ${de} préparée : « ${pl.objectif || 'déroulé prévu'} »${(pl.exos || []).length ? ` · ${pl.exos.length} exercices` : ''}` : `La séance ${de} n’est pas encore préparée (objectif, exercices).`, capPlanOk() ? btn(pl ? '✏️ Modifier' : '🎯 Préparer', () => capGoPlan(nd)) : null);
+      it(cp ? cp.statut === 'validee' : false, '🧩', cp ? (cp.statut === 'validee' ? `Compo ${de} validée.` : `Compo ${de} proposée, en attente du coach.`) : `Pas encore de compo pour ${quand}.`, btn('🧩 Compo', () => { CAPX.tab = 'seances'; save('fire.cap.tab', 'seances'); CAPO.day = nd; CAPO.planDay = ''; CAPO.draft = null; renderCapitaine(); }));
+      it(!sans.length, '📅', sans.length ? `${L.length - sans.length}/${L.length} ont répondu pour ${quand}. Manquent : ${sans.map((p) => shortName(p.pseudo)).join(', ')}.` : `Tout le monde a répondu pour ${quand}.`,
+        sans.length ? btn('📣 Relancer', async () => { const txt = `📣 Rappel : ${sans.map((p) => '@' + shortName(p.pseudo)).join(' ')}, vous n’avez pas encore répondu pour ${dayFr(nd, { weekday: 'long', day: 'numeric', month: 'long' })} (${rangesTxt(j)}). Répondez dans 📅 Planning, merci !`; if (!confirm('Envoyer ce message dans la discussion de l’équipe ?\n\n' + txt)) return; if (await capChat(txt)) { CAPO.msg = '📣 Relance envoyée.'; renderCapitaine(); } }) : null);
+      if (['scrim', '5c5'].includes(j.type)) it(!!(pl && pl.adv), '⚔️', pl && pl.adv ? `Adversaire préparé : ${pl.adv.equipe || 'notes prêtes'}.` : 'Match ou scrim : l’adversaire n’est pas encore préparé.', capPlanOk() ? btn('⚔️ Préparer', () => { CAPO.advOpen = true; capGoPlan(nd); }) : null);
+    } else it(false, '📅', 'Aucune séance prévue. Ajoute la semaine dans 📅 Planning.', btn('📅 Planning', () => { S.planTab = 'equipe'; S.planWeek = mondayOf(t); go('planning'); }));
+    if (ld) {
+      const db = (cap.debriefs || {})[ld], pl = (cap.plans || {})[ld], ret = (cap.retours || {})[ld] || {}, quand = dayFr(ld, { weekday: 'long', day: 'numeric' });
+      const ex = (pl && pl.exos) || [], nonCoches = ex.filter((e) => e.fait === null).length;
+      it(!!db, '📝', db ? `Débrief de ${quand} écrit.` : `Le débrief de ${quand} n’est pas encore écrit.`, capPlanOk() ? btn(db ? '👁 Voir' : '📝 Écrire', () => capGoDeb(ld)) : null);
+      if (ex.length) it(!nonCoches, '📋', nonCoches ? `${nonCoches} exercice${nonCoches > 1 ? 's' : ''} de ${quand} pas encore coché${nonCoches > 1 ? 's' : ''} (fait / pas fait).` : `Exercices de ${quand} : ${ex.filter((e) => e.fait).length}/${ex.length} faits.`, nonCoches ? btn('📋 Cocher', () => capGoDeb(ld)) : null);
+      const n = Object.keys(ret).length;
+      if (n) { const avg = Object.values(ret).reduce((a, r) => a + r.note, 0) / n; it(null, '', `🗣️ ${n} avis des joueurs sur ${quand} : ${avg.toFixed(1)} ★ en moyenne` + (Object.values(ret).filter((r) => r.ressenti === 'tilt').length ? ` · 😤 ${Object.values(ret).filter((r) => r.ressenti === 'tilt').length} tilté(s)` : ''), btn('Lire', () => capGoDeb(ld))); }
+    }
+    // Joueurs à relancer (assiduité)
+    const days = Object.keys((S.plan && S.plan.jours) || {}).filter((d) => d >= addDays(t, -28) && d < t).sort();
+    if (days.length >= 2) {
+      const low = L.map((p) => ({ p, s: assiStats(p, days, CAPO.act && CAPO.act[p.slug]) })).filter((r) => r.s.score !== null && (r.s.score < 50 || r.s.lapins >= 2));
+      it(!low.length, '📉', low.length ? `À surveiller (assiduité) : ${low.map((r) => `${shortName(r.p.pseudo)} ${r.s.score} %`).join(', ')}.` : 'Assiduité : personne à relancer.', low.length ? btn('📊 Détail', () => { CAPX.tab = 'stats'; save('fire.cap.tab', 'stats'); renderCapitaine(); }) : null);
+    }
+    const nPend = pendingCount();
+    if (nPend) it(false, '⏳', `${nPend} demande${nPend > 1 ? 's' : ''} d’entrée dans l’équipe à traiter.`, btn('Voir', () => { STF.tab = 'demandes'; go('carnet'); }));
+    const wk = mondayOf(t), dow = new Date().getDay();
+    if (dow === 0 || dow === 1) { const sent = (cap.bilans || {})[dow === 1 ? addDays(wk, -7) : wk]; it(!!sent, '📰', sent ? `Bilan de la semaine envoyé (${vocalName(sent.par)}).` : 'Le bilan de la semaine n’est pas encore envoyé.', sent ? null : btn('📰 Voir et envoyer', () => { CAPX.tab = 'stats'; save('fire.cap.tab', 'stats'); renderCapitaine(); })); }
+    const todo = items.filter((x) => x.classList.contains('todo')).length;
+    return h('div', { class: 'card cap-card cd' }, h('div', { class: 'cap-h' }, h('h2', null, '📋 Tableau de bord'), h('span', { class: 'spacer' }),
+      h('span', { class: 'cd-score ' + (todo ? 'todo' : 'ok') }, todo ? `${todo} chose${todo > 1 ? 's' : ''} à faire` : '✓ Tout est prêt')), h('div', { class: 'cd-list' }, items));
+  }
+  // ---------- 📚 Bibliothèque : exercices et séances types ----------
+  function capLibrary() {
+    const lib = capCap().lib || { exos: [], seances: [] };
+    const cats = [...new Set(lib.exos.map((e) => e.cat).filter(Boolean))].sort();
+    const shown = lib.exos.filter((e) => !CAPX.libCat || e.cat === CAPX.libCat);
+    const nd = capNextDay();
+    const add = () => { const t = CAPX.libNew.trim(); if (!t) return; capSet({ lib: { addExo: { texte: t, cat: CAPX.libNewCat.trim() } } }, '📚 Exercice ajouté à la bibliothèque.').then((ok) => { if (ok) { CAPX.libNew = ''; renderCapitaine(); } }); };
+    return h('div', { class: 'cap-cols' },
+      h('div', { class: 'card cap-card' }, h('div', { class: 'cap-h' }, h('h2', null, `📋 Exercices (${lib.exos.length})`)),
+        h('p', { class: 'muted small' }, 'Garde ici tes exercices préférés. Dans la préparation d’une séance, tu les ajoutes en un clic.'),
+        cats.length ? h('div', { class: 'row lib-cats' }, h('button', { class: 'chip' + (!CAPX.libCat ? ' on' : ''), onclick: () => { CAPX.libCat = ''; renderCapitaine(); } }, 'Tous'), cats.map((c) => h('button', { class: 'chip' + (CAPX.libCat === c ? ' on' : ''), onclick: () => { CAPX.libCat = c; renderCapitaine(); } }, c))) : null,
+        shown.length ? h('div', { class: 'lib-list' }, shown.map((e) => h('div', { class: 'lib-it' }, h('span', null, e.texte), e.cat ? h('small', { class: 'chip' }, e.cat) : null,
+          h('button', { class: 'linkbtn small bad', title: 'Retirer de la bibliothèque', onclick: () => { if (confirm('Retirer « ' + e.texte + ' » de la bibliothèque ?')) capSet({ lib: { delExo: e.id } }, 'Exercice retiré.'); } }, '🗑')))) : h('p', { class: 'muted small' }, 'Aucun exercice pour l’instant.'),
+        h('div', { class: 'row' }, h('input', { class: 'inp', maxlength: 160, placeholder: 'Nouvel exercice (ex. « 10 min de last-hit sans items »)', value: CAPX.libNew, oninput: (e) => { CAPX.libNew = e.target.value; }, onkeydown: (e) => { if (e.key === 'Enter') add(); } }),
+          h('input', { class: 'inp lib-cat-in', maxlength: 30, placeholder: 'Catégorie (Laning, Macro…)', list: 'lib-cats-dl', value: CAPX.libNewCat, oninput: (e) => { CAPX.libNewCat = e.target.value; } }), h('datalist', { id: 'lib-cats-dl' }, cats.map((c) => h('option', { value: c }))),
+          h('button', { class: 'btn-ghost small-btn', onclick: add }, '➕ Ajouter')),
+        capAiBtn('exos', '✨ L’IA propose des exercices', (r) => { for (const x of r.exos) capSet({ lib: { addExo: { texte: x, cat: CAPX.libNewCat.trim() } } }); CAPO.msg = `✨ ${r.exos.length} exercices proposés par l’IA ajoutés : retire ceux qui ne te plaisent pas.`; })),
+      h('div', { class: 'card cap-card' }, h('div', { class: 'cap-h' }, h('h2', null, `📄 Séances types (${lib.seances.length})`)),
+        h('p', { class: 'muted small' }, 'Une séance qui a bien marché ? Dans sa préparation, clique sur « 💾 Enregistrer comme séance type ». Tu la réutilises ensuite pour n’importe quel jour.'),
+        lib.seances.length ? lib.seances.map((x) => h('div', { class: 'lib-seance' }, h('div', null, h('b', null, x.nom), x.objectif ? h('p', { class: 'small' }, '🎯 ' + x.objectif) : null, x.exos.length ? h('small', { class: 'muted' }, `📋 ${x.exos.length} exercice${x.exos.length > 1 ? 's' : ''}`) : null),
+          h('div', { class: 'row' }, nd && capPlanOk() ? h('button', { class: 'btn-ghost small-btn', onclick: () => { capGoPlan(nd); CAPO.planDraft = capFromType(x); renderCapitaine(); } }, `↪ Utiliser pour ${nd === todayYmd() ? 'aujourd’hui' : dayFr(nd, { weekday: 'short', day: 'numeric' })}`) : null,
+            h('button', { class: 'linkbtn small bad', onclick: () => { if (confirm('Supprimer la séance type « ' + x.nom + ' » ?')) capSet({ lib: { delSeance: x.id } }, 'Séance type supprimée.'); } }, '🗑')))) : h('p', { class: 'muted small' }, 'Aucune séance type pour l’instant.')));
+  }
+  const capFromType = (x) => ({ objectif: x.objectif, deroule: x.deroule, texte: x.texte, exos: x.exos.map((t) => ({ id: exoId(), texte: t })), focus: {} });
+  // ---------- ✨ IA (Gemini) pour le coach ----------
+  function capAiBtn(kind, label, onOk, extra) {
+    if (!window.fire.ai || !window.fire.ai.ask) return null;
+    return h('button', { class: 'btn-ghost small-btn cap-ai', disabled: CAPX.ai ? true : null, onclick: async () => {
+      const x = extra ? extra() : null;
+      let sujet = x && x.sujet;
+      if (kind !== 'resume' && !sujet) { sujet = prompt(kind === 'plan' ? 'Thème de la séance ? (ex. « jouer autour du drake », « le wave management en bot »)' : 'Thème des exercices ? (ex. « la vision », « le laning du jungle »)', ''); if (!sujet || !sujet.trim()) return; }
+      CAPX.ai = kind; CAPO.msg = '✨ L’IA réfléchit…'; renderCapitaine();
+      const r = await window.fire.ai.ask({ kind, sujet, texte: x && x.texte, poste: x && x.poste }).catch((e) => ({ ok: false, error: String(e) }));
+      CAPX.ai = '';
+      if (r && r.ok) { CAPO.msg = ''; onOk(r); } else CAPO.msg = r && r.error === 'off' ? '⚠ L’IA n’est pas activée : ajoute une clé Gemini (gratuite) dans 📣 Parole du coach › ⚙️ Réglages coach.' : '⚠ ' + ((r && r.error) || 'l’IA n’a pas répondu');
+      renderCapitaine();
+    } }, CAPX.ai === kind ? '✨ …' : label);
+  }
+  // ---------- 🧑 Joueurs : fiche de progression ----------
+  function capPlayers() {
+    const L = capRoster(), cap = capCap(), t = todayYmd();
+    if (!L.length) return h('div', { class: 'card' }, h('p', { class: 'muted' }, 'Pas encore de joueur dans l’équipe.'));
+    if (!CAPX.who || !L.some((p) => p.slug === CAPX.who)) CAPX.who = L[0].slug;
+    const p = L.find((x) => x.slug === CAPX.who), sl = p.slug;
+    const days = Object.keys((S.plan && S.plan.jours) || {}).filter((d) => d >= addDays(t, -28) && d < t).sort();
+    const s = assiStats(p, days, CAPO.act && CAPO.act[sl]);
+    const objs = ((cap.joueurs || {})[sl] || {}).objs || [];
+    const hist = [];
+    for (const [d, pl] of Object.entries(cap.plans || {})) if (pl.focus && pl.focus[sl]) hist.push({ d, k: '🔎 Focus', txt: pl.focus[sl] });
+    for (const [d, b] of Object.entries(cap.debriefs || {})) { if (b.notes && b.notes[sl]) hist.push({ d, k: '💬 Mot du coach', txt: b.notes[sl] }); if (b.mvp === sl) hist.push({ d, k: '⭐', txt: 'Joueur de la séance' }); }
+    for (const [d, m] of Object.entries(cap.retours || {})) if (m[sl]) hist.push({ d, k: '🗣️ Son avis', txt: `${'★'.repeat(m[sl].note)}${m[sl].appris ? ' · « ' + m[sl].appris + ' »' : ''}` });
+    hist.sort((a, b) => (a.d < b.d ? 1 : -1));
+    const titu = (cap.hist || []).filter((x) => Object.values(x.postes).includes(sl));
+    const wins = titu.filter((x) => x.res === 'victoire').length;
+    const addObj = () => { const v = CAPX.newObj.trim(); if (!v) return; capSet({ obj: { slug: sl, add: v } }, '🎯 Objectif ajouté : le joueur le voit dans 🎯 Séances.').then((ok) => { if (ok) { CAPX.newObj = ''; renderCapitaine(); } }); };
+    const priv = CAPX.priv && CAPX.priv.notes ? (CAPX.priv.notes.joueurs || {})[sl] || [] : null;
+    return h('div', null,
+      h('div', { class: 'row pl-pick' }, L.map((x) => h('button', { class: 'chip' + (x.slug === sl ? ' on' : ''), onclick: () => { CAPX.who = x.slug; renderCapitaine(); } }, roleOf(x).ico, ' ', shortName(x.pseudo), isSub(x) ? h('small', { class: 'muted' }, ' remp.') : null))),
+      h('div', { class: 'cap-cols' },
+        h('div', { class: 'card cap-card' }, h('div', { class: 'cap-h' }, h('h2', null, `${roleOf(p).ico} ${shortName(p.pseudo)}`), h('span', { class: 'muted small' }, p.role || '')),
+          h('div', { class: 'assi-kpis' },
+            h('div', { class: 'assi-kpi' }, h('small', null, '📈 Assiduité (4 sem.)'), h('b', null, s.score == null ? '—' : s.score + ' %'), h('small', { class: 'muted' }, `${s.venu}/${days.length} séances`)),
+            h('div', { class: 'assi-kpi' }, h('small', null, '🔥 Série'), h('b', null, String(s.serie)), h('small', { class: 'muted' }, s.lapins ? `👻 ${s.lapins} lapin${s.lapins > 1 ? 's' : ''}` : 'aucun lapin')),
+            h('div', { class: 'assi-kpi' }, h('small', null, '🧩 Titulaire'), h('b', null, String(titu.length)), h('small', { class: 'muted' }, titu.length ? `${wins} victoire${wins > 1 ? 's' : ''}` : 'pas encore de résultat'))),
+          h('h3', { class: 'pl-h3' }, '🎯 Ses objectifs'),
+          objs.length ? objs.map((o) => h('div', { class: 'pl-obj' + (o.fait ? ' done' : '') }, h('button', { class: 'chip', 'aria-pressed': String(o.fait), onclick: () => capSet({ obj: { slug: sl, id: o.id, fait: !o.fait } }) }, o.fait ? '✅' : '⬜'), h('span', null, o.texte),
+            h('small', { class: 'muted' }, o.fait && o.faitAt ? 'atteint ' + ago(o.faitAt) : 'depuis ' + ago(o.at)), h('button', { class: 'linkbtn small bad', onclick: () => capSet({ obj: { slug: sl, id: o.id, del: true } }) }, '🗑'))) : h('p', { class: 'muted small' }, 'Aucun objectif. Ex. « moins de 5 morts par game », « 7 CS/min », « ward avant chaque objectif ».'),
+          h('div', { class: 'row' }, h('input', { class: 'inp', maxlength: 160, placeholder: 'Nouvel objectif pour ' + shortName(p.pseudo), value: CAPX.newObj, oninput: (e) => { CAPX.newObj = e.target.value; }, onkeydown: (e) => { if (e.key === 'Enter') addObj(); } }), h('button', { class: 'btn-ghost small-btn', onclick: addObj }, '➕ Ajouter')),
+          h('p', { class: 'muted small' }, 'Le joueur voit ses objectifs dans 🎯 Séances et peut les cocher lui-même.')),
+        h('div', { class: 'card cap-card' }, h('div', { class: 'cap-h' }, h('h2', null, '🕘 Son historique (30 jours)')),
+          hist.length ? h('div', { class: 'pl-hist' }, hist.slice(0, 25).map((x) => h('div', { class: 'pl-hi' }, h('small', { class: 'muted' }, dayFr(x.d, { day: 'numeric', month: 'short' })), h('b', null, x.k), h('span', null, x.txt)))) : h('p', { class: 'muted small' }, 'Rien encore : ses focus, les mots du coach et ses avis apparaîtront ici.'),
+          h('h3', { class: 'pl-h3' }, '🔒 Notes privées du staff'),
+          priv === null ? h('p', { class: 'muted small' }, 'Ouvre l’onglet 🔒 Notes du staff une fois pour les voir ici.') : [
+            priv.length ? priv.map((n) => h('div', { class: 'pv-n' }, h('p', null, n.txt), h('small', { class: 'muted' }, `${vocalName(n.par)} · ${ago(n.at)}`), h('button', { class: 'linkbtn small bad', onclick: () => capPrivSet({ del: n.id }) }, '🗑'))) : h('p', { class: 'muted small' }, 'Aucune note privée sur ce joueur.'),
+            h('div', { class: 'row' }, h('textarea', { class: 'inp', rows: 2, maxlength: 1500, placeholder: 'Note visible seulement par le staff…', oninput: (e) => { CAPX.pnote = e.target.value; } }, CAPX.pnote),
+              h('button', { class: 'btn-ghost small-btn', onclick: () => { if (CAPX.pnote.trim()) capPrivSet({ add: 'joueur', slug: sl, txt: CAPX.pnote }).then((ok) => { if (ok) { CAPX.pnote = ''; renderCapitaine(); } }); } }, '🔒 Ajouter'))])));
+  }
+  // ---------- 🔒 Notes privées du staff (clé du staff, pas celle de l'équipe) ----------
+  function capPrivLoad(force) {
+    if (!window.fire.staffPriv || (!force && Date.now() - CAPX.privAt < 3 * 60000)) return;
+    CAPX.privAt = Date.now();
+    window.fire.staffPriv.get().then((r) => { CAPX.priv = r && r.ok ? r : { error: (r && r.error) || 'illisible' }; if (S.section === 'capitaine' && !typing()) renderCapitaine(); }).catch(() => {});
+  }
+  async function capPrivSet(patch) {
+    CAPX.privMsg = '';
+    const r = await window.fire.staffPriv.set(patch, vocalMe()).catch((e) => ({ ok: false, error: String(e) }));
+    if (r && r.ok) CAPX.priv = { ok: true, notes: r.notes }; else CAPX.privMsg = '⚠ ' + ((r && r.error) || 'pas enregistré');
+    renderCapitaine(); return !!(r && r.ok);
+  }
+  function capPrivate() {
+    capPrivLoad();
+    const P = CAPX.priv;
+    if (!window.fire.staffPriv) return h('div', { class: 'card' }, h('p', { class: 'muted' }, 'Mets FIRE à jour pour les notes privées.'));
+    if (!P) return h('div', { class: 'card' }, h('p', { class: 'muted' }, 'Ouverture des notes…'));
+    if (P.locked) {
+      let code = '';
+      return h('div', { class: 'card cap-card pv-lock' }, h('h2', null, '🔒 Notes privées du staff'),
+        h('p', null, 'Ces notes sont chiffrées avec une clé que seuls les codes coach et capitaine ouvrent. Les joueurs ne peuvent pas les lire, même avec le code de l’équipe.'),
+        h('p', { class: 'muted small' }, 'Entre une fois ton code coach ou capitaine sur ce PC (le code d’origine, pas un code créé ensuite) :'),
+        h('div', { class: 'row' }, h('input', { class: 'inp', type: 'password', autocomplete: 'off', placeholder: 'COACH-… ou CHEF-…', oninput: (e) => { code = e.target.value; }, onkeydown: (e) => { if (e.key === 'Enter') e.target.nextSibling.click(); } }),
+          h('button', { class: 'btn-fire small-btn', onclick: async () => { const r = await window.fire.staffPriv.unlock(code).catch((e) => ({ ok: false, error: String(e) })); if (r && r.ok) { CAPX.privMsg = '🔓 Notes privées ouvertes sur ce PC.'; capPrivLoad(true); } else { CAPX.privMsg = '⚠ ' + ((r && r.error) || 'code refusé'); renderCapitaine(); } } }, '🔓 Ouvrir')),
+        CAPX.privMsg ? h('p', { class: 'small' }, CAPX.privMsg) : null);
+    }
+    if (P.error) return h('div', { class: 'card' }, h('p', { class: 'bad' }, '⚠ ' + P.error), h('button', { class: 'btn-ghost small-btn', onclick: () => capPrivLoad(true) }, '⟳ Réessayer'));
+    const N = P.notes || { journal: [], joueurs: {} };
+    const old = (typeof STF !== 'undefined' && STF.notes) || [];
+    return h('div', { class: 'cap-cols' },
+      h('div', { class: 'card cap-card' }, h('div', { class: 'cap-h' }, h('h2', null, '🔒 Journal du staff'), h('span', { class: 'spacer' }), h('small', { class: 'muted' }, 'chiffré · invisible pour les joueurs')),
+        h('p', { class: 'muted small' }, 'Pour se passer les infos entre coachs et capitaine : ce qui s’est dit, ce qu’on a décidé, ce qu’il faut surveiller.'),
+        h('div', { class: 'row' }, h('textarea', { class: 'inp', rows: 3, maxlength: 1500, placeholder: 'Nouvelle note pour le staff…', oninput: (e) => { CAPX.privTxt = e.target.value; } }, CAPX.privTxt),
+          h('button', { class: 'btn-fire small-btn', onclick: () => { if (CAPX.privTxt.trim()) capPrivSet({ add: 'journal', txt: CAPX.privTxt }).then((ok) => { if (ok) { CAPX.privTxt = ''; renderCapitaine(); } }); } }, '🔒 Ajouter')),
+        CAPX.privMsg ? h('p', { class: 'small' }, CAPX.privMsg) : null,
+        N.journal.length ? N.journal.map((n) => h('div', { class: 'pv-n' }, h('p', null, n.txt), h('small', { class: 'muted' }, `${vocalName(n.par)} · ${dayFrT(n.at)} ${hm(n.at)}`), h('button', { class: 'linkbtn small bad', onclick: () => { if (confirm('Supprimer cette note ?')) capPrivSet({ del: n.id }); } }, '🗑'))) : h('p', { class: 'muted small' }, 'Aucune note pour l’instant.')),
+      h('div', { class: 'card cap-card' }, h('div', { class: 'cap-h' }, h('h2', null, '🧑 Notes par joueur')),
+        Object.keys(N.joueurs).length ? Object.entries(N.joueurs).map(([sl, l]) => h('div', { class: 'pv-pl' }, h('button', { class: 'linkbtn', onclick: () => { CAPX.who = sl; CAPX.tab = 'joueurs'; save('fire.cap.tab', 'joueurs'); renderCapitaine(); } }, capName(sl) + ` (${l.length})`), h('small', { class: 'muted' }, l[0].txt.slice(0, 90) + (l[0].txt.length > 90 ? '…' : '')))) : h('p', { class: 'muted small' }, 'Ajoute une note privée depuis la fiche d’un joueur (onglet 🧑 Joueurs).'),
+        old.length ? h('div', { class: 'pv-old' }, h('p', { class: 'small' }, `📒 ${old.length} ancienne${old.length > 1 ? 's' : ''} note${old.length > 1 ? 's' : ''} du carnet : elles sont lisibles avec le code de l’équipe.`),
+          h('button', { class: 'btn-ghost small-btn', onclick: async () => {
+            if (!confirm(`Passer les ${old.length} anciennes notes dans le journal privé (chiffré) et les retirer du carnet ?`)) return;
+            let n = 0; for (const x of old.slice()) { const ok = await capPrivSet({ add: 'journal', txt: (x.titre ? x.titre + ' — ' : '') + (x.tag ? '[' + x.tag + '] ' : '') + x.texte }); if (!ok) break; const r = await window.fire.staff.noteSave({ ...x, del: true }, vocalMe()).catch(() => null); if (r && r.ok) STF.notes = r.notes; n++; }
+            CAPX.privMsg = `🔒 ${n} note${n > 1 ? 's' : ''} passée${n > 1 ? 's' : ''} en privé.`; renderCapitaine();
+          } }, '🔒 Les passer en privé')) : null));
+  }
+  // ---------- 📊 Stats : assiduité, compos et résultats, avis des joueurs, bilan de la semaine ----------
+  function capStats() {
+    const cap = capCap(), H = cap.hist || [];
+    const R = { victoire: 1, mixte: 0.5, defaite: 0 };
+    const lineups = {};
+    for (const x of H) { const k = CAP_POSTES.map((p) => x.postes[p] || '?').join('|'); const o = lineups[k] || (lineups[k] = { postes: x.postes, n: 0, pts: 0 }); o.n++; o.pts += R[x.res]; }
+    const per = {};
+    for (const x of H) for (const sl of Object.values(x.postes)) { if (!sl) continue; const o = per[sl] || (per[sl] = { n: 0, pts: 0, mvp: 0 }); o.n++; o.pts += R[x.res]; if (x.mvp === sl) o.mvp++; }
+    const pairs = {};
+    for (const x of H) { const l = Object.values(x.postes).filter(Boolean).sort(); for (let i = 0; i < l.length; i++) for (let j = i + 1; j < l.length; j++) { const k = l[i] + '|' + l[j]; const o = pairs[k] || (pairs[k] = { n: 0, pts: 0 }); o.n++; o.pts += R[x.res]; } }
+    const pct = (o) => Math.round(o.pts / o.n * 100);
+    const topL = Object.values(lineups).sort((a, b) => b.n - a.n || pct(b) - pct(a)).slice(0, 5);
+    const topP = Object.entries(pairs).filter(([, o]) => o.n >= 2).sort((a, b) => pct(b[1]) - pct(a[1]) || b[1].n - a[1].n).slice(0, 5);
+    const rets = Object.entries(cap.retours || {}).sort().reverse();
+    const allR = rets.flatMap(([, m]) => Object.values(m));
+    return h('div', null,
+      capAssiduite(),
+      h('div', { class: 'cap-cols' },
+        h('div', { class: 'card cap-card' }, h('div', { class: 'cap-h' }, h('h2', null, '🧩 Compos et résultats')),
+          !H.length ? h('p', { class: 'muted small' }, 'Les stats arrivent avec les débriefs : quand une séance a une compo validée et un résultat (🏆 / ⚖️ / 💀), elle compte ici.') : [
+            h('p', { class: 'muted small' }, `${H.length} séance${H.length > 1 ? 's' : ''} avec résultat · victoire = 100 %, mitigé = 50 %.`),
+            h('b', { class: 'small' }, 'Compos les plus jouées'),
+            topL.map((o) => h('div', { class: 'st-row' }, h('span', { class: 'st-l' }, CAP_POSTES.map((p) => rsIco(p) + ' ' + (o.postes[p] ? capName(o.postes[p]) : '—')).join(' · ')), h('span', { class: 'st-v ' + (pct(o) >= 60 ? 'st-ok' : pct(o) < 40 ? 'st-bad' : '') }, `${pct(o)} %`), h('small', { class: 'muted' }, `${o.n} fois`))),
+            h('b', { class: 'small' }, 'Par joueur (titulaire)'),
+            Object.entries(per).sort((a, b) => pct(b[1]) - pct(a[1])).map(([sl, o]) => h('div', { class: 'st-row' }, h('span', { class: 'st-l' }, capName(sl)), h('span', { class: 'st-v ' + (pct(o) >= 60 ? 'st-ok' : pct(o) < 40 ? 'st-bad' : '') }, `${pct(o)} %`), h('small', { class: 'muted' }, `${o.n} séance${o.n > 1 ? 's' : ''}${o.mvp ? ' · ⭐ ' + o.mvp : ''}`))),
+            topP.length ? [h('b', { class: 'small' }, 'Les duos qui gagnent le plus (2 séances ou plus)'), topP.map(([k, o]) => h('div', { class: 'st-row' }, h('span', { class: 'st-l' }, k.split('|').map(capName).join(' + ')), h('span', { class: 'st-v' }, `${pct(o)} %`), h('small', { class: 'muted' }, `${o.n} fois`)))] : null]),
+        h('div', { class: 'card cap-card' }, h('div', { class: 'cap-h' }, h('h2', null, '🗣️ Avis des joueurs')),
+          !allR.length ? h('p', { class: 'muted small' }, 'Après chaque séance, les joueurs peuvent la noter dans 🎯 Séances. Leurs avis s’affichent ici.') : [
+            h('p', null, h('b', { class: 'big-n' }, (allR.reduce((a, r) => a + r.note, 0) / allR.length).toFixed(1) + ' ★'), h('span', { class: 'muted small' }, ` en moyenne sur ${allR.length} avis`)),
+            rets.slice(0, 6).map(([d, m]) => { const v = Object.values(m); return h('div', { class: 'st-row' }, h('span', { class: 'st-l' }, dayFr(d, { weekday: 'short', day: 'numeric', month: 'short' })), h('span', { class: 'st-v' }, (v.reduce((a, r) => a + r.note, 0) / v.length).toFixed(1) + ' ★'), h('small', { class: 'muted' }, `${v.length} avis` + (v.some((r) => r.ressenti === 'tilt') ? ' · 😤' : '') + (v.some((r) => r.ressenti === 'fatigue') ? ' · 😴' : ''))); })]),
+        capBilanCard()));
+  }
+  // ---------- 📰 Bilan de la semaine (envoyé tout seul le dimanche soir par un PC du staff) ----------
+  function capBilanTxt(wk) {
+    const cap = capCap(), fin = addDays(wk, 6), t = todayYmd();
+    const days = Object.keys((S.plan && S.plan.jours) || {}).filter((d) => d >= wk && d <= fin && d <= t).sort();
+    const L = capRoster();
+    const lines = [`📰 Bilan de la semaine (${dayFr(wk, { day: 'numeric', month: 'short' })} → ${dayFr(fin, { day: 'numeric', month: 'short' })})`];
+    if (!days.length) return null;
+    lines.push(`📅 ${days.length} séance${days.length > 1 ? 's' : ''}`);
+    let ex = 0, exOk = 0; for (const d of days) for (const e of (((cap.plans || {})[d] || {}).exos || [])) { ex++; if (e.fait) exOk++; }
+    if (ex) lines.push(`📋 Exercices : ${exOk}/${ex} faits`);
+    const res = days.map((d) => ((cap.debriefs || {})[d] || {}).resultat).filter(Boolean);
+    if (res.length) lines.push(`🏆 ${res.filter((r) => r === 'victoire').length} victoire(s) · ⚖️ ${res.filter((r) => r === 'mixte').length} · 💀 ${res.filter((r) => r === 'defaite').length}`);
+    const mvps = days.map((d) => ((cap.debriefs || {})[d] || {}).mvp).filter(Boolean);
+    if (mvps.length) lines.push('⭐ Joueur(s) de la séance : ' + [...new Set(mvps)].map((sl) => capName(sl) + (mvps.filter((x) => x === sl).length > 1 ? ' ×' + mvps.filter((x) => x === sl).length : '')).join(', '));
+    const sc = L.map((p) => ({ p, s: assiStats(p, days, CAPO.act && CAPO.act[p.slug]) })).filter((r) => r.s.score !== null);
+    if (sc.length) {
+      const avg = Math.round(sc.reduce((a, r) => a + r.s.score, 0) / sc.length);
+      const top = sc.filter((r) => r.s.score >= 90).map((r) => shortName(r.p.pseudo));
+      lines.push(`📈 Assiduité de l’équipe : ${avg} %` + (top.length ? ` · 👏 au top : ${top.join(', ')}` : ''));
+    }
+    const av = days.flatMap((d) => Object.values((cap.retours || {})[d] || {}));
+    if (av.length) lines.push(`🗣️ Vos avis : ${(av.reduce((a, r) => a + r.note, 0) / av.length).toFixed(1)} ★ en moyenne (${av.length} avis)`);
+    const nd = capNextDay(), pl = nd ? (cap.plans || {})[nd] : null;
+    if (nd) lines.push(`➡️ Prochaine séance : ${dayFr(nd, { weekday: 'long', day: 'numeric' })}` + (pl && pl.objectif ? ` · 🎯 ${pl.objectif}` : ''));
+    lines.push('Bonne semaine à tous 🔥');
+    return lines.join('\n');
+  }
+  function capBilanCard() {
+    const cap = capCap(), t = todayYmd(), wk = mondayOf(t), dow = new Date().getDay();
+    const cible = dow === 1 && !(cap.bilans || {})[addDays(wk, -7)] ? addDays(wk, -7) : wk;
+    const txt = capBilanTxt(cible), sent = (cap.bilans || {})[cible];
+    return h('div', { class: 'card cap-card' }, h('div', { class: 'cap-h' }, h('h2', null, '📰 Bilan de la semaine')),
+      h('p', { class: 'muted small' }, (cap.reglages || {}).bilan !== false ? 'Envoyé tout seul dans la discussion le dimanche soir (vers 20 h) par le premier PC du staff allumé. Tu peux aussi l’envoyer toi-même.' : 'L’envoi automatique est coupé (onglet ⚙️ Réglages).'),
+      txt ? h('pre', { class: 'bilan-pre' }, txt) : h('p', { class: 'muted small' }, 'Pas encore de séance cette semaine.'),
+      sent ? h('p', { class: 'small st-ok' }, `✓ Envoyé par ${vocalName(sent.par)} ${ago(sent.at)}.`) : null,
+      txt ? h('button', { class: 'btn-ghost small-btn', onclick: async () => { if (!confirm((sent ? 'Le bilan a déjà été envoyé. Le renvoyer ?\n\n' : 'Envoyer ce bilan dans la discussion de l’équipe ?\n\n') + txt)) return; if (await capChat(txt)) { await capSet({ bilan: { wk: cible } }, '📰 Bilan envoyé dans la discussion.'); } } }, sent ? '📰 Renvoyer' : '📰 Envoyer maintenant') : null);
+  }
+  // Envoi automatique : dimanche à partir de 20 h (ou lundi avant midi s'il a été raté), une seule fois par semaine.
+  let capAutoBusy = false;
+  async function capBilanAuto() {
+    if (capAutoBusy || !capOk() || !window.fire.cap) return;
+    const cap = capCap(); if (!cap.reglages || cap.reglages.bilan === false) return;
+    const now = new Date(), dow = now.getDay(), hr = now.getHours(), t = todayYmd(), wk = mondayOf(t);
+    const cible = dow === 0 && hr >= 20 ? wk : dow === 1 && hr < 12 ? addDays(wk, -7) : '';
+    if (!cible || (cap.bilans || {})[cible]) return;
+    capAutoBusy = true;
+    try {
+      const r = await window.fire.cap.get(); if (!r || !r.ok || (r.cap.bilans || {})[cible]) return; // un autre PC du staff l'a déjà envoyé
+      CAPO.cap = r.cap;
+      const txt = capBilanTxt(cible); if (!txt) return;
+      const w = await window.fire.cap.set({ bilan: { wk: cible } }, vocalMe()).catch(() => null);
+      if (w && w.ok) { CAPO.cap = w.cap; save('fire.cap', w.cap); await capChat(txt); }
+    } finally { capAutoBusy = false; }
+  }
+  setInterval(() => { capBilanAuto().catch(() => {}); }, 10 * 60000);
+  setTimeout(() => { capBilanAuto().catch(() => {}); }, 90000);
+  // ---------- ⏰ Rappels automatiques sur le PC de chaque joueur ----------
+  // 24 h avant : « tu n'as pas répondu au planning » ; 1 h avant : « séance dans 1 h » avec l'objectif du coach.
+  function capRappels() {
+    if (SUB() || !S.plan || !S.plan.jours) return;
+    const cap = capCap(); if (cap.reglages && cap.reglages.rappels === false) return;
+    const me = vocalMe(); if (!me) return;
+    const done = load('fire.rappels', {}), now = Date.now();
+    for (const d of Object.keys(S.plan.jours).filter((x) => x >= todayYmd() && x <= addDays(todayYmd(), 2))) {
+      const st = capStart(d), dt = st - now, mine = (S.plan.reponses[d] || {})[me];
+      const quand = d === todayYmd() ? 'aujourd’hui' : dayFr(d, { weekday: 'long' });
+      if (dt > 20 * 3600000 && dt < 26 * 3600000 && !mine && !done[d + ':j1']) { done[d + ':j1'] = now; notifyDesk('plan', '📅 Tu n’as pas répondu au planning', `Séance ${quand} à ${new Date(st).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })} : dis si tu viens.`, 'planning'); }
+      const absent = mine && mine.statut === 'absent';
+      if (dt > 40 * 60000 && dt < 80 * 60000 && !absent && !done[d + ':h1']) { done[d + ':h1'] = now; const pl = (cap.plans || {})[d]; notifyDesk('plan', '⏰ Séance dans 1 h', pl && pl.objectif ? '🎯 ' + pl.objectif : 'Prépare-toi, la séance commence bientôt.', 'seances'); }
+    }
+    for (const k of Object.keys(done)) if (now - done[k] > 5 * 864e5) delete done[k];
+    save('fire.rappels', done);
+  }
+  setInterval(() => { try { capRappels(); } catch (e) { /* */ } }, 5 * 60000);
+  setTimeout(() => { try { capRappels(); } catch (e) { /* */ } }, 45000);
+  // ---------- ⚙️ Réglages de l'espace ----------
+  function capReglages() {
+    const R = capCap().reglages || { rappels: true, bilan: true };
+    const sw = (k, label, sub) => h('label', { class: 'cap-sw' }, h('input', { type: 'checkbox', checked: R[k] !== false ? true : null, onchange: (e) => capSet({ reglages: { [k]: e.target.checked } }, e.target.checked ? '✓ Activé pour toute l’équipe.' : 'Coupé pour toute l’équipe.') }), h('span', null, h('b', null, label), h('small', { class: 'muted' }, sub)));
+    return h('div', { class: 'card cap-card' }, h('div', { class: 'cap-h' }, h('h2', null, '⚙️ Réglages de l’espace')),
+      sw('rappels', '⏰ Rappels automatiques', 'Sur le PC de chaque joueur : 24 h avant s’il n’a pas répondu au planning, et 1 h avant la séance avec l’objectif du coach. Chacun peut couper ces notifications dans Paramètres › Notifications (Planning).'),
+      sw('bilan', '📰 Bilan de la semaine automatique', 'Le dimanche vers 20 h, dans la discussion de l’équipe : séances, exercices, résultats, assiduité, avis.'),
+      h('p', { class: 'muted small' }, capHasCoach() ? '🎓 Le coach prépare les séances et écrit les débriefs. Le capitaine propose les compos.' : '👑 Ton équipe n’a pas de coach : le capitaine prépare les séances, valide les compos et écrit les débriefs.'));
+  }
   function renderCapitaine() {
     const box = $('view');
     if (!box || S.section !== 'capitaine') return;
@@ -4078,20 +4436,28 @@
     const team = (S.cfg && (S.cfg.equipe || S.cfg.team_name)) || 'l’équipe';
     const L = capRoster(), tit = L.filter((p) => !isSub(p)), sub = L.filter((p) => isSub(p));
     const manque = CAP_POSTES.filter((x) => !tit.some((p) => posteOfP(p) === x));
+    const TABS = [['bord', '📋 Tableau de bord'], ['seances', '📅 Séances'], ['joueurs', '🧑 Joueurs'], ['stats', '📊 Stats'], ['lib', '📚 Bibliothèque'], ['notes', '🔒 Notes du staff'], ['reglages', '⚙️ Réglages']];
+    if (!TABS.some((x) => x[0] === CAPX.tab)) CAPX.tab = 'bord';
+    if (CAPX.tab === 'joueurs' || CAPX.tab === 'notes') capPrivLoad();
+    const body = CAPX.tab === 'bord' ? [capDashboard(), capMotCard()]
+      : CAPX.tab === 'seances' ? [capSessions(), capDebriefs()]
+      : CAPX.tab === 'joueurs' ? [capPlayers()]
+      : CAPX.tab === 'stats' ? [capStats()]
+      : CAPX.tab === 'lib' ? [capLibrary()]
+      : CAPX.tab === 'notes' ? [capPrivate()]
+      : [capReglages()];
     box.replaceChildren(h('div', { class: 'cap-page' },
       h('div', { class: 'cap-top' }, h('div', null, h('h1', null, '👑 Espace capitaine et coach'), h('p', { class: 'muted' }, `Tout pour faire tourner ${team} : qui vient, qui joue, ce qu’on vise, et qui décroche.`),
-          h('p', { class: 'small cap-role' }, capCoach() ? '🎓 Tu es coach : tu valides les compos, tu prépares le plan de chaque session et tu écris les débriefs.' : capHasCoach() ? `👑 Tu es capitaine : tu proposes les compos, le coach (${capCoachNames()}) les valide. Tu gères les relances, le mot et les objectifs.` : '👑 Tu es capitaine : pas de coach dans l’équipe, c’est toi qui valides les compos.')),
+          h('p', { class: 'small cap-role' }, capCoach() ? '🎓 Tu es coach : tu valides les compos, tu prépares chaque séance et tu écris les débriefs.' : capHasCoach() ? `👑 Tu es capitaine : tu proposes les compos, le coach (${capCoachNames()}) les valide et prépare les séances.` : '👑 Tu es capitaine et ton équipe n’a pas de coach : tu prépares les séances, tu valides les compos et tu écris les débriefs.')),
         h('div', { class: 'row cap-quick' },
           h('button', { class: 'chip', onclick: () => { STF.tab = 'effectif'; go('carnet'); } }, `🛡️ Effectif · ${tit.length} titulaire${tit.length > 1 ? 's' : ''}, ${sub.length} remp.`),
           nPend ? h('button', { class: 'chip cap-alert', onclick: () => { STF.tab = 'demandes'; go('carnet'); } }, `⏳ ${nPend} demande${nPend > 1 ? 's' : ''} d’entrée`) : null,
-          h('button', { class: 'chip', onclick: () => { STF.tab = 'notes'; go('carnet'); } }, '📒 Notes du staff'),
+          h('button', { class: 'chip', onclick: () => go('seances') }, '👁 Voir comme l’équipe'),
           h('button', { class: 'chip', onclick: () => go('chat') }, '💬 Discussion'))),
+      h('div', { class: 'cap-tabs', role: 'tablist' }, TABS.map(([k, l]) => h('button', { class: 'cap-tab' + (CAPX.tab === k ? ' on' : ''), role: 'tab', 'aria-selected': String(CAPX.tab === k), onclick: () => { CAPX.tab = k; save('fire.cap.tab', k); renderCapitaine(); } }, l))),
       manque.length ? h('p', { class: 'small rs-warn' }, `⚠ Poste sans titulaire : ${manque.join(', ')}. Règle-le dans 🛡️ Effectif.`) : null,
       CAPO.msg ? h('p', { class: 'small rs-msg' }, CAPO.msg) : null,
-      capSessions(),
-      capMotCard(),
-      capAssiduite(),
-      capDebriefs()));
+      ...body));
   }
   // Accueil de tout le monde : le mot du capitaine, les objectifs et la compo de la prochaine session.
   function capAccueilCard() {
@@ -4112,7 +4478,7 @@
       c ? h('div', { class: 'cap-acc-compo' }, h('small', { class: 'muted' }, `🧩 Compo pour ${quand(nextC)} · ` + (c.statut === 'validee' ? '✅ validée par ' + vocalName(c.valPar || c.par) : '📝 proposition, pas encore validée par le coach')),
         h('div', { class: 'row' }, CAP_POSTES.filter((x) => c.postes[x]).map((x) => h('span', { class: 'chip' + (c.postes[x] === me ? ' cap-me' : '') }, rsIco(x) + ' ' + capName(c.postes[x])))),
         mine && c.statut === 'validee' ? h('small', { class: 'cap-you' }, mine[0] === 'Remplaçant' ? '🪑 Tu es remplaçant pour cette session.' : `⭐ Tu joues ${mine[0]}.`) : null, c.note ? h('small', { class: 'muted' }, '📝 ' + c.note) : null) : null,
-      pl ? h('button', { class: 'cap-acc-link avant', onclick: () => { SE.day = nextP; go('seances'); } }, h('span', null, `🎯 Séance de ${quand(nextP)}`), h('b', null, pl.objectif || 'Le coach a préparé la séance'),
+      pl ? h('button', { class: 'cap-acc-link avant', onclick: () => { SE.day = nextP; go('seances'); } }, h('span', null, `🎯 Séance ${nextP === t ? 'd’aujourd’hui' : 'de ' + quand(nextP)}`), h('b', null, pl.objectif || 'Le coach a préparé la séance'),
         pl.focus && pl.focus[me] ? h('small', { class: 'cap-you' }, '🔎 Ton focus : ' + pl.focus[me]) : null, (pl.exos || []).length ? h('small', { class: 'muted' }, `📋 ${pl.exos.length} exercice${pl.exos.length > 1 ? 's' : ''} au programme`) : null, h('span', { class: 'cap-acc-go' }, 'Voir la séance →')) : null,
       b ? h('button', { class: 'cap-acc-link apres', onclick: () => { SE.day = lastB; go('seances'); } }, h('span', null, `📝 Débrief ${lastB === t ? 'd’aujourd’hui' : 'de ' + quand(lastB)}` + (b.resultat ? ' · ' + { victoire: '🏆 Victoire', defaite: '💀 Défaite', mixte: '⚖️ Mitigé' }[b.resultat] : '')),
         h('b', null, b.travailler ? '🔧 ' + b.travailler : b.bien ? '✅ ' + b.bien : 'Le coach a écrit le débrief'),
@@ -4214,18 +4580,22 @@
         compo ? h('div', { class: 'se-compo' }, h('small', null, compo.statut === 'validee' ? '🧩 La compo' : '🧩 Compo proposée (pas encore validée)'),
           h('div', { class: 'row' }, CAP_POSTES.filter((x) => compo.postes[x]).map((x) => h('span', { class: 'chip' + (compo.postes[x] === me ? ' cap-me' : '') }, rsIco(x) + ' ' + capName(compo.postes[x])))),
           mine ? h('small', { class: 'cap-you' }, mine[0] === 'Remplaçant' ? '🪑 Tu es remplaçant.' : `⭐ Tu joues ${mine[0]}.`) : null) : null),
-      step('1', 'avant', '🎯 Avant la séance', 'L’objectif du coach : ce qu’on vise', !!(pl && (pl.objectif || pl.deroule || pl.texte || (pl.focus || {})[me])), pl ? h('div', null,
+      step('1', 'avant', '🎯 Avant la séance', 'L’objectif du coach : ce qu’on vise', !!(pl && (pl.objectif || pl.deroule || pl.texte || pl.adv || (pl.focus || {})[me])), pl ? h('div', null,
         pl.objectif ? h('p', { class: 'se-obj' }, pl.objectif) : null,
         pl.deroule ? h('div', { class: 'se-line' }, h('b', null, '🗓️ Déroulé'), h('p', { class: 'cap-pre' }, pl.deroule)) : null,
         pl.focus && pl.focus[me] ? h('div', { class: 'se-foryou' }, h('b', null, '🔎 Ton focus'), h('p', null, pl.focus[me])) : null,
         pl.texte ? h('div', { class: 'se-long-wrap' }, h('b', { class: 'small' }, '💬 Le message du coach'), richText(pl.texte, 'plan' + d)) : null,
+        pl.adv ? h('div', { class: 'se-adv' }, h('b', null, '⚔️ L’adversaire' + (pl.adv.equipe ? ' : ' + pl.adv.equipe : '')), pl.adv.picks ? h('p', { class: 'small' }, '🎯 Leurs champions : ' + pl.adv.picks) : null,
+          pl.adv.draft ? h('div', { class: 'small' }, h('b', null, '📝 Notre plan de draft'), richText(pl.adv.draft, 'adv' + d, true)) : null, pl.adv.notes ? h('div', { class: 'small' }, h('b', null, '🧠 À savoir'), richText(pl.adv.notes, 'advn' + d, true)) : null) : null,
         h('small', { class: 'muted' }, `Préparé par ${vocalName(pl.par)} · ${ago(pl.at)}`)) : null, d < t ? 'Pas d’objectif écrit pour cette séance.' : 'Le coach n’a pas encore préparé cette séance. Elle s’affichera ici dès qu’il l’aura fait.'),
       step('2', 'exos', '📋 Les exercices', 'Cochés à la fin : fait ou pas fait', !!(pl && (pl.exos || []).length), exoChecks(d, capOk()), 'Pas d’exercice prévu pour cette séance.'),
       step('3', 'apres', '📝 Après la séance', 'Le débrief du coach : ce qui s’est passé', !!db, db ? seDebrief(db, true, me) : null, d >= t ? 'Le débrief arrivera après la séance.' : 'Pas de débrief pour cette séance.'),
+      seRetourCard(d),
       capOk() ? h('div', { class: 'row se-staff' }, h('span', { class: 'muted small' }, capCoach() ? '🎓 Tu es coach :' : '👑 Tu es capitaine :'),
         h('button', { class: 'btn-ghost small-btn', onclick: () => { if (capCoach()) { CAPO.planDay = d; CAPO.planDraft = null; } go('capitaine'); } }, capCoach() ? '✏️ Préparer / modifier cette séance' : '👑 Ouvrir l’espace capitaine')) : null);
     box.replaceChildren(h('div', { class: 'se-page' },
-      h('div', { class: 'se-top' }, h('h1', null, '🎯 Séances'), h('p', { class: 'muted' }, 'Avant, pendant et après chaque séance : l’objectif du coach, les exercices, et le débrief.')),
+      h('div', { class: 'se-top' }, h('h1', null, '🎯 Séances'), h('p', { class: 'muted' }, 'Avant, pendant et après chaque séance : l’objectif du coach, les exercices, le débrief, et ton avis.')),
+      seMesObjectifs(),
       h('div', { class: 'se-layout' },
         h('aside', { class: 'se-list' }, fut.length ? [h('div', { class: 'rs-colh' }, 'À venir'), ...fut.map(item)] : null, past.length ? [h('div', { class: 'rs-colh' }, 'Passées'), ...past.map(item)] : null,
           !days.length ? h('p', { class: 'muted small' }, 'Aucune séance sur les 30 derniers jours.') : null),
@@ -4325,6 +4695,8 @@
       const E = STF.edit;
       const saveNote = async (n) => { STF.msg = ''; const r = await window.fire.staff.noteSave(n, vocalMe()).catch((e) => ({ ok: false, error: String(e) })); if (r && r.ok) { STF.notes = r.notes; STF.edit = null; } else STF.msg = '⚠ ' + ((r && r.error) || 'erreur'); renderCarnet(); };
       body = h('div', null,
+        h('div', { class: 'card rs-warn small stf-privhint' }, h('span', null, '🔓 Ces notes sont lisibles par toute personne qui a le code de l’équipe. Pour des notes vraiment privées, chiffrées pour le staff seulement : 👑 Espace capitaine › 🔒 Notes du staff.'),
+          capOk() ? h('button', { class: 'btn-ghost small-btn', onclick: () => { CAPX.tab = 'notes'; save('fire.cap.tab', 'notes'); go('capitaine'); } }, '🔒 Y aller') : null),
         E ? h('div', { class: 'card stf-edit' },
           h('input', { class: 'inp', placeholder: 'Titre (ex. : Toks : travailler le wave management)', value: E.titre || '', oninput: (e) => { E.titre = e.target.value; } }),
           h('input', { class: 'inp', placeholder: 'Étiquette (joueur, scrim, objectif…)', value: E.tag || '', oninput: (e) => { E.tag = e.target.value; } }),
@@ -15407,7 +15779,7 @@
     recompenses: ['Tes Braises, tes défis du jour et les événements.', ['Récupère ta connexion du jour.', 'Fais les défis pour gagner des Braises.', 'Dépense-les dans la Boutique.']],
     equipes: ['Les pages publiques des équipes FIRE.', ['Choisis une équipe.', 'Matchs, actus et clips de l’équipe.', 'Tu peux apparaître sur la page de ton équipe (option dans ton profil).']],
     seances: ['Chaque séance de l’équipe : avant (l’objectif du coach), les exercices, et après (le débrief).', ['Choisis une séance à gauche : à venir en haut, passées en dessous.', '🎯 Avant : l’objectif, le déroulé, TON focus et le message du coach.', '📋 Les exercices cochés, puis 📝 le débrief, avec un mot pour toi.']],
-    capitaine: ['L’espace du capitaine et du coach : sessions, relances, compo, plan de session, débriefs, objectifs et assiduité.', ['Le capitaine propose la compo (🧩), le coach la valide ou la modifie.', 'Le coach prépare le plan de chaque session (🎓) et écrit le débrief (📝) : l’équipe les voit sur l’Accueil.', '« 📣 Relancer » écrit dans la discussion à ceux qui n’ont pas répondu au planning.']],
+    capitaine: ['L’espace du capitaine et du coach, en onglets : tableau de bord, séances, joueurs, stats, bibliothèque, notes privées et réglages.', ['📋 Le tableau de bord montre ce qui reste à faire, avec un bouton pour chaque chose.', '📅 Séances : la compo, la préparation (avec la bibliothèque et l’IA), l’adversaire, puis le débrief et les avis des joueurs.', '🧑 Joueurs : objectifs perso, historique et notes privées. 🔒 Les notes du staff sont chiffrées : les joueurs ne peuvent pas les lire.']],
     carnet: ['Le suivi de l’équipe pour le staff : activité, notes, rôles, modération.', ['« Demandes » : accepte les nouveaux membres.', '« Activité » : ce que fait chacun dans FIRE.', '« Notes » : les notes du staff sur chaque joueur.']],
     annonces: ['Un message à toute l’équipe, avec qui l’a lu.', ['Écris ton annonce.', 'Choisis toute l’équipe ou quelques personnes.', 'Regarde qui l’a lue en dessous.']],
     patch: ['Les nouveautés de FIRE, et l’endroit pour signaler un bug.', ['La dernière version est en haut.', '« 🐞 Signaler un bug » si quelque chose ne marche pas.', 'Les réponses du staff à tes rapports arrivent ici.']],

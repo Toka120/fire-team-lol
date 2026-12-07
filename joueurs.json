@@ -314,7 +314,47 @@
         "iv": "kLRrRDIq0VhoS1Xk",
         "tag": "eWVcc3ZBoQnqBl2dUYzIYQ==",
         "data": "V0p8CZmJGeL3kHTxNUbkJq5amqd4c9yVIqbhSo7gyMA="
+      },
+      "staff_cle": {
+        "coach": {
+          "salt": "0bf0cfccb9bca6d0419ce931630fc2cd",
+          "iv": "E2DFuB8DF1m9l7yu",
+          "tag": "iQB6mKbT0XgpQfYorLZhng==",
+          "data": "yNjM1+yOLhCf+o6tPs2oxbOtY6QrwnM2apSzoxNiqls="
+        },
+        "chef": {
+          "salt": "039a18c0b79f9101add95e84fcc33833",
+          "iv": "Eox7ofVSnmLbLNRp",
+          "tag": "8ToS9pSZIBrMToZ9BJf8AQ==",
+          "data": "P9W2W67WJFccacZpIUs6YXTD0fOEELFtuz/RGFTqqIs="
+        },
+        "multi": {
+          "salt": "18c5e51cbba5faba1ca7ce56ebb5fd2d",
+          "iv": "C/TrsPTOFnsoOzIB",
+          "tag": "j+4Cd+V0Ph5jJ/VAPuQi0w==",
+          "data": "CFBbGkDNfWG9hoIktpwKTo0RgPdbIMKKC12qp9wGFVE="
+        }
       }
+    }
+  },
+  "staff_cle": {
+    "coach": {
+      "salt": "6a216549c31ffb7165d99622a546d8e8",
+      "iv": "/3MyNa7muqU42c3Q",
+      "tag": "VI0Uyc+6PnxrBofkeUkePA==",
+      "data": "ShpmKgXveeDP8T3jWeUIRfBCllqDb8goS7Syv8Uv5b8="
+    },
+    "chef": {
+      "salt": "14b09ee89f420ac64d2a8447c73b331d",
+      "iv": "f/F0AkPk2iD7f+3V",
+      "tag": "M/SvV9HEuW3wCGRkcUFqUQ==",
+      "data": "WLPMN50PIDwF+47RS0qJWH2IJ6i12XZNMOGC3vUNrTY="
+    },
+    "multi": {
+      "salt": "15780a8c2a3419b6df11bc0b90e4956e",
+      "iv": "TimszTRjZhkODzu3",
+      "tag": "FZL4eDsKtprugN/Sb/MBgQ==",
+      "data": "oSO1ZC/0aI8bpS9fOCw2IJSPNfBcCXhqjunknhuVw9o="
     }
   }
 }

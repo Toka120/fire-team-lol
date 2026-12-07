@@ -1,6 +1,61 @@
 {
   "versions": [
     {
+      "v": "2.0.63",
+      "date": "2026-12-07",
+      "titre": "👑 Espace capitaine & coach : tableau de bord, bibliothèque, avis des joueurs, notes privées…",
+      "items": [
+        [
+          "new",
+          "L’espace capitaine & coach est rangé en onglets : 📋 Tableau de bord, 📅 Séances, 🧑 Joueurs, 📊 Stats, 📚 Bibliothèque, 🔒 Notes du staff et ⚙️ Réglages."
+        ],
+        [
+          "new",
+          "📋 Tableau de bord : tout ce qui reste à faire d’un coup d’œil, avec un bouton pour chaque chose. La prochaine séance est-elle préparée ? La compo validée ? Qui n’a pas répondu au planning ? Le débrief est-il écrit, les exercices cochés ? Qui décroche ?"
+        ],
+        [
+          "new",
+          "📚 Bibliothèque : le coach garde ses exercices (par catégorie) et ses séances types, et les réutilise en un clic. Dans la préparation, il y a aussi « ↺ Reprendre la séance précédente »."
+        ],
+        [
+          "new",
+          "✨ L’IA aide le coach : elle prépare une séance complète sur un thème, propose des exercices, ou résume un long débrief en 3 points. Le coach relit toujours avant d’enregistrer."
+        ],
+        [
+          "new",
+          "⚔️ Préparation de l’adversaire pour les scrims et les matchs : équipe adverse, leurs champions, le plan de draft, les infos utiles. L’équipe le voit dans 🎯 Séances."
+        ],
+        [
+          "new",
+          "🗣️ Après chaque séance, chaque joueur la note sur 5 dans 🎯 Séances : son ressenti (au top, fatigué, tilté…) et ce qu’il a appris, avec ou sans son nom. Le staff voit les avis et la moyenne."
+        ],
+        [
+          "new",
+          "🧑 Fiche de chaque joueur : ses objectifs perso, qu’il voit et coche lui-même dans 🎯 Séances. Aussi son assiduité, son historique (focus, mots du coach, joueur de la séance, avis) et ses résultats comme titulaire."
+        ],
+        [
+          "new",
+          "🔒 Notes du staff vraiment privées : elles sont chiffrées avec une clé que seuls les codes coach et capitaine ouvrent. Les joueurs ne peuvent pas les lire, même avec le code de l’équipe. Les anciennes notes du carnet peuvent y être passées en un clic."
+        ],
+        [
+          "new",
+          "📊 Stats : quelle compo gagne le plus, le taux de victoire de chaque titulaire, les duos qui gagnent, et la moyenne des avis des joueurs."
+        ],
+        [
+          "new",
+          "📰 Bilan de la semaine envoyé tout seul dans la discussion le dimanche vers 20 h : séances, exercices, résultats, assiduité, avis, prochaine séance. On peut aussi l’envoyer soi-même."
+        ],
+        [
+          "new",
+          "⏰ Rappels automatiques sur le PC de chaque joueur : 24 h avant s’il n’a pas répondu au planning, et 1 h avant la séance avec l’objectif du coach. Ils se coupent dans ⚙️ Réglages de l’espace."
+        ],
+        [
+          "improve",
+          "Une équipe sans coach : le capitaine peut maintenant préparer les séances et écrire les débriefs lui-même."
+        ]
+      ]
+    },
+    {
       "v": "2.0.62",
       "date": "2026-12-06",
       "titre": "💬 Le chibi répond plus vite",
