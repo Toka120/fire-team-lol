@@ -4455,11 +4455,13 @@
     const team = (S.cfg && (S.cfg.equipe || S.cfg.team_name)) || 'l’équipe';
     const L = capRoster(), tit = L.filter((p) => !isSub(p)), sub = L.filter((p) => isSub(p));
     const manque = CAP_POSTES.filter((x) => !tit.some((p) => posteOfP(p) === x));
-    const TABS = [['bord', '📋 Tableau de bord'], ['seances', '📅 Séances'], ['joueurs', '🧑 Joueurs'], ['stats', '📊 Stats'], ['lib', '📚 Bibliothèque'], ['notes', '🔒 Notes du staff'], ['reglages', '⚙️ Réglages']];
+    const effOk = !!(window.fire.roster && window.fire.roster.all);
+    const TABS = [['bord', '📋 Tableau de bord'], ...(effOk ? [['equipes', '🛡️ Équipes']] : []), ['seances', '📅 Séances'], ['joueurs', '🧑 Joueurs'], ['stats', '📊 Stats'], ['lib', '📚 Bibliothèque'], ['notes', '🔒 Notes du staff'], ['reglages', '⚙️ Réglages']];
     if (!TABS.some((x) => x[0] === CAPX.tab)) CAPX.tab = 'bord';
     if (CAPX.tab === 'joueurs' || CAPX.tab === 'notes') capPrivLoad();
     const body = CAPX.tab === 'bord' ? [capDashboard(), capMotCard()]
       : CAPX.tab === 'seances' ? [capSessions(), capDebriefs()]
+      : CAPX.tab === 'equipes' ? [h('div', { class: 'card' }, teamsAdminTab())]
       : CAPX.tab === 'joueurs' ? [capPlayers()]
       : CAPX.tab === 'stats' ? [capStats()]
       : CAPX.tab === 'lib' ? [capLibrary()]
@@ -4469,12 +4471,12 @@
       h('div', { class: 'cap-top' }, h('div', null, h('h1', null, '👑 Espace capitaine et coach'), h('p', { class: 'muted' }, `Tout pour faire tourner ${team} : qui vient, qui joue, ce qu’on vise, et qui décroche.`),
           h('p', { class: 'small cap-role' }, capCoach() ? '🎓 Tu es coach : tu valides les compos, tu prépares chaque séance et tu écris les débriefs.' : capHasCoach() ? `👑 Tu es capitaine : tu proposes les compos, le coach (${capCoachNames()}) les valide et prépare les séances.` : '👑 Tu es capitaine et ton équipe n’a pas de coach : tu prépares les séances, tu valides les compos et tu écris les débriefs.')),
         h('div', { class: 'row cap-quick' },
-          h('button', { class: 'chip', onclick: () => { STF.tab = 'effectif'; go('carnet'); } }, `🛡️ Effectif · ${tit.length} titulaire${tit.length > 1 ? 's' : ''}, ${sub.length} remp.`),
+          h('button', { class: 'chip', onclick: () => { if (effOk) { CAPX.tab = 'equipes'; save('fire.cap.tab', 'equipes'); renderCapitaine(); } else { STF.tab = 'effectif'; go('carnet'); } } }, `🛡️ Effectif · ${tit.length} titulaire${tit.length > 1 ? 's' : ''}, ${sub.length} remp.`),
           nPend ? h('button', { class: 'chip cap-alert', onclick: () => { STF.tab = 'demandes'; go('carnet'); } }, `⏳ ${nPend} demande${nPend > 1 ? 's' : ''} d’entrée`) : null,
           h('button', { class: 'chip', onclick: () => go('seances') }, '👁 Voir comme l’équipe'),
           h('button', { class: 'chip', onclick: () => go('chat') }, '💬 Discussion'))),
       h('div', { class: 'cap-tabs', role: 'tablist' }, TABS.map(([k, l]) => h('button', { class: 'cap-tab' + (CAPX.tab === k ? ' on' : ''), role: 'tab', 'aria-selected': String(CAPX.tab === k), onclick: () => { CAPX.tab = k; save('fire.cap.tab', k); renderCapitaine(); } }, l))),
-      manque.length ? h('p', { class: 'small rs-warn' }, `⚠ Poste sans titulaire : ${manque.join(', ')}. Règle-le dans 🛡️ Effectif.`) : null,
+      manque.length ? h('p', { class: 'small rs-warn' }, `⚠ Poste sans titulaire : ${manque.join(', ')}. Règle-le dans l’onglet 🛡️ Équipes.`) : null,
       CAPO.msg ? h('p', { class: 'small rs-msg' }, CAPO.msg) : null,
       ...body));
   }
@@ -14915,7 +14917,7 @@
     window.fire.roster.all().then((r) => {
       RS.loading = false;
       if (r && r.ok) { RS.teams = r.teams; RS.cur = r.cur || 'alpha'; } else { RS.teams = RS.teams || []; RS.msg = '⚠ ' + ((r && r.error) || 'effectif illisible'); }
-      if ((S.section === 'admin' && ADM.tab === 'teams') || (S.section === 'carnet' && STF.tab === 'effectif')) rsPaint();
+      if ((S.section === 'admin' && ADM.tab === 'teams') || (S.section === 'carnet' && STF.tab === 'effectif') || (S.section === 'capitaine' && CAPX.tab === 'equipes')) rsPaint();
       else if (S.section === 'admin' && ADM.tab === 'team') renderAdmin();
     }).catch(() => { RS.loading = false; });
   }
@@ -15215,7 +15217,7 @@
         ...(D.ferme || []).map((t) => h('div', { class: 'card adm-grp rs-team' }, h('b', null, '👥 ' + t.name), h('p', { class: 'muted small' }, 'Active cette équipe dans « Équipes et effectif » pour gérer ses coachs et ses modérateurs d’ici. Ses codes sont déjà ci-contre et dans « Codes d’accès ».')))),
       h('p', { class: 'muted small' }, 'Les codes communs (équipe, coach, capitaine, remplaçant) sont dans « Codes d’accès ». Tout est noté dans le « Journal des actions ».'));
   }
-  const rsPaint = () => (S.section === 'carnet' ? renderCarnet() : renderAdmin());
+  const rsPaint = () => (S.section === 'carnet' ? renderCarnet() : S.section === 'capitaine' ? renderCapitaine() : renderAdmin());
   function teamsAdminTab() {
     if (RS.teams === null && !RS.loading) rsLoad();
     if (!(window.fire.roster && window.fire.roster.all)) return h('div', { class: 'adm-sec' }, h('p', { class: 'muted' }, 'Disponible dans FIRE Team sur PC.'));

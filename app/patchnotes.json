@@ -1,6 +1,17 @@
 {
   "versions": [
     {
+      "v": "2.0.68",
+      "date": "2026-12-07",
+      "titre": "👑 Les équipes Alpha et Bravo dans l’espace capitaine",
+      "items": [
+        [
+          "new",
+          "Espace capitaine & coach : nouvel onglet « 🛡️ Équipes » avec les joueurs d’Alpha et de Bravo : titulaires, remplaçants, demandes en attente. Mêmes droits que dans le carnet de bord : chacun modifie sa propre équipe et voit les autres. Le raccourci « 🛡️ Effectif » y mène directement."
+        ]
+      ]
+    },
+    {
       "v": "2.0.67",
       "date": "2026-12-07",
       "titre": "Assiduité : fini les faux « lapins » quand l’équipe est sur Discord",
