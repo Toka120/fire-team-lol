@@ -1942,6 +1942,9 @@ ipcMain.handle('device:info', () => {
 ipcMain.handle('device:logout', () => coach.deviceLogout());
 ipcMain.on('diag:freeze', (e, f) => { if (f && Number(f.ms) > 1000) freezeNote('affichage' + (f.sec ? ' · ' + String(f.sec).slice(0, 20) : ''), Number(f.ms)); });
 ipcMain.handle('team:token', () => coach.tokenHealth());
+ipcMain.handle('team:tokenSync', (e, force) => coach.tokenSync(!!force));
+// Sur le PC d'un admin : recopier le jeton valide dans les autres équipes dont le jeton a expiré (une fois au lancement, puis toutes les 6 h).
+setTimeout(() => { coach.tokenSync(false).then((r) => { if (r && r.ok && r.teams.length) diag('jeton recopié dans : ' + r.teams.join(', ')); }).catch(() => {}); setInterval(() => coach.tokenSync(false).catch(() => {}), 6 * 3600000); }, 60000);
 ipcMain.handle('cap:get', () => coach.capGet());
 ipcMain.handle('cap:set', async (e, patch, who) => {
   const r = await coach.capSet(patch, String(who || ''));

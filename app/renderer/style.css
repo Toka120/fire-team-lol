@@ -4671,3 +4671,10 @@ html.mode-simple .qol-tools .qol-ico{width:42px;height:42px;font-size:18px}
 .lev-tp-d{display:flex;flex-wrap:wrap;gap:6px}
 .assi-tr{grid-template-columns:minmax(140px,1.4fr) 120px 62px 62px 40px 52px 96px minmax(90px,1fr)}
 .assi-tr.novoc{grid-template-columns:minmax(140px,1.4fr) 120px 62px 62px 52px 96px minmax(90px,1fr)}
+/* Messages dans FIRE (au lieu des fenêtres Windows bloquantes) */
+#ui-alerts{position:fixed;left:50%;top:64px;transform:translateX(-50%);z-index:9500;display:flex;flex-direction:column;gap:8px;width:min(620px,92vw);pointer-events:none}
+.ui-alert{pointer-events:auto;display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:14px;background:var(--panel,#17191f);border:1px solid rgba(255,255,255,.14);box-shadow:0 12px 40px rgba(0,0,0,.5);font-size:14px;line-height:1.4;animation:uiIn .18s ease-out}
+.ui-alert.bad{border-color:rgba(248,113,113,.55);background:color-mix(in srgb,#f87171 10%,var(--panel,#17191f))}
+.ui-alert-t{flex:1}
+.ui-alert.out{opacity:0;transform:translateY(-6px);transition:opacity .2s,transform .2s}
+@keyframes uiIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}

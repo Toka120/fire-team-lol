@@ -36,6 +36,7 @@ contextBridge.exposeInMainWorld('fire', {
   lolauto: { get: call('lolauto:get'), set: call('lolauto:set') },
   updprefs: { get: call('updprefs:get'), set: call('updprefs:set'), versions: call('update:versions'), rollback: call('update:rollback') },
   teamToken: call('team:token'),
+  teamTokenSync: call('team:tokenSync'),
   ai: { chat: call('ai:chat'), state: call('ai:state'), ask: call('ai:ask') },
   capRetour: call('cap:retour'),
   staffPriv: { unlock: call('staffp:unlock'), get: call('staffp:get'), set: call('staffp:set') },

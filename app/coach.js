@@ -682,6 +682,8 @@ async function coachSave(keys) {
           teamTok = t;
           writeSecret('acces.bin', { token: t });
           out.messages.push("Jeton d'équipe publié ✓ Les joueurs peuvent maintenant modifier leur tierlist.");
+          const sy = await tokenSync(true).catch(() => null);
+          if (sy && sy.ok && sy.teams.length) out.messages.push(`Jeton aussi envoyé à : ${sy.teams.join(', ')} ✓`);
         } catch (e) { out.ok = false; out.messages.push("Publication du jeton d'équipe impossible : " + ((e && e.message) || e)); }
       }
     }
@@ -3443,6 +3445,33 @@ function deviceLogout() {
 // Les codes (admin, dev, coach, capitaine) restent dans codes.json / clés ; ici, ce qu'on voit dans l'app.
 // Santé du jeton GitHub de l'équipe : sans lui, plus rien ne s'enregistre (discussion, planning, effectif…).
 // GitHub renvoie la date d'expiration du jeton dans un en-tête : on prévient avant qu'il expire.
+// Chaque équipe garde sa copie du jeton GitHub (coach/acces.json, chiffrée avec SA clé). Quand le créateur renouvelle
+// le jeton dans son équipe, les autres équipes gardaient l'ancien (expiré) : leurs coachs ne pouvaient plus rien enregistrer.
+// Sur le PC d'un admin, FIRE recopie le jeton valide dans les équipes activées sur ce PC dont le jeton est refusé ou absent.
+async function tokenOk(tok, dr) {
+  try { const r = await http('https://api.github.com/repos/' + dr, { headers: ghHeaders(tok) }, 15000); if (r.status === 401) return false; if (!r.ok) return null; const j = await r.json().catch(() => ({})); return !(j && j.permissions && j.permissions.push === false); } catch (e) { return null; }
+}
+async function tokenSync(force) {
+  if (!adminOn()) return { ok: false, error: 'réservé au créateur et aux admins' };
+  const dr = getConfig().data_repo || null;
+  const tok = dr ? await teamToken().catch(() => null) : null;
+  if (!dr || !tok) return { ok: false, error: 'pas de jeton d’équipe ici' };
+  if ((await tokenOk(tok, dr)) !== true) return { ok: false, error: 'le jeton de cette équipe ne marche pas non plus' };
+  const cur = getConfig().team_id || 'alpha', done = [];
+  for (const t of bugTeamsHere()) {
+    if (t.id === cur) continue;
+    const p = t.pre + 'coach/acces.json';
+    try {
+      const box = await ghGet(tok, p, dr);
+      let theirs = null; try { theirs = box && box.json ? openWith(t.key, box.json).token : null; } catch (e) { theirs = null; }
+      if (theirs === tok) continue;
+      if (theirs && !force && (await tokenOk(theirs, dr)) !== false) continue; // le leur marche encore : on n'y touche pas
+      const w = await ghPut(tok, p, sealWith(t.key, { token: tok }, 'acces'), box && box.sha, 'Jeton d’équipe renouvelé (' + t.name + ')', dr);
+      if (w.ok) done.push(t.name);
+    } catch (e) { /* équipe suivante */ }
+  }
+  return { ok: true, teams: done };
+}
 async function tokenHealth() {
   const dr = getConfig().data_repo || null;
   if (!dr) return { ok: false, code: 'depot' };
@@ -3882,4 +3911,4 @@ async function appsRelay() {
 const appsRelay0 = appsRelay;
 appsRelay = async function () { const r = await appsRelay0(); try { await launcherRelay(); } catch (e) { /* */ } return r; };
 
-module.exports = { capRetour, staffUnlock, staffNotesGet, staffNotesSet, staffKeyTry, aiAsk, aiChat, aiState, tokenHealth, capGet, capSet, diagRead, prefsPull, prefsPush, devicesSync, deviceLogout, staffAll, staffCoach, staffModo, rosterTick, rosterAll, rosterMine, rosterSet, rosterMove, poolsOf, bugsHub, bugStatut, bugAnswer, journalAdd, journalGet, journalRestore, activityOf, discordState, discordSet, discordTick, discordEvent, discordSend, codesList, codeMake, codeRevoke, codesGet, multiState, multiSwitch, teamsMine, teamMembre, devKeyMake, devSet, devClear, planningOf, coachsList, coachsAdd, maintGet, rwRemoteGet, rwRemotePost, rwPush, rwBoard, teamsInfo, teamActivate, activeTeam, publicGet, publicPost, publicOptin, publicOptins, planKeyMake, planGet, planSet, planClear, appSelfKey, appKeysList, appKeyMake, appKeyRevoke, appsRelay, _apps: { canonJ, appCert, relayOne, outboxDir }, appCfgGet, appCfgPost, appAssetPut, appAssetGet, clipShare, clipFeed, clipThumb, clipOp, clipFetch, _clipCrypto: { sealBuf, openBuf }, forumGet, forumOp, bugReply, bugReplies, annonceGet, annoncePost, annonceLu, annonceLus, puzzleBank, puzzleRequest, puzzleGenerate, statsPush, statsGet, revues, revueGet, revueShare, revueNote, revueShots, revueIa, scrims, scrimSave, rempSeal, rempOpen, chat, chatSend, chatDelete, membres, membreDemande, membreDecision, salons, salonsSave, adminSetup, roles, rolesSave, activityPush, activityAll, staffNotes, staffNoteSave, sendBug, listBugs, closeBug, pools, savePools, planning, savePlanning, champions, init, unlock, isUnlocked, coachState, coachUnlock, coachLeave, chefUnlock, chefLeave, coachSave, generate, publish, unpublish, list, message, _test: { pickJson, cleanFiche, cleanSvg, scrypt, norm } };
+module.exports = { tokenSync, capRetour, staffUnlock, staffNotesGet, staffNotesSet, staffKeyTry, aiAsk, aiChat, aiState, tokenHealth, capGet, capSet, diagRead, prefsPull, prefsPush, devicesSync, deviceLogout, staffAll, staffCoach, staffModo, rosterTick, rosterAll, rosterMine, rosterSet, rosterMove, poolsOf, bugsHub, bugStatut, bugAnswer, journalAdd, journalGet, journalRestore, activityOf, discordState, discordSet, discordTick, discordEvent, discordSend, codesList, codeMake, codeRevoke, codesGet, multiState, multiSwitch, teamsMine, teamMembre, devKeyMake, devSet, devClear, planningOf, coachsList, coachsAdd, maintGet, rwRemoteGet, rwRemotePost, rwPush, rwBoard, teamsInfo, teamActivate, activeTeam, publicGet, publicPost, publicOptin, publicOptins, planKeyMake, planGet, planSet, planClear, appSelfKey, appKeysList, appKeyMake, appKeyRevoke, appsRelay, _apps: { canonJ, appCert, relayOne, outboxDir }, appCfgGet, appCfgPost, appAssetPut, appAssetGet, clipShare, clipFeed, clipThumb, clipOp, clipFetch, _clipCrypto: { sealBuf, openBuf }, forumGet, forumOp, bugReply, bugReplies, annonceGet, annoncePost, annonceLu, annonceLus, puzzleBank, puzzleRequest, puzzleGenerate, statsPush, statsGet, revues, revueGet, revueShare, revueNote, revueShots, revueIa, scrims, scrimSave, rempSeal, rempOpen, chat, chatSend, chatDelete, membres, membreDemande, membreDecision, salons, salonsSave, adminSetup, roles, rolesSave, activityPush, activityAll, staffNotes, staffNoteSave, sendBug, listBugs, closeBug, pools, savePools, planning, savePlanning, champions, init, unlock, isUnlocked, coachState, coachUnlock, coachLeave, chefUnlock, chefLeave, coachSave, generate, publish, unpublish, list, message, _test: { pickJson, cleanFiche, cleanSvg, scrypt, norm } };

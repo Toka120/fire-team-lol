@@ -1,6 +1,25 @@
 {
   "versions": [
     {
+      "v": "2.0.69",
+      "date": "2026-12-07",
+      "titre": "Le jeton renouvelé arrive dans toutes les équipes · Plus de fenêtres d’erreur bloquantes",
+      "items": [
+        [
+          "fix",
+          "Quand le créateur renouvelle le jeton GitHub de son équipe, les autres équipes (MEJAÏ CLICK…) gardaient l’ancien, expiré. Leurs coachs voyaient « GitHub a refusé la lecture (401) » en retirant un joueur. FIRE recopie maintenant le jeton valide dans les autres équipes : tout de suite à l’enregistrement, puis tout seul au lancement sur le PC d’un admin."
+        ],
+        [
+          "fix",
+          "Les messages d’erreur ne s’ouvrent plus dans une fenêtre Windows qui bloquait FIRE jusqu’au clic sur « OK ». Ils s’affichent en haut de FIRE, se ferment tout seuls, et on peut continuer à utiliser l’app. Pour une erreur de jeton, un bouton « ⚙️ Jeton » mène à la bonne case."
+        ],
+        [
+          "improve",
+          "L’équipe Bravo s’appelle maintenant MEJAÏ CLICK."
+        ]
+      ]
+    },
+    {
       "v": "2.0.68",
       "date": "2026-12-07",
       "titre": "👑 Les équipes Alpha et Bravo dans l’espace capitaine",

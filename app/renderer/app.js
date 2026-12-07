@@ -1093,6 +1093,23 @@
   });
   // Petite bulle en bas de l'écran (taille, réglage annulable…), avec un bouton facultatif.
   let toastT = null;
+  // Les messages d'erreur s'affichent DANS FIRE, sans fenêtre Windows qui bloque tout le reste jusqu'au clic sur « OK ».
+  function uiAlert(msg) {
+    const txt = String(msg == null ? '' : msg).trim(); if (!txt) return;
+    let zone = document.getElementById('ui-alerts');
+    if (!zone) { zone = h('div', { id: 'ui-alerts', 'aria-live': 'assertive' }); document.body.append(zone); }
+    if ([...zone.children].some((x) => x.dataset.t === txt)) return; // pas deux fois le même
+    const bad = /impossible|erreur|refus|⚠|échou|401|403|404|500/i.test(txt);
+    const jeton = /401|jeton/i.test(txt) && (() => { try { return isAdmin() || !!(S.coachState && S.coachState.coach); } catch (e) { return false; } })();
+    const close = () => { el.classList.add('out'); setTimeout(() => el.remove(), 200); };
+    const el = h('div', { class: 'ui-alert' + (bad ? ' bad' : ''), role: 'alert', 'data-t': txt }, h('span', { class: 'ui-alert-ico' }, bad ? '⚠️' : 'ℹ️'), h('span', { class: 'ui-alert-t' }, txt.replace(/^⚠\s*/, '')),
+      jeton ? h('button', { class: 'btn-ghost small-btn', onclick: () => { close(); try { tokGoto(); } catch (e) { /* */ } } }, '⚙️ Jeton') : null,
+      h('button', { class: 'linkbtn', 'aria-label': 'Fermer', onclick: close }, '✕'));
+    zone.append(el);
+    while (zone.children.length > 3) zone.firstChild.remove();
+    setTimeout(close, bad ? 12000 : 7000);
+  }
+  window.alert = uiAlert;
   function setToast(txt, btn, ms) {
     let el = document.getElementById('set-toast');
     if (!el) { el = h('div', { id: 'set-toast', role: 'status', 'aria-live': 'polite' }); document.body.append(el); }
