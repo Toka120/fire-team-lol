@@ -1,6 +1,49 @@
 {
   "versions": [
     {
+      "v": "2.0.71",
+      "date": "2026-12-07",
+      "titre": "⚠️ Avertissements, draft du soir, code d’invitation, coffre animé",
+      "items": [
+        [
+          "new",
+          "Capitaine › Joueurs : le coach ou le capitaine peut donner un avertissement à un joueur, avec un motif (retard, absence, planning, comportement, toxicité, assiduité, autre) et un message. Le joueur le voit en haut de son Accueil, juste sous la phrase de bienvenue, et clique « J’ai compris ». Un avertissement peut être retiré ; ceux de plus de 60 jours ne s’affichent plus."
+        ],
+        [
+          "new",
+          "Draft du soir : dans le plan de séance du capitaine, choisis un champion par poste, jusqu’à 5 bans et une note, puis « Enregistrer et envoyer ». L’équipe la voit dans Séances, avant l’entraînement."
+        ],
+        [
+          "new",
+          "Capitaine › Équipes : une carte « Inviter quelqu’un » montre le code de l’équipe (caché, 👁 pour le voir), avec « Copier » et un message d’invitation tout prêt. Plus besoin d’aller le chercher sur Discord. À la première utilisation, le staff tape le code une fois ; FIRE vérifie qu’il est bon."
+        ],
+        [
+          "new",
+          "Effectif : le pool d’un joueur se change avec les icônes des champions et un menu déroulant avec recherche, au lieu de l’écrire."
+        ],
+        [
+          "new",
+          "Lanes et principes : MEJAÏ CLICK a ses propres pages, vides au départ, sans le contenu de l’équipe Alpha. Leur coach et leur capitaine peuvent y ajouter et publier leurs fiches."
+        ],
+        [
+          "new",
+          "Skins de fond : chaque joueur voit ses 3 skins favoris défiler au hasard sur sa carte et sur sa page de stats (bouton « ❤️ Choisir mes 3 skins de fond » sur sa propre page). Sans choix, ce sont les champions de son pool ou ses plus joués."
+        ],
+        [
+          "new",
+          "Récompenses : la connexion du jour ouvre une fenêtre où la case du jour s’allume ; le 7e jour, le coffre tremble puis s’ouvre. Les Braises défilent jusqu’au nouveau solde, et chaque « Récupérer » fait jaillir « +N 🔥 »."
+        ],
+        [
+          "fix",
+          "Récompenses : les jours de connexion validés sont cochés ✓, avec « Aujourd’hui : +N Braises déjà ajoutées à ton solde ». La page se met à jour tout de suite (avant, il fallait changer de page)."
+        ],
+        [
+          "new",
+          "Champs d’heure : un nouveau sélecteur où l’on fait glisser les chiffres (souris, molette, clic ou flèches), avec « Maintenant »."
+        ]
+      ]
+    },
+    {
       "v": "2.0.70",
       "date": "2026-12-07",
       "titre": "❤️ Tes 3 champions et skins préférés sur ton profil",

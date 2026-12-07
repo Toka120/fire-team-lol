@@ -39,7 +39,7 @@ contextBridge.exposeInMainWorld('fire', {
   teamTokenSync: call('team:tokenSync'),
   ai: { chat: call('ai:chat'), state: call('ai:state'), ask: call('ai:ask') },
   capRetour: call('cap:retour'),
-  staffPriv: { unlock: call('staffp:unlock'), get: call('staffp:get'), set: call('staffp:set') },
+  staffPriv: { unlock: call('staffp:unlock'), get: call('staffp:get'), set: call('staffp:set'), codes: call('staffp:codes'), codesSet: call('staffp:codesSet') },
   diag: { run: call('diag:run'), freeze: (f) => { try { ipcRenderer.send('diag:freeze', f); } catch (e) { /* */ } return Promise.resolve(true); } },
   device: { info: call('device:info'), logout: call('device:logout'), sync: call('devices:sync') },
   prefsSync: { pull: call('prefs:pull'), push: call('prefs:push') },

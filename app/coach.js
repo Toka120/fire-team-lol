@@ -927,9 +927,11 @@ async function generateFree(p, c, req, sujet, cible, ask) {
   return { ok: true, fiche: cleanFiche(pickJson(text), { sujet, cible }), recherches: 0, ia: p };
 }
 async function generate(req) {
-  const c = readSecret('coach.bin') || {};
-  if (!coachState().coach) return { ok: false, error: 'mode coach non activé' };
-  const prov = iaFiche(c);
+  let c = readSecret('coach.bin') || {};
+  if (!ficheWriter()) return { ok: false, error: 'réservé au coach et au capitaine' };
+  let prov = iaFiche(c);
+  // Le capitaine (ou un coach sans clé) utilise l'IA que le coach a partagée avec l'équipe.
+  if (!prov) { const k = await iaKey().catch(() => null); if (k) { c = { [k.p]: k.k, ia: k.p, geminiModel: k.m, geminiModels: k.ms }; prov = k.p; } }
   if (!prov) return { ok: false, error: "ajoute d'abord une clé d'IA (Gemini gratuite, Mistral ou Claude) dans les réglages coach" };
   const sujet = str(req.sujet, 2000);
   if (!sujet) return { ok: false, error: 'écris un sujet' };
@@ -987,17 +989,21 @@ async function ghPut(token, p, obj, sha, message, repo) {
   if (!r.ok) throw new Error(r.status === 401 || r.status === 403 ? 'jeton GitHub refusé : vérifie-le dans les réglages coach' : `GitHub a refusé l'envoi (${r.status})`);
   return { ok: true };
 }
-async function ghDelete(token, p, sha, message) {
-  const r = await http(GH_API + p, { method: 'DELETE', headers: { ...ghHeaders(token), 'content-type': 'application/json' }, body: JSON.stringify({ message, sha, branch: 'main' }) });
+async function ghDelete(token, p, sha, message, repo) {
+  const r = await http(repo ? apiOf(repo) + nsPath(p) : GH_API + p, { method: 'DELETE', headers: { ...ghHeaders(token), 'content-type': 'application/json' }, body: JSON.stringify({ message, sha, branch: 'main' }) });
   if (!r.ok && r.status !== 404) throw new Error(`GitHub a refusé la suppression (${r.status})`);
 }
 
+const fichesRepo = () => (getConfig().team_id ? getConfig().data_repo || undefined : undefined);
+// Écrire des fiches : le coach, et dans les autres équipes que FIRE le capitaine aussi (« ça reste un coach »).
+const ficheWriter = () => { const st = coachState(); return !!(st.coach || (getConfig().team_id && st.chef)); };
+async function ficheTok(c) { if (getConfig().team_id) return (await teamToken().catch(() => null)) || null; return (c && c.github) || null; }
 async function updateIndex(token, change) {
   for (let i = 0; i < 3; i++) {
-    const cur = await ghGet(token, 'coach/index.json');
+    const cur = await ghGet(token, 'coach/index.json', fichesRepo());
     const idx = (cur && cur.json) || { v: 1, fiches: [] };
     change(idx);
-    const r = await ghPut(token, 'coach/index.json', idx, cur && cur.sha, 'Parole du coach : liste des fiches');
+    const r = await ghPut(token, 'coach/index.json', idx, cur && cur.sha, 'Parole du coach : liste des fiches', fichesRepo());
     if (r.ok) return;
   }
   throw new Error('la liste des fiches a changé pendant l\'envoi, réessaie');
@@ -1005,15 +1011,16 @@ async function updateIndex(token, change) {
 
 async function publish(fiche) {
   const c = readSecret('coach.bin') || {};
-  if (!coachState().coach) return { ok: false, error: 'mode coach non activé' };
-  if (!c.github) return { ok: false, error: "ajoute d'abord le jeton GitHub dans les réglages coach" };
+  if (!ficheWriter()) return { ok: false, error: 'réservé au coach et au capitaine' };
+  const tok = await ficheTok(c);
+  if (!tok) return { ok: false, error: getConfig().team_id ? "le jeton d'équipe manque : préviens le créateur" : "ajoute d'abord le jeton GitHub dans les réglages coach" };
   try {
     const id = Date.now().toString(36) + '-' + crypto.randomBytes(3).toString('hex');
     const at = Date.now();
     const box = seal({ ...fiche, at }, id);
-    const r = await ghPut(c.github, `coach/${id}.json`, box, null, 'Parole du coach : nouvelle fiche');
+    const r = await ghPut(tok, `coach/${id}.json`, box, null, 'Parole du coach : nouvelle fiche', fichesRepo());
     if (!r.ok) throw new Error("GitHub a refusé l'envoi");
-    await updateIndex(c.github, (idx) => { idx.fiches = (idx.fiches || []).filter((x) => x.id !== id).concat([{ id, at }]); });
+    await updateIndex(tok, (idx) => { idx.fiches = (idx.fiches || []).filter((x) => x.id !== id).concat([{ id, at }]); });
     saveCache(id, box);
     return { ok: true, id };
   } catch (e) {
@@ -1023,12 +1030,13 @@ async function publish(fiche) {
 
 async function unpublish(id) {
   const c = readSecret('coach.bin') || {};
-  if (!coachState().coach || !c.github) return { ok: false, error: 'réservé au coach (jeton GitHub manquant)' };
+  const tok = ficheWriter() ? await ficheTok(c) : null;
+  if (!tok) return { ok: false, error: 'réservé au coach et au capitaine (jeton GitHub manquant)' };
   if (!/^[a-z0-9-]{4,40}$/.test(String(id))) return { ok: false, error: 'fiche inconnue' };
   try {
-    await updateIndex(c.github, (idx) => { idx.fiches = (idx.fiches || []).filter((x) => x.id !== id); });
-    const cur = await ghGet(c.github, `coach/${id}.json`);
-    if (cur) await ghDelete(c.github, `coach/${id}.json`, cur.sha, 'Parole du coach : fiche retirée');
+    await updateIndex(tok, (idx) => { idx.fiches = (idx.fiches || []).filter((x) => x.id !== id); });
+    const cur = await ghGet(tok, `coach/${id}.json`, fichesRepo());
+    if (cur) await ghDelete(tok, `coach/${id}.json`, cur.sha, 'Parole du coach : fiche retirée', fichesRepo());
     removeFile(path.join('fiches', id + '.json'));
     return { ok: true };
   } catch (e) {
@@ -1064,7 +1072,7 @@ async function list() {
   if (!teamKey()) return { ok: false, error: "entre à nouveau le code d'équipe pour lire les fiches" };
   let idx;
   let offline = false;
-  try { idx = await readPublic('coach/index.json'); } catch (e) { offline = true; }
+  try { idx = await readPublic('coach/index.json', fichesRepo(), getConfig().team_id ? await teamToken().catch(() => null) : undefined); } catch (e) { offline = true; }
   if (offline) {
     // Hors ligne : on affiche les fiches déjà téléchargées.
     let ids = [];
@@ -1076,7 +1084,7 @@ async function list() {
     if (!/^[a-z0-9-]{4,40}$/.test(String(it.id))) continue;
     let box = loadCache(it.id);
     if (!box && !offline) {
-      try { box = await readPublic(`coach/${it.id}.json`); if (box) saveCache(it.id, box); } catch (e) { /* suivante */ }
+      try { box = await readPublic(`coach/${it.id}.json`, fichesRepo(), getConfig().team_id ? await teamToken().catch(() => null) : undefined); if (box) saveCache(it.id, box); } catch (e) { /* suivante */ }
     }
     if (!box) continue;
     try { out.push({ id: it.id, ...open(box) }); } catch (e) { /* fiche chiffrée avec un autre code : ignorée */ }
@@ -3132,7 +3140,16 @@ function cleanCap(d) {
     // Préparation de l'adversaire (scrim, match) : visible par l'équipe dans 🎯 Séances.
     const a = p.adv && typeof p.adv === 'object' ? { equipe: str(p.adv.equipe, 60), picks: str(p.adv.picks, 300), draft: str(p.adv.draft, 1500), notes: str(p.adv.notes, 1500) } : null;
     if (a && (a.equipe || a.picks || a.draft || a.notes)) x.adv = a;
-    if (x.objectif || x.deroule || x.texte || exos.length || Object.keys(focus).length || x.adv) plans[date] = x;
+    // Draft du soir : un champion par poste, les bans, et un mot.
+    const cid2 = (v) => (/^[A-Za-z]{2,20}$/.test(String(v || '')) ? String(v) : '');
+    const D = p.draft && typeof p.draft === 'object' ? p.draft : null;
+    if (D) {
+      const picks = {}; for (const k of CAP_POSTES) { const v = cid2((D.picks || {})[k]); if (v) picks[k] = v; }
+      const bans = (Array.isArray(D.bans) ? D.bans : []).map(cid2).filter(Boolean).slice(0, 5);
+      const note = str(D.note, 800);
+      if (Object.keys(picks).length || bans.length || note) x.draft = { picks, bans, note };
+    }
+    if (x.objectif || x.deroule || x.texte || exos.length || Object.keys(focus).length || x.adv || x.draft) plans[date] = x;
   }
   for (const [date, b] of Object.entries(d.debriefs && typeof d.debriefs === 'object' ? d.debriefs : {})) {
     if (!isYmdS(date) || date < lim || !b || typeof b !== 'object') continue;
@@ -3175,9 +3192,13 @@ function cleanCap(d) {
   // Historique long (au-delà des 30 jours) : compo validée + résultat + joueur de la séance, pour les stats « quelle compo gagne ».
   const hist = (Array.isArray(d.hist) ? d.hist : []).filter((x) => x && isYmdS(x.d || '') && ['victoire', 'defaite', 'mixte'].includes(x.res)).slice(-150)
     .map((x) => ({ d: x.d, postes: capPostes(x.postes), res: x.res, mvp: str(x.mvp, 80) }));
+  // Avertissements donnés par le staff : motif, message, qui, quand ; le joueur les voit sur son Accueil et les marque « lu ».
+  const MOTIFS = ['retard', 'absence', 'planning', 'comportement', 'toxicite', 'assiduite', 'autre'];
+  const avert = (Array.isArray(d.avert) ? d.avert : []).filter((x) => x && str(x.slug, 80) && MOTIFS.includes(x.motif)).slice(-200)
+    .map((x) => ({ id: str(x.id, 20).replace(/[^\w-]/g, '') || crypto.randomBytes(4).toString('hex'), slug: str(x.slug, 80), motif: x.motif, texte: str(x.texte, 500), par: str(x.par, 80), at: Number(x.at) || 0, vu: Number(x.vu) || 0, retire: Number(x.retire) || 0 }));
   const R = d.reglages && typeof d.reglages === 'object' ? d.reglages : {};
   const reglages = { rappels: R.rappels !== false, bilan: R.bilan !== false, vocal: R.vocal === true };
-  return { mot: mot && mot.texte ? mot : null, objectifs, compos, plans, debriefs, lib, retours, joueurs, bilans, reglages, hist };
+  return { mot: mot && mot.texte ? mot : null, objectifs, compos, plans, debriefs, lib, retours, joueurs, bilans, reglages, hist, avert };
 }
 async function capGet() {
   try { return { ok: true, cap: cleanCap(await teamRead(CAPITAINE)) }; } catch (e) { return { ok: false, error: String((e && e.message) || e), cap: cleanCap(null) }; }
@@ -3273,6 +3294,16 @@ async function capSet(patch, who) {
         else if (x && typeof o.fait === 'boolean') { x.fait = o.fait; x.faitAt = o.fait ? Date.now() : 0; }
       }
       if (patch.bilan && isYmdS(patch.bilan.wk || '')) c.bilans[patch.bilan.wk] = { at: Date.now(), par: who };
+      if (patch.avert && typeof patch.avert === 'object') {
+        const A = patch.avert;
+        if (A.slug && A.motif) {
+          if (!['retard', 'absence', 'planning', 'comportement', 'toxicite', 'assiduite', 'autre'].includes(A.motif)) throw new Error('motif inconnu');
+          c.avert.push({ id: crypto.randomBytes(4).toString('hex'), slug: str(A.slug, 80), motif: A.motif, texte: str(A.texte, 500), par: who, at: Date.now(), vu: 0, retire: 0 });
+        }
+        const x = A.id && c.avert.find((y) => y.id === str(A.id, 20));
+        if (x && A.retire) x.retire = Date.now();
+        if (x && A.del) c.avert = c.avert.filter((y) => y !== x);
+      }
       if (patch.reglages && typeof patch.reglages === 'object') for (const k of ['rappels', 'bilan', 'vocal']) if (typeof patch.reglages[k] === 'boolean') c.reglages[k] = patch.reglages[k];
       return cleanCap(c);
     }, 'Espace capitaine');
@@ -3300,6 +3331,7 @@ async function capRetour(patch, who) {
           (c.retours[r.date] || (c.retours[r.date] = {}))[who] = { note, appris: str(r.appris, 500), ressenti: ['top', 'ok', 'fatigue', 'tilt'].includes(r.ressenti) ? r.ressenti : '', anon: !!r.anon, at: Date.now() };
         }
       }
+      if (patch.avertVu) { const x = c.avert.find((y) => y.id === str(patch.avertVu, 20) && y.slug === who); if (x && !x.vu) x.vu = Date.now(); }
       const o = patch.objFait;
       if (o && typeof o.fait === 'boolean') {
         const x = ((c.joueurs[who] || {}).objs || []).find((y) => y.id === str(o.id, 20));
@@ -3382,6 +3414,39 @@ async function staffNotesSet(patch, who) {
     if (r.ok) return { ok: true, notes: next };
   }
   return { ok: false, error: "le fichier a changé pendant l'enregistrement, réessaie" };
+}
+// ---------- Codes d'invitation : le staff les voit et les copie dans FIRE (chiffrés avec la clé du staff) ----------
+const STAFF_CODES = 'staff/codes.json';
+async function staffCodesGet() {
+  if (!isStaffHere()) return { ok: false, error: 'réservé au staff' };
+  const key = staffKeyNow();
+  if (!key) return { ok: true, locked: true };
+  const dr = getConfig().data_repo || null;
+  if (!dr) return { ok: false, error: 'pas de dépôt de données' };
+  try {
+    const box = await readPublic(STAFF_CODES, dr, await teamToken());
+    const d = box ? openWith(key, box) : {};
+    return { ok: true, codes: { equipe: str(d.equipe, 40), remplacant: str(d.remplacant, 40) }, hasRemp: !!getConfig().remplacant_scrypt };
+  } catch (e) { return { ok: false, error: 'codes illisibles : entre de nouveau ton code coach ou capitaine' }; }
+}
+async function staffCodesSet(codes) {
+  if (!isStaffHere()) return { ok: false, error: 'réservé au staff' };
+  const key = staffKeyNow();
+  if (!key) return { ok: false, error: 'entre d’abord ton code coach ou capitaine (onglet 🔒)' };
+  const cfg = getConfig(), next = {};
+  codes = codes && typeof codes === 'object' ? codes : {};
+  if (codes.equipe) { if (!(await matches(codes.equipe, cfg.code_scrypt))) return { ok: false, error: 'ce n’est pas le code d’équipe' }; next.equipe = String(codes.equipe).trim().toUpperCase(); }
+  if (codes.remplacant) { if (!(await matches(codes.remplacant, cfg.remplacant_scrypt))) return { ok: false, error: 'ce n’est pas le code remplaçant' }; next.remplacant = String(codes.remplacant).trim().toUpperCase(); }
+  const dr = cfg.data_repo || null, tok = dr ? await teamToken() : null;
+  if (!dr || !tok) return { ok: false, error: "le jeton d'équipe manque" };
+  for (let i = 0; i < 4; i++) {
+    const cur = await ghGet(tok, STAFF_CODES, dr);
+    let d = {}; try { d = cur && cur.json ? openWith(key, cur.json) : {}; } catch (e) { d = {}; }
+    const v = { equipe: next.equipe || d.equipe || '', remplacant: next.remplacant || d.remplacant || '' };
+    const r = await ghPut(tok, STAFF_CODES, sealWith(key, v, STAFF_CODES), cur && cur.sha, 'Codes d’invitation (staff)', dr);
+    if (r.ok) return { ok: true, codes: v };
+  }
+  return { ok: false, error: 'réessaie' };
 }
 // ---------- Paramètres : mes réglages sur tous mes PC, et mes appareils ----------
 // Fichiers de l'équipe, chiffrés avec sa clé, un par membre : reglages/<moi>.json et appareils/<moi>.json.
@@ -3911,4 +3976,4 @@ async function appsRelay() {
 const appsRelay0 = appsRelay;
 appsRelay = async function () { const r = await appsRelay0(); try { await launcherRelay(); } catch (e) { /* */ } return r; };
 
-module.exports = { tokenSync, capRetour, staffUnlock, staffNotesGet, staffNotesSet, staffKeyTry, aiAsk, aiChat, aiState, tokenHealth, capGet, capSet, diagRead, prefsPull, prefsPush, devicesSync, deviceLogout, staffAll, staffCoach, staffModo, rosterTick, rosterAll, rosterMine, rosterSet, rosterMove, poolsOf, bugsHub, bugStatut, bugAnswer, journalAdd, journalGet, journalRestore, activityOf, discordState, discordSet, discordTick, discordEvent, discordSend, codesList, codeMake, codeRevoke, codesGet, multiState, multiSwitch, teamsMine, teamMembre, devKeyMake, devSet, devClear, planningOf, coachsList, coachsAdd, maintGet, rwRemoteGet, rwRemotePost, rwPush, rwBoard, teamsInfo, teamActivate, activeTeam, publicGet, publicPost, publicOptin, publicOptins, planKeyMake, planGet, planSet, planClear, appSelfKey, appKeysList, appKeyMake, appKeyRevoke, appsRelay, _apps: { canonJ, appCert, relayOne, outboxDir }, appCfgGet, appCfgPost, appAssetPut, appAssetGet, clipShare, clipFeed, clipThumb, clipOp, clipFetch, _clipCrypto: { sealBuf, openBuf }, forumGet, forumOp, bugReply, bugReplies, annonceGet, annoncePost, annonceLu, annonceLus, puzzleBank, puzzleRequest, puzzleGenerate, statsPush, statsGet, revues, revueGet, revueShare, revueNote, revueShots, revueIa, scrims, scrimSave, rempSeal, rempOpen, chat, chatSend, chatDelete, membres, membreDemande, membreDecision, salons, salonsSave, adminSetup, roles, rolesSave, activityPush, activityAll, staffNotes, staffNoteSave, sendBug, listBugs, closeBug, pools, savePools, planning, savePlanning, champions, init, unlock, isUnlocked, coachState, coachUnlock, coachLeave, chefUnlock, chefLeave, coachSave, generate, publish, unpublish, list, message, _test: { pickJson, cleanFiche, cleanSvg, scrypt, norm } };
+module.exports = { staffCodesGet, staffCodesSet, tokenSync, capRetour, staffUnlock, staffNotesGet, staffNotesSet, staffKeyTry, aiAsk, aiChat, aiState, tokenHealth, capGet, capSet, diagRead, prefsPull, prefsPush, devicesSync, deviceLogout, staffAll, staffCoach, staffModo, rosterTick, rosterAll, rosterMine, rosterSet, rosterMove, poolsOf, bugsHub, bugStatut, bugAnswer, journalAdd, journalGet, journalRestore, activityOf, discordState, discordSet, discordTick, discordEvent, discordSend, codesList, codeMake, codeRevoke, codesGet, multiState, multiSwitch, teamsMine, teamMembre, devKeyMake, devSet, devClear, planningOf, coachsList, coachsAdd, maintGet, rwRemoteGet, rwRemotePost, rwPush, rwBoard, teamsInfo, teamActivate, activeTeam, publicGet, publicPost, publicOptin, publicOptins, planKeyMake, planGet, planSet, planClear, appSelfKey, appKeysList, appKeyMake, appKeyRevoke, appsRelay, _apps: { canonJ, appCert, relayOne, outboxDir }, appCfgGet, appCfgPost, appAssetPut, appAssetGet, clipShare, clipFeed, clipThumb, clipOp, clipFetch, _clipCrypto: { sealBuf, openBuf }, forumGet, forumOp, bugReply, bugReplies, annonceGet, annoncePost, annonceLu, annonceLus, puzzleBank, puzzleRequest, puzzleGenerate, statsPush, statsGet, revues, revueGet, revueShare, revueNote, revueShots, revueIa, scrims, scrimSave, rempSeal, rempOpen, chat, chatSend, chatDelete, membres, membreDemande, membreDecision, salons, salonsSave, adminSetup, roles, rolesSave, activityPush, activityAll, staffNotes, staffNoteSave, sendBug, listBugs, closeBug, pools, savePools, planning, savePlanning, champions, init, unlock, isUnlocked, coachState, coachUnlock, coachLeave, chefUnlock, chefLeave, coachSave, generate, publish, unpublish, list, message, _test: { pickJson, cleanFiche, cleanSvg, scrypt, norm } };

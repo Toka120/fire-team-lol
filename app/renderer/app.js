@@ -309,8 +309,27 @@
   const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
   const tag = (t) => h('span', { class: 'tag' }, t);
   // Skins préférés d'un joueur (joueurs.json « fonds » : [{ champ, skin }]) : ils défilent en fond de sa carte et de son profil.
+  // Les 3 skins favoris choisis par le joueur (profil) passent avant, dans un ordre tiré au hasard.
+  const SKIN_ORD = {};
   function skinBg(p) {
-    const list = (Array.isArray(p.fonds) ? p.fonds : []).filter((f) => f && /^[A-Za-z]+$/.test(f.champ || '') && Number.isInteger(f.skin)).slice(0, 6);
+    let favs = []; try { favs = ((p.slug && statusOf(p.slug)) || {}).favs || []; } catch (e) { /* */ }
+    favs = favs.filter((f) => f && /^[A-Za-z]+$/.test(f.c || '') && Number.isInteger(f.n)).slice(0, 3).map((f) => ({ champ: f.c, skin: f.n }));
+    if (favs.length > 1) {
+      const key = p.slug + ':' + favs.map((f) => f.champ + f.skin).join(',');
+      if (!SKIN_ORD[key]) { const o = favs.map((_, i) => i); for (let i = o.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [o[i], o[j]] = [o[j], o[i]]; } SKIN_ORD[key] = o; }
+      favs = SKIN_ORD[key].map((i) => favs[i]);
+    }
+    let list = favs.length ? favs : (Array.isArray(p.fonds) ? p.fonds : []).filter((f) => f && /^[A-Za-z]+$/.test(f.champ || '') && Number.isInteger(f.skin)).slice(0, 6);
+    // Rien de choisi : les champions de son pool, sinon ses 3 champions les plus joués (skin de base).
+    if (!list.length) {
+      let ids = (p.pool_ids || []).slice();
+      try { if (!ids.length && p.pool) ids = String(p.pool).split(/\s*[·,\/]\s*/).map((n) => { const c = champByName(n); return c && c.id; }); } catch (e) { /* liste pas encore chargée */ }
+      if (!ids.filter(Boolean).length) {
+        const cnt = {}; (((S.data || {})[p.slug] || {}).matches || []).forEach((m) => { if (m && m.championName) cnt[m.championName] = (cnt[m.championName] || 0) + 1; });
+        ids = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a]);
+      }
+      list = ids.filter((x) => x && /^[A-Za-z]+$/.test(x)).slice(0, 3).map((c) => ({ champ: c, skin: 0 }));
+    }
     if (!list.length) return null;
     return h('div', { class: 'skin-bg', 'aria-hidden': 'true' }, list.map((f, i) => h('img', { class: i === 0 ? 'on' : '', alt: '', loading: 'lazy',
       src: `https://ddragon.leagueoflegends.com/cdn/img/champion/splash/${f.champ}_${f.skin}.jpg`, onerror: (e) => e.target.remove() })));
@@ -599,7 +618,7 @@
     // Créateur ou coach de plusieurs équipes : le sélecteur d'équipe apparaît tout de suite en haut.
     setTimeout(() => { try { if (multiTeamOk()) teamsMineLoad(); else if (S.lens) lensSet('', true); } catch (e) { /* */ } }, 1500);
     $('back').onclick = () => {
-      if (S.section === 'stats') { S.view = 'hub'; S.player = null; } else if (S.section === 'guides') { if (S.theme) S.theme = null; else S.guideCat = null; } else S.ficheId = null;
+      if (S.section === 'stats') { S.view = 'hub'; S.player = null; } else if (S.section === 'guides') { if (S.theme) S.theme = null; else if (S.teamLane) S.teamLane = ''; else S.guideCat = null; } else S.ficheId = null;
       render();
       window.scrollTo(0, 0);
     };
@@ -3943,6 +3962,8 @@
     const joueurs = compo ? [...Object.values(compo.postes), ...(compo.remp || [])] : capRoster().map((p) => p.slug);
     const addExo = () => { const t = (CAPO.newExo || '').trim(); if (!t) return; P.exos.push({ id: exoId(), texte: t }); CAPO.newExo = ''; renderCapitaine(); };
     if (saved && saved.adv && P.adv === undefined) P.adv = { ...saved.adv };
+    if (P.draft === undefined) P.draft = saved && saved.draft ? JSON.parse(JSON.stringify(saved.draft)) : { picks: {}, bans: [], note: '' };
+    if (!S.champList) loadChampions().then(() => { if (S.section === 'capitaine') renderCapitaine(); });
     const lib = capCap().lib || { exos: [], seances: [] };
     const prev = Object.keys(capCap().plans || {}).filter((x) => x < d).sort().pop();
     const has = (t) => P.exos.some((e) => e.texte.trim().toLowerCase() === t.toLowerCase());
@@ -3974,6 +3995,7 @@
         h('textarea', { class: 'inp', rows: 3, maxlength: 1500, placeholder: '📝 Notre plan de draft (bans, premiers picks, compo visée)', oninput: (e) => { A.draft = e.target.value; } }, A.draft),
         h('textarea', { class: 'inp', rows: 3, maxlength: 1500, placeholder: '🧠 À savoir sur eux (style de jeu, joueur clé, habitudes)', oninput: (e) => { A.notes = e.target.value; } }, A.notes),
         h('small', { class: 'muted' }, 'L’équipe le voit dans 🎯 Séances, bloc « Avant ».')),
+      capDraftEditor(d, P),
       h('b', { class: 'small' }, '🔎 Focus de chaque joueur (facultatif : chacun voit le sien)'),
       joueurs.filter(Boolean).map((sl) => h('div', { class: 'cap-pos' }, h('span', { class: 'cap-pos-l' }, capName(sl)),
         h('input', { class: 'inp', maxlength: 160, placeholder: 'ex. « ward le pixel bush avant 3:15 »', value: P.focus[sl] || '', oninput: (e) => { P.focus[sl] = e.target.value; } }))),
@@ -4259,6 +4281,8 @@
       const low = L.map((p) => ({ p, s: assiStats(p, days, CAPO.act && CAPO.act[p.slug]) })).filter((r) => r.s.score !== null && (r.s.score < 50 || r.s.lapins >= 2));
       it(!low.length, '📉', low.length ? `À surveiller (assiduité) : ${low.map((r) => `${shortName(r.p.pseudo)} ${r.s.score} %`).join(', ')}.` : 'Assiduité : personne à relancer.', low.length ? btn('📊 Détail', () => { CAPX.tab = 'stats'; save('fire.cap.tab', 'stats'); renderCapitaine(); }) : null);
     }
+    const avs = (cap.avert || []).filter((a) => !a.retire && Date.now() - a.at < 60 * 864e5);
+    if (avs.length) it(null, '', `⚠️ ${avs.length} avertissement${avs.length > 1 ? 's' : ''} actif${avs.length > 1 ? 's' : ''} : ${[...new Set(avs.map((a) => capName(a.slug)))].join(', ')}` + (avs.some((a) => !a.vu) ? ` · ${avs.filter((a) => !a.vu).length} pas encore lu` : ''), btn('🧑 Voir', () => { CAPX.who = avs[0].slug; CAPX.tab = 'joueurs'; save('fire.cap.tab', 'joueurs'); renderCapitaine(); }));
     const nPend = pendingCount();
     if (nPend) it(false, '⏳', `${nPend} demande${nPend > 1 ? 's' : ''} d’entrée dans l’équipe à traiter.`, btn('Voir', () => { STF.tab = 'demandes'; go('carnet'); }));
     const wk = mondayOf(t), dow = new Date().getDay();
@@ -4266,6 +4290,98 @@
     const todo = items.filter((x) => x.classList.contains('todo')).length;
     return h('div', { class: 'card cap-card cd' }, h('div', { class: 'cap-h' }, h('h2', null, '📋 Tableau de bord'), h('span', { class: 'spacer' }),
       h('span', { class: 'cd-score ' + (todo ? 'todo' : 'ok') }, todo ? `${todo} chose${todo > 1 ? 's' : ''} à faire` : '✓ Tout est prêt')), h('div', { class: 'cd-list' }, items));
+  }
+  // ---------- 🎯 Draft du soir : un champion par poste, les bans, un mot ; l'équipe la voit dans 🎯 Séances ----------
+  function capDraftEditor(d, P) {
+    const D = P.draft || (P.draft = { picks: {}, bans: [], note: '' });
+    const n = Object.keys(D.picks || {}).length + (D.bans || []).length;
+    const cp = (capCap().compos || {})[d];
+    return h('details', { class: 'pl-draft', open: CAPO.draftOpen || n || D.note ? true : null, ontoggle: (e) => { CAPO.draftOpen = e.target.open; } },
+      h('summary', null, `🎯 Draft du soir${n ? ` · ${Object.keys(D.picks).length}/5 picks, ${D.bans.length} bans` : ' (facultatif)'}`),
+      h('p', { class: 'muted small' }, 'Choisis un champion par poste et les bans prévus. L’équipe la voit dans 🎯 Séances, et tu peux l’envoyer dans la discussion.'),
+      !S.champList ? h('p', { class: 'muted small' }, 'Chargement des champions…') : [
+        h('div', { class: 'dr-grid' }, CAP_POSTES.map((po) => h('div', { class: 'dr-pos' }, h('b', null, rsIco(po) + ' ' + po, cp && cp.postes && cp.postes[po] ? h('small', { class: 'muted' }, ' · ' + capName(cp.postes[po])) : null),
+          champPick('dr-' + d + po, D.picks[po] ? [D.picks[po]] : [], 1, (l) => { if (l[0]) D.picks[po] = l[0]; else delete D.picks[po]; renderCapitaine(); }, '＋ Champion')))),
+        h('div', { class: 'dr-bans' }, h('b', null, '🚫 Bans'), champPick('drb-' + d, D.bans || [], 5, (l) => { D.bans = l; renderCapitaine(); }, '＋ Ban')),
+        h('textarea', { class: 'inp', rows: 2, maxlength: 800, placeholder: '📝 Le plan (ex. « on joue early, Lee Sin gank top à 3:15, on fight au 2e drake »)', oninput: (e) => { D.note = e.target.value; } }, D.note || ''),
+        n ? h('div', { class: 'row' }, h('button', { class: 'btn-ghost small-btn', onclick: async () => {
+          const txt = `🎯 Draft du ${d === todayYmd() ? 'soir' : dayFr(d, { weekday: 'long', day: 'numeric' })}\n` + CAP_POSTES.filter((po) => D.picks[po]).map((po) => `${rsIco(po)} ${po} : ${champName(D.picks[po])}${cp && cp.postes && cp.postes[po] ? ' (' + capName(cp.postes[po]) + ')' : ''}`).join('\n') + (D.bans.length ? `\n🚫 Bans : ${D.bans.map(champName).join(', ')}` : '') + (D.note ? `\n📝 ${D.note}` : '') + '\nTout est aussi dans 🎯 Séances.';
+          if (!confirm('Enregistrer la séance et envoyer cette draft dans la discussion ?\n\n' + txt)) return;
+          const ok = await capSet({ plan: { date: d, ...P, exos: P.exos.filter((e) => e.texte.trim()).map((e) => ({ id: e.id, texte: e.texte.trim() })) } }, '🎯 Draft enregistrée et envoyée.');
+          if (ok) await capChat(txt);
+        } }, '📣 Enregistrer et envoyer la draft')) : null]);
+  }
+  function seDraft(D, compo, me) {
+    if (!D || (!Object.keys(D.picks || {}).length && !(D.bans || []).length && !D.note)) return null;
+    return h('div', { class: 'se-draft' }, h('b', null, '🎯 La draft du soir'),
+      h('div', { class: 'se-dr-picks' }, CAP_POSTES.filter((po) => D.picks[po]).map((po) => { const sl = compo && compo.postes && compo.postes[po]; return h('div', { class: 'se-dr-p' + (sl && sl === me ? ' me' : '') }, champIcon(D.picks[po], 44), h('small', null, rsIco(po) + ' ' + po), h('b', null, champName(D.picks[po])), sl ? h('small', { class: 'muted' }, capName(sl)) : null); })),
+      (D.bans || []).length ? h('div', { class: 'se-dr-bans' }, h('small', null, '🚫 Bans'), D.bans.map((id) => h('span', { class: 'se-dr-ban', title: champName(id) }, champIcon(id, 30)))) : null,
+      D.note ? h('p', { class: 'small' }, '📝 ' + D.note) : null);
+  }
+  // ---------- ⚠️ Avertissements : donnés par le staff, affichés au joueur sur son Accueil ----------
+  const AV_MOTIFS = { retard: ['⏰', 'Retards répétés'], absence: ['🚫', 'Absence sans prévenir'], planning: ['📅', 'Pas de réponse au planning'], comportement: ['😤', 'Comportement'], toxicite: ['☢️', 'Propos toxiques'], assiduite: ['📉', 'Manque d’assiduité'], autre: ['⚠️', 'Autre'] };
+  const AVX = { motif: 'retard', texte: '', dm: true };
+  const avActifs = (slug) => ((capCap().avert || []).filter((a) => a.slug === slug && !a.retire && Date.now() - a.at < 60 * 864e5)).sort((a, b) => b.at - a.at);
+  function avStaffBox(p) {
+    const sl = p.slug, list = avActifs(sl), old = (capCap().avert || []).filter((a) => a.slug === sl && (a.retire || Date.now() - a.at >= 60 * 864e5));
+    const send = async () => {
+      const m = AV_MOTIFS[AVX.motif];
+      if (!confirm(`Donner un avertissement à ${shortName(p.pseudo)} ?\n\n${m[0]} ${m[1]}${AVX.texte.trim() ? '\n« ' + AVX.texte.trim() + ' »' : ''}\n\nIl le verra en haut de son Accueil.`)) return;
+      const ok = await capSet({ avert: { slug: sl, motif: AVX.motif, texte: AVX.texte.trim() } }, `⚠️ Avertissement envoyé à ${shortName(p.pseudo)}.`);
+      if (ok && AVX.dm) await capDm(sl, `⚠️ Avertissement (${m[1]})${AVX.texte.trim() ? ' : ' + AVX.texte.trim() : ''}. Tu le retrouves en haut de ton Accueil dans FIRE.`).catch(() => {});
+      if (ok) { AVX.texte = ''; renderCapitaine(); }
+    };
+    return h('div', { class: 'av-staff' }, h('h3', { class: 'pl-h3' }, `⚠️ Avertissements${list.length ? ` (${list.length} actif${list.length > 1 ? 's' : ''})` : ''}`),
+      list.length ? list.map((a, i) => h('div', { class: 'av-it' }, h('span', { class: 'av-n' }, `${list.length - i}ᵉ`), h('b', null, AV_MOTIFS[a.motif].join(' ')), a.texte ? h('span', null, '« ' + a.texte + ' »') : null,
+        h('small', { class: 'muted' }, `${vocalName(a.par)} · ${ago(a.at)} · ${a.vu ? '👁 lu ' + ago(a.vu) : 'pas encore lu'}`),
+        h('button', { class: 'linkbtn small', title: 'Retirer cet avertissement (il disparaît de son Accueil)', onclick: () => { if (confirm('Retirer cet avertissement ?')) capSet({ avert: { id: a.id, retire: true } }, 'Avertissement retiré.'); } }, 'Retirer'))) : h('p', { class: 'muted small' }, 'Aucun avertissement actif.'),
+      h('div', { class: 'av-form' },
+        h('div', { class: 'row' }, Object.entries(AV_MOTIFS).map(([k, [ico, l]]) => h('button', { class: 'chip', 'aria-pressed': String(AVX.motif === k), onclick: () => { AVX.motif = k; renderCapitaine(); } }, ico + ' ' + l))),
+        h('textarea', { class: 'inp', rows: 2, maxlength: 500, placeholder: 'Message pour lui (facultatif) : ce qui s’est passé, ce qu’on attend de lui…', oninput: (e) => { AVX.texte = e.target.value; } }, AVX.texte),
+        h('div', { class: 'row' }, h('label', { class: 'row small' }, h('input', { type: 'checkbox', checked: AVX.dm ? true : null, onchange: (e) => { AVX.dm = e.target.checked; } }), ' Le prévenir aussi en message privé'),
+          h('span', { class: 'spacer' }), h('button', { class: 'btn-fire small-btn av-send', onclick: send }, '⚠️ Donner l’avertissement'))),
+      old.length ? h('details', { class: 'small' }, h('summary', { class: 'muted' }, `Historique (${old.length})`), old.map((a) => h('p', { class: 'muted small' }, `${AV_MOTIFS[a.motif].join(' ')} · ${dayFrT(a.at)}${a.retire ? ' · retiré' : ''}${a.texte ? ' · « ' + a.texte + ' »' : ''}`))) : null);
+  }
+  // Sur l'Accueil du joueur, juste sous la phrase de bienvenue.
+  function avBanner() {
+    const me = vocalMe(); if (!me) return null;
+    capLoad();
+    if (!CAPO.cap) return null;
+    const list = avActifs(me); if (!list.length) return null;
+    const unread = list.filter((a) => !a.vu);
+    return h('div', { class: 'av-banner' + (unread.length ? ' new' : '') },
+      h('div', { class: 'av-bh' }, h('b', null, `⚠️ ${list.length > 1 ? list.length + ' avertissements' : 'Avertissement'} du staff`), unread.length ? h('span', { class: 'av-tag' }, 'nouveau') : null),
+      list.map((a) => h('div', { class: 'av-row' }, h('span', { class: 'av-ico' }, AV_MOTIFS[a.motif][0]), h('div', null, h('b', null, AV_MOTIFS[a.motif][1]), a.texte ? h('p', null, a.texte) : null, h('small', null, `${vocalName(a.par)} · ${dayFrT(a.at)}`)),
+        !a.vu ? h('button', { class: 'btn-ghost small-btn', onclick: async () => { const r = await window.fire.capRetour({ avertVu: a.id }, me).catch(() => null); if (r && r.ok) { CAPO.cap = r.cap; save('fire.cap', r.cap); } render(); } }, 'J’ai compris') : h('small', { class: 'muted' }, '✓ lu'))),
+      h('small', { class: 'muted' }, 'Une question ? Écris à ton coach ou à ton capitaine.'));
+  }
+  // ---------- 🔑 Inviter : le code de l'équipe, à copier et donner (chiffré, visible seulement par le staff) ----------
+  const INV = { r: null, at: 0, show: false, msg: '', eq: '', rp: '' };
+  function invLoad(force) { if (!window.fire.staffPriv || !window.fire.staffPriv.codes || (!force && Date.now() - INV.at < 120000)) return; INV.at = Date.now(); window.fire.staffPriv.codes().then((r) => { INV.r = r; if (S.section === 'capitaine' && !typing()) renderCapitaine(); }).catch(() => {}); }
+  function inviteCard() {
+    invLoad();
+    const R = INV.r, team = (S.cfg && S.cfg.equipe) || 'l’équipe';
+    const site = 'https://toka120.github.io/fire-team-lol/';
+    const copy = async (txt, what) => { try { await navigator.clipboard.writeText(txt); INV.msg = `📋 ${what} copié : colle-le où tu veux (Discord, message…).`; } catch (e) { INV.msg = '⚠ Copie impossible : sélectionne le texte à la main.'; } renderCapitaine(); };
+    const head = h('div', { class: 'cap-h' }, h('h2', null, '🔑 Inviter quelqu’un'), h('span', { class: 'spacer' }), h('small', { class: 'muted' }, 'visible seulement par le staff'));
+    if (!R) return h('div', { class: 'card cap-card inv' }, head, h('p', { class: 'muted small' }, 'Chargement…'));
+    if (R.locked) return h('div', { class: 'card cap-card inv' }, head, h('p', { class: 'small' }, 'Les codes sont chiffrés pour le staff. Entre une fois ton code coach ou capitaine dans l’onglet 🔒 Notes du staff, et ils s’afficheront ici.'),
+      h('button', { class: 'btn-ghost small-btn', onclick: () => { CAPX.tab = 'notes'; save('fire.cap.tab', 'notes'); renderCapitaine(); } }, '🔒 Y aller'));
+    if (!R.ok) return h('div', { class: 'card cap-card inv' }, head, h('p', { class: 'bad small' }, '⚠ ' + R.error));
+    const C = R.codes || {};
+    const row = (label, code, sub) => h('div', { class: 'inv-row' }, h('div', null, h('b', null, label), h('small', { class: 'muted' }, sub)),
+      h('code', { class: 'inv-code' }, INV.show ? code : code.replace(/[A-Z0-9]/g, '•')), h('button', { class: 'chip', onclick: () => { INV.show = !INV.show; renderCapitaine(); } }, INV.show ? '🙈' : '👁'),
+      h('button', { class: 'btn-fire small-btn', onclick: () => copy(code, 'Code') }, '📋 Copier'));
+    const msgTxt = (code) => `Rejoins ${team} sur FIRE 🔥\n1. Télécharge FIRE : ${site}\n2. Ouvre-le, clique sur « 🔑 CODE » en haut et entre : ${code}\n3. Choisis ton pseudo LoL, et c’est bon !`;
+    const missing = !C.equipe || (R.hasRemp && !C.remplacant);
+    return h('div', { class: 'card cap-card inv' }, head,
+      C.equipe ? [row('Code d’équipe', C.equipe, 'Pour un nouveau joueur de ' + team), h('button', { class: 'btn-ghost small-btn', onclick: () => copy(msgTxt(C.equipe), 'Message d’invitation') }, '✉️ Copier un message d’invitation tout prêt')] : null,
+      C.remplacant ? row('Code remplaçant', C.remplacant, 'Accès limité : planning et stats') : null,
+      missing ? h('div', { class: 'inv-set' }, h('p', { class: 'muted small' }, C.equipe ? 'Ajoute aussi le code remplaçant (une seule fois) :' : 'Entre une seule fois le code à partager. FIRE vérifie que c’est le bon, puis le garde chiffré pour le staff :'),
+        !C.equipe ? h('input', { class: 'inp', placeholder: 'Code d’équipe', value: INV.eq, oninput: (e) => { INV.eq = e.target.value; } }) : null,
+        R.hasRemp && !C.remplacant ? h('input', { class: 'inp', placeholder: 'Code remplaçant', value: INV.rp, oninput: (e) => { INV.rp = e.target.value; } }) : null,
+        h('button', { class: 'btn-ghost small-btn', onclick: async () => { const r = await window.fire.staffPriv.codesSet({ equipe: INV.eq, remplacant: INV.rp }).catch((e) => ({ ok: false, error: String(e) })); if (r && r.ok) { INV.r = { ...INV.r, codes: r.codes }; INV.eq = INV.rp = ''; INV.msg = '✓ Enregistré pour le staff.'; } else INV.msg = '⚠ ' + ((r && r.error) || 'refusé'); renderCapitaine(); } }, '💾 Enregistrer')) : null,
+      INV.msg ? h('p', { class: 'small' }, INV.msg) : null);
   }
   // ---------- 📚 Bibliothèque : exercices et séances types ----------
   function capLibrary() {
@@ -4324,7 +4440,7 @@
     const addObj = () => { const v = CAPX.newObj.trim(); if (!v) return; capSet({ obj: { slug: sl, add: v } }, '🎯 Objectif ajouté : le joueur le voit dans 🎯 Séances.').then((ok) => { if (ok) { CAPX.newObj = ''; renderCapitaine(); } }); };
     const priv = CAPX.priv && CAPX.priv.notes ? (CAPX.priv.notes.joueurs || {})[sl] || [] : null;
     return h('div', null,
-      h('div', { class: 'row pl-pick' }, L.map((x) => h('button', { class: 'chip' + (x.slug === sl ? ' on' : ''), onclick: () => { CAPX.who = x.slug; renderCapitaine(); } }, roleOf(x).ico, ' ', shortName(x.pseudo), isSub(x) ? h('small', { class: 'muted' }, ' remp.') : null))),
+      h('div', { class: 'row pl-pick' }, L.map((x) => h('button', { class: 'chip' + (x.slug === sl ? ' on' : ''), onclick: () => { CAPX.who = x.slug; renderCapitaine(); } }, roleOf(x).ico, ' ', shortName(x.pseudo), isSub(x) ? h('small', { class: 'muted' }, ' remp.') : null, avActifs(x.slug).length ? h('span', { class: 'av-count' }, '⚠️' + avActifs(x.slug).length) : null))),
       h('div', { class: 'cap-cols' },
         h('div', { class: 'card cap-card' }, h('div', { class: 'cap-h' }, h('h2', null, `${roleOf(p).ico} ${shortName(p.pseudo)}`), h('span', { class: 'muted small' }, p.role || '')),
           h('div', { class: 'assi-kpis' },
@@ -4335,7 +4451,8 @@
           objs.length ? objs.map((o) => h('div', { class: 'pl-obj' + (o.fait ? ' done' : '') }, h('button', { class: 'chip', 'aria-pressed': String(o.fait), onclick: () => capSet({ obj: { slug: sl, id: o.id, fait: !o.fait } }) }, o.fait ? '✅' : '⬜'), h('span', null, o.texte),
             h('small', { class: 'muted' }, o.fait && o.faitAt ? 'atteint ' + ago(o.faitAt) : 'depuis ' + ago(o.at)), h('button', { class: 'linkbtn small bad', onclick: () => capSet({ obj: { slug: sl, id: o.id, del: true } }) }, '🗑'))) : h('p', { class: 'muted small' }, 'Aucun objectif. Ex. « moins de 5 morts par game », « 7 CS/min », « ward avant chaque objectif ».'),
           h('div', { class: 'row' }, h('input', { class: 'inp', maxlength: 160, placeholder: 'Nouvel objectif pour ' + shortName(p.pseudo), value: CAPX.newObj, oninput: (e) => { CAPX.newObj = e.target.value; }, onkeydown: (e) => { if (e.key === 'Enter') addObj(); } }), h('button', { class: 'btn-ghost small-btn', onclick: addObj }, '➕ Ajouter')),
-          h('p', { class: 'muted small' }, 'Le joueur voit ses objectifs dans 🎯 Séances et peut les cocher lui-même.')),
+          h('p', { class: 'muted small' }, 'Le joueur voit ses objectifs dans 🎯 Séances et peut les cocher lui-même.'),
+          avStaffBox(p)),
         h('div', { class: 'card cap-card' }, h('div', { class: 'cap-h' }, h('h2', null, '🕘 Son historique (30 jours)')),
           hist.length ? h('div', { class: 'pl-hist' }, hist.slice(0, 25).map((x) => h('div', { class: 'pl-hi' }, h('small', { class: 'muted' }, dayFr(x.d, { day: 'numeric', month: 'short' })), h('b', null, x.k), h('span', null, x.txt)))) : h('p', { class: 'muted small' }, 'Rien encore : ses focus, les mots du coach et ses avis apparaîtront ici.'),
           h('h3', { class: 'pl-h3' }, '🔒 Notes privées du staff'),
@@ -4525,7 +4642,7 @@
     if (CAPX.tab === 'joueurs' || CAPX.tab === 'notes') capPrivLoad();
     const body = CAPX.tab === 'bord' ? [capDashboard(), capMotCard()]
       : CAPX.tab === 'seances' ? [capSessions(), capDebriefs()]
-      : CAPX.tab === 'equipes' ? [h('div', { class: 'card' }, teamsAdminTab())]
+      : CAPX.tab === 'equipes' ? [inviteCard(), h('div', { class: 'card' }, teamsAdminTab())]
       : CAPX.tab === 'joueurs' ? [capPlayers()]
       : CAPX.tab === 'stats' ? [capStats()]
       : CAPX.tab === 'lib' ? [capLibrary()]
@@ -4665,11 +4782,12 @@
         compo ? h('div', { class: 'se-compo' }, h('small', null, compo.statut === 'validee' ? '🧩 La compo' : '🧩 Compo proposée (pas encore validée)'),
           h('div', { class: 'row' }, CAP_POSTES.filter((x) => compo.postes[x]).map((x) => h('span', { class: 'chip' + (compo.postes[x] === me ? ' cap-me' : '') }, rsIco(x) + ' ' + capName(compo.postes[x])))),
           mine ? h('small', { class: 'cap-you' }, mine[0] === 'Remplaçant' ? '🪑 Tu es remplaçant.' : `⭐ Tu joues ${mine[0]}.`) : null) : null),
-      step('1', 'avant', '🎯 Avant la séance', 'L’objectif du coach : ce qu’on vise', !!(pl && (pl.objectif || pl.deroule || pl.texte || pl.adv || (pl.focus || {})[me])), pl ? h('div', null,
+      step('1', 'avant', '🎯 Avant la séance', 'L’objectif du coach : ce qu’on vise', !!(pl && (pl.objectif || pl.deroule || pl.texte || pl.adv || pl.draft || (pl.focus || {})[me])), pl ? h('div', null,
         pl.objectif ? h('p', { class: 'se-obj' }, pl.objectif) : null,
         pl.deroule ? h('div', { class: 'se-line' }, h('b', null, '🗓️ Déroulé'), h('p', { class: 'cap-pre' }, pl.deroule)) : null,
         pl.focus && pl.focus[me] ? h('div', { class: 'se-foryou' }, h('b', null, '🔎 Ton focus'), h('p', null, pl.focus[me])) : null,
         pl.texte ? h('div', { class: 'se-long-wrap' }, h('b', { class: 'small' }, '💬 Le message du coach'), richText(pl.texte, 'plan' + d)) : null,
+        seDraft(pl.draft, compo, me),
         pl.adv ? h('div', { class: 'se-adv' }, h('b', null, '⚔️ L’adversaire' + (pl.adv.equipe ? ' : ' + pl.adv.equipe : '')), pl.adv.picks ? h('p', { class: 'small' }, '🎯 Leurs champions : ' + pl.adv.picks) : null,
           pl.adv.draft ? h('div', { class: 'small' }, h('b', null, '📝 Notre plan de draft'), richText(pl.adv.draft, 'adv' + d, true)) : null, pl.adv.notes ? h('div', { class: 'small' }, h('b', null, '🧠 À savoir'), richText(pl.adv.notes, 'advn' + d, true)) : null) : null,
         h('small', { class: 'muted' }, `Préparé par ${vocalName(pl.par)} · ${ago(pl.at)}`)) : null, d < t ? 'Pas d’objectif écrit pour cette séance.' : 'Le coach n’a pas encore préparé cette séance. Elle s’affichera ici dès qu’il l’aura fait.'),
@@ -5550,6 +5668,7 @@
       h('header', { class: 'acc-hero' },
         h('div', { class: 'acc-hero-txt' }, h('small', { class: 'acc-kick' }, 'FIRE Team'), h('h1', null, `${hello}${me ? ' ' + String(me.pseudo).split('#')[0] : ''} 👋`),
           accFun(hr),
+          (() => { try { return avBanner(); } catch (e) { return null; } })(),
           h('button', { class: 'btn-ghost small-btn acc-cust', title: 'Choisir ce qui s’affiche sur ton accueil', onclick: () => { ACCE.edit = !ACCE.edit; renderAccueil(); } }, ACCE.edit ? 'Fermer' : '✏️ Personnaliser'),
           h('div', { class: 'row acc-quick' },
             live ? h('button', { class: 'chip acc-live', onclick: () => go('stats') }, `🔴 ${live} coéquipier${live > 1 ? 's' : ''} en game`) : null,
@@ -6320,8 +6439,66 @@
     const i = (st.streak - 1) % 7, n = RW_LOGIN[i];
     rwGain(st, n, i === 6 ? `Coffre du 7e jour de suite` : `Connexion du jour (${st.streak} jour${st.streak > 1 ? 's' : ''} de suite)`);
     rwDay(st); rwSave(st);
-    setTimeout(() => popup(i === 6 ? '🎁 Coffre du 7e jour !' : '🔥 Connexion du jour', `+${n} Braises · ${st.streak} jour${st.streak > 1 ? 's' : ''} de suite${miss ? ` (série réduite : ${miss} jour${miss > 1 ? 's' : ''} manqué${miss > 1 ? 's' : ''})` : ''}.`, 'recompenses'), 2500);
+    const body = `+${n} Braises · ${st.streak} jour${st.streak > 1 ? 's' : ''} de suite${miss ? ` (série réduite : ${miss} jour${miss > 1 ? 's' : ''} manqué${miss > 1 ? 's' : ''})` : ''}.`;
+    try { ncPush(i === 6 ? '🎁 Coffre du 7e jour !' : '🔥 Connexion du jour', body, 'recompenses'); } catch (e) { /* */ }
+    setTimeout(() => rwCele({ n, i, streak: st.streak, miss, b: st.b || 0 }), 1500);
     renderNav();
+    if (S.section === 'recompenses' && !typing()) render();
+  }
+  // Fenêtre de la connexion du jour : la case du jour s'allume, le coffre s'ouvre le 7e jour, les Braises défilent.
+  // Elle attend la fin de la partie (mode allégé) et se ferme d'un clic, avec Échap ou toute seule.
+  function rwCele(x) {
+    if (LITE.on) { setTimeout(() => rwCele(x), 20000); return; }
+    document.querySelectorAll('.rw-cele').forEach((e) => e.remove());
+    const chest = x.i === 6;
+    let t = 0;
+    const close = () => { clearTimeout(t); el.classList.add('out'); document.removeEventListener('keydown', esc, true); setTimeout(() => el.remove(), 300); };
+    const esc = (e) => { if (e.key === 'Escape') { e.stopPropagation(); close(); } };
+    const num = h('b', { class: 'rwc-n' }, '+0');
+    const el = h('div', { class: 'rw-cele' + (chest ? ' chest' : ''), role: 'dialog', 'aria-label': 'Connexion du jour', onclick: (e) => { if (e.target === el) close(); } },
+      h('div', { class: 'rwc-card' },
+        h('div', { class: 'rwc-ico' }, h('span', { class: 'rwc-big' }, chest ? '🎁' : '🔥'), h('span', { class: 'rwc-rays' })),
+        h('small', { class: 'acc-kick' }, chest ? 'Coffre du 7e jour' : 'Connexion du jour'),
+        h('h2', null, chest ? 'Tu as ouvert le coffre !' : `Jour ${x.i + 1} validé ✓`),
+        h('div', { class: 'rwc-gain' }, num, h('span', null, ' Braises 🔥')),
+        h('div', { class: 'rw-days rwc-days' }, RW_LOGIN.map((n, i) => h('div', { class: 'rw-day' + (i < x.i ? ' got' : '') + (i === x.i ? ' got now rwc-stamp' : ''), style: i === x.i ? '' : `animation-delay:${i * 60}ms` },
+          h('small', null, i === 6 ? 'Coffre' : `Jour ${i + 1}`), h('span', null, i === 6 ? '🎁' : '🔥'), h('b', null, '+' + n)))),
+        h('p', { class: 'muted small' }, `${x.streak} jour${x.streak > 1 ? 's' : ''} de suite` + (x.miss ? ` · série réduite (${x.miss} jour${x.miss > 1 ? 's' : ''} manqué${x.miss > 1 ? 's' : ''})` : '') + ` · solde : ${x.b} Braises` + (chest ? '' : ` · coffre dans ${6 - x.i} jour${6 - x.i > 1 ? 's' : ''}`)),
+        h('div', { class: 'row rwc-act' }, h('button', { class: 'btn-fire', onclick: () => { close(); go('recompenses'); } }, 'Voir mes récompenses'), h('button', { class: 'chip', onclick: close }, 'Super !'))));
+    document.body.append(el);
+    document.addEventListener('keydown', esc, true);
+    const t0 = performance.now(), dur = UX.calm ? 1 : 1100;
+    const step = (now) => { const k = Math.min(1, (now - t0) / dur); num.textContent = '+' + Math.round(x.n * (1 - Math.pow(1 - k, 3))); if (k < 1 && el.isConnected) requestAnimationFrame(step); };
+    setTimeout(() => requestAnimationFrame(step), chest ? 900 : 350);
+    if (!UX.calm) setTimeout(() => { if (el.isConnected) { const r = el.querySelector('.rwc-ico').getBoundingClientRect(); rwSparks(r.left + r.width / 2, r.top + r.height / 2, chest ? 26 : 14); } }, chest ? 900 : 300);
+    t = setTimeout(close, 12000);
+  }
+  // Gains : « +N 🔥 » qui s'envole depuis le bouton cliqué, des étincelles, et le solde qui défile jusqu'au nouveau total.
+  const RWFX = { shown: null, src: null };
+  try { RWFX.shown = (load('fire.rw', null) || {}).b || 0; } catch (e) { /* */ }
+  document.addEventListener('pointerdown', (e) => { const b = e.target && e.target.closest && e.target.closest('.btn-fire, .rw-defi button'); if (b) { const r = b.getBoundingClientRect(); RWFX.src = { x: r.left + r.width / 2, y: r.top + r.height / 2, at: Date.now() }; } }, true);
+  function rwSparks(x, y, n) {
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * Math.PI * 2 + Math.random() * 0.5, d = 50 + Math.random() * 70;
+      const sp = h('i', { class: 'rw-spark', style: `left:${x}px;top:${y}px;--dx:${Math.round(Math.cos(a) * d)}px;--dy:${Math.round(Math.sin(a) * d)}px` });
+      document.body.append(sp); setTimeout(() => sp.remove(), 1000);
+    }
+  }
+  function rwFxTick() {
+    const b = rwSt().b || 0;
+    if (RWFX.shown == null) { RWFX.shown = b; return; }
+    if (b === RWFX.shown) return;
+    const from = RWFX.shown; RWFX.shown = b;
+    const els = [...document.querySelectorAll('.rw-b b')];
+    if (b < from || UX.calm || LITE.on || !els.length) return;
+    const src = RWFX.src && Date.now() - RWFX.src.at < 4000 ? RWFX.src : (() => { const r = els[0].getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top }; })();
+    const fly = h('div', { class: 'rw-fly', style: `left:${src.x}px;top:${src.y}px` }, `+${b - from} 🔥`);
+    document.body.append(fly); setTimeout(() => fly.remove(), 1500);
+    rwSparks(src.x, src.y, 12);
+    const t0 = performance.now();
+    els.forEach((e) => { e.classList.remove('rw-bump'); void e.offsetWidth; e.classList.add('rw-bump'); });
+    const step = (now) => { const k = Math.min(1, (now - t0) / 900), v = Math.round(from + (b - from) * (1 - Math.pow(1 - k, 3))); els.forEach((e) => { if (e.isConnected) e.textContent = String(v); }); if (k < 1) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
   }
   function rwClaim(k) {
     const st = rwWeek(rwSt()), day = rwDay(st);
@@ -6357,7 +6534,8 @@
     for (const p of tit) { const d = S.data[p.slug]; if (d) n += FC.toRows(p, d.matches, mon.getTime()).length; }
     return { n, need: Math.max(20, tit.length * 6), gain: 100 };
   }
-  function renderRecompenses() {
+  function renderRecompenses() { renderRecompenses0(); later(rwFxTick); }
+  function renderRecompenses0() {
     const view = $('view');
     const st = rwWeek(rwSt()), day = rwDay(st); rwSave(st);
     const me = rwMe();
@@ -6372,7 +6550,8 @@
     const login = h('div', { class: 'card rw-login' }, h('h2', null, '📅 Connexion du jour'),
       h('p', { class: 'muted small' }, `${st.streak || 0} jour${(st.streak || 0) > 1 ? 's' : ''} de suite. Chaque jour rapporte un peu plus, le 7e jour ouvre un coffre. Un jour manqué fait redescendre la série de 2.`),
       h('div', { class: 'rw-days' }, RW_LOGIN.map((n, i) => h('div', { class: 'rw-day' + (i < cur || (i === cur) ? ' got' : '') + (i === cur ? ' now' : '') },
-        h('small', null, i === 6 ? 'Coffre' : `Jour ${i + 1}`), h('span', null, i === 6 ? '🎁' : '🔥'), h('b', null, '+' + n)))));
+        h('small', null, i === 6 ? 'Coffre' : `Jour ${i + 1}`), h('span', null, i === 6 ? (i <= cur ? '🎉' : '🎁') : '🔥'), h('b', null, (i <= cur ? '✓ +' : '+') + n)))),
+      st.last === todayYmd() && cur >= 0 ? h('p', { class: 'rw-today-ok' }, `✓ Aujourd’hui : ${cur === 6 ? 'coffre ouvert, ' : ''}+${RW_LOGIN[cur]} Braises déjà ajoutées à ton solde`, cur < 6 ? h('span', { class: 'muted' }, ` · coffre dans ${6 - cur} jour${6 - cur > 1 ? 's' : ''}`) : null) : null);
     // Défis du jour
     const r = rwToday();
     const defi = (k) => {
@@ -6964,6 +7143,9 @@
         h('div', { class: 'tags' }, bandeau(p) ? h('span', { class: 'tag tag-cap b-' + bandeau(p).theme }, bandeau(p).texte) : null, tag(`${R.ico} ${p.role || R.label}`), d.rank ? tag(d.rank) : null,
           S.more ? [tag('Classé Solo/Duo'), p.pool ? tag('🎯 ' + p.pool) : null, (p.maitrise_ids || []).length ? tag('⭐ ' + p.maitrise_ids.map(FC.champName).join(' · ')) : null] : null),
         h('h1', { class: 'title' }, p.pseudo),
+        p.slug === vocalMe() ? h('div', { class: 'hero-fav' }, h('button', { class: 'chip small', onclick: () => { S.favEdit = !S.favEdit; render(); } },
+          S.favEdit ? '✕ Fermer' : ((UX.favs || []).length ? '❤️ Changer mes skins de fond' : '❤️ Choisir mes 3 skins de fond')),
+          S.favEdit ? h('div', { class: 'hero-fav-box' }, h('p', { class: 'muted small' }, 'Jusqu’à 3 skins : ils défilent au hasard en fond de ta page et de ta carte, pour toute l’équipe.'), favPicker(() => render())) : null) : null,
         h('p', { class: 'muted small' }, S.more ? `${cap(periodLabel(p))} · ${pl(s.games, 'game', 'games')} · stats dpm.lol de ${hm(d.at)} · ${lastGame(d) || 'aucune game Solo/Duo'} · ` : `${cap(periodLabel(p))} · ${pl(s.games, 'game', 'games')} · `,
           h('a', { href: 'https://dpm.lol/' + curAccount(p).slug, target: '_blank' }, 'voir sur dpm.lol')),
         accountsOf(p).length > 1 ? h('p', { class: 'muted small' }, '🔁 ', accountsOf(p).map((c) => c.jusqu_au
@@ -7525,7 +7707,7 @@
       if (w.note) ids.push('note:' + w.id + ':' + hashStr(w.note));
       return ids;
     }
-    if (sec === 'guides') return (S.guides || []).map((t) => 'g:' + t.id + ':' + hashStr(JSON.stringify(t)));
+    if (sec === 'guides') return ownGuides() ? [] : (S.guides || []).map((t) => 'g:' + t.id + ':' + hashStr(JSON.stringify(t)));
     if (sec === 'jeux') return JNEW.map((k) => 'f:' + k);
     if (sec === 'draft') return ['f:otp'];
     return [];
@@ -10484,7 +10666,47 @@
   const myRole = () => { const me = S.players.find((p) => p.slug === S.moi); return me ? me.role_id : null; };
   const openTheme = (id) => { S.theme = id; const t = (S.guides || []).find((x) => x.id === id); if (t) markTheme(t); render(); window.scrollTo(0, 0); };
 
+  // Les autres équipes que FIRE (MEJAÏ CLICK…) n'ont pas les thèmes et diaporamas d'Alpha : leur page « Lanes et principes »
+  // ne montre que ce que LEUR coach et LEUR capitaine y ajoutent (fiches rangées par lane).
+  const TEAM_LANES = [['lane:top', '🛡️', 'Top lane', 'top', 'La lane la plus isolée : wave, matchup, Téléportation.'], ['lane:jungle', '🌲', 'Jungle', 'jungle', 'Le rythme de la game : chemin, ganks, objectifs.'],
+    ['lane:mid', '✨', 'Mid lane', 'mid', 'Au centre de la carte : prio, roams, vision.'], ['lane:adc', '🏹', 'ADC', 'adc', 'Farmer, rester en vie, faire les dégâts.'],
+    ['lane:support', '💞', 'Support', 'support', 'Vision, engage, protection.'], ['lane:jeu', '📖', 'Principes du jeu', '', 'Wave, fights, macro, mental : utile à toutes les lanes.']];
+  function ownGuides() { return PLAN() === 'equipe'; }
+  function canWriteFiche() { return !!(S.coachState && (S.coachState.coach || S.coachState.chef)); }
+  function teamGuideWrite(rub) { ensureDraft().rubrique = rub; S.section = 'coach'; S.ficheId = null; render(); window.scrollTo(0, 0); setTimeout(() => { const x = $('sujet'); if (x) x.focus(); }, 50); }
+  function renderTeamGuides() {
+    const view = $('view');
+    const team = (S.cfg && S.cfg.equipe) || 'ton équipe';
+    const mine = (rub) => (S.fiches || []).filter((f) => f.rubrique === rub).sort(byDate);
+    const lane = TEAM_LANES.find((x) => x[0] === S.teamLane);
+    if (lane) {
+      const list = mine(lane[0]);
+      view.replaceChildren(
+        h('header', { class: 'sec-hero' }, h('div', { class: 'sec-ico' }, lane[1]), h('div', null, h('h1', { class: 'title' }, lane[2]), h('p', { class: 'muted' }, lane[4]))),
+        h('div', { class: 'row' }, h('button', { class: 'btn-ghost small-btn', onclick: () => { S.teamLane = ''; render(); } }, '← Toutes les lanes'),
+          canWriteFiche() ? h('button', { class: 'btn-fire small-btn', onclick: () => teamGuideWrite(lane[0]) }, `✍️ Ajouter une fiche « ${lane[2]} »`) : null),
+        list.length ? h('div', { class: 'fgrid' }, list.map(ficheCard)) : h('div', { class: 'card empty-state' }, canWriteFiche() ? `Rien pour l’instant. Écris la première fiche « ${lane[2]} » pour ${team} : avec l’IA (sujet → fiche avec schémas) ou une simple note.` : `Votre coach ou votre capitaine n’a encore rien ajouté ici.`));
+      return;
+    }
+    const role = myRole();
+    if (!J.data && !J.loading && window.fire.jeux) loadJeux().then(() => { if (S.section === 'guides' && ownGuides() && !S.teamLane && !typing()) render(); });
+    view.replaceChildren(
+      h('header', { class: 'sec-hero' }, h('div', { class: 'sec-ico' }, '📚'), h('div', null, h('h1', { class: 'title' }, 'Lanes et principes'),
+        h('p', { class: 'muted' }, `Les fiches de ${team}, écrites par votre coach et votre capitaine, rangées par lane.`))),
+      h('div', { class: 'lane-grid' }, TEAM_LANES.map(([rub, ico, titre, k, intro]) => {
+        const n = mine(rub).length, nNew = mine(rub).filter((f) => !S.seen.has(f.id)).length;
+        const c = { id: k || 'jeu', roles: k ? [k] : [] };
+        return h('button', { class: 'lane-tile' + (k && role === k ? ' mine' : ''), onclick: () => { S.teamLane = rub; render(); window.scrollTo(0, 0); } },
+          k ? laneSkins(c) : null, h('div', { class: 'lane-shade' }),
+          h('div', { class: 'lane-top' }, k && role === k ? h('span', { class: 'me-tag' }, 'Ta lane') : null, nNew ? h('span', { class: 'new-tag' }, `${nNew} nouveau${nNew > 1 ? 'x' : ''}`) : null),
+          h('div', { class: 'lane-body' }, h('div', { class: 'cat-ico' }, ico), h('div', { class: 'lane-t' }, titre), h('p', { class: 'lane-intro' }, intro),
+            h('div', { class: 'lane-meta' }, h('span', { class: 'lane-n' }, n ? `${n} fiche${n > 1 ? 's' : ''}` : 'Pas encore de fiche'))));
+      })),
+      canWriteFiche() ? h('div', { class: 'card' }, h('h2', null, '✍️ Ajouter du contenu'), h('p', { class: 'muted small' }, `Tu es ${S.coachState.coach ? 'coach' : 'capitaine'} : écris une fiche (avec l’IA ou une simple note) et range-la dans une lane. Toute l’équipe ${team} la voit ici et dans 📣 Parole du coach.`),
+        h('div', { class: 'row' }, TEAM_LANES.map(([rub, ico, titre]) => h('button', { class: 'chip', onclick: () => teamGuideWrite(rub) }, ico + ' ' + titre)))) : null);
+  }
   function renderGuides() {
+    if (ownGuides()) { renderTeamGuides(); return; }
     if (S.guideCats && S.guideCats.length && S.guideCat !== 'all') {
       if (S.guideCat) { renderCategory(catOf(S.guideCat)); return; }
       renderCategories();
@@ -11041,7 +11263,8 @@
   }
 
   function ficheCard(f) {
-    const th = f.rubrique ? themeOf(f.rubrique) : null;
+    const tl = TEAM_LANES.find((x) => x[0] === f.rubrique);
+    const th = tl ? { ico: tl[1], titre: tl[2] } : f.rubrique ? themeOf(f.rubrique) : null;
     return h('button', { class: 'fcard', onclick: () => openFiche(f.id) },
       h('div', { class: 'fmeta' }, h('span', { class: 'muted small' }, f.at ? dateLong(f.at) : ''), !S.seen.has(f.id) ? h('span', { class: 'pill-new' }, 'Nouveau') : null),
       h('div', { class: 'fname' }, (f.type === 'message' ? '📝 ' : '📘 ') + f.titre),
@@ -11085,6 +11308,7 @@
       h('p', { class: 'muted' }, "Les fiches et les notes du coach pour l'équipe. Les nouvelles arrivent toutes seules à l'ouverture de l'application."))) ];
     if (S.flash) nodes.push(h('div', { class: 'flash' }, S.flash, h('button', { class: 'flash-x', onclick: () => { S.flash = ''; render(); } }, '✕')));
     if (S.coachState.coach) nodes.push(composerCard(), settingsCard());
+    else if (canWriteFiche()) nodes.push(composerCard());
     if (S.fichesErr) nodes.push(h('p', { class: 'muted small' }, '⚠ ' + S.fichesErr));
     if (!S.fiches) nodes.push(h('div', { class: 'empty-state' }, 'Chargement des fiches du coach…'));
     else if (!S.fiches.length) nodes.push(h('div', { class: 'empty-state' }, "Le coach n'a encore rien publié."));
@@ -11181,7 +11405,7 @@
     titre.addEventListener('input', () => { d.titre = titre.value; });
     const sel = (opts, val, set) => { const s = h('select', { disabled: d.busy ? true : null }, opts.map(([v, l]) => h('option', { value: v }, l))); s.value = val; s.addEventListener('change', () => set(s.value)); return s; };
     const cible = sel(CIBLES.map((c) => [c, c]), d.cible, (v) => { d.cible = v; });
-    const rub = sel([['', 'Parole du coach seulement'], ...(S.guides || []).map((t) => [t.id, `${t.ico} ${t.titre}`])], d.rubrique, (v) => { d.rubrique = v; if (d.fiche) d.fiche.rubrique = v; });
+    const rub = sel([['', 'Parole du coach seulement'], ...(ownGuides() ? TEAM_LANES.map(([id, ico, titre]) => [id, `${ico} ${titre}`]) : (S.guides || []).map((t) => [t.id, `${t.ico} ${t.titre}`]))], d.rubrique, (v) => { d.rubrique = v; if (d.fiche) d.fiche.rubrique = v; });
     const main = h('button', { class: 'btn-fire small-btn', disabled: d.busy ? true : null, onclick: () => generate(false) }, d.mode === 'fiche' ? (d.fiche ? '🔄 Refaire la fiche' : '🔎 Générer la fiche') : '👀 Voir l\'aperçu');
     const box = h('div', { class: 'card composer' },
       h('h2', null, '✍️ Écrire pour l\'équipe'),
@@ -11190,21 +11414,21 @@
       d.mode === 'message' ? titre : null,
       sujet,
       h('div', { class: 'row' }, h('label', { class: 'fld-inline' }, 'Pour ', cible), h('label', { class: 'fld-inline' }, 'Ranger dans ', rub)),
-      h('div', { class: 'row' }, main, d.mode === 'fiche' && !S.coachState.claude && !S.coachState.mistral && !S.coachState.gemini ? h('span', { class: 'bad small' }, "Ajoute une clé d'IA (Gemini, gratuite) dans les réglages coach, juste en dessous.") : null));
+      h('div', { class: 'row' }, main, d.mode === 'fiche' && !S.coachState.claude && !S.coachState.mistral && !S.coachState.gemini && !AI.on ? h('span', { class: 'bad small' }, "Ajoute une clé d'IA (Gemini, gratuite) dans les réglages coach, juste en dessous.") : null));
     if (d.busy) box.append(h('p', { class: 'busy' }, h('span', { class: 'spin' }), h('span', { id: 'busy-t' }, busyText())));
     if (d.err) box.append(h('p', { class: 'bad' }, '⚠ ' + d.err));
     if (d.fiche) {
       const modif = h('textarea', { class: 'inp', rows: 2, disabled: d.busy ? true : null, placeholder: 'Demander une modification (ex. : plus court, ajoute un exemple avec Renekton, schéma plus simple…)' });
       modif.value = d.modif;
       modif.addEventListener('input', () => { d.modif = modif.value; });
-      const pub = h('button', { class: 'btn-fire small-btn', disabled: d.busy || !S.coachState.github ? true : null, onclick: publishDraft }, "📣 Publier pour l'équipe");
+      const pub = h('button', { class: 'btn-fire small-btn', disabled: d.busy || (!S.coachState.github && !(S.cfg && S.cfg.team_id)) ? true : null, onclick: publishDraft }, "📣 Publier pour l'équipe");
       box.append(h('div', { class: 'preview' },
         h('div', { class: 'preview-label' }, 'Aperçu : voilà ce que verront les joueurs' + (d.info ? ' · ' + d.info : '')),
         h('h1', { class: 'title' }, (d.fiche.type === 'message' ? '📝 ' : '📘 ') + d.fiche.titre),
         ...docNodes(d.fiche)),
         d.mode === 'fiche' ? h('div', { class: 'row' }, modif, h('button', { class: 'btn-ghost', disabled: d.busy ? true : null, onclick: () => { if (d.modif.trim()) generate(true); } }, '✏️ Modifier')) : null,
         h('div', { class: 'row' }, pub, h('button', { class: 'btn-ghost', disabled: d.busy ? true : null, onclick: () => { S.draft = newDraft(); render(); } }, 'Tout effacer'),
-          !S.coachState.github ? h('span', { class: 'bad small' }, 'Ajoute le jeton GitHub dans les réglages coach pour publier.') : null));
+          !S.coachState.github && !(S.cfg && S.cfg.team_id) ? h('span', { class: 'bad small' }, 'Ajoute le jeton GitHub dans les réglages coach pour publier.') : null));
     }
     return box;
   }
@@ -12920,6 +13144,25 @@
     if (S.section === 'pool' && !typing()) render();
   }
 
+  // Choisir des champions avec leurs icônes : ceux choisis en pastilles (✕ pour retirer), et une liste qui se filtre en tapant.
+  const CPK = {};
+  const champByName = (n) => { const x = admNorm(n).replace(/[^a-z0-9]/g, ''); return ((S.champList && S.champList.list) || []).find((c) => admNorm(c.name).replace(/[^a-z0-9]/g, '') === x || c.id.toLowerCase() === x) || null; };
+  function champPick(key, sel, max, onChange, ph) {
+    const st = CPK[key] = CPK[key] || { q: '', open: false };
+    const all = ((S.champList && S.champList.list) || []).slice().sort((a, b) => a.name.localeCompare(b.name, 'fr'));
+    const n = admNorm(st.q).trim();
+    const res = all.filter((c) => !sel.includes(c.id) && (!n || admNorm(c.name).includes(n) || c.id.toLowerCase().includes(n))).slice(0, n ? 24 : 40);
+    const add = (id) => { if (sel.length >= max) return; st.q = ''; st.open = max - sel.length > 1; onChange([...sel, id]); };
+    const repaint = () => { const el = document.querySelector(`.cpk[data-k="${key}"]`); if (el) el.replaceWith(champPick(key, sel, max, onChange, ph)); const i = document.querySelector(`.cpk[data-k="${key}"] input`); if (i && st.open) { i.focus(); try { i.setSelectionRange(i.value.length, i.value.length); } catch (e) { /* */ } } };
+    return h('div', { class: 'cpk', 'data-k': key },
+      h('div', { class: 'cpk-sel' }, sel.map((id) => h('span', { class: 'cpk-chip' }, champIcon(id, 24), h('span', null, champName(id)), h('button', { class: 'cpk-x', title: 'Retirer', 'aria-label': 'Retirer ' + champName(id), onclick: () => onChange(sel.filter((x) => x !== id)) }, '✕'))),
+        sel.length < max ? h('div', { class: 'cpk-in' },
+          h('input', { class: 'inp', placeholder: ph || '＋ Ajouter un champion', value: st.q, onfocus: () => { if (!st.open) { st.open = true; repaint(); } },
+            oninput: (e) => { st.q = e.target.value; st.open = true; repaint(); },
+            onkeydown: (e) => { if (e.key === 'Enter' && res[0]) { e.preventDefault(); add(res[0].id); } else if (e.key === 'Escape') { st.open = false; st.q = ''; repaint(); } } }),
+          st.open ? h('div', { class: 'cpk-list', role: 'listbox' }, res.length ? res.map((c) => h('button', { class: 'cpk-opt', role: 'option', onmousedown: (e) => { e.preventDefault(); add(c.id); } }, champIcon(c.id, 26), h('span', null, c.name))) : h('small', { class: 'muted' }, 'Aucun champion trouvé'),
+            h('button', { class: 'linkbtn small cpk-close', onmousedown: (e) => { e.preventDefault(); st.open = false; st.q = ''; repaint(); } }, 'Fermer')) : null) : null));
+  }
   function champIcon(id, size) {
     const sz = size || 28;
     const letter = h('span', { class: 'cico-l', style: `width:${sz}px;height:${sz}px;font-size:${Math.round(sz / 2.3)}px` }, (FC.champName(id) || '?').charAt(0));
@@ -15044,9 +15287,15 @@
       others.length ? sel('', [['', '⇄ Autre équipe…'], ...others.map((o) => [o.id, '→ ' + o.name])], (v) => { if (v && confirm(`Passer ${shortName(p.pseudo)} de ${t.name} à ${rsName(v)} ?`)) rsMove(p, t.id, v); else rsPaint(); }, 'Déplacer dans une autre équipe') : null,
       h('button', { class: 'linkbtn small', disabled: busy || !t.edit ? true : null, title: 'Pool imposé', onclick: () => { RS.open[t.id + p.slug] = !RS.open[t.id + p.slug]; rsPaint(); } }, '🎯 Pool'),
       h('button', { class: 'linkbtn small bad', disabled: busy || !t.edit ? true : null, onclick: () => { if (confirm(`Retirer ${shortName(p.pseudo)} de ${t.name} ? Tu pourras le remettre depuis « Retirés ».`)) rsSet(t, p, { out: true }, `${shortName(p.pseudo)} est retiré de ${t.name}.`); } }, 'Retirer')),
-      RS.open[t.id + p.slug] ? h('div', { class: 'rs-pool' },
-        h('input', { class: 'inp', maxlength: 120, value: p.pool || '', placeholder: 'Pool imposé, ex. Ahri · Orianna · Syndra (vide : aucun)', onkeydown: (e) => { if (e.key === 'Enter') e.target.blur(); },
-          onchange: (e) => { RS.open[t.id + p.slug] = false; rsSet(t, p, { pool: e.target.value.trim() }, `✅ Pool de ${shortName(p.pseudo)} enregistré.`); } })) : null);
+      RS.open[t.id + p.slug] ? (() => {
+        const parts = String(p.pool || '').split(/\s*[·,;/]\s*/).map((x) => x.trim()).filter(Boolean);
+        const ids = parts.map((x) => (champByName(x) || {}).id).filter(Boolean), autres = parts.filter((x) => !champByName(x));
+        const save2 = (list) => { const txt = [...list.map(champName), ...autres].join(' · ').slice(0, 120); rsSet(t, p, { pool: txt }, `✅ Pool de ${shortName(p.pseudo)} enregistré.`); };
+        return h('div', { class: 'rs-pool' }, h('small', { class: 'muted' }, `🎯 Pool imposé de ${shortName(p.pseudo)} (jusqu’à 8 champions) : clique sur ✕ pour en retirer un, tape un nom pour en ajouter.`),
+          (S.champList && S.champList.list) ? champPick('pool-' + t.id + p.slug, ids, 8, save2, '＋ Ajouter un champion au pool') : h('input', { class: 'inp', maxlength: 120, value: p.pool || '', placeholder: 'Pool imposé, ex. Ahri · Orianna · Syndra', onchange: (e) => rsSet(t, p, { pool: e.target.value.trim() }, `✅ Pool de ${shortName(p.pseudo)} enregistré.`) }),
+          autres.length ? h('small', { class: 'muted' }, 'Gardé tel quel : ' + autres.join(', ')) : null,
+          h('div', { class: 'row' }, h('button', { class: 'linkbtn small', onclick: () => { RS.open[t.id + p.slug] = false; rsPaint(); } }, 'Fermer'), ids.length ? h('button', { class: 'linkbtn small bad', onclick: () => { if (confirm('Vider le pool imposé ?')) rsSet(t, p, { pool: '' }, 'Pool vidé.'); } }, 'Tout vider') : null));
+      })() : null);
   }
   function rsAddBox(t) {
     const A = RS.add[t.id] = RS.add[t.id] || { link: '', poste: 'Mid', sub: false, err: '' };
@@ -16499,8 +16748,9 @@
   // ===== Formules : Basique (sans code), Premium Joueur (clé du créateur), Premium Élite (code d'équipe d'Alpha) =====
   const PLAN_BASIC = new Set(['equipes', 'accueil', 'recompenses', 'stats', 'draft', 'clips', 'boutique', 'outils', 'worlds', 'lolpatch', 'stream', 'settings', 'web']);
   const PLAN_JOUEUR = new Set([...PLAN_BASIC, 'lexique', 'guides', 'apprendre', 'puzzle', 'puzdraft', 'parcours', 'train', 'jeux', 'patch']);
-  // Premium Équipe (Bravo et les autres équipes) : l'espace d'équipe, sans Lanes et principes ni coaching.
-  const PLAN_EQUIPE = new Set([...PLAN_JOUEUR, 'stats', 'pool', 'planning', 'seances', 'draft', 'scrims', 'chat', 'idees', 'vocal', 'annonces', 'carnet', 'capitaine']);
+  // Premium Équipe (MEJAÏ CLICK et les autres équipes) : l'espace d'équipe, avec leurs propres fiches.
+  // « Parole du coach » et « Lanes et principes » : seulement le contenu de LEUR coach et de LEUR capitaine (jamais celui d'Alpha).
+  const PLAN_EQUIPE = new Set([...PLAN_JOUEUR, 'coach', 'stats', 'pool', 'planning', 'seances', 'draft', 'scrims', 'chat', 'idees', 'vocal', 'annonces', 'carnet', 'capitaine']);
   const PLAN_NAMES = { basique: 'Classique', joueur: 'Premium Joueur', complet: 'Premium Complet', equipe: 'Premium Équipe', elite: 'Premium Élite' };
   // Aperçu du créateur : FIRE affiché comme dans une autre formule, sans rien perdre (Admin et Paramètres restent ouverts).
   const PLAN = () => S.planPreview || (S.basic ? (['joueur', 'complet'].includes(S.planKey) || (S.coachState && S.coachState.dev) ? 'joueur' : 'basique') : S.cfg && S.cfg.team_id ? 'equipe' : 'elite');
@@ -17152,6 +17402,119 @@
     render();
     window.scrollTo(0, 0);
   }
+
+  // Sélecteur d'heure maison (remplace celui de Windows pour tous les champs heure) : on fait glisser
+  // les colonnes à la souris ou au doigt, avec de l'élan ; la molette et le clic marchent aussi.
+  (function timePick() {
+    const IH = 34, p2 = (n) => String(n).padStart(2, '0');
+    let cur = null;
+    function close() {
+      if (!cur) return;
+      const c = cur; cur = null;
+      c.el.remove();
+      document.removeEventListener('mousedown', outside, true);
+      document.removeEventListener('keydown', key, true);
+      window.removeEventListener('resize', place);
+      if (c.inp.value !== c.start) c.inp.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+    function place() {
+      if (!cur) return;
+      const { el, inp } = cur, r = inp.getBoundingClientRect(), W = el.offsetWidth, Hh = el.offsetHeight;
+      let top = r.bottom + 6; if (top + Hh > innerHeight - 8) top = Math.max(8, r.top - Hh - 6);
+      el.style.top = top + 'px'; el.style.left = Math.max(8, Math.min(innerWidth - W - 8, r.left)) + 'px';
+    }
+    const outside = (e) => { if (cur && !cur.el.contains(e.target) && e.target !== cur.inp) close(); };
+    const key = (e) => { if (e.key === 'Escape' || e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); close(); } };
+    function col(n, val, onPick) {
+      const c = document.createElement('div'); c.className = 'tp-col'; c.tabIndex = 0;
+      const pad = () => { const d = document.createElement('div'); d.className = 'tp-pad'; return d; };
+      c.append(pad());
+      for (let i = 0; i < n; i++) { const it = document.createElement('div'); it.className = 'tp-it'; it.textContent = p2(i); it.dataset.v = i; c.append(it); }
+      c.append(pad());
+      const its = [...c.querySelectorAll('.tp-it')];
+      let shown = -1;
+      const mark = (v) => { if (v === shown) return; shown = v; its.forEach((x, i) => x.classList.toggle('on', i === v)); };
+      const idx = () => Math.max(0, Math.min(n - 1, Math.round(c.scrollTop / IH)));
+      let drag = null, t = 0;
+      const settle = () => { clearTimeout(t); t = setTimeout(() => { if (drag) return; const v = idx(); if (Math.abs(c.scrollTop - v * IH) > 1) c.scrollTo({ top: v * IH, behavior: 'smooth' }); mark(v); onPick(v); }, 120); };
+      c.addEventListener('scroll', () => { mark(idx()); if (!drag) settle(); });
+      c.addEventListener('pointerdown', (e) => {
+        if (e.button) return;
+        e.preventDefault();
+        drag = { y: e.clientY, top: c.scrollTop, moved: false, v: 0, last: e.clientY, at: performance.now(), x: e.clientX };
+        try { c.setPointerCapture(e.pointerId); } catch (er) { /* */ }
+        c.classList.add('drag');
+      });
+      c.addEventListener('pointermove', (e) => {
+        if (!drag) return;
+        const dy = e.clientY - drag.y;
+        if (Math.abs(dy) > 3) drag.moved = true;
+        c.scrollTop = drag.top - dy;
+        const now = performance.now(), dt = Math.max(1, now - drag.at);
+        drag.v = drag.v * 0.4 + ((e.clientY - drag.last) / dt) * 0.6; drag.last = e.clientY; drag.at = now;
+      });
+      const up = (e) => {
+        if (!drag) return;
+        const d = drag; drag = null; c.classList.remove('drag');
+        if (!d.moved) {
+          const r = c.getBoundingClientRect(), i = Math.floor((e.clientY - r.top + c.scrollTop) / IH) - 3;
+          if (i >= 0 && i < n) c.scrollTo({ top: i * IH, behavior: 'smooth' });
+          settle(); return;
+        }
+        const fresh = performance.now() - d.at < 90;
+        const fling = fresh ? Math.max(-12, Math.min(12, Math.round((-d.v * 260) / IH))) : 0;
+        c.scrollTo({ top: Math.max(0, Math.min(n - 1, idx() + fling)) * IH, behavior: 'smooth' });
+        settle();
+      };
+      c.addEventListener('pointerup', up); c.addEventListener('pointercancel', up);
+      c.addEventListener('keydown', (e) => {
+        if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
+        e.preventDefault(); c.scrollTo({ top: Math.max(0, Math.min(n - 1, idx() + (e.key === 'ArrowDown' ? 1 : -1))) * IH, behavior: 'smooth' });
+      });
+      c._go = (v) => { c.scrollTop = v * IH; mark(v); };
+      requestAnimationFrame(() => c._go(val));
+      return c;
+    }
+    function open(inp) {
+      close();
+      const [hh, mm] = String(inp.value || '').split(':').map((x) => parseInt(x, 10));
+      const now = new Date();
+      let H = Number.isFinite(hh) ? hh : now.getHours(), M = Number.isFinite(mm) ? mm : 0;
+      const head = document.createElement('div'); head.className = 'tp-head';
+      const show = () => { head.textContent = `${p2(H)}:${p2(M)}`; };
+      const put = () => { show(); const v = `${p2(H)}:${p2(M)}`; if (inp.value !== v) { inp.value = v; inp.dispatchEvent(new Event('input', { bubbles: true })); } };
+      const el = document.createElement('div'); el.className = 'tp-pop'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Choisir une heure');
+      const cols = document.createElement('div'); cols.className = 'tp-cols';
+      const sep = document.createElement('div'); sep.className = 'tp-sep'; sep.textContent = ':';
+      cols.append(col(24, H, (v) => { H = v; put(); }), sep, col(60, M, (v) => { M = v; put(); }));
+      const foot = document.createElement('div'); foot.className = 'tp-foot';
+      const nowB = document.createElement('button'); nowB.type = 'button'; nowB.className = 'chip small'; nowB.textContent = 'Maintenant';
+      nowB.onclick = () => { const d = new Date(); H = d.getHours(); M = d.getMinutes(); const [a, b] = cols.querySelectorAll('.tp-col'); a._go(H); b._go(M); put(); };
+      const ok = document.createElement('button'); ok.type = 'button'; ok.className = 'btn small'; ok.textContent = 'OK'; ok.onclick = () => { put(); close(); };
+      foot.append(nowB, ok);
+      const hint = document.createElement('div'); hint.className = 'tp-hint'; hint.textContent = 'Fais glisser les chiffres ↕';
+      el.append(head, hint, cols, foot);
+      show();
+      document.body.append(el);
+      cur = { el, inp, start: inp.value };
+      place();
+      document.addEventListener('mousedown', outside, true);
+      document.addEventListener('keydown', key, true);
+      window.addEventListener('resize', place);
+    }
+    const pick = (e) => {
+      const inp = e.target && e.target.closest && e.target.closest('input[type="time"]');
+      if (!inp || inp.disabled || inp.readOnly) return;
+      e.preventDefault();
+      if (e.type === 'mousedown') { if (cur && cur.inp === inp) close(); else open(inp); }
+    };
+    document.addEventListener('mousedown', pick, true);
+    document.addEventListener('click', pick, true);
+    document.addEventListener('keydown', (e) => {
+      const inp = e.target && e.target.closest && e.target.closest('input[type="time"]');
+      if (inp && (e.key === ' ' || (e.altKey && e.key === 'ArrowDown'))) { e.preventDefault(); open(inp); }
+    }, true);
+  })();
 
   start();
 })();
