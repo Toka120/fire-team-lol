@@ -5296,6 +5296,10 @@
   // celles de ton équipe : un bandeau le dit, avec les liens vers ce qu'on peut voir de l'autre équipe.
   const LENS_SEC = { planning: ['🗓️', 'Planning'], stats: ['📊', 'Stats'], pool: ['🧙', 'POOL'] };
   const myTeamName = () => (S.cfg && S.cfg.equipe) || 'Alpha';
+  // Nom affiché de l'équipe : « FIRE » pour l'équipe Alpha, le nom de l'équipe sinon (ex. MEJAÏ CLICK).
+  function teamLbl() { if (S.statsOtherView && S.statsOther && S.statsOther.name) return S.statsOther.name; return (S.cfg && S.cfg.team_id && (S.cfg.team_name || S.cfg.equipe)) || 'FIRE'; }
+  // FIRE est la structure ; chaque équipe garde son nom (Alpha = « FIRE Team », les autres « FIRE · leur nom »).
+  const teamKick = () => (teamLbl() === 'FIRE' ? 'FIRE Team' : 'FIRE · ' + teamLbl());
   const lensName = (id) => (id ? ((S.planTeams || []).find((t) => t.id === id) || {}).name || id : myTeamName());
   function lensSet(id, quiet) {
     id = id || '';
@@ -5666,7 +5670,7 @@
     view.replaceChildren(...[
       launcherBanner(),
       h('header', { class: 'acc-hero' },
-        h('div', { class: 'acc-hero-txt' }, h('small', { class: 'acc-kick' }, 'FIRE Team'), h('h1', null, `${hello}${me ? ' ' + String(me.pseudo).split('#')[0] : ''} 👋`),
+        h('div', { class: 'acc-hero-txt' }, h('small', { class: 'acc-kick' }, teamKick()), h('h1', null, `${hello}${me ? ' ' + String(me.pseudo).split('#')[0] : ''} 👋`),
           accFun(hr),
           (() => { try { return avBanner(); } catch (e) { return null; } })(),
           h('button', { class: 'btn-ghost small-btn acc-cust', title: 'Choisir ce qui s’affiche sur ton accueil', onclick: () => { ACCE.edit = !ACCE.edit; renderAccueil(); } }, ACCE.edit ? 'Fermer' : '✏️ Personnaliser'),
@@ -5906,7 +5910,7 @@
     const grid = (list) => h('div', { class: 'hub-grid' + (S.hubMore ? '' : ' compact') }, list.map((p) => hubCard(p, start)));
     const main = S.players.filter((p) => !isSub(p)), subs = S.players.filter(isSub);
     return [
-      h('h2', { class: 'hub-sec' }, h('span', null, S.statsOtherView ? '🛡️ ' + S.statsOther.name : '🔥 Team FIRE'), h('small', { class: 'muted' }, `${main.length} titulaire${main.length > 1 ? 's' : ''}`)),
+      h('h2', { class: 'hub-sec' }, h('span', null, (S.statsOtherView ? '🛡️ ' : '🔥 ') + 'Team ' + teamLbl()), h('small', { class: 'muted' }, `${main.length} titulaire${main.length > 1 ? 's' : ''}`)),
       grid(main),
       subs.length ? h('h2', { class: 'hub-sec subs' }, h('span', null, '🔁 Remplaçants'), h('small', { class: 'muted' }, `${subs.length} joueur${subs.length > 1 ? 's' : ''}`)) : null,
       subs.length ? grid(subs) : null];
@@ -6541,7 +6545,7 @@
     const me = rwMe();
     const lvl = rwLvl(st), into = (st.tot || 0) % 250;
     const hero = h('header', { class: 'acc-hero rw-hero' },
-      h('div', { class: 'acc-hero-txt' }, h('small', { class: 'acc-kick' }, 'FIRE Team · reviens chaque jour'), h('h1', null, '🎁 Récompenses'),
+      h('div', { class: 'acc-hero-txt' }, h('small', { class: 'acc-kick' }, teamKick() + ' · reviens chaque jour'), h('h1', null, '🎁 Récompenses'),
         h('p', { class: 'muted' }, 'Gagne des Braises en te connectant et en réussissant tes défis. Elles débloquent des apparences dans la boutique.')),
       h('div', { class: 'rw-wallet' }, rwClaimable(st) > 1 ? h('button', { class: 'btn-fire rw-all', onclick: rwClaimAll }, `🎁 Tout récupérer (${rwClaimable(st)})`) : null, h('div', { class: 'rw-b' }, h('span', null, '🔥'), h('b', null, String(st.b || 0)), h('small', null, 'Braises')),
         h('div', { class: 'rw-lvl' }, h('small', null, `Niveau ${lvl}`), h('span', { class: 'rw-bar' }, h('i', { style: `width:${Math.round(into / 2.5)}%` })), h('small', { class: 'muted' }, `${250 - into} Braises avant le niveau ${lvl + 1}`))));
@@ -12758,7 +12762,7 @@
     let r;
     const before = S.plan ? JSON.stringify([S.plan.jours, S.plan.reponses]) : '';
     try { r = await window.fire.planning(); } catch (e) { r = { ok: false, error: String(e) }; }
-    if (r && r.ok) { S.plan = planFrom(r); if (before !== JSON.stringify([S.plan.jours, S.plan.reponses]) && (S.section === 'accueil' || S.section === 'stats') && !typing()) setTimeout(() => { if ((S.section === 'accueil' || S.section === 'stats') && !typing()) render(); }, 0); S.planErr = r.offline ? 'Hors ligne : dernier planning enregistré.' : ''; if (!r.offline) { notifPlanning(false); notifResas(false); } }
+    if (r && r.ok) { S.plan = planFrom(r); planOverlay(); if (before !== JSON.stringify([S.plan.jours, S.plan.reponses]) && (S.section === 'accueil' || S.section === 'stats') && !typing()) setTimeout(() => { if ((S.section === 'accueil' || S.section === 'stats') && !typing()) render(); }, 0); S.planErr = r.offline ? 'Hors ligne : dernier planning enregistré.' : ''; if (!r.offline) { notifPlanning(false); notifResas(false); } }
     else { S.plan = S.plan || planFrom({}); S.planErr = (r && r.error) || 'planning indisponible'; }
     S.planWrite = !!(r && r.peutEcrire);
     renderNav();
@@ -12779,16 +12783,55 @@
   function coachPending() { return S.coachState.coach ? resaList().filter((x) => x.st === 'attente').length : 0; }
   function planFrom(r) { return { jours: r.jours || {}, reponses: r.reponses || {}, coachs: r.coachs || {}, resas: r.resas || {} }; }
 
+  // Bouton qui réagit dès l'appui (et pas au relâchement) : un clic rapide n'est jamais perdu, même si la page se redessine entre-temps.
+  // Le clavier (Entrée, Espace) marche toujours.
+  const tapFast = (fn) => ({ onpointerdown: (e) => { if (e.button) return; e.preventDefault(); fn(); }, onclick: (e) => { if (e.detail === 0) fn(); } });
+  // Réponses au planning : affichées tout de suite, puis envoyées une par une (des envois en même temps se marchaient dessus).
+  // Tant qu'une réponse n'est pas enregistrée, elle reste affichée par-dessus ce que renvoie le serveur.
+  const PLQ = { busy: false, list: [], pend: {} };
+  function planOverlay() {
+    if (!S.plan) return;
+    for (const x of Object.values(PLQ.pend)) {
+      const rep = (S.plan.reponses[x.date] = S.plan.reponses[x.date] || {});
+      if (x.statut) rep[x.slug] = { statut: x.statut, at: x.at, ...(x.note ? { note: x.note } : {}) }; else delete rep[x.slug];
+    }
+  }
   async function answer(date, slug, statut, note) {
-    const rep = (S.plan.reponses[date] = S.plan.reponses[date] || {});
-    const before = rep[slug];
-    if (statut) rep[slug] = { statut, at: Date.now(), ...(note ? { note } : {}) }; else delete rep[slug];
+    const rep = (S.plan.reponses[date] = S.plan.reponses[date] || {}), k = date + '|' + slug;
+    const before = PLQ.pend[k] ? PLQ.pend[k].before : rep[slug];
+    PLQ.pend[k] = { date, slug, statut, note, at: Date.now(), before };
+    if (!PLQ.list.includes(k)) PLQ.list.push(k);
+    planOverlay();
+    if (S.retardFor === date && statut !== 'retard') S.retardFor = null;
     render();
     actLog('plan', `Planning : ${statut}${note ? ' (' + note + ')' : ''} le ${date}`);
-    const r = await window.fire.savePlanning({ type: 'reponse', date, slug, statut, ...(note ? { note } : {}) });
-    if (r && r.ok) S.plan = planFrom(r);
-    else { if (before) rep[slug] = before; else delete rep[slug]; S.flash = 'Réponse non enregistrée : ' + ((r && r.error) || 'erreur'); }
-    if (!S.planEdit && S.section === 'planning') render(); else renderNav();
+    await planFlush();
+  }
+  async function planFlush() {
+    if (PLQ.busy) return;
+    PLQ.busy = true;
+    try {
+      while (PLQ.list.length) {
+        const k = PLQ.list.shift(), x = PLQ.pend[k];
+        if (!x) continue;
+        let r = null;
+        for (let essai = 0; essai < 2; essai++) {
+          r = await window.fire.savePlanning({ type: 'reponse', date: x.date, slug: x.slug, statut: x.statut, ...(x.note ? { note: x.note } : {}) }).catch((e) => ({ ok: false, error: String(e) }));
+          if (r && r.ok) break;
+          await new Promise((res) => setTimeout(res, 700));
+        }
+        const last = PLQ.pend[k] === x; // pas de nouveau clic sur ce jour pendant l'envoi
+        if (last) delete PLQ.pend[k];
+        if (r && r.ok) S.plan = planFrom(r);
+        else if (last) {
+          const rep = (S.plan.reponses[x.date] = S.plan.reponses[x.date] || {});
+          if (x.before) rep[x.slug] = x.before; else delete rep[x.slug];
+          S.flash = 'Réponse non enregistrée : ' + ((r && r.error) || 'erreur');
+        }
+        planOverlay();
+        if (!S.planEdit && S.section === 'planning' && !typing()) render(); else renderNav();
+      }
+    } finally { PLQ.busy = false; }
   }
 
   // Créateur (FIRE en équipe Alpha) : il peut regarder le planning des autres équipes, sans rien y changer.
@@ -12882,13 +12925,13 @@
       const btns = S.moi && !past && S.players.some((x) => x.slug === S.moi && !isSub(x)) ? h('div', { class: 'plan-me' }, h('span', { class: 'muted small' }, 'Moi : '),
         Object.entries(PLAN_ST).map(([k, v]) => h('button', { class: 'plan-btn ' + v.cls, 'aria-pressed': String(!!(mine && mine.statut === k)), disabled: planCanWrite() ? null : true,
           title: k === 'retard' ? 'Dis de combien : les coachs sont prévenus tout de suite' : null,
-          onclick: () => { if (k === 'retard' && !(mine && mine.statut === k)) { S.retardFor = S.retardFor === d ? null : d; render(); return; } answer(d, S.moi, mine && mine.statut === k ? null : k); } }, v.ico + ' ' + v.txt + (k === 'retard' && mine && mine.statut === 'retard' && mine.note ? ' ' + mine.note : ''))),
+          ...tapFast(() => { const m = (S.plan.reponses[d] || {})[S.moi]; if (k === 'retard' && !(m && m.statut === k)) { S.retardFor = S.retardFor === d ? null : d; render(); return; } answer(d, S.moi, m && m.statut === k ? null : k); }) }, v.ico + ' ' + v.txt + (k === 'retard' && mine && mine.statut === 'retard' && mine.note ? ' ' + mine.note : ''))),
         S.retardFor === d ? retardRow(d) : null) : null;
       const people = h('div', { class: 'plan-people' }, roster.map((p) => {
         const r = rep[p.slug];
         const st = r ? PLAN_ST[r.statut] : null;
-        const cycle = coach && planCanWrite() && !past ? () => { const order = [null, 'present', 'incertain', 'absent']; answer(d, p.slug, order[(order.indexOf(r ? r.statut : null) + 1) % 4]); } : null;
-        return h(cycle ? 'button' : 'span', { class: 'plan-p ' + (st ? st.cls : 'st-none'), onclick: cycle, title: (r && r.statut === 'retard' ? `En retard ${r.note || ''}. ` : '') + (cycle ? 'Clique pour changer sa réponse' : '') || null },
+        const cycle = coach && planCanWrite() && !past ? () => { const order = [null, 'present', 'incertain', 'absent']; const r2 = (S.plan.reponses[d] || {})[p.slug]; answer(d, p.slug, order[(order.indexOf(r2 ? r2.statut : null) + 1) % 4]); } : null;
+        return h(cycle ? 'button' : 'span', { class: 'plan-p ' + (st ? st.cls : 'st-none'), ...(cycle ? tapFast(cycle) : {}), title: (r && r.statut === 'retard' ? `En retard ${r.note || ''}. ` : '') + (cycle ? 'Clique pour changer sa réponse' : '') || null },
           h('span', null, st ? st.ico : '⏳'), ' ', roleOf(p).ico, ' ', p.pseudo, r && r.statut === 'retard' && r.note ? h('small', { class: 'plan-late-n' }, ' ' + r.note) : null);
       }));
       nodes.push(h('div', { class: 'card plan-day' + (past ? ' past' : '') + (d === t ? ' today' : '') },
@@ -12914,7 +12957,7 @@
     let r;
     try { r = await window.fire.savePlanning(a); } catch (e) { r = { ok: false, error: String(e) }; }
     S.planBusy = false;
-    if (r && r.ok) { S.plan = planFrom(r); notifResas(true); }
+    if (r && r.ok) { S.plan = planFrom(r); planOverlay(); notifResas(true); }
     else S.flash = 'Non enregistré : ' + ((r && r.error) || 'erreur');
     if (S.section === 'planning' && !S.planEdit) render(); else renderNav();
   }
@@ -13640,7 +13683,7 @@
   // et à ce qui se passe dans FIRE (nouveau message, début et fin de game, puzzle, clip, nouvel objet).
   const PET = { el: null, id: '', bub: null, bubT: 0, act: 0, last: Date.now(), asleep: false, clicks: [], seen: { chat: 0, live: false, clips: 0 }, tick: 0 };
   const PET_TALK = {
-    click: ['Coucou !', 'Hehe 😊', 'On lance une game ?', 'Tu veux un puzzle ?', 'Je suis là !', 'GG à toi !', 'On farm ? 🌾', 'Allez FIRE ! 🔥', 'Pense à ward 👁️', 'Back quand ta wave crash 😉'],
+    click: ['Coucou !', 'Hehe 😊', 'On lance une game ?', 'Tu veux un puzzle ?', 'Je suis là !', 'GG à toi !', 'On farm ? 🌾', 'Allez l’équipe ! 🔥', 'Pense à ward 👁️', 'Back quand ta wave crash 😉'],
     chat: ['💬 Nouveau message !', '💬 On te parle !'], start: ['GL HF ! 🍀', 'Bonne game ! 🔥', 'Je te regarde jouer 👀'], end: ['GG ! 🎉', 'Bien joué !', 'Une autre ? 😄'],
     win: ['🔥 Réponse de pro !', 'Trop fort !', 'Bien vu ! 🧠'], meh: ['Pas mal !', 'Presque !'], lose: ['Oups… 😅', 'La prochaine sera la bonne !'],
     clip: ['🎬 Beau clip !', 'Celui-là il faut le garder ⭐'], look: ['Ça te va bien ✨', 'Stylé ! 😎'], wake: ['Hein ? Je dormais pas !', 'Ah, te revoilà ! 👋'], clipfeed: ['🎬 Nouveau clip de l’équipe !'],
@@ -13660,6 +13703,7 @@
       onmouseenter: () => { if (PET.asleep) petWake(); else petAnim('happy', 700); } },
       PET.bub, h('div', { class: 'pet-shadow' }), body);
     document.body.append(PET.el);
+    setTimeout(() => { try { petSign(); } catch (e) { /* */ } }, 1200);
     petAnim('hop', 600); setTimeout(() => petSay(pickOne(['Salut ! 👋', 'Coucou ' + (vocalMe() ? vocalName(vocalMe()) : '') + ' !'])), 400);
   }
   function petAnim(k, ms) { if (!PET.el) return; PET.el.classList.remove('a-hop', 'a-spin', 'a-wiggle', 'a-happy', 'a-dizzy'); void PET.el.offsetWidth; PET.el.classList.add('a-' + k); clearTimeout(PET.act); PET.act = setTimeout(() => PET.el && PET.el.classList.remove('a-' + k), ms || 800); }
@@ -13687,7 +13731,7 @@
     const me = vocalMe(), p = (S.players || []).find((x) => x.slug === me);
     const t = todayYmd(), pl = ((CAPO.cap && CAPO.cap.plans) || {})[t];
     const cur = (S.navItems || []).find((x) => x[0] === S.section);
-    return { moi: me ? vocalName(me) : '', poste: p ? (p.role || '') : '', pool: p ? (p.pool || '') : '', equipe: (S.cfg && S.cfg.equipe) || '', page: cur ? cur[2] : S.section,
+    return { moi: me ? vocalName(me) : '', poste: p ? (p.role || '') : '', pool: p ? (p.pool || '') : '', equipe: teamLbl(), page: cur ? cur[2] : S.section,
       seance: pl && pl.objectif ? pl.objectif : '', pages: (S.navItems || []).filter((x) => !String(x[0]).startsWith('p_')).map((x) => x[0] + '=' + x[2]).join(', ') };
   }
   async function aiSend(text) {
@@ -13695,14 +13739,25 @@
     if (!text || AI.busy) return;
     while (AI.msgs.length && AI.msgs[AI.msgs.length - 1].role === 'user') AI.msgs = AI.msgs.slice(0, -1); // questions restées sans réponse : on ne garde que la nouvelle
     AI.msgs = [...AI.msgs, { role: 'user', content: text.slice(0, 1500), at: Date.now() }].slice(-30);
-    AI.busy = true; AI.err = ''; save('fire.ai.chat', AI.msgs); aiPaint();
-    const r = await window.fire.ai.chat({ messages: AI.msgs.map((m) => ({ role: m.role, content: m.content })), ctx: aiCtx() }).catch((e) => ({ ok: false, error: String(e) }));
-    AI.busy = false;
+    AI.busy = true; AI.err = ''; AI.live = ''; save('fire.ai.chat', AI.msgs); aiPaint();
+    const id = AI.id = 'c' + Date.now() + Math.random().toString(36).slice(2, 6);
+    const r = await window.fire.ai.chat({ id, messages: AI.msgs.map((m) => ({ role: m.role, content: m.content })), ctx: aiCtx() }).catch((e) => ({ ok: false, error: String(e) }));
+    AI.busy = false; AI.live = ''; AI.id = '';
     if (r && r.ok) { AI.msgs = [...AI.msgs, { role: 'assistant', content: r.text, at: Date.now() }].slice(-30); save('fire.ai.chat', AI.msgs); petAnim('happy', 700); try { actLog('app', 'Parle au chibi'); } catch (e) { /* */ } }
     else if (r && r.error === 'off') { AI.on = false; }
     else AI.err = (r && r.error) || 'pas de réponse';
     aiPaint();
   }
+  // Réponse en direct : le texte s'écrit dans la bulle pendant que l'IA répond.
+  if (window.fire.ai && window.fire.ai.onDelta) window.fire.ai.onDelta((v) => {
+    if (!v || v.id !== AI.id || !AI.busy) return;
+    AI.live = String(v.text || '');
+    const b = AI.el && AI.el.querySelector('.ai-live');
+    if (!b) { aiPaint(); return; }
+    b.classList.remove('ai-typing');
+    b.replaceChildren(richText(AI.live.replace(/\[\[[^\]]*\]?\]?\s*$/, '').trim(), '', true));
+    const l = AI.el.querySelector('.ai-list'); if (l) l.scrollTop = l.scrollHeight;
+  });
   function aiBubble(m) {
     if (m.role === 'user') return h('div', { class: 'ai-m me' }, m.content);
     let txt = String(m.content || ''); let go = null;
@@ -13726,7 +13781,7 @@
     const list = h('div', { class: 'ai-list' },
       !AI.msgs.length && AI.on ? h('div', { class: 'ai-hello' }, h('p', null, `Coucou ! Je suis ${name} 👋 Pose-moi une question sur LoL ou sur FIRE.`), h('div', { class: 'ai-ideas' }, IDEAS.map((q) => h('button', { class: 'chip', onclick: () => aiSend(q) }, q)))) : null,
       AI.msgs.map(aiBubble),
-      AI.busy ? h('div', { class: 'ai-m bot ai-typing' }, h('i'), h('i'), h('i')) : null,
+      AI.busy ? (AI.live ? h('div', { class: 'ai-m bot ai-live' }, richText(AI.live.replace(/\[\[[^\]]*\]?\]?\s*$/, '').trim(), '', true)) : h('div', { class: 'ai-m bot ai-typing ai-live' }, h('i'), h('i'), h('i'))) : null,
       AI.err ? h('div', { class: 'ai-err' }, h('p', { class: 'bad small' }, '⚠ ' + AI.err), h('button', { class: 'btn-ghost small-btn', onclick: () => { const last = AI.msgs[AI.msgs.length - 1]; if (!last || last.role !== 'user') return; AI.msgs = AI.msgs.slice(0, -1); aiSend(last.content); } }, '↻ Réessayer')) : null);
     AI.el.replaceChildren(
       h('div', { class: 'ai-h' }, h('b', null, `💬 ${name}`), h('small', { class: 'muted' }, AI.on ? 'IA' + (AI.ia ? ' · ' + AI.ia : '') : ''), h('span', { class: 'spacer' }),
@@ -13775,12 +13830,34 @@
       if (!lv && PET.seen.live) petReact('end');
       if (nc > PET.seen.clips) petReact('clipfeed');
       PET.seen = { chat: un, live: lv, clips: nc };
+      try { petSign(); } catch (e) { /* */ }
       // Endormi après 3 minutes sans souris ni clavier
       const idle = Date.now() - PET.last;
       if (!PET.asleep && idle > 180000) { PET.asleep = true; PET.el.classList.add('sleep'); }
       // Petits gestes de temps en temps
       if (!PET.asleep && ++PET.tick % 6 === 0 && Math.random() < 0.5) petAnim(pickOne(['hop', 'wiggle']), 800);
     }, 2000);
+  }
+  // Écriteau dans la main du compagnon (tous les chibis) : un avertissement à lire passe avant tout,
+  // puis l'entraînement du jour sans réponse. Un clic dessus ouvre la bonne page.
+  function petSignOf() {
+    const me = vocalMe();
+    if (me && CAPO.cap) { const un = avActifs(me).filter((a) => !a.vu); if (un.length) return { k: 'av' + un.length, l1: '⚠️ ' + (un.length > 1 ? un.length + ' avertissements' : 'Avertissement'), l2: 'à lire !', cls: 'warn', go: 'accueil' }; }
+    const t = todayYmd();
+    if (S.plan && S.moi && !isCoachUser() && !meSub() && (S.plan.jours || {})[t] && !((S.plan.reponses[t] || {})[S.moi])) return { k: 'pl' + t, l1: '📅 Ce soir ?', l2: 'Réponds au planning', cls: 'plan', go: 'planning' };
+    return null;
+  }
+  function petSign() {
+    if (!PET.el) return;
+    const x = petSignOf(), cur = PET.el.querySelector('.pet-sign');
+    if (!x) { if (cur) cur.remove(); return; }
+    if (cur && cur.dataset.k === x.k) return;
+    if (cur) cur.remove();
+    const el = h('div', { class: 'pet-sign ' + x.cls, title: 'Ouvrir', 'data-k': x.k, onclick: (e) => { e.stopPropagation(); go(x.go); if (x.go === 'accueil') setTimeout(() => { const b = document.querySelector('.av-banner'); if (b) b.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 300); } },
+      h('div', { class: 'ps-board' }, h('b', null, x.l1), h('small', null, x.l2)), h('i', { class: 'ps-stick' }));
+    PET.el.append(el);
+    if (PET.asleep) petWake();
+    petAnim('hop', 600);
   }
   const petOf = (slug) => ((statusOf(slug).look || {}).pet || '');
   const decoOf = (slug) => ((statusOf(slug).look || {}).deco || '');
@@ -14089,6 +14166,25 @@
     // Placé sous le bouton, aligné à droite
     if (btn) { const r = btn.getBoundingClientRect(); m.style.top = Math.round(r.bottom + 8) + 'px'; m.style.right = Math.max(8, Math.round(window.innerWidth - r.right)) + 'px'; }
   }
+  // Bannière du profil : la bannière choisie puis les 3 skins favoris, qui défilent en fondu (toutes les 5 s).
+  function profBan(x, favs, banner) {
+    const seen = new Set(), list = [];
+    for (const b of [x.banner, ...favs.map((f) => ({ c: f.c, n: f.n }))]) {
+      if (!b) continue;
+      const k = b.a ? 'a:' + b.a : b.c + '_' + b.n;
+      if (seen.has(k) || (!b.a && !/^[A-Za-z]+$/.test(b.c || ''))) continue;
+      seen.add(k); list.push(b);
+    }
+    if (list.length < 2) return h('div', { class: 'prof-ban', style: banner ? banStyle(x.banner) : '' });
+    const el = h('div', { class: 'prof-ban pb-rot' }, list.map((b, i) => h('div', { class: 'pb-l' + (i ? '' : ' on'), style: banStyle(b) })));
+    let i = 0;
+    const t = setInterval(() => {
+      if (!el.isConnected) { clearInterval(t); return; }
+      if (UX.calm || LITE.on) return;
+      const ls = el.querySelectorAll('.pb-l'); ls[i].classList.remove('on'); i = (i + 1) % ls.length; ls[i].classList.add('on');
+    }, 5000);
+    return el;
+  }
   function openProfile(slug) {
     document.querySelectorAll('.prof-pop').forEach((x) => x.remove());
     const x = statusOf(slug);
@@ -14118,7 +14214,7 @@
     const box = h('div', { class: 'prof-pop', onclick: (e) => { if (e.target === box) close(); } },
       h('div', { class: 'prof-card pf-wide' + ((x.look || {}).card ? ' pf-themed' : ''), style: (x.look || {}).card ? `--pc1:${x.look.card[0]};--pc2:${x.look.card[1]}` : '' },
         (x.look || {}).pfx ? pfxEl(x.look.pfx) : null,
-        h('div', { class: 'prof-ban', style: banner ? banStyle(x.banner) : '' }),
+        profBan(x, favs, banner),
         h('div', { class: 'prof-av-wrap' }, avatarEl(slug, 'prof-av')),
         h('div', { class: 'prof-body' },
           h('div', { class: 'prof-name' + (plateOf(slug) ? ' plate pl-' + plateOf(slug) : '') }, nameEl(slug), stDot(slug), roleBadge(slug)),
@@ -14402,7 +14498,7 @@
     if (shopNew()) { save('fire.shop.vu', 2); setTimeout(() => { try { renderNav(); } catch (e) { /* */ } }, 0); }
     const view = $('view');
     const hero = h('header', { class: 'acc-hero shop-hero' },
-      h('div', { class: 'acc-hero-txt' }, h('small', { class: 'acc-kick' }, 'FIRE Team · à débloquer avec tes Braises'), h('h1', null, '🛍️ Boutique FIRE'),
+      h('div', { class: 'acc-hero-txt' }, h('small', { class: 'acc-kick' }, teamKick() + ' · à débloquer avec tes Braises'), h('h1', null, '🛍️ Boutique FIRE'),
         h('p', { class: 'muted' }, 'Effets de profil, décorations d’avatar, pseudos animés, packs complets… Survole pour essayer, clique pour équiper.'),
         h('button', { class: 'chip rw-chip', onclick: () => go('recompenses') }, `🔥 ${rwSt().b || 0} Braises · en gagner plus →`)));
     view.replaceChildren(hero, h('div', { class: 'shop-page' }, ...shopCards()));

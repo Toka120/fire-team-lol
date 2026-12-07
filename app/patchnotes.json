@@ -1,6 +1,33 @@
 {
   "versions": [
     {
+      "v": "2.0.72",
+      "date": "2026-12-07",
+      "titre": "⚡ Chibi instantané, écriteau, planning sans clic perdu",
+      "items": [
+        [
+          "new",
+          "Le chibi répond presque tout de suite : il utilise le modèle le plus rapide de Gemini, sans « réflexion », et sa réponse s’écrit mot à mot pendant qu’elle arrive, au lieu d’attendre la fin."
+        ],
+        [
+          "new",
+          "Écriteau du chibi : tous les compagnons tiennent une petite pancarte quand il y a quelque chose d’important. En rouge « ⚠️ Avertissement à lire ! », sinon « 📅 Ce soir ? » si tu n’as pas répondu à l’entraînement du jour. Un clic dessus ouvre la bonne page."
+        ],
+        [
+          "fix",
+          "Planning : les clics rapides sur ✅ Présent, ❌ Absent… sont tous pris en compte. Le bouton réagit dès l’appui, et les réponses sont envoyées l’une après l’autre, sans se marcher dessus."
+        ],
+        [
+          "new",
+          "Bannière du profil : si le joueur a choisi plusieurs skins, la bannière défile entre sa bannière et ses 3 favoris."
+        ],
+        [
+          "new",
+          "FIRE devient une structure avec plusieurs équipes : dans MEJAÏ CLICK, on lit « Team MEJAÏ CLICK » au-dessus des cartes et « FIRE · MEJAÏ CLICK » en haut de l’Accueil, des Récompenses et de la Boutique. L’équipe FIRE garde « Team FIRE »."
+        ]
+      ]
+    },
+    {
       "v": "2.0.71",
       "date": "2026-12-07",
       "titre": "⚠️ Avertissements, draft du soir, code d’invitation, coffre animé",

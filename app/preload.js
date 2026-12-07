@@ -37,7 +37,7 @@ contextBridge.exposeInMainWorld('fire', {
   updprefs: { get: call('updprefs:get'), set: call('updprefs:set'), versions: call('update:versions'), rollback: call('update:rollback') },
   teamToken: call('team:token'),
   teamTokenSync: call('team:tokenSync'),
-  ai: { chat: call('ai:chat'), state: call('ai:state'), ask: call('ai:ask') },
+  ai: { chat: call('ai:chat'), state: call('ai:state'), ask: call('ai:ask'), onDelta: (cb) => ipcRenderer.on('ai:delta', (e, v) => cb(v)) },
   capRetour: call('cap:retour'),
   staffPriv: { unlock: call('staffp:unlock'), get: call('staffp:get'), set: call('staffp:set'), codes: call('staffp:codes'), codesSet: call('staffp:codesSet') },
   diag: { run: call('diag:run'), freeze: (f) => { try { ipcRenderer.send('diag:freeze', f); } catch (e) { /* */ } return Promise.resolve(true); } },

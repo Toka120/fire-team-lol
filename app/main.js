@@ -1355,7 +1355,15 @@ ipcMain.handle('chef:unlock', (e, code) => coach.chefUnlock(code));
 ipcMain.handle('chef:leave', () => coach.chefLeave());
 ipcMain.handle('coach:save', (e, keys) => coach.coachSave(keys || {}));
 ipcMain.handle('coach:generate', (e, req) => coach.generate(req || {}));
-ipcMain.handle('ai:chat', (e, req) => coach.aiChat(req || {}));
+ipcMain.handle('ai:chat', (e, req) => {
+  req = req || {};
+  const id = String(req.id || ''), wc = e.sender;
+  let t = 0, pend = null;
+  const flush = () => { t = 0; if (pend != null && !wc.isDestroyed()) wc.send('ai:delta', { id, text: pend }); pend = null; };
+  // Le texte arrive par petits morceaux : on l'envoie à la fenêtre au plus toutes les 40 ms.
+  const onDelta = id ? (txt) => { pend = txt; if (!t) t = setTimeout(flush, 40); } : null;
+  return coach.aiChat(req, onDelta).finally(() => { clearTimeout(t); t = 0; pend = null; });
+});
 ipcMain.handle('ai:ask', (e, req) => coach.aiAsk(req || {}));
 ipcMain.handle('cap:retour', (e, patch, who) => coach.capRetour(patch, who));
 ipcMain.handle('staffp:unlock', (e, code) => coach.staffUnlock(code));

@@ -4804,3 +4804,20 @@ input[type="time"]::-webkit-calendar-picker-indicator { cursor: pointer; filter:
 @keyframes rwSpark { from { transform: translate(0, 0) scale(1); opacity: 1; } to { transform: translate(var(--dx), var(--dy)) scale(.2); opacity: 0; } }
 @keyframes rwBump { 0% { transform: scale(1); } 30% { transform: scale(1.35); } 100% { transform: scale(1); } }
 .rw-today-ok { margin: 10px 0 0; font-size: 13px; font-weight: 700; color: var(--ok); }
+.prof-ban.pb-rot { position: relative; overflow: hidden; background: var(--panel2); }
+.prof-ban.pb-rot .pb-l { position: absolute; inset: 0; opacity: 0; transition: opacity 1.2s ease; background-position: 50% 22%; background-size: cover !important; }
+.prof-ban.pb-rot .pb-l.on { opacity: 1; }
+.prof-card:not(.pf-mini) .prof-ban.pb-rot{height:150px}
+/* Écriteau tenu par le compagnon */
+#fire-pet .pet-sign { position: absolute; z-index: 3; right: calc(100% - 14px); bottom: 26%; display: flex; flex-direction: column; align-items: flex-end; cursor: pointer; transform-origin: 85% 100%; animation: psIn .5s cubic-bezier(.2, 1.5, .4, 1), psSway 2.8s 0.5s ease-in-out infinite; }
+#fire-pet.big .pet-sign { right: calc(100% - 22px); bottom: 30%; }
+#fire-pet .ps-board { display: flex; flex-direction: column; align-items: center; min-width: 92px; max-width: 130px; padding: 5px 8px 6px; border-radius: 7px; text-align: center; line-height: 1.15; background: linear-gradient(180deg, #a8743f, #7a4f27); border: 2px solid #4b2f15; box-shadow: 0 4px 10px rgba(0, 0, 0, .45), inset 0 1px 0 rgba(255, 255, 255, .25); color: #fff7e8; text-shadow: 0 1px 0 rgba(0, 0, 0, .5); }
+#fire-pet .ps-board b { font-size: 11px; font-weight: 900; white-space: nowrap; }
+#fire-pet .ps-board small { font-size: 9.5px; font-weight: 700; opacity: .95; white-space: nowrap; }
+#fire-pet .pet-sign.warn .ps-board { background: linear-gradient(180deg, #e0463a, #9c1f1a); border-color: #5c0f0b; animation: psBlink 1.6s ease-in-out infinite; }
+#fire-pet .ps-stick { display: block; width: 5px; height: 26px; margin-right: 14px; border-radius: 0 0 3px 3px; background: linear-gradient(90deg, #6b4423, #8d5d33); box-shadow: 0 2px 4px rgba(0, 0, 0, .4); }
+#fire-pet .pet-sign:hover .ps-board { filter: brightness(1.12); }
+@keyframes psIn { from { transform: translateY(18px) scale(.4) rotate(-20deg); opacity: 0; } }
+@keyframes psSway { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(4deg); } }
+@keyframes psBlink { 0%, 100% { box-shadow: 0 4px 10px rgba(0, 0, 0, .45), 0 0 0 0 rgba(239, 90, 90, 0); } 50% { box-shadow: 0 4px 10px rgba(0, 0, 0, .45), 0 0 16px 2px rgba(239, 90, 90, .7); } }
+body.lite #fire-pet .pet-sign, body.calm #fire-pet .pet-sign { animation: none; }

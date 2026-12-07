@@ -870,7 +870,57 @@ Tu aides sur League of Legends (macro, micro, wave, vision, objectifs, draft, me
 Si une rubrique de l'app répond au besoin, termine par une ligne [[ouvrir:ID]] avec l'ID exact de la rubrique (une seule), pris dans la liste fournie.
 Ne prétends jamais connaître les stats exactes du joueur ou des infos que tu n'as pas : dis-le simplement. Pas de propos blessants, pas de triche, pas de scripts ni de logiciels interdits par Riot.
 N'invente pas de patchs ou de chiffres précis récents : reste sur des principes solides. Formatage autorisé : **gras** et listes « - ».`;
-async function aiChat(req) {
+// Réponse en direct (le texte arrive mot à mot) : le chibi commence à répondre en moins d'une seconde.
+async function iaStream(p, key, list, body, onDelta) {
+  const P = IA_P[p];
+  let last = null;
+  for (const model of list) {
+    let effort = p === 'gemini' ? 'none' : null;
+    for (let essai = 0; essai < 3; essai++) {
+      let r;
+      try {
+        r = await http(P.url, { method: 'POST', headers: { Authorization: 'Bearer ' + key, 'content-type': 'application/json', Accept: 'text/event-stream' },
+          body: JSON.stringify({ ...body, model, stream: true, ...(effort ? { reasoning_effort: effort } : {}) }) }, 12000);
+      } catch (e) { last = { status: 0, msg: String((e && e.message) || e) }; break; }
+      if (!r.ok) {
+        let j = await r.json().catch(() => ({})); if (Array.isArray(j)) j = j[0] || {};
+        const msg = String((j && (j.message || (j.error && j.error.message))) || '').replace(/\s+/g, ' ').slice(0, 140);
+        last = { status: r.status, msg };
+        if (r.status === 401 || r.status === 403 || (r.status === 400 && /api key/i.test(msg))) throw new Error(`clé ${P.name} refusée : vérifie-la dans les réglages coach (${P.site})`);
+        if (r.status === 400 && effort && /reason|thinking|effort/i.test(msg)) { effort = effort === 'none' ? 'low' : null; continue; } // réglage inconnu de ce modèle
+        if (r.status >= 500 && essai === 0) { await iaSleep(600); continue; }
+        break; // 404, 429, 400, 5xx : modèle suivant
+      }
+      let txt = '', buf = '';
+      const rd = r.body.getReader(), dec = new TextDecoder();
+      try {
+        for (;;) {
+          let to; const nxt = await Promise.race([rd.read(), new Promise((res) => { to = setTimeout(() => res({ stale: true }), 15000); })]); clearTimeout(to);
+          if (nxt.stale) { try { rd.cancel(); } catch (e) { /* */ } break; }
+          if (nxt.done) break;
+          buf += dec.decode(nxt.value, { stream: true });
+          let i;
+          while ((i = buf.indexOf('\n')) >= 0) {
+            const line = buf.slice(0, i).trim(); buf = buf.slice(i + 1);
+            if (!line.startsWith('data:')) continue;
+            const d = line.slice(5).trim(); if (!d || d === '[DONE]') continue;
+            try {
+              let j = JSON.parse(d); if (Array.isArray(j)) j = j[0] || {};
+              const c = j.choices && j.choices[0] && j.choices[0].delta && j.choices[0].delta.content;
+              const t = Array.isArray(c) ? c.map((x) => (x && x.text) || '').join('') : String(c || '');
+              if (t) { txt += t; try { onDelta(txt); } catch (e) { /* */ } }
+            } catch (e) { /* morceau illisible */ }
+          }
+        }
+      } catch (e) { last = { status: 0, msg: String((e && e.message) || e) }; }
+      if (txt.trim()) return txt;
+      if (!last || last.status !== 0) last = { status: 200, msg: 'réponse vide' };
+      break;
+    }
+  }
+  const err = new Error('stream'); err.last = last; throw err;
+}
+async function aiChat(req, onDelta) {
   const key = await iaKey().catch(() => null);
   if (!key) return { ok: false, error: 'off' };
   const ctx = req && typeof req.ctx === 'object' ? req.ctx : {};
@@ -880,8 +930,18 @@ async function aiChat(req) {
   const info = [ctx.moi ? 'Joueur : ' + str(ctx.moi, 60) : '', ctx.poste ? 'Poste : ' + str(ctx.poste, 30) : '', ctx.pool ? 'Champions : ' + str(ctx.pool, 160) : '',
     ctx.equipe ? 'Équipe : ' + str(ctx.equipe, 40) : '', ctx.page ? 'Page ouverte : ' + str(ctx.page, 40) : '', ctx.seance ? 'Objectif de la séance du jour : ' + str(ctx.seance, 200) : '',
     ctx.pages ? 'Rubriques de l’app (ID = nom) : ' + str(ctx.pages, 1500) : ''].filter(Boolean).join('\n');
+  const messages = [{ role: 'system', content: CHIBI_SYS + (info ? '\n\nContexte :\n' + info : '') }, ...hist.slice(-8)];
+  // Le plus rapide d'abord : Gemini Flash-Lite sans « réflexion », puis les autres modèles de la clé.
+  const ms = Array.isArray(key.ms) ? key.ms : [];
+  const list = key.p === 'gemini'
+    ? [...new Set([...ms.filter((m) => /flash-lite/.test(m)), 'gemini-flash-lite-latest', key.m || 'gemini-flash-latest', ...ms, 'gemini-flash-latest'])].slice(0, 5)
+    : [IA_P[key.p].chat({})];
+  if (typeof onDelta === 'function') {
+    try { return { ok: true, text: str(await iaStream(key.p, key.k, list, { max_tokens: 900, temperature: 0.6, messages }, onDelta), 4000) }; }
+    catch (e) { if (!e || !e.last) return { ok: false, error: String((e && e.message) || e) }; } // sinon : réponse d'un bloc, avec les messages d'erreur détaillés
+  }
   try {
-    const text = await iaCall(key.p, key.k, { model: key.p === 'gemini' ? (key.m || 'gemini-flash-latest') : IA_P[key.p].chat({}), max_tokens: 2048, temperature: 0.6, effort: key.p === 'gemini' ? 'low' : null, messages: [{ role: 'system', content: CHIBI_SYS + (info ? '\n\nContexte :\n' + info : '') }, ...hist] }, 30000, key.ms);
+    const text = await iaCall(key.p, key.k, { model: list[0], max_tokens: 900, temperature: 0.6, effort: key.p === 'gemini' ? 'low' : null, messages }, 30000, list);
     return { ok: true, text: str(text, 4000) };
   } catch (e) { return { ok: false, error: String((e && e.message) || e) }; }
 }
