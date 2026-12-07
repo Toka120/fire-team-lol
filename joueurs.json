@@ -11,7 +11,7 @@
     "hash": "b992d760c0ca3090e678d352bad50db7c8454a91b99def23493b6c7bb948e00c"
   },
   "coach_multi": {
-    "nom": "Coach Alpha + Bravo",
+    "nom": "Coach Alpha + MEJAÏ CLICK",
     "scrypt": {
       "salt": "83d3c1051c98c821dfbba2c6be6068b5",
       "hash": "47166b2c00a623b9294251da636979eeaba3809128f4b2dc02da8225da1d80ef"
@@ -291,7 +291,7 @@
   },
   "equipes": {
     "bravo": {
-      "equipe": "Bravo",
+      "equipe": "MEJAÏ CLICK",
       "plan": "equipe",
       "code_scrypt": {
         "salt": "16b8fabf3743100f0eee945c85436d89",
