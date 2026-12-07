@@ -1,6 +1,17 @@
 {
   "versions": [
     {
+      "v": "2.0.74",
+      "date": "2026-12-07",
+      "titre": "📅 Les premières semaines reviennent dans les stats",
+      "items": [
+        [
+          "fix",
+          "Stats › Jour par jour : pour les joueurs qui jouent beaucoup, les semaines 1 et 2 avaient disparu. FIRE ne lisait que 210 games de l’historique dpm.lol, en comptant aussi ARAM, Flex et normales, ce qui coupait le début de l’équipe. Il lit maintenant jusqu’à 600 games et s’arrête dès qu’il atteint le début de la période. Les semaines reviennent à la prochaine actualisation des stats (bouton ⟳ ou au lancement)."
+        ]
+      ]
+    },
+    {
       "v": "2.0.73",
       "date": "2026-12-07",
       "titre": "🏷️ « FIRE - MEJAÏ CLICK » dans le nom de l’app",

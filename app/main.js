@@ -1552,7 +1552,7 @@ async function grab(puuid, cutoff, maxPages, full) {
     'xpDiffAt15', 'jungleCsBefore10Minutes', 'laneMinionsFirst10Minutes', 'scuttleCrabKills', 'soloKills',
     'turretPlatesTaken', 'dragon', 'horde', 'dpmScore'];
   const matches = [];
-  for (let page = 1; page <= (maxPages || 14); page++) {
+  for (let page = 1; page <= (maxPages || 40); page++) {
     // Pas de paramètre en plus dans l'URL : dpm.lol refuse toute propriété inconnue (erreur 422).
     // cache: 'no-store' suffit pour avoir les dernières games.
     const r = await fetch(`/v1/players/${puuid}/match-history?size=15&page=${page}`, { cache: 'no-store' });
@@ -1641,8 +1641,10 @@ async function fetchPlayerOnce(player, days) {
     })()`).catch(() => false);
     if (clicked) await sleep(9000);
     const cutoff = Date.now() - days * 86400000;
-    // Jusqu'à 70 pages de 15 games pour un joueur dont on veut toute l'année (stats_depuis), 14 sinon.
-    const pages = Math.max(1, Math.min(70, Number(player.pages) || 14));
+    // Jusqu'à 70 pages de 15 games pour un joueur dont on veut toute l'année (stats_depuis), 40 sinon.
+    // La lecture s'arrête dès qu'on dépasse le début de la période : les pages en plus ne servent qu'aux gros joueurs
+    // (l'historique dpm.lol compte aussi ARAM, Flex, normales : 14 pages coupaient les premières semaines).
+    const pages = Math.max(1, Math.min(70, Number(player.pages) || 40));
     const data = await win.webContents.executeJavaScript(`(${grab.toString()})(${JSON.stringify(puuid)}, ${cutoff}, ${pages}, ${player.full ? 'true' : 'false'})`);
     if (lite) dpmLiteResult(true);
     return { ok: true, puuid, at: Date.now(), ...data };

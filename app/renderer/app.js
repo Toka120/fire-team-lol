@@ -5128,7 +5128,7 @@
         let res;
         if (flexAccs(p).length) await fetchFlexAccounts(p);
         if (Array.isArray(p.comptes) && p.comptes.length) res = await fetchAccounts(p);
-        else { try { res = await window.fire.fetchPlayer({ slug: p.slug, pseudo: p.pseudo, puuid: p.puuid || (load('fire.puuids', {}) || {})[p.slug] || ((S.cfg && S.cfg.puuids) || {})[String(p.pseudo || '').toLowerCase()] || null, pages: p.stats_depuis ? 70 : 14 }, fetchDays(p)); } catch (e) { res = { ok: false, error: String(e) }; } }
+        else { try { res = await window.fire.fetchPlayer({ slug: p.slug, pseudo: p.pseudo, puuid: p.puuid || (load('fire.puuids', {}) || {})[p.slug] || ((S.cfg && S.cfg.puuids) || {})[String(p.pseudo || '').toLowerCase()] || null, pages: p.stats_depuis ? 70 : 40 }, fetchDays(p)); } catch (e) { res = { ok: false, error: String(e) }; } }
         // Identifiant Riot gardé : la prochaine lecture marche même si dpm.lol tarde à répondre (membres ajoutés par l'accueil).
         if (res && res.ok && res.puuid && !p.puuid) { const m = load('fire.puuids', {}) || {}; if (m[p.slug] !== res.puuid) { m[p.slug] = res.puuid; save('fire.puuids', m); } }
         if (res && res.ok) {
