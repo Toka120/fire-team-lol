@@ -1,6 +1,21 @@
 {
   "versions": [
     {
+      "v": "2.0.65",
+      "date": "2026-12-07",
+      "titre": "📖 Le lexique dans le menu",
+      "items": [
+        [
+          "new",
+          "Le lexique a sa page dans le menu de gauche : 📚 Apprendre › Fiches et coach › 📖 Lexique. Tous les mots de LoL et de FIRE de A à Z, avec une recherche et les lettres pour sauter directement au bon endroit."
+        ],
+        [
+          "improve",
+          "Sur cette page, une case permet aussi d’activer ou de couper le soulignement des mots expliqués dans FIRE."
+        ]
+      ]
+    },
+    {
       "v": "2.0.64",
       "date": "2026-12-07",
       "titre": "Menu : catégories plus visibles, et on peut toutes les fermer",

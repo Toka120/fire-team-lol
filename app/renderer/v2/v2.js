@@ -39,11 +39,11 @@
     patch: 'Patch notes', settings: 'Paramètres', admin: 'Admin',
   };
   const GROUPS = [['Équipe', ['accueil', 'recompenses', 'stats', 'pool', 'planning', 'seances']], ['Jeu', ['draft', 'train', 'jeux']],
-    ['Apprendre', ['parcours', 'apprendre', 'puzzle', 'puzdraft', 'guides', 'coach', 'worlds', 'lolpatch']], ['Outils', ['revue', 'scrims', 'parties', 'outils', 'reunion']], ['Social', ['chat', 'idees', 'vocal', 'clips', 'stream', 'boutique']], [null, ['admin', 'annonces', 'carnet', 'patch', 'settings']]];
+    ['Apprendre', ['parcours', 'apprendre', 'puzzle', 'puzdraft', 'guides', 'coach', 'lexique', 'worlds', 'lolpatch']], ['Outils', ['revue', 'scrims', 'parties', 'outils', 'reunion']], ['Social', ['chat', 'idees', 'vocal', 'clips', 'stream', 'boutique']], [null, ['admin', 'annonces', 'carnet', 'patch', 'settings']]];
 
   // Sous-catégories des grandes catégories (une rubrique rangée nulle part reste dans la catégorie, à la fin).
   const SUBS = {
-    'Apprendre': [['Se former', ['parcours', 'apprendre', 'puzzle', 'puzdraft']], ['Fiches et coach', ['guides', 'coach']], ['Actu LoL', ['worlds', 'lolpatch']]],
+    'Apprendre': [['Se former', ['parcours', 'apprendre', 'puzzle', 'puzdraft']], ['Fiches et coach', ['guides', 'coach', 'lexique']], ['Actu LoL', ['worlds', 'lolpatch']]],
     'Social': [['Parler', ['chat', 'vocal', 'idees']], ['Partager', ['clips', 'stream', 'boutique']]],
   };
   // Catégories repliables : repliées par défaut sauf « Équipe » ; celle de la page ouverte est toujours dépliée.

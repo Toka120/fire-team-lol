@@ -4990,7 +4990,7 @@
     try { vocalLiveBanner(); } catch (e) { /* salon pas encore prêt */ }
     $('period-box').hidden = S.section !== 'stats' || S.view === 'team' || basicView();
     const back = $('back');
-    back.hidden = S.section === 'admin' || String(S.section).startsWith('p_') || S.section === 'carnet' || S.section === 'capitaine' || S.section === 'seances' || S.section === 'annonces' || S.section === 'boutique' || S.section === 'parcours' || S.section === 'puzzle' || S.section === 'apprendre' || S.section === 'puzdraft' || S.section === 'accueil' || S.section === 'scrims' || S.section === 'revue' || S.section === 'clips' || S.section === 'reunion' || S.section === 'outils' || S.section === 'parties' || S.section === 'chat' || S.section === 'web' || S.section === 'settings' || S.section === 'pool' || S.section === 'planning' || S.section === 'jeux' || S.section === 'worlds' || S.section === 'patch' || S.section === 'lolpatch' || S.section === 'train' || S.section === 'vocal' || S.section === 'draft' || !(S.section === 'stats' ? (S.view === 'player' || S.view === 'team') : S.section === 'guides' ? !!(S.theme || S.guideCat) : !!S.ficheId);
+    back.hidden = S.section === 'admin' || String(S.section).startsWith('p_') || S.section === 'carnet' || S.section === 'capitaine' || S.section === 'seances' || S.section === 'lexique' || S.section === 'annonces' || S.section === 'boutique' || S.section === 'parcours' || S.section === 'puzzle' || S.section === 'apprendre' || S.section === 'puzdraft' || S.section === 'accueil' || S.section === 'scrims' || S.section === 'revue' || S.section === 'clips' || S.section === 'reunion' || S.section === 'outils' || S.section === 'parties' || S.section === 'chat' || S.section === 'web' || S.section === 'settings' || S.section === 'pool' || S.section === 'planning' || S.section === 'jeux' || S.section === 'worlds' || S.section === 'patch' || S.section === 'lolpatch' || S.section === 'train' || S.section === 'vocal' || S.section === 'draft' || !(S.section === 'stats' ? (S.view === 'player' || S.view === 'team') : S.section === 'guides' ? !!(S.theme || S.guideCat) : !!S.ficheId);
     const gc = catOf(S.guideCat);
     back.textContent = S.section === 'stats' ? '← Équipe' : S.section === 'guides' ? (S.theme && gc ? `← ${gc.titre}` : '← Lanes et principes') : '← Parole du coach';
     if (worksBlocked(S.section)) renderWorks();
@@ -5005,6 +5005,7 @@
     else if (S.section === 'carnet') renderCarnet();
     else if (S.section === 'capitaine') renderCapitaine();
     else if (S.section === 'seances') renderSeances();
+    else if (S.section === 'lexique') renderLexique();
     else if (S.section === 'annonces') renderAnnonces();
     else if (S.section === 'boutique') renderBoutique();
     else if (S.section === 'recompenses') renderRecompenses();
@@ -5227,6 +5228,7 @@
     ['Social', '💬', 'Parler, jouer et regarder ensemble', ['chat', 'idees', 'vocal', 'clips', 'stream', 'boutique']],
     ['FIRE', '⚙️', 'Nouveautés et réglages', ['patch', 'settings']]];
   const ACC_DESC = {
+    lexique: 'Les mots de LoL et de FIRE expliqués simplement, de A à Z.',
     seances: 'Avant, pendant et après chaque séance : objectif, exercices et débrief du coach.',
     boutique: 'Effets de profil, pseudos animés et packs, tout gratuit.',
     stats: 'Les stats de chaque joueur et de l’équipe, les games en direct.', pool: 'Les champions de chacun : obligatoires, maîtrisés, à travailler.', planning: 'Qui joue quand, et les créneaux de coaching individuel.',
@@ -10099,7 +10101,7 @@
     const upd = !u.store && ((u.auto && u.state === 'ready') || (u.latest && newer(u.latest, S.version))) ? '1' : null;
     const items = [['accueil', '🏠', 'Accueil'], ['recompenses', '🎁', 'Récompenses', (() => { try { return rwClaimable() || null; } catch (e) { return null; } })()], ['stats', '📊', 'Stats des joueurs', Object.keys(liveAll()).length ? String(Object.keys(liveAll()).length) : null, Object.keys(liveAll()).length ? 'navlive' : null], ['pool', '🧙', 'POOL', newsCount('pool') || null], ['planning', '📅', 'Planning', planTodo() || null], ...(!SUB() && window.fire.cap ? [['seances', '🎯', 'Séances', (() => { try { return seUnseen() || null; } catch (e) { return null; } })()]] : []), ['jeux', '🎮', 'Détente', newsCount('jeux') || null], ['train', '🎯', 'Micro'],
       ['chat', '💬', 'Discussion', chatUnread() || null], ['idees', '💡', 'Boîte à idées'], ['vocal', '🎙️', 'Vocal', vocalBadge(), vocalLive() ? 'navlive' : null], ['clips', '🎬', 'Clips', cfUnseen() || null], ['boutique', '🛍️', 'Boutique', shopNew() ? 'NEW' : null], ['equipes', '🌐', 'Équipes', pubUnseen() || null], ['stream', '🟣', 'Stream', TWITCH.live ? 'LIVE' : null, TWITCH.live ? 'navlive' : null], ['draft', '⚡', 'Draft', draftBadge()], ['worlds', '🏆', 'E-sport'], ['guides', '📚', 'Lanes et principes', newsCount('guides') || null], ['scrims', '🤝', 'Scrims'], ['parcours', '🗺️', 'Parcours'], ['apprendre', '🎓', 'Apprendre en jouant'], ['puzdraft', '🧩', 'Puzzles de draft', pzDue() ? '!' : null], ['puzzle', '🧩', 'Puzzle du jour', window.FIRE_PUZZLES && !(gpSave().days || {})[gpToday()] ? '!' : null],
-      ['coach', '📣', 'Parole du coach', n || null], ['revue', '🎞️', 'Revue de parties'], ['parties', '🔬', 'Analyse de parties'], ['outils', '🧰', 'Outils'], ...(meetOk() ? [['reunion', '🧑‍🏫', 'Salle de réunion']] : []), ...(annMine() ? [['annonces', '📢', 'Annonces']] : []), ...(capOk() ? [['capitaine', '👑', 'Capitaine']] : []), ...(isStaff() ? [['carnet', '📒', 'Carnet de bord', pendingCount() || null]] : []), ['patch', '🆕', 'Patch notes', bugRepUnseen() ? String(bugRepUnseen()) : patchUnseen() ? '!' : null], ['lolpatch', '📜', 'Patchs LoL', lolUnseen() ? '!' : null], ['settings', '⚙️', 'Paramètres', upd]];
+      ['coach', '📣', 'Parole du coach', n || null], ['lexique', '📖', 'Lexique'], ['revue', '🎞️', 'Revue de parties'], ['parties', '🔬', 'Analyse de parties'], ['outils', '🧰', 'Outils'], ...(meetOk() ? [['reunion', '🧑‍🏫', 'Salle de réunion']] : []), ...(annMine() ? [['annonces', '📢', 'Annonces']] : []), ...(capOk() ? [['capitaine', '👑', 'Capitaine']] : []), ...(isStaff() ? [['carnet', '📒', 'Carnet de bord', pendingCount() || null]] : []), ['patch', '🆕', 'Patch notes', bugRepUnseen() ? String(bugRepUnseen()) : patchUnseen() ? '!' : null], ['lolpatch', '📜', 'Patchs LoL', lolUnseen() ? '!' : null], ['settings', '⚙️', 'Paramètres', upd]];
     if (SUB()) { const keep = items.filter(([id]) => SUB_OK.has(id)); items.length = 0; items.push(...keep); }
     if (basicView()) { const st = items.find((x) => x[0] === 'stats'); if (st) st[2] = 'Mes stats'; }
     if (basicView()) { const keep = items.filter(([id]) => !['annonces', 'carnet', 'capitaine', 'reunion'].includes(id) && (id !== 'admin' || !S.basic)); items.length = 0; items.push(...keep); }
@@ -16156,6 +16158,29 @@
     document.addEventListener('keydown', function k(e) { if (e.key === 'Escape') { close(); document.removeEventListener('keydown', k); } });
   }
 
+  // 📖 La page Lexique (menu › Apprendre) : les mêmes mots que la fenêtre, avec une recherche et les lettres de A à Z.
+  const LXP = { q: '' };
+  function renderLexique() {
+    const box = $('view');
+    if (!box || S.section !== 'lexique') return;
+    const n = admNorm(LXP.q).trim();
+    const all = Object.entries(LEX).sort((a, b) => a[0].localeCompare(b[0], 'fr'));
+    const shown = all.filter(([k, v]) => !n || admNorm(k + ' ' + v).includes(n));
+    const letter = (k) => { const c = admNorm(k).charAt(0).toUpperCase(); return /[A-Z]/.test(c) ? c : '#'; };
+    const groups = {};
+    for (const x of shown) (groups[letter(x[0])] = groups[letter(x[0])] || []).push(x);
+    const letters = [...new Set(all.map((x) => letter(x[0])))];
+    const list = h('div', { class: 'lxp-list' }, shown.length ? Object.entries(groups).map(([L, items]) => h('section', { class: 'lxp-g', id: 'lxp-' + L },
+      h('h2', { class: 'lxp-l' }, L), h('div', { class: 'lxp-grid' }, items.map(([k, v]) => h('div', { class: 'lxp-it' }, h('b', null, k), h('p', null, v))))))
+      : h('p', { class: 'muted' }, `Aucun mot ne correspond à « ${LXP.q} ».`));
+    box.replaceChildren(h('div', { class: 'lxp-page' },
+      h('div', { class: 'lxp-top' }, h('h1', null, '📖 Lexique'), h('p', { class: 'muted' }, `${all.length} mots de League of Legends et de FIRE, expliqués simplement. Dans l’app, ils sont soulignés en pointillés : survole-les pour l’explication.`)),
+      h('div', { class: 'lxp-bar' },
+        h('input', { class: 'inp', type: 'search', placeholder: '🔎 Chercher un mot (KDA, wave, Flex…)', value: LXP.q, oninput: (e) => { LXP.q = e.target.value; const pos = e.target.selectionStart; renderLexique(); const i = document.querySelector('.lxp-bar input'); if (i) { i.focus(); try { i.setSelectionRange(pos, pos); } catch (er) { /* */ } } } }),
+        h('label', { class: 'row small lxp-sw' }, h('input', { type: 'checkbox', checked: load('fire.lex.off', false) ? null : true, onchange: (e) => { save('fire.lex.off', !e.target.checked); } }), ' Souligner ces mots dans FIRE')),
+      !n ? h('nav', { class: 'lxp-az', 'aria-label': 'Lettres' }, letters.map((L) => h('button', { class: 'chip', onclick: () => { const t = document.getElementById('lxp-' + L); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }, L))) : h('p', { class: 'small muted' }, `${shown.length} résultat${shown.length > 1 ? 's' : ''}`),
+      list));
+  }
   // ----- « J'ai un problème » : les soucis courants, vérifiés et réglés pas à pas -----
   const SOS = { el: null };
   const SOS_LIST = [
@@ -16299,7 +16324,7 @@
   }
   // ===== Formules : Basique (sans code), Premium Joueur (clé du créateur), Premium Élite (code d'équipe d'Alpha) =====
   const PLAN_BASIC = new Set(['equipes', 'accueil', 'recompenses', 'stats', 'draft', 'clips', 'boutique', 'outils', 'worlds', 'lolpatch', 'stream', 'settings', 'web']);
-  const PLAN_JOUEUR = new Set([...PLAN_BASIC, 'guides', 'apprendre', 'puzzle', 'puzdraft', 'parcours', 'train', 'jeux', 'patch']);
+  const PLAN_JOUEUR = new Set([...PLAN_BASIC, 'lexique', 'guides', 'apprendre', 'puzzle', 'puzdraft', 'parcours', 'train', 'jeux', 'patch']);
   // Premium Équipe (Bravo et les autres équipes) : l'espace d'équipe, sans Lanes et principes ni coaching.
   const PLAN_EQUIPE = new Set([...PLAN_JOUEUR, 'stats', 'pool', 'planning', 'seances', 'draft', 'scrims', 'chat', 'idees', 'vocal', 'annonces', 'carnet', 'capitaine']);
   const PLAN_NAMES = { basique: 'Classique', joueur: 'Premium Joueur', complet: 'Premium Complet', equipe: 'Premium Équipe', elite: 'Premium Élite' };
@@ -16394,7 +16419,7 @@
         h('div', { class: 'row' }, p === 'basique' ? h('button', { class: 'btn-fire small-btn', onclick: () => planKeyEnter(keyBox) }, '🔑 J’ai une clé Premium') : null,
           h('button', { class: 'btn-ghost small-btn', onclick: planToTeam }, '👥 J’ai un code d’équipe')), keyBox));
   }
-  const SUB_OK = new Set(['equipes', 'boutique', 'accueil', 'stats', 'planning', 'jeux', 'puzzle', 'stream', 'train', 'clips', 'vocal', 'worlds', 'lolpatch', 'patch', 'settings', 'web', 'outils']);
+  const SUB_OK = new Set(['lexique', 'equipes', 'boutique', 'accueil', 'stats', 'planning', 'jeux', 'puzzle', 'stream', 'train', 'clips', 'vocal', 'worlds', 'lolpatch', 'patch', 'settings', 'web', 'outils']);
   const roomOk = (r) => (!SUB() || (r && r.id !== 'coaching' && !r.staff)) && salonOk(r);
   const subSlugs = () => S.players.filter((p) => p.slug && isSub(p)).map((p) => p.slug);
   function subInit() {

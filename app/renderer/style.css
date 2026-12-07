@@ -4622,3 +4622,18 @@ html.mode-simple .qol-tools .qol-ico{width:42px;height:42px;font-size:18px}
 .se-obj{display:flex;gap:10px;align-items:center;text-align:left;padding:8px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.07);background:rgba(255,255,255,.02);color:inherit;font:inherit;cursor:pointer}
 .se-obj:hover{border-color:rgba(255,255,255,.2)}
 .se-obj.done span:last-child{text-decoration:line-through;opacity:.7}
+/* 📖 Page Lexique */
+.lxp-page{display:flex;flex-direction:column;gap:14px;max-width:1200px}
+.lxp-top h1{margin:0}
+.lxp-top p{margin:4px 0 0}
+.lxp-bar{position:sticky;top:0;z-index:5;display:flex;gap:14px;align-items:center;flex-wrap:wrap;padding:10px 0;background:var(--bg,#0d0e12)}
+.lxp-bar .inp{flex:1;min-width:260px;font-size:15px}
+.lxp-sw{gap:6px;align-items:center;white-space:nowrap}
+.lxp-az{display:flex;flex-wrap:wrap;gap:6px}
+.lxp-az .chip{min-width:34px;justify-content:center;font-weight:800}
+.lxp-g{scroll-margin-top:70px}
+.lxp-l{font-size:22px;margin:10px 0 8px;color:var(--accent,#ff6b3d)}
+.lxp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}
+.lxp-it{padding:12px 14px;border-radius:12px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07)}
+.lxp-it b{font-size:15px}
+.lxp-it p{margin:6px 0 0;line-height:1.5;opacity:.9}
