@@ -3174,7 +3174,7 @@ function cleanCap(d) {
   const hist = (Array.isArray(d.hist) ? d.hist : []).filter((x) => x && isYmdS(x.d || '') && ['victoire', 'defaite', 'mixte'].includes(x.res)).slice(-150)
     .map((x) => ({ d: x.d, postes: capPostes(x.postes), res: x.res, mvp: str(x.mvp, 80) }));
   const R = d.reglages && typeof d.reglages === 'object' ? d.reglages : {};
-  const reglages = { rappels: R.rappels !== false, bilan: R.bilan !== false };
+  const reglages = { rappels: R.rappels !== false, bilan: R.bilan !== false, vocal: R.vocal === true };
   return { mot: mot && mot.texte ? mot : null, objectifs, compos, plans, debriefs, lib, retours, joueurs, bilans, reglages, hist };
 }
 async function capGet() {
@@ -3271,7 +3271,7 @@ async function capSet(patch, who) {
         else if (x && typeof o.fait === 'boolean') { x.fait = o.fait; x.faitAt = o.fait ? Date.now() : 0; }
       }
       if (patch.bilan && isYmdS(patch.bilan.wk || '')) c.bilans[patch.bilan.wk] = { at: Date.now(), par: who };
-      if (patch.reglages && typeof patch.reglages === 'object') for (const k of ['rappels', 'bilan']) if (typeof patch.reglages[k] === 'boolean') c.reglages[k] = patch.reglages[k];
+      if (patch.reglages && typeof patch.reglages === 'object') for (const k of ['rappels', 'bilan', 'vocal']) if (typeof patch.reglages[k] === 'boolean') c.reglages[k] = patch.reglages[k];
       return cleanCap(c);
     }, 'Espace capitaine');
     return { ok: true, cap: d, etat, coach, hasCoach };

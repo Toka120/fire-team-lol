@@ -4038,8 +4038,22 @@
   // 📊 Assiduité : ce que chaque joueur DIT (planning) et ce qu'il FAIT (vocal pendant la séance, activité dans FIRE),
   // séance par séance. Un score simple : 1 point par séance où il est venu, moins s'il est en retard, prévient tard ou ne répond pas.
   const ASSI = { per: 28, open: '', sort: 'score' };
-  function assiStats(p, days, act) {
+  // La présence dans le vocal de FIRE ne compte que si l'équipe s'en sert (réglage de l'espace, coupé par défaut :
+  // beaucoup d'équipes parlent sur Discord), et seulement pour une séance où quelqu'un de l'équipe y était.
+  const assiVocalOn = () => !!((CAPO.cap || {}).reglages || {}).vocal;
+  function assiVocalDays(days) {
+    if (!assiVocalOn() || !CAPO.act) return new Set();
+    const jours = (S.plan && S.plan.jours) || {}, out = new Set();
+    for (const d of days) {
+      const rg = dayRanges(jours[d]), x = new Date(d + 'T00:00:00').getTime();
+      const a = x + (rg.length ? rg[0][0] : 20 * 60) * 60000 - 30 * 60000, b = x + (rg.length ? rg[rg.length - 1][1] : 23 * 60) * 60000;
+      if (Object.values(CAPO.act).some((v) => ((v && v.evts) || []).some((e) => e.k === 'vocal' && e.t >= a && e.t <= b))) out.add(d);
+    }
+    return out;
+  }
+  function assiStats(p, days, act, vocDays) {
     const t = todayYmd(), evts = (act && act.evts) || [], first = evts.length ? evts[0].t : Infinity;
+    if (!vocDays) vocDays = assiVocalDays(days);
     const vocal = evts.filter((e) => e.k === 'vocal').map((e) => e.t);
     const jours = (S.plan && S.plan.jours) || {}, reps = (S.plan && S.plan.reponses) || {};
     const cap = CAPO.cap || {};
@@ -4050,7 +4064,7 @@
       out.c[st]++;
       const rg = dayRanges(jours[d]); const start = rg.length ? at(d, rg[0][0]) : at(d, 20 * 60), end = rg.length ? at(d, rg[rg.length - 1][1]) : at(d, 23 * 60);
       // Vocal pendant la séance (de 30 min avant à la fin) : seulement si son activité remonte jusqu'à ce jour-là.
-      const known = first <= start;
+      const known = vocDays.has(d) && first <= start;
       const joins = vocal.filter((x) => x >= start - 30 * 60000 && x <= end);
       const inVoc = known ? joins.length > 0 : null;
       const late = inVoc && Math.min(...joins) > start + 10 * 60000;
@@ -4089,7 +4103,8 @@
       CAPO.actAt = Date.now();
       window.fire.staff.actAll({ list: L.map((p) => p.slug) }).then((r) => { if (r && r.ok) { CAPO.act = r.act; if (S.section === 'capitaine' && !typing()) renderCapitaine(); } }).catch(() => {});
     }
-    const rows = L.map((p) => ({ p, s: assiStats(p, days, CAPO.act && CAPO.act[p.slug]) }));
+    const vocDays = assiVocalDays(days), voc = assiVocalOn();
+    const rows = L.map((p) => ({ p, s: assiStats(p, days, CAPO.act && CAPO.act[p.slug], vocDays) }));
     const SORT = { score: (a, b) => (a.s.score ?? 101) - (b.s.score ?? 101), nom: (a, b) => shortName(a.p.pseudo).localeCompare(shortName(b.p.pseudo)), lapins: (a, b) => b.s.lapins - a.s.lapins, actif: (a, b) => a.s.actifs - b.s.actifs };
     rows.sort(SORT[ASSI.sort] || SORT.score);
     const scored = rows.filter((r) => r.s.score !== null);
@@ -4106,7 +4121,7 @@
         h('span', null, `✅ ${s.c.present} présent · 🕐 ${s.c.retard} retard · ❔ ${s.c.incertain} incertain · ❌ ${s.c.absent} absent · ⏳ ${s.c.none} sans réponse`),
         h('span', null, `❌ Absences prévenues la veille ou avant : ${s.prevenu} · le jour même : ${s.absTard}`),
         s.delai != null ? h('span', null, `⏱️ Répond en général ${s.delai >= 48 ? Math.round(s.delai / 24) + ' jours' : s.delai >= 1 ? Math.round(s.delai) + ' h' : 'moins d’une heure'} avant la séance` + (s.tard ? ` · ${s.tard} réponse${s.tard > 1 ? 's' : ''} à moins de 2 h` : '')) : null,
-        h('span', null, `🎙️ Vocal vérifié sur ${s.vocalKnown}/${days.length} séance${days.length > 1 ? 's' : ''}` + (s.lapins ? ` · 👻 ${s.lapins} fois « présent » sans venir` : '')),
+        voc ? h('span', null, `🎙️ Vocal de FIRE vérifié sur ${s.vocalKnown}/${days.length} séance${days.length > 1 ? 's' : ''}` + (s.lapins ? ` · 👻 ${s.lapins} fois « présent » sans venir` : '')) : null,
         h('span', null, `📅 Actif dans FIRE ${s.actifs} jour${s.actifs > 1 ? 's' : ''} sur ${ASSI.per}` + (s.vu ? ` · dernière fois ${ago(s.vu)}` : '')),
         s.titu || s.mvp ? h('span', null, `🧩 Titulaire dans ${s.titu} compo${s.titu > 1 ? 's' : ''} validée${s.titu > 1 ? 's' : ''}` + (s.mvp ? ` · ⭐ ${s.mvp} fois joueur de la séance` : '')) : null),
       p.slug !== vocalMe() ? h('div', { class: 'row' },
@@ -4119,24 +4134,23 @@
         h('div', { class: 'assi-kpis' },
           kpi('📈', 'Assiduité moyenne', avg((r) => r.s.score) == null ? '—' : avg((r) => r.s.score) + ' %', `${days.length} séance${days.length > 1 ? 's' : ''}`, col(avg((r) => r.s.score))),
           kpi('📅', 'Réponses au planning', avg((r) => r.s.rep) == null ? '—' : avg((r) => r.s.rep) + ' %', 'avant la séance', col(avg((r) => r.s.rep))),
-          kpi('👻', 'Lapins', String(lapins), '« présent » mais pas venu', lapins ? 'st-bad' : 'st-ok'),
+          voc ? kpi('👻', 'Lapins', String(lapins), '« présent » mais pas vu dans le vocal', lapins ? 'st-bad' : 'st-ok') : null,
           best ? kpi('🏅', 'Le plus assidu', shortName(best.p.pseudo), `${best.s.score} %` + (best.s.serie > 1 ? ` · 🔥 ${best.s.serie} d’affilée` : ''), 'st-ok') : null,
           relance.length ? h('div', { class: 'assi-kpi st-bad' }, h('small', null, '📣 À relancer'), h('b', null, relance.map((r) => shortName(r.p.pseudo)).join(', '))) : null),
         h('div', { class: 'assi-tbl' },
-          h('div', { class: 'assi-tr assi-head' }, th('nom', 'Joueur'), th('score', 'Score', 'Assiduité sur la période'), h('span', null, 'Séances'), h('span', { title: 'Réponses au planning' }, 'Répond'), h('span', { title: 'Venu (vérifié dans le vocal quand c’est possible)' }, 'Venu'), th('lapins', '👻', 'A dit présent mais n’est pas venu'), h('span', { title: 'Séances d’affilée où il est venu' }, '🔥'), h('span', { title: 'Évolution entre le début et la fin de la période' }, 'Tendance'), th('actif', 'Actif FIRE', 'Jours où il a ouvert FIRE')),
-          rows.map(({ p, s }) => [h('button', { class: 'assi-tr' + (ASSI.open === p.slug ? ' open' : '') + (s.score !== null && s.score < 50 ? ' low' : ''), onclick: () => { ASSI.open = ASSI.open === p.slug ? '' : p.slug; renderCapitaine(); } },
+          h('div', { class: 'assi-tr assi-head' + (voc ? '' : ' novoc') }, th('nom', 'Joueur'), th('score', 'Score', 'Assiduité sur la période'), h('span', { title: 'Réponses au planning' }, 'Répond'), h('span', { title: voc ? 'Venu (vérifié dans le vocal de FIRE quand c’est possible)' : 'Séances où il a dit « présent » ou « en retard »' }, voc ? 'Venu' : 'Présent'), voc ? th('lapins', '👻', 'A dit présent mais n’est pas venu dans le vocal') : null, h('span', { title: 'Séances d’affilée où il est venu' }, '🔥'), h('span', { title: 'Évolution entre le début et la fin de la période' }, 'Tendance'), th('actif', 'Actif FIRE', 'Jours où il a ouvert FIRE')),
+          rows.map(({ p, s }) => [h('button', { class: 'assi-tr' + (voc ? '' : ' novoc') + (ASSI.open === p.slug ? ' open' : '') + (s.score !== null && s.score < 50 ? ' low' : ''), onclick: () => { ASSI.open = ASSI.open === p.slug ? '' : p.slug; renderCapitaine(); } },
             h('span', { class: 'cap-who' }, roleOf(p).ico, ' ', shortName(p.pseudo), isSub(p) ? h('small', { class: 'muted' }, ' remp.') : null),
             h('span', { class: 'assi-score' }, s.score === null ? '—' : [h('i', { class: col(s.score), style: `width:${s.score}%` }), h('b', { class: col(s.score) }, s.score + ' %')]),
-            h('span', { class: 'assi-mini' }, s.sessions.slice(-8).map((x) => h('i', { class: (ASSI_K[x.kind] || ASSI_K.none)[2] }))),
             h('span', null, s.rep === null ? '—' : s.rep + ' %'),
             h('span', null, `${s.venu}/${days.length}`),
-            h('span', { class: s.lapins ? 'st-bad' : 'muted' }, String(s.lapins)),
+            voc ? h('span', { class: s.lapins ? 'st-bad' : 'muted' }, String(s.lapins)) : null,
             h('span', null, s.serie ? '🔥 ' + s.serie : '—'),
             h('span', { class: s.trend == null ? 'muted' : s.trend > 5 ? 'st-ok' : s.trend < -5 ? 'st-bad' : 'muted' }, s.trend == null ? '—' : s.trend > 5 ? '↗ en hausse' : s.trend < -5 ? '↘ en baisse' : '→ stable'),
             h('span', { class: 'muted small' }, CAPO.act ? `${s.actifs} j · ${s.vu ? ago(s.vu) : 'jamais'}` : '…')),
           ASSI.open === p.slug ? detail(p, s) : null])),
         h('div', { class: 'assi-legend small muted' }, Object.values(ASSI_K).filter((k, i, a) => a.findIndex((y) => y[2] === k[2]) === i).map((k) => h('span', null, h('i', { class: 'assi-dot-s ' + k[2] }), ' ', k[1]))),
-        h('p', { class: 'muted small' }, 'Score : 1 point par séance où il est venu, ¾ s’il est en retard, ½ s’il a prévenu de son absence la veille, ¼ le jour même, 0 sans réponse ou s’il a dit « présent » sans venir. « Venu » est vérifié avec le vocal de FIRE quand son activité le permet. Clique sur un joueur pour le détail.')]);
+        h('p', { class: 'muted small' }, 'Score : 1 point par séance où il est présent, ¾ s’il est en retard, ½ s’il a prévenu de son absence la veille, ¼ le jour même, 0 sans réponse.' + (voc ? ' « Venu » est vérifié avec le vocal de FIRE : 0 s’il a dit « présent » sans y venir.' : ' Basé sur les réponses au planning (la vérification par le vocal de FIRE est coupée dans ⚙️ Réglages : utile seulement si l’équipe parle dans le vocal de FIRE).') + ' Clique sur un joueur pour le détail.')]);
   }
   // =====================================================================================================
   // 👑 Espace capitaine & coach, en onglets : tableau de bord, séances, joueurs, stats, bibliothèque, notes privées, réglages.
@@ -4424,10 +4438,11 @@
   setTimeout(() => { try { capRappels(); } catch (e) { /* */ } }, 45000);
   // ---------- ⚙️ Réglages de l'espace ----------
   function capReglages() {
-    const R = capCap().reglages || { rappels: true, bilan: true };
-    const sw = (k, label, sub) => h('label', { class: 'cap-sw' }, h('input', { type: 'checkbox', checked: R[k] !== false ? true : null, onchange: (e) => capSet({ reglages: { [k]: e.target.checked } }, e.target.checked ? '✓ Activé pour toute l’équipe.' : 'Coupé pour toute l’équipe.') }), h('span', null, h('b', null, label), h('small', { class: 'muted' }, sub)));
+    const R = capCap().reglages || { rappels: true, bilan: true, vocal: false };
+    const sw = (k, label, sub) => h('label', { class: 'cap-sw' }, h('input', { type: 'checkbox', checked: (k === 'vocal' ? R[k] === true : R[k] !== false) ? true : null, onchange: (e) => capSet({ reglages: { [k]: e.target.checked } }, e.target.checked ? '✓ Activé pour toute l’équipe.' : 'Coupé pour toute l’équipe.') }), h('span', null, h('b', null, label), h('small', { class: 'muted' }, sub)));
     return h('div', { class: 'card cap-card' }, h('div', { class: 'cap-h' }, h('h2', null, '⚙️ Réglages de l’espace')),
       sw('rappels', '⏰ Rappels automatiques', 'Sur le PC de chaque joueur : 24 h avant s’il n’a pas répondu au planning, et 1 h avant la séance avec l’objectif du coach. Chacun peut couper ces notifications dans Paramètres › Notifications (Planning).'),
+      sw('vocal', '🎙️ Vérifier la présence avec le vocal de FIRE', 'À cocher seulement si l’équipe parle dans le vocal de FIRE pendant les séances. Un joueur qui dit « présent » sans venir dans le vocal compte alors comme 👻 lapin. Laisse décoché si vous êtes sur Discord.'),
       sw('bilan', '📰 Bilan de la semaine automatique', 'Le dimanche vers 20 h, dans la discussion de l’équipe : séances, exercices, résultats, assiduité, avis.'),
       h('p', { class: 'muted small' }, capHasCoach() ? '🎓 Le coach prépare les séances et écrit les débriefs. Le capitaine propose les compos.' : '👑 Ton équipe n’a pas de coach : le capitaine prépare les séances, valide les compos et écrit les débriefs.'));
   }

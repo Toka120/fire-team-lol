@@ -1,6 +1,25 @@
 {
   "versions": [
     {
+      "v": "2.0.67",
+      "date": "2026-12-07",
+      "titre": "Assiduité : fini les faux « lapins » quand l’équipe est sur Discord",
+      "items": [
+        [
+          "fix",
+          "Assiduité : FIRE comptait comme « 👻 lapin » tout joueur qui avait dit « présent » sans venir dans le vocal de FIRE. Une équipe qui parle sur Discord avait donc des lapins partout. La présence se base maintenant sur les réponses au planning."
+        ],
+        [
+          "new",
+          "Espace capitaine › ⚙️ Réglages : nouvelle case « 🎙️ Vérifier la présence avec le vocal de FIRE », décochée par défaut. À cocher seulement si l’équipe parle dans le vocal de FIRE. Même cochée, une séance où personne n’est venu dans le vocal de FIRE ne compte pas."
+        ],
+        [
+          "improve",
+          "Tableau d’assiduité plus lisible : la colonne de petits points rouges est retirée (le détail séance par séance s’ouvre en cliquant sur un joueur)."
+        ]
+      ]
+    },
+    {
       "v": "2.0.66",
       "date": "2026-12-07",
       "titre": "📈 Les points forts, semaine après semaine",

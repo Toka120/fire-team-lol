@@ -4669,3 +4669,5 @@ html.mode-simple .qol-tools .qol-ico{width:42px;height:42px;font-size:18px}
 .lev-tp{display:grid;grid-template-columns:minmax(120px,1fr) 80px 3fr;gap:10px;align-items:center;padding:8px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.06);background:rgba(255,255,255,.02);color:inherit;font:inherit;text-align:left;cursor:pointer}
 .lev-tp:hover{border-color:rgba(255,255,255,.18)}
 .lev-tp-d{display:flex;flex-wrap:wrap;gap:6px}
+.assi-tr{grid-template-columns:minmax(140px,1.4fr) 120px 62px 62px 40px 52px 96px minmax(90px,1fr)}
+.assi-tr.novoc{grid-template-columns:minmax(140px,1.4fr) 120px 62px 62px 52px 96px minmax(90px,1fr)}
