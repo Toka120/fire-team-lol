@@ -60,13 +60,21 @@ function showMain() {
   mainWin.show();
   mainWin.focus();
 }
+// Nom de l'app pour cette équipe (« FIRE - MEJAÏ CLICK » hors équipe FIRE) : envoyé par la fenêtre, affiché au survol de l'icône près de l'horloge.
+let appLabel = 'FIRE Team';
+ipcMain.on('app:label', (e, l) => {
+  const v = String(l || '').replace(/[\r\n]/g, ' ').trim().slice(0, 60) || 'FIRE Team';
+  if (v === appLabel) return;
+  appLabel = v;
+  if (tray) tray.setToolTip(inVoice ? appLabel + ' · en vocal' : appLabel);
+});
 function ensureTray() {
   if (tray) return;
   try {
     tray = new Tray(path.join(__dirname, 'assets', process.platform === 'win32' ? 'fire.ico' : 'fire.png'));
-    tray.setToolTip('FIRE Team');
+    tray.setToolTip(appLabel);
     tray.setContextMenu(trayMenu());
-    if (inVoice) tray.setToolTip('FIRE Team · en vocal');
+    if (inVoice) tray.setToolTip(appLabel + ' · en vocal');
     tray.on('click', showMain);
   } catch (e) { tray = null; }
 }
@@ -75,7 +83,7 @@ function dropTray() { if (tray) { tray.destroy(); tray = null; } }
 let inVoice = false;
 ipcMain.on('vocal:on', (e, on) => {
   inVoice = !!on;
-  if (tray) tray.setToolTip(inVoice ? 'FIRE Team · en vocal' : 'FIRE Team');
+  if (tray) tray.setToolTip(inVoice ? appLabel + ' · en vocal' : appLabel);
   if (tray) tray.setContextMenu(trayMenu());
 });
 function trayMenu() {

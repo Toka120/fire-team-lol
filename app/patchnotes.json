@@ -1,6 +1,17 @@
 {
   "versions": [
     {
+      "v": "2.0.73",
+      "date": "2026-12-07",
+      "titre": "🏷️ « FIRE - MEJAÏ CLICK » dans le nom de l’app",
+      "items": [
+        [
+          "new",
+          "Pour l’équipe MEJAÏ CLICK, le nom de l’app en haut du menu, le titre de la fenêtre (et donc de la barre des tâches) et le nom au survol de l’icône près de l’horloge deviennent « FIRE - MEJAÏ CLICK ». L’équipe FIRE garde « FIRE Team »."
+        ]
+      ]
+    },
+    {
       "v": "2.0.72",
       "date": "2026-12-07",
       "titre": "⚡ Chibi instantané, écriteau, planning sans clic perdu",

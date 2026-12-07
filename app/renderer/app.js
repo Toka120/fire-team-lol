@@ -427,6 +427,7 @@
   // ---------- Démarrage, code d'accès ----------
   async function start() {
     S.cfg = await window.fire.config();
+    try { brandApply(); } catch (e) { /* */ }
     try { S.version = await window.fire.version(); } catch (e) { /* inconnue */ }
     S.players = (S.cfg && S.cfg.joueurs) || [];
     membresMerge(load('fire.membres', []));
@@ -644,6 +645,7 @@
       const c = await window.fire.config();
       if (c && Array.isArray(c.joueurs) && c.joueurs.length) {
         S.cfg = c;
+        try { brandApply(); } catch (e) { /* */ }
         // Les membres acceptés (et ma demande en attente) ne sont pas dans joueurs.json : on les garde.
         S.players = c.joueurs.slice();
         membresMerge(load('fire.membres', []));
@@ -14651,6 +14653,16 @@
     APPCFG = r.cfg || null; ADM.at = r.at || 0; ADM.root = r.root !== false; save('fire.appcfg', APPCFG);
     appCfgApply(); if (!typing()) render();
   }
+  // Nom de l'app et titre de la fenêtre : « FIRE - MEJAÏ CLICK » pour une autre équipe que l'équipe FIRE
+  // (le nom choisi par l'admin dans la personnalisation passe avant).
+  function brandApply() {
+    const c = APPCFG || {};
+    const tn = S.cfg && S.cfg.team_id ? (S.cfg.team_name || S.cfg.equipe || '') : '';
+    const brand = c.brand || (tn ? 'FIRE - ' + tn : '');
+    document.querySelectorAll('.v2-brand span, .brand-sm span, #lock .brand').forEach((e) => { if (!e.dataset.orig) e.dataset.orig = e.textContent; e.textContent = brand || e.dataset.orig; e.classList.toggle('brand-long', e.textContent.length > 12); });
+    document.title = brand || 'FIRE Team';
+    try { if (window.fire.appLabel) window.fire.appLabel(brand || 'FIRE Team'); } catch (e) { /* */ }
+  }
   function appCfgApply() {
     const c = acfg();
     let st = document.getElementById('fire-admin-css');
@@ -14666,9 +14678,7 @@
     ].join('\n');
     appCapture();
     try { banCheck(); banFilter(); shopRegister(); } catch (e) { /* */ }
-    const brand = c.brand || '';
-    document.querySelectorAll('.v2-brand span, .brand-sm span, #lock .brand').forEach((e) => { if (!e.dataset.orig) e.dataset.orig = e.textContent; e.textContent = brand || e.dataset.orig; });
-    document.title = brand || 'FIRE Team';
+    brandApply();
     // Thème par défaut de l'équipe : seulement pour ceux qui n'en ont pas choisi un.
     if (c.theme && localStorage.getItem('fire.theme') == null && THEMES.some(([id]) => id === c.theme)) { try { applyTheme(c.theme); } catch (e) { /* */ } }
   }

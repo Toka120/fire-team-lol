@@ -36,6 +36,7 @@ contextBridge.exposeInMainWorld('fire', {
   lolauto: { get: call('lolauto:get'), set: call('lolauto:set') },
   updprefs: { get: call('updprefs:get'), set: call('updprefs:set'), versions: call('update:versions'), rollback: call('update:rollback') },
   teamToken: call('team:token'),
+  appLabel: (l) => { try { ipcRenderer.send('app:label', String(l || '')); } catch (e) { /* */ } },
   teamTokenSync: call('team:tokenSync'),
   ai: { chat: call('ai:chat'), state: call('ai:state'), ask: call('ai:ask'), onDelta: (cb) => ipcRenderer.on('ai:delta', (e, v) => cb(v)) },
   capRetour: call('cap:retour'),
