@@ -1,6 +1,25 @@
 {
   "versions": [
     {
+      "v": "2.0.75",
+      "date": "2026-12-07",
+      "titre": "📅 Semaines 1 et 2 : relecture complète et historique conservé",
+      "items": [
+        [
+          "fix",
+          "Stats : au premier lancement de cette version, FIRE relit tout l’historique de chaque joueur depuis le début de l’équipe, même si les stats ont moins de 30 minutes. Les semaines 1 et 2 reviennent."
+        ],
+        [
+          "fix",
+          "Stats : les games déjà lues sont gardées (jusqu’à 400 jours). Une lecture plus courte (dpm.lol lent, PC encore sur une ancienne version) ne fait plus disparaître les premières semaines."
+        ],
+        [
+          "fix",
+          "Stats partagées : chaque équipe a son propre instantané. Avant, celui de MEJAÏ CLICK écrasait celui de FIRE, et les téléphones de FIRE ne pouvaient plus le lire. Un instantané illisible est remplacé tout de suite."
+        ]
+      ]
+    },
+    {
       "v": "2.0.74",
       "date": "2026-12-07",
       "titre": "📅 Les premières semaines reviennent dans les stats",

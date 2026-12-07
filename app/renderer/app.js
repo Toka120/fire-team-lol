@@ -5094,7 +5094,9 @@
   function startupRefresh() {
     const list = S.players.filter((p) => p.slug);
     const ats = list.map((p) => (S.data[p.slug] && S.data[p.slug].at) || 0);
-    const fresh = list.length && ats.every((t) => t && Date.now() - t < 30 * 60000);
+    // 2.0.75 : une relecture complète une fois, pour récupérer les premières semaines coupées par l'ancienne limite.
+    const deep = load('fire.deep', 0) < 75;
+    const fresh = !deep && list.length && ats.every((t) => t && Date.now() - t < 30 * 60000);
     if (fresh) {
       list.forEach((p) => { S.status[p.slug] = { state: 'ok', at: S.data[p.slug].at }; });
       S.lastRefresh = Math.min(...ats);
@@ -5107,6 +5109,17 @@
     const known = ats.filter(Boolean);
     if (known.length) { S.lastRefresh = Math.min(...known); renderStatus(); }
     setTimeout(() => { if (!S.refreshing) refreshAll(); }, 20000);
+  }
+  // Les games déjà lues sont gardées : une lecture plus courte (dpm.lol lent, ancienne version, autre PC)
+  // ne fait plus disparaître les premières semaines. On garde 400 jours au plus.
+  function keepOld(prev, fresh) {
+    fresh = Array.isArray(fresh) ? fresh : [];
+    const old = prev && Array.isArray(prev.matches) ? prev.matches : [];
+    if (!old.length) return fresh;
+    const ids = new Set(fresh.map((m) => m && m.id)), min = Date.now() - 400 * 86400000;
+    const first = fresh.reduce((t, x) => Math.min(t, (x && x.t) || Infinity), Infinity);
+    const add = old.filter((m) => m && !ids.has(m.id) && m.t >= min && m.t < first);
+    return add.length ? fresh.concat(add).sort((a, b) => b.t - a.t) : fresh;
   }
   async function refreshAll() {
     if (S.refreshing) return;
@@ -5132,7 +5145,7 @@
         // Identifiant Riot gardé : la prochaine lecture marche même si dpm.lol tarde à répondre (membres ajoutés par l'accueil).
         if (res && res.ok && res.puuid && !p.puuid) { const m = load('fire.puuids', {}) || {}; if (m[p.slug] !== res.puuid) { m[p.slug] = res.puuid; save('fire.puuids', m); } }
         if (res && res.ok) {
-          S.data[p.slug] = { matches: res.matches, champs: res.champs, rank: res.rank, record: res.record, at: res.at, acc: res.acc };
+          S.data[p.slug] = { matches: keepOld(S.data[p.slug], res.matches), champs: res.champs, rank: res.rank, record: res.record, at: res.at, acc: res.acc };
           markDuoFlex();
           save('fire.data', S.data);
           S.status[p.slug] = { state: 'ok', at: res.at };
@@ -5147,6 +5160,7 @@
     S.refreshing = false;
     S.lastRefresh = Date.now();
     $('refresh').disabled = false;
+    if (list.every((p) => S.status[p.slug] && S.status[p.slug].state === 'ok')) save('fire.deep', 75);
     markDuoFlex(); save('fire.data', S.data);
     try { rwCheck(); } catch (e) { /* */ }
     renderStatus();
@@ -6061,7 +6075,7 @@
     if (r && r.ok && r.data) {
       for (const p of list) {
         const d = r.data[p.slug];
-        if (d) { S.data[p.slug] = d; S.status[p.slug] = { state: 'ok', at: (r.status && r.status[p.slug] && r.status[p.slug].at) || d.at || r.at }; }
+        if (d) { S.data[p.slug] = { ...d, matches: keepOld(S.data[p.slug], d.matches) }; S.status[p.slug] = { state: 'ok', at: (r.status && r.status[p.slug] && r.status[p.slug].at) || d.at || r.at }; }
         else S.status[p.slug] = S.data[p.slug] ? { state: 'ok', at: S.data[p.slug].at } : { state: 'error', error: 'pas encore de stats partagées pour ce joueur' };
       }
       for (const [k, v] of Object.entries(r.data)) if (k.startsWith('team:')) S.data[k] = v;

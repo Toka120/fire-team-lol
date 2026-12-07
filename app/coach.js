@@ -2601,10 +2601,12 @@ function openGz(box) {
   return JSON.parse((box.gz ? zlib.gunzipSync(raw) : raw).toString('utf8'));
 }
 const gitApi = (repo) => 'https://api.github.com/repos/' + repo + '/git/';
+// Une branche d'instantané par équipe (« stats » pour l'équipe FIRE, « stats-bravo »…) : avant, MEJAÏ CLICK écrasait celui de FIRE.
+const statsBranch = () => { const t = getConfig().team_id; return t ? 'stats-' + t : 'stats'; };
 async function statsAge() {
   const dr = getConfig().data_repo; const tok = dr ? await teamToken() : null;
   if (!dr || !tok) return null;
-  const r = await http(gitApi(dr) + 'ref/heads/stats', { headers: ghHeaders(tok) }, 15000);
+  const r = await http(gitApi(dr) + 'ref/heads/' + statsBranch(), { headers: ghHeaders(tok) }, 15000);
   if (r.status === 404) return Infinity;
   if (!r.ok) return null;
   const c = await http(gitApi(dr) + 'commits/' + (await r.json()).object.sha, { headers: ghHeaders(tok) }, 15000);
@@ -2617,15 +2619,17 @@ async function statsPush(payload, who, minAgeMs) {
   if (!dr || !tok) return { ok: false, error: 'jeton d’équipe absent' };
   try {
     const age = await statsAge();
-    if (age != null && age < (Number(minAgeMs) || 45 * 60000)) return { ok: true, skipped: true };
+    // Instantané récent : on ne le remplace pas, sauf s'il est illisible avec la clé de l'équipe (écrit par une autre équipe).
+    if (age != null && age < (Number(minAgeMs) || 45 * 60000)) { const cur = await statsGet().catch(() => null); if (cur && cur.ok) return { ok: true, skipped: true }; }
     const box = sealGz({ ...payload, at: Date.now(), by: String(who || '').slice(0, 80) }, 'stats');
     const H = { ...ghHeaders(tok), 'content-type': 'application/json' };
     const post = async (what, body) => { const r = await http(gitApi(dr) + what, { method: 'POST', headers: H, body: JSON.stringify(body) }, 60000); if (!r.ok) throw new Error('GitHub a refusé (' + what + ' ' + r.status + ')'); return r.json(); };
     const blob = await post('blobs', { content: Buffer.from(JSON.stringify(box), 'utf8').toString('base64'), encoding: 'base64' });
-    const tree = await post('trees', { tree: [{ path: 'stats.json', mode: '100644', type: 'blob', sha: blob.sha }] });
+    const br = statsBranch();
+    const tree = await post('trees', { tree: [{ path: nsPath('stats.json'), mode: '100644', type: 'blob', sha: blob.sha }] });
     const commit = await post('commits', { message: 'Stats de l’équipe (instantané)', tree: tree.sha, parents: [] });
-    const up = await http(gitApi(dr) + 'refs/heads/stats', { method: 'PATCH', headers: H, body: JSON.stringify({ sha: commit.sha, force: true }) }, 20000);
-    if (!up.ok) await post('refs', { ref: 'refs/heads/stats', sha: commit.sha });
+    const up = await http(gitApi(dr) + 'refs/heads/' + br, { method: 'PATCH', headers: H, body: JSON.stringify({ sha: commit.sha, force: true }) }, 20000);
+    if (!up.ok) await post('refs', { ref: 'refs/heads/' + br, sha: commit.sha });
     return { ok: true };
   } catch (e) { return { ok: false, error: String((e && e.message) || e) }; }
 }
@@ -2633,7 +2637,7 @@ async function statsGet() {
   const dr = getConfig().data_repo; const tok = dr ? await teamToken() : null;
   if (!dr || !teamKey()) return { ok: false, error: "code d'équipe manquant" };
   try {
-    const box = await readPublic('stats.json', dr, tok, 'stats');
+    const box = await readPublic('stats.json', dr, tok, statsBranch());
     if (!box) return { ok: false, error: 'aucune stat partagée pour l’instant : un PC de l’équipe doit ouvrir FIRE' };
     return { ok: true, ...openGz(box) };
   } catch (e) { return { ok: false, error: String((e && e.message) || e) }; }
