@@ -1,6 +1,29 @@
 {
   "versions": [
     {
+      "v": "2.0.66",
+      "date": "2026-12-07",
+      "titre": "📈 Les points forts, semaine après semaine",
+      "items": [
+        [
+          "new",
+          "Stats d’un joueur › 🌳 Points forts : nouveau tableau « 📈 Évolution, semaine après semaine ». On y voit chaque domaine (combat, lane, farm, objectifs, vision, survie, impact d’équipe) noté sur les 6 dernières semaines, avec la tendance et l’écart avec la semaine d’avant."
+        ],
+        [
+          "new",
+          "En haut du tableau : les 7 derniers jours comparés aux 7 d’avant. Les domaines 📈 en progrès et 📉 en baisse sont mis en avant, avec le plus gros progrès depuis 6 semaines."
+        ],
+        [
+          "new",
+          "Stats des joueurs : la carte « 📈 Qui progresse cette semaine » montre pour chaque joueur sa note globale par rapport à la semaine d’avant, ce qui monte et ce qui baisse. Un clic ouvre le détail."
+        ],
+        [
+          "improve",
+          "Le bilan de la semaine (dimanche soir) cite le plus gros progrès de l’équipe."
+        ]
+      ]
+    },
+    {
       "v": "2.0.65",
       "date": "2026-12-07",
       "titre": "📖 Le lexique dans le menu",

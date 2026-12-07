@@ -4365,6 +4365,10 @@
     }
     const av = days.flatMap((d) => Object.values((cap.retours || {})[d] || {}));
     if (av.length) lines.push(`🗣️ Vos avis : ${(av.reduce((a, r) => a + r.note, 0) / av.length).toFixed(1)} ★ en moyenne (${av.length} avis)`);
+    try {
+      const tp = teamProgress().filter((x) => x.Dl.up.length).sort((a, b) => b.Dl.up[0].delta - a.Dl.up[0].delta)[0];
+      if (tp) lines.push(`📈 Plus gros progrès de la semaine : ${shortName(tp.p.pseudo)} en ${tp.Dl.up[0].label} (+${tp.Dl.up[0].delta})`);
+    } catch (e) { /* */ }
     const nd = capNextDay(), pl = nd ? (cap.plans || {})[nd] : null;
     if (nd) lines.push(`➡️ Prochaine séance : ${dayFr(nd, { weekday: 'long', day: 'numeric' })}` + (pl && pl.objectif ? ` · 🎯 ${pl.objectif}` : ''));
     lines.push('Bonne semaine à tous 🔥');
@@ -5213,6 +5217,7 @@
       SUB() ? null : todayPlanCard(),
       SUB() ? null : liveSection(),
       SUB() ? null : teamCards(),
+      SUB() || basicView() ? null : (() => { try { return teamProgressCard(); } catch (e) { return null; } })(),
       h('div', { class: 'more-row hub-more' }, h('button', { class: 'btn-ghost more-btn', onclick: () => { S.hubMore = !S.hubMore; render(); } }, S.hubMore ? '➖ Moins de détails' : '➕ Plus de détails')),
       // Les titulaires (Team FIRE) d'abord, les remplaçants dans leur propre catégorie en dessous.
       ...(SUB() ? subHub(start) : hubSections(start))
@@ -6911,6 +6916,87 @@
     else pageLexique(page, p, R, rep);
   }
 
+  // 📈 Points forts semaine après semaine : 6 fenêtres de 7 jours glissants (la plus récente = les 7 derniers jours),
+  // chacune notée avec le même repère que l'arbre. On voit tout de suite ce qui progresse et ce qui baisse.
+  function lensWeeks(p, d, n) {
+    if (!window.FireLens || !d || !d.matches) return [];
+    const W = [], now = Date.now(), D7 = 7 * 864e5;
+    for (let k = (n || 6) - 1; k >= 0; k--) {
+      const to = now - k * D7, from = to - D7;
+      const rows = FC.toRows(p, d.matches, from, to);
+      W.push({ k, from, to, games: rows.length, A: rows.length >= 3 ? FireLens.analyse(rows, p.role_id) : null });
+    }
+    return W;
+  }
+  // Ce qui a changé entre la dernière semaine notée et celle d'avant.
+  function lensDelta(W) {
+    const done = W.filter((w) => w.A);
+    if (done.length < 2) return null;
+    const cur = done[done.length - 1], prev = done[done.length - 2];
+    const doms = cur.A.domains.map((dm) => { const o = prev.A.domains.find((x) => x.id === dm.id); return o ? { ...dm, before: o.score, delta: Math.round(dm.score - o.score) } : null; }).filter(Boolean);
+    return { cur, prev, doms, overall: cur.A.overall != null && prev.A.overall != null ? Math.round(cur.A.overall - prev.A.overall) : null,
+      up: doms.filter((x) => x.delta >= 5).sort((a, b) => b.delta - a.delta), down: doms.filter((x) => x.delta <= -5).sort((a, b) => a.delta - b.delta) };
+  }
+  const wkLabel = (w) => (w.k === 0 ? '7 derniers jours' : w.k === 1 ? '7 jours d’avant' : `il y a ${w.k} sem.`);
+  const lensCol = (v) => (v == null ? 'transparent' : v >= 65 ? 'rgba(74,222,128,.32)' : v >= 55 ? 'rgba(74,222,128,.16)' : v >= 45 ? 'rgba(251,191,36,.14)' : v >= 35 ? 'rgba(248,113,113,.16)' : 'rgba(248,113,113,.3)');
+  function lensSpark(vals) {
+    const pts = vals.map((v, i) => [i, v]).filter((x) => x[1] != null);
+    const sv = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    sv.setAttribute('viewBox', '0 0 100 30'); sv.setAttribute('class', 'lev-spark'); sv.setAttribute('aria-hidden', 'true');
+    if (pts.length < 2) return sv;
+    const X = (i) => 4 + i * (92 / Math.max(1, vals.length - 1)), Y = (v) => 27 - (Math.max(0, Math.min(100, v)) / 100) * 24;
+    const up = pts[pts.length - 1][1] >= pts[0][1];
+    sv.innerHTML = `<line x1="0" x2="100" y1="${Y(50)}" y2="${Y(50)}" stroke="currentColor" stroke-opacity=".15" stroke-dasharray="2 3"/><polyline fill="none" stroke="${up ? 'var(--ok,#4ade80)' : 'var(--bad,#f87171)'}" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" points="${pts.map(([i, v]) => X(i) + ',' + Y(v)).join(' ')}"/>` + pts.map(([i, v]) => `<circle cx="${X(i)}" cy="${Y(v)}" r="2.2" fill="currentColor"/>`).join('');
+    return sv;
+  }
+  function lensEvolution(p, d) {
+    const W = lensWeeks(p, d, 6), Dl = lensDelta(W);
+    const ok = W.filter((w) => w.A);
+    const card = h('div', { class: 'card lev' }, h('div', { class: 'lev-top' }, h('div', null, h('h2', null, '📈 Évolution, semaine après semaine'),
+      h('p', { class: 'muted small' }, 'Chaque colonne = 7 jours de games (Solo/Duo et Flex), notées avec le même repère que l’arbre : 50 = niveau Émeraude. Il faut au moins 3 games dans la semaine pour la noter.'))));
+    if (ok.length < 2) { card.append(h('p', { class: 'muted' }, ok.length ? 'Pas encore assez de semaines notées : il faut au moins 3 games sur deux semaines différentes pour comparer.' : 'Pas encore assez de games ces dernières semaines.')); return card; }
+    const pill = (x, sign) => h('span', { class: 'lev-pill ' + (sign > 0 ? 'up' : 'down') }, `${x.ico} ${x.label} ${sign > 0 ? '+' : ''}${x.delta}`);
+    card.append(h('div', { class: 'lev-sum' },
+      h('p', null, h('b', null, Dl.cur.k === 0 ? 'Les 7 derniers jours' : wkLabel(Dl.cur)), ` (${Dl.cur.games} games) comparés à `, h('b', null, wkLabel(Dl.prev)), ` (${Dl.prev.games} games)`,
+        Dl.overall != null ? h('span', { class: 'lev-ov ' + (Dl.overall >= 3 ? 'up' : Dl.overall <= -3 ? 'down' : '') }, ` · note globale ${Dl.overall > 0 ? '+' : ''}${Dl.overall}`) : null),
+      Dl.up.length ? h('div', { class: 'lev-row' }, h('span', { class: 'lev-k' }, '📈 En progrès'), Dl.up.map((x) => pill(x, 1))) : null,
+      Dl.down.length ? h('div', { class: 'lev-row' }, h('span', { class: 'lev-k' }, '📉 En baisse'), Dl.down.map((x) => pill(x, -1))) : null,
+      !Dl.up.length && !Dl.down.length ? h('p', { class: 'muted small' }, '→ Stable : aucun domaine n’a bougé de 5 points ou plus.') : null));
+    // Le plus gros progrès sur les 6 semaines (première semaine notée → dernière)
+    const first = ok[0], last = ok[ok.length - 1];
+    if (first !== Dl.prev) {
+      const long = last.A.domains.map((dm) => { const o = first.A.domains.find((x) => x.id === dm.id); return o ? { ...dm, delta: Math.round(dm.score - o.score) } : null; }).filter(Boolean).sort((a, b) => b.delta - a.delta);
+      if (long.length && long[0].delta >= 5) card.append(h('p', { class: 'small lev-long' }, `🏅 Plus gros progrès depuis ${wkLabel(first)} : ${long[0].ico} ${long[0].label} +${long[0].delta}`));
+    }
+    const doms = FireLens.DOMAINS.filter((dm) => ok.some((w) => w.A.domains.some((x) => x.id === dm.id)));
+    card.append(h('div', { class: 'lev-wrap' }, h('table', { class: 'lev-tbl' },
+      h('thead', null, h('tr', null, h('th', null, 'Domaine'), W.map((w) => h('th', { class: w.k === 0 ? 'now' : '' }, h('span', null, wkLabel(w)), h('small', null, `${w.games} game${w.games > 1 ? 's' : ''}`))), h('th', null, 'Tendance'))),
+      h('tbody', null, doms.map((dm) => {
+        const vals = W.map((w) => { const x = w.A && w.A.domains.find((y) => y.id === dm.id); return x ? Math.round(x.score) : null; });
+        const dd = Dl.doms.find((x) => x.id === dm.id);
+        return h('tr', null, h('td', { class: 'lev-dom' }, dm.ico + ' ' + dm.label),
+          vals.map((v, i) => h('td', { class: 'lev-c' + (W[i].k === 0 ? ' now' : ''), style: `background:${lensCol(v)}`, title: v == null ? 'Pas assez de games cette semaine-là' : `${dm.label} : ${v}/100` }, v == null ? '·' : String(v))),
+          h('td', { class: 'lev-tr' }, lensSpark(vals), dd ? h('b', { class: dd.delta >= 5 ? 'st-ok' : dd.delta <= -5 ? 'st-bad' : 'muted' }, (dd.delta > 0 ? '+' : '') + dd.delta) : null));
+      })))));
+    return card;
+  }
+  // Pour l'équipe : qui progresse le plus d'une semaine à l'autre (7 derniers jours contre les 7 d'avant).
+  function teamProgress() {
+    if (!window.FireLens) return [];
+    return (S.players || []).map((p) => { const d = S.data[p.slug]; const W = lensWeeks(p, d, 2); const Dl = lensDelta(W); return Dl && Dl.cur.k === 0 ? { p, Dl } : null; }).filter(Boolean)
+      .sort((a, b) => (b.Dl.overall || 0) - (a.Dl.overall || 0));
+  }
+  function teamProgressCard() {
+    const L = teamProgress();
+    if (!L.length) return null;
+    return h('div', { class: 'card lev-team' }, h('h2', null, '📈 Qui progresse cette semaine'),
+      h('p', { class: 'muted small' }, 'Les 7 derniers jours comparés aux 7 d’avant, sur les points forts (au moins 3 games dans chaque semaine). Clique sur un joueur pour le détail.'),
+      L.map(({ p, Dl }) => h('button', { class: 'lev-tp', onclick: () => { openPlayer(p.slug); S.tab = 'lens'; render(); } },
+        h('b', null, shortName(p.pseudo)),
+        h('span', { class: 'lev-ov ' + (Dl.overall >= 3 ? 'up' : Dl.overall <= -3 ? 'down' : '') }, Dl.overall == null ? '' : (Dl.overall > 0 ? '↗ +' : Dl.overall < 0 ? '↘ ' : '→ ') + Dl.overall),
+        h('span', { class: 'lev-tp-d' }, Dl.up[0] ? h('span', { class: 'lev-pill up' }, `${Dl.up[0].ico} ${Dl.up[0].label} +${Dl.up[0].delta}`) : null, Dl.down[0] ? h('span', { class: 'lev-pill down' }, `${Dl.down[0].ico} ${Dl.down[0].label} ${Dl.down[0].delta}`) : null,
+          !Dl.up[0] && !Dl.down[0] ? h('small', { class: 'muted' }, 'stable') : null))));
+  }
   // Classique : l'arbre en version courte (le point fort et le point à travailler), le détail est réservé au Premium.
   function pageLensLite(page, p, rows) {
     if (!window.FireLens || rows.length < 3) { page.append(h('div', { class: 'card empty-state' }, 'Il faut au moins 3 games sur la période pour trouver ton point fort.')); return; }
@@ -6919,12 +7005,12 @@
     page.append(h('div', { class: 'card lens' }, h('h2', null, '🌳 En grandes lignes'),
       best && weak ? h('p', { class: 'lens-sum' }, h('span', { class: 'lens-tag best' }, best.ico + ' ' + best.label), ' est ton point fort · ', h('span', { class: 'lens-tag weak' }, weak.ico + ' ' + weak.label), ' est à travailler') : null,
       h('div', { class: 'lite-blur' }, A.domains.map((d) => h('span', { class: 'lite-dom' }, d.ico + ' ' + d.label, h('b', null, '??'))))),
-      liteTeaser('Ton arbre des points forts en détail'));
+      liteTeaser('Ton arbre des points forts en détail et son évolution semaine après semaine'));
   }
   // Arbre des points forts : 6-7 domaines notés sur 100 (lens.js), l'arbre à droite, le détail à gauche.
   function pageLens(page, p, rows) {
     if (!window.FireLens) return;
-    if (rows.length < 3) { page.append(h('div', { class: 'card empty-state' }, 'Il faut au moins 3 games sur la période pour dessiner l’arbre des points forts.')); return; }
+    if (rows.length < 3) { page.append(h('div', { class: 'card empty-state' }, 'Il faut au moins 3 games sur la période pour dessiner l’arbre des points forts.'), lensEvolution(p, S.data[p.slug])); return; }
     const A = FireLens.analyse(rows, p.role_id);
     const ring = (score, color) => {
       const r = 18, c = 2 * Math.PI * r, off = c * (1 - (score || 0) / 100);
@@ -6951,6 +7037,7 @@
         h('p', { class: 'muted small' }, `Sur ${A.games} games, comparé à un joueur ${roleOf(p).label} de niveau Émeraude : 50 = au niveau, plus = mieux. Clique sur un domaine pour voir le détail, survole l’arbre pour les valeurs.`)),
         best && weak ? h('p', { class: 'lens-sum' }, h('span', { class: 'lens-tag best' }, best.label), ' est son point fort · ', h('span', { class: 'lens-tag weak' }, weak.label), ' est à travailler') : null),
       h('div', { class: 'lens-body' }, cards, h('div', { class: 'lens-tree' }, FireLens.tree(A)))));
+    page.append(lensEvolution(p, S.data[p.slug]));
   }
 
   function pageResume(page, p, R, rep, rows, s, days, d, obj) {
