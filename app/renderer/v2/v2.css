@@ -620,3 +620,13 @@ html.v2 .v2-sub-t { display: flex; align-items: center; gap: 8px; width: 100%; p
 html.v2 .v2-sub-t:hover { background: var(--panel2); color: var(--fg); opacity: 1; }
 html.v2 .v2-sub .navbtn { padding-left: 28px; }
 @media (max-width: 1279px) { html.v2 .v2-fold, html.v2 .v2-sub-t { display: none; } html.v2 .v2-sub .navbtn { padding-left: 8px; } }
+/* Catégories du menu plus visibles */
+html.v2 #nav.mainnav { gap: 8px; }
+html.v2 .v2-fold { margin: 0 0 4px; padding: 9px 12px 9px 10px; border-radius: 10px; background: color-mix(in srgb, var(--fg) 5%, transparent); border: 1px solid color-mix(in srgb, var(--fg) 8%, transparent); color: var(--fg); font: 800 12.5px/18px var(--v2-font); letter-spacing: .08em; text-transform: uppercase; opacity: 1; }
+html.v2 .v2-fold:hover { background: color-mix(in srgb, var(--fire1) 14%, transparent); border-color: color-mix(in srgb, var(--fire1) 40%, transparent); }
+html.v2 .v2-fold.open { background: color-mix(in srgb, var(--fire1) 10%, transparent); border-color: color-mix(in srgb, var(--fire1) 30%, transparent); box-shadow: inset 3px 0 0 var(--fire1); }
+html.v2 .v2-fold-ar { width: 14px; font-size: 12px; color: var(--fire1); }
+html.v2 .v2-fold-ic { font-size: 15px; letter-spacing: 0; }
+html.v2 .v2-sub-t { padding: 6px 12px 6px 18px; color: var(--fg); font: 700 12.5px/18px var(--v2-font); opacity: .85; border-left: 2px solid color-mix(in srgb, var(--fire1) 45%, transparent); border-radius: 0 6px 6px 0; margin-left: 10px; width: calc(100% - 10px); }
+html.v2 .v2-sub-t .v2-fold-ar { color: var(--fire1); }
+html.v2 .v2-sub-t:hover { opacity: 1; background: color-mix(in srgb, var(--fire1) 10%, transparent); }

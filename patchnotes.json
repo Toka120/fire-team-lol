@@ -1,6 +1,21 @@
 {
   "versions": [
     {
+      "v": "2.0.64",
+      "date": "2026-12-07",
+      "titre": "Menu : catégories plus visibles, et on peut toutes les fermer",
+      "items": [
+        [
+          "fix",
+          "Une catégorie du menu (Équipe, par exemple) ne se fermait pas quand la page ouverte était dedans. Elle se ferme maintenant, et seule la page ouverte reste affichée en dessous."
+        ],
+        [
+          "improve",
+          "Les catégories du menu sont bien plus visibles : un titre plus grand et plus clair, une icône (👥 Équipe, 🎮 Jeu, 📚 Apprendre…), un fond et une flèche orange. Les sous-catégories sont mieux marquées."
+        ]
+      ]
+    },
+    {
       "v": "2.0.63",
       "date": "2026-12-07",
       "titre": "👑 Espace capitaine & coach : tableau de bord, bibliothèque, avis des joueurs, notes privées…",

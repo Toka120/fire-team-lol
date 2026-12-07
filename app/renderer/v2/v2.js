@@ -115,11 +115,14 @@
         return b;
       };
       // En-tête repliable : ▸ / ▾, avec le total des pastilles quand c'est replié pour ne rien rater.
+      // Une catégorie fermée reste fermée même si la page ouverte est dedans : seule cette page reste affichée en dessous.
       const fold = (key, label, list, cls) => {
-        const open = !isClosed(key) || list.includes(current);
+        const open = !isClosed(key);
         const t = document.createElement('button'); t.type = 'button'; t.className = cls + (open ? ' open' : '');
         t.setAttribute('aria-expanded', String(open));
         const ar = document.createElement('span'); ar.className = 'v2-fold-ar'; ar.textContent = '▸'; t.append(ar);
+        const ICO = { 'Équipe': '👥', 'Jeu': '🎮', 'Apprendre': '📚', 'Outils': '🧰', 'Social': '💬', 'Pages': '📄', 'Autres': '✨' };
+        if (cls.includes('v2-fold') && ICO[label]) { const ic = document.createElement('span'); ic.className = 'v2-fold-ic'; ic.textContent = ICO[label]; t.append(ic); }
         const l = document.createElement('span'); l.className = 'v2-fold-l'; l.textContent = label; t.append(l);
         if (!open) {
           const n = list.reduce((x, id) => x + (by[id] && by[id].badge && !by[id].soft ? Number(by[id].badge) || 1 : 0), 0);
@@ -136,6 +139,7 @@
       else {
         const [hd, open] = fold(title, title, ids, 'v2-group-t v2-fold');
         g.append(hd);
+        if (!open && ids.includes(current) && by[current]) g.append(btnOf(current));
         if (open) {
           const inSub = new Set((subs || []).flatMap(([, l]) => l));
           const loose = ids.filter((id) => !inSub.has(id));
@@ -146,7 +150,7 @@
             const sg = document.createElement('div'); sg.className = 'v2-sub';
             const [sh, so] = fold(title + '/' + st, st, l, 'v2-sub-t');
             sg.append(sh);
-            if (so) for (const id of l) if (by[id]) sg.append(btnOf(id));
+            if (so) { for (const id of l) if (by[id]) sg.append(btnOf(id)); } else if (l.includes(current) && by[current]) sg.append(btnOf(current));
             body.append(sg);
           }
           g.append(body);
