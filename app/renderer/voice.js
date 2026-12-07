@@ -1007,7 +1007,9 @@
     // Nom affiché choisi par le joueur : 2 à 20 caractères visibles, sans caractères de contrôle ni invisibles.
     const nom = String(x.nom == null ? '' : x.nom).replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2060-\u206f\ufeff]/g, '').replace(/\s+/g, ' ').trim().slice(0, 20);
     const photo = typeof x.photo === 'string' && x.photo.length <= 40000 && /^data:image\/(webp|jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(x.photo) ? x.photo : '';
-    return { st, game: !!x.game, nom: nom.length >= 2 ? nom : '', photo, bio: str(x.bio, 140), color, banner, dm: ['all', 'coach', 'none'].includes(x.dm) ? x.dm : 'all', games, look: cleanLook(x.look) };
+    // Ses 3 champions et skins favoris (affichés en grand sur sa carte de profil).
+    const favs = (Array.isArray(x.favs) ? x.favs : []).filter((f) => f && /^[A-Za-z]{2,20}$/.test(f.c || '') && Number.isInteger(f.n) && f.n >= 0 && f.n < 200).slice(0, 3).map((f) => ({ c: f.c, n: f.n }));
+    return { st, game: !!x.game, nom: nom.length >= 2 ? nom : '', photo, bio: str(x.bio, 140), color, banner, dm: ['all', 'coach', 'none'].includes(x.dm) ? x.dm : 'all', games, look: cleanLook(x.look), favs };
   }
   // Mon statut envoyé à l'équipe (toutes les minutes et à chaque changement) ; null = invisible (les autres ne me voient plus).
   async function statusSend(st) {

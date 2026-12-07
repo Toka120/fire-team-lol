@@ -1,6 +1,25 @@
 {
   "versions": [
     {
+      "v": "2.0.70",
+      "date": "2026-12-07",
+      "titre": "❤️ Tes 3 champions et skins préférés sur ton profil",
+      "items": [
+        [
+          "new",
+          "Chaque membre peut choisir jusqu’à 3 champions avec leur skin préféré. Il tape simplement « Malzahar séducteur », « Ahri arcade » ou « Jinx », et FIRE trouve le skin. Leurs splash arts s’affichent en grand sur sa carte de profil, pour toute l’équipe."
+        ],
+        [
+          "new",
+          "À l’arrivée, une carte sur l’Accueil propose de les choisir. On peut les changer à tout moment dans Paramètres › Profil."
+        ],
+        [
+          "improve",
+          "Sans bannière choisie, la carte de profil prend le splash art du premier favori. Les images viennent directement des serveurs officiels de Riot (Data Dragon)."
+        ]
+      ]
+    },
+    {
       "v": "2.0.69",
       "date": "2026-12-07",
       "titre": "Le jeton renouvelé arrive dans toutes les équipes · Plus de fenêtres d’erreur bloquantes",

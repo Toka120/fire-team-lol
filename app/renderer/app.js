@@ -125,7 +125,7 @@
   applyFonts();
   // Réglages de confort (Paramètres) : apparence, accessibilité, notifications, profil, confidentialité. Gardés sur ce PC.
   const UX_DEF = { accent: '', bg: { type: 'none', c: '', n: 0, blur: 6, dim: 70 }, compact: false, h12: false, calm: false, contrast: false, dys: false, sat: 100,
-    dnd: true, quiet: { on: false, from: '23:00', to: '09:00' }, nsound: 'windows', status: 'online', bio: '', color: '', banner: null, dm: 'all', hideLive: false, streamer: 'auto' };
+    dnd: true, quiet: { on: false, from: '23:00', to: '09:00' }, nsound: 'windows', status: 'online', bio: '', color: '', banner: null, favs: [], dm: 'all', hideLive: false, streamer: 'auto' };
   let UX = { ...UX_DEF, ...load('fire.ux', {}) };
   UX.bg = { ...UX_DEF.bg, ...(UX.bg || {}) }; UX.quiet = { ...UX_DEF.quiet, ...(UX.quiet || {}) };
   const STREAM = { detected: false };
@@ -1181,6 +1181,52 @@
         skins.map((k) => h('option', { value: String(k.num), selected: Number(cur.n) === k.num ? true : null }, k.name || ch.name))) : null,
       ch ? h('img', { class: 'skin-prev', src: `https://ddragon.leagueoflegends.com/cdn/img/champion/splash/${ch.id}_${Number(cur.n) || 0}.jpg`, alt: '', onerror: (e) => { e.target.style.visibility = 'hidden'; } }) : null);
   }
+  // ❤️ Mes 3 champions et skins favoris : on tape « Malzahar séducteur » et FIRE trouve le skin (images officielles de Riot, Data Dragon).
+  const FAV = { q: '' };
+  const favArt = (f, kind) => `https://ddragon.leagueoflegends.com/cdn/img/champion/${kind || 'loading'}/${f.c}_${f.n}.jpg`;
+  function favName(f) {
+    const c = ((J.data && J.data.champs) || []).find((x) => x.id === f.c);
+    const k = c && (c.skins || []).find((x) => x.num === f.n);
+    return k ? k.name : c ? c.name : champName(f.c);
+  }
+  function favSearch(q) {
+    const champs = (J.data && J.data.champs) || [];
+    const words = admNorm(q).split(/\s+/).filter((w) => w.length >= 2);
+    if (!words.length) return [];
+    const out = [];
+    for (const c of champs) for (const k of (c.skins && c.skins.length ? c.skins : [{ num: 0, name: c.name }])) {
+      const hay = admNorm(c.name + ' ' + c.id + ' ' + k.name);
+      if (words.every((w) => hay.includes(w))) out.push({ c: c.id, n: k.num, name: k.name, champ: c.name, exact: admNorm(k.name) === admNorm(q) });
+      if (out.length > 60) break;
+    }
+    return out.sort((a, b) => b.exact - a.exact || (a.n === 0) - (b.n === 0) || a.name.localeCompare(b.name, 'fr')).slice(0, 12);
+  }
+  function favPicker(after) {
+    if (!J.data && !J.loading) loadJeux().then(() => { if (typeof after === 'function') after(); });
+    const favs = (UX.favs || []).slice(0, 3);
+    const put = (list) => { setUx({ favs: list }); try { statusPush(); } catch (e) { /* */ } if (typeof after === 'function') after(); };
+    const res = favSearch(FAV.q);
+    const has = (f) => favs.some((x) => x.c === f.c && x.n === f.n);
+    return h('div', { class: 'fav-pick' },
+      h('div', { class: 'fav-slots' }, [0, 1, 2].map((i) => { const f = favs[i]; return f
+        ? h('div', { class: 'fav-slot on', style: `background-image:url("${favArt(f)}")` }, h('span', { class: 'fav-n' }, i + 1), h('b', { class: 'fav-name' }, favName(f)),
+          h('div', { class: 'fav-act' }, i ? h('button', { class: 'chip', title: 'Monter', onclick: () => { const l = favs.slice(); [l[i - 1], l[i]] = [l[i], l[i - 1]]; put(l); } }, '←') : null, h('button', { class: 'chip', title: 'Retirer', onclick: () => put(favs.filter((_, j) => j !== i)) }, '✕')))
+        : h('div', { class: 'fav-slot' }, h('span', { class: 'fav-n' }, i + 1), h('small', { class: 'muted' }, 'Libre')); })),
+      favs.length < 3 ? h('div', { class: 'fav-search' },
+        h('input', { class: 'inp', type: 'search', placeholder: J.data ? '🔎 Tape un champion ou un skin : « Malzahar séducteur », « Ahri arcade », « Jinx »…' : 'Chargement des skins…', disabled: J.data ? null : true, value: FAV.q,
+          oninput: (e) => { FAV.q = e.target.value; const pos = e.target.selectionStart; if (typeof after === 'function') after(); const i = document.querySelector('.fav-search input'); if (i) { i.focus(); try { i.setSelectionRange(pos, pos); } catch (er) { /* */ } } } }),
+        FAV.q.trim().length >= 2 ? (res.length ? h('div', { class: 'fav-res' }, res.map((f) => h('button', { class: 'fav-r' + (has(f) ? ' on' : ''), disabled: has(f) ? true : null, title: f.name, onclick: () => { FAV.q = ''; put([...favs, { c: f.c, n: f.n }].slice(0, 3)); } },
+          h('span', { class: 'fav-r-img', style: `background-image:url("${favArt(f)}")` }), h('small', null, f.name))))
+          : h('p', { class: 'muted small' }, 'Aucun skin trouvé. Essaie avec le nom du champion seulement.')) : null) : h('p', { class: 'muted small' }, '✓ Tes 3 favoris sont choisis. Retire-en un (✕) pour en changer.'));
+  }
+  // Carte « tes 3 favoris » sur l'Accueil, tant que le joueur n'a rien choisi (et qu'il ne l'a pas fermée).
+  function favAskCard() {
+    if ((UX.favs || []).length || load('fire.favs.ask', false) || !vocalMe()) return null;
+    return h('div', { class: 'card fav-ask' }, h('div', { class: 'row' }, h('h2', null, '❤️ Tes champions et skins préférés'), h('span', { class: 'spacer' }),
+      h('button', { class: 'linkbtn small', onclick: () => { save('fire.favs.ask', true); render(); } }, 'Plus tard')),
+      h('p', { class: 'muted small' }, 'Choisis jusqu’à 3 champions avec leur skin : leurs splash arts s’affichent en grand sur ta carte de profil, pour toute l’équipe.'),
+      favPicker(() => { if (S.section === 'accueil') render(); }));
+  }
   // Photo de profil : recadrée en carré au centre, 160 × 160, compressée (elle voyage avec ta carte de profil).
   function photoShrink(file) {
     return new Promise((ok) => {
@@ -1230,6 +1276,7 @@
           h('input', { type: 'color', class: 'ux-color', value: UX.color || '#f5a524', onchange: (e) => { setUx({ color: e.target.value }); renderSettings(); } }),
           UX.color ? h('button', { class: 'btn-ghost', onclick: () => { setUx({ color: '' }); renderSettings(); } }, 'Couleur normale') : null),
         h('div', { class: 'fld' }, h('span', null, 'Bannière (un skin de LoL)'), skinPicker(UX.banner, (b) => { setUx({ banner: b }); renderSettings(); })),
+        h('div', { class: 'fld' }, h('span', null, '❤️ Mes 3 champions et skins favoris (en grand sur ma carte de profil)'), favPicker(() => renderSettings())),
         h('div', { class: 'fld' }, h('span', null, 'Mes jeux (8 au plus)'),
           h('div', { class: 'row pf-pick' }, GAME_LIST.concat((UX.games || []).filter((g) => !GAME_LIST.some(([n]) => n === g)).map((g) => [g, '🎮'])).map(([g, ico]) => {
             const on = (UX.games || []).includes(g);
@@ -1651,7 +1698,7 @@
     'fire.vocal.novideo': true, 'fire.vocal.sharesound': false, 'fire.vocal.screenring': false, 'fire.vocal.layout': 'grid', 'fire.adm.layout': 'cartes', 'fire.train.mode': 'dodge',
   };
   const PREF_SET = new Set(Object.keys(PREF_DEF));
-  const UX_PROFIL = ['status', 'bio', 'color', 'banner', 'games', 'look', 'nom', 'petPicked', 'photo'];
+  const UX_PROFIL = ['status', 'bio', 'color', 'banner', 'favs', 'games', 'look', 'nom', 'petPicked', 'photo'];
   const PREF_LABEL = {
     'fire.theme': '🎨 Thème', 'font.ui': '🔤 Police du texte', 'font.title': '🔤 Police des titres', 'font.zoom': '🔍 Taille de l’interface',
     'ux.accent': '🖌️ Couleur d’accent', 'ux.bg': '🖼️ Fond d’écran', 'ux.compact': '📏 Affichage compact', 'ux.h12': '🕐 Heure sur 12 h', 'ux.calm': '♿ Réduire les animations', 'ux.contrast': '♿ Contraste élevé',
@@ -5511,6 +5558,7 @@
       hid.has('news') ? null : newsTicker(),
       editor,
       teamsCard(),
+      (() => { try { return favAskCard(); } catch (e) { return null; } })(),
       capAccueilCard(),
       SUB() || (MOBILE && !S.plan) || hid.has('plan') ? null : todayPlanCard(),
       ws.filter(Boolean).length ? h('div', { class: 'acc-ws-grid' }, ...ws.filter(Boolean)) : null,
@@ -13680,12 +13728,12 @@
     try {
       if (!FV() || !FV().statusSend || !vocalMe()) return;
       if (UX.status === 'invisible') { FV().statusSend(null); return; }
-      FV().statusSend({ st: UX.status, game: !!(LIVE.mine), nom: UX.nom || '', photo: UX.photo || '', bio: UX.bio || '', color: UX.color || '', banner: UX.banner || null, dm: UX.dm || 'all', games: UX.games || [], look: UX.look || null });
+      FV().statusSend({ st: UX.status, game: !!(LIVE.mine), nom: UX.nom || '', photo: UX.photo || '', bio: UX.bio || '', color: UX.color || '', banner: UX.banner || null, dm: UX.dm || 'all', games: UX.games || [], look: UX.look || null, favs: UX.favs || [] });
     } catch (e) { /* hall pas prêt */ }
   }
   const ST_CACHE = { at: 0, st: {}, prof: {} };
   function statusOf(slug) {
-    if (slug === vocalMe()) return { st: UX.status === 'invisible' ? 'invisible' : UX.status, game: !!LIVE.mine, nom: UX.nom || '', photo: UX.photo || '', bio: UX.bio, color: UX.color, banner: UX.banner, dm: UX.dm, games: UX.games || [], look: UX.look || null };
+    if (slug === vocalMe()) return { st: UX.status === 'invisible' ? 'invisible' : UX.status, game: !!LIVE.mine, nom: UX.nom || '', photo: UX.photo || '', bio: UX.bio, color: UX.color, banner: UX.banner, dm: UX.dm, games: UX.games || [], look: UX.look || null, favs: UX.favs || [] };
     // Lus au plus deux fois par seconde (FV().state() et le stockage local coûtent cher appelés pour chaque nom).
     if (!ST_CACHE.at || Date.now() - ST_CACHE.at > 500) { let st = {}; try { st = (FV() && FV().state().statuses) || {}; } catch (e) { /* */ } ST_CACHE.st = st; ST_CACHE.prof = load('fire.profiles', {}) || {}; ST_CACHE.at = Date.now(); }
     const live = ST_CACHE.st[slug] || null;
@@ -13699,7 +13747,7 @@
       if (!Object.keys(st).length) return;
       const all = load('fire.profiles', {}) || {};
       let ch = false;
-      for (const [k, x] of Object.entries(st)) { const v = { nom: x.nom || '', photo: x.photo || '', bio: x.bio || '', color: x.color || '', banner: x.banner || null, dm: x.dm || 'all', games: x.games || [], look: x.look || null }; if (JSON.stringify(all[k]) !== JSON.stringify(v)) { all[k] = v; ch = true; } }
+      for (const [k, x] of Object.entries(st)) { const v = { nom: x.nom || '', photo: x.photo || '', bio: x.bio || '', color: x.color || '', banner: x.banner || null, dm: x.dm || 'all', games: x.games || [], look: x.look || null, favs: x.favs || [] }; if (JSON.stringify(all[k]) !== JSON.stringify(v)) { all[k] = v; ch = true; } }
       if (ch) save('fire.profiles', all);
     } catch (e) { /* */ }
   }
@@ -13803,6 +13851,9 @@
     const x = statusOf(slug);
     const p = S.players.find((y) => y.slug === slug);
     const close = () => box.remove();
+    const favs = (x.favs || []).slice(0, 3);
+    if (!x.banner && favs[0]) x.banner = { c: favs[0].c, n: favs[0].n };
+    if (favs.length && !J.data && !J.loading) loadJeux().then(() => { if (document.querySelector('.prof-pop')) openProfile(slug); });
     const banner = x.banner ? `https://ddragon.leagueoflegends.com/cdn/img/champion/splash/${x.banner.c}_${x.banner.n}.jpg` : null;
     const me = vocalMe();
     const canDm = slug !== me && (x.dm === 'all' || !x.dm || (x.dm === 'coach' && !!coachOf(me)));
@@ -13831,6 +13882,8 @@
           vocalName(slug) !== baseName(slug) ? h('small', { class: 'muted prof-aka' }, 'alias ' + baseName(slug)) : null,
           h('div', { class: 'muted small' }, (p ? (p.role || roleOf(p).label) + ' · ' : coachOf(slug) ? 'Coach · ' : '') + (x.game ? '🎮 En game' : (ST_LABEL[x.st] || ST_LABEL.offline).join(' '))),
           x.bio ? h('p', { class: 'prof-bio' }, x.bio) : null,
+          favs.length ? h('div', { class: 'pf-favs' }, h('small', { class: 'muted' }, slug === me ? '❤️ Mes favoris' : '❤️ Ses favoris'),
+            h('div', { class: 'pf-favs-l' }, favs.map((f) => h('div', { class: 'pf-fav', style: `background-image:url("${favArt(f)}")`, title: favName(f) }, h('b', null, favName(f)))))) : null,
           games.length ? h('div', { class: 'pf-games' }, h('small', { class: 'muted' }, 'Ses jeux'), h('div', { class: 'pf-gl' }, games.map((g) => h('span', { class: 'pf-g' }, gameIco(g) + ' ' + g)))) : null,
           lol,
           load('fire.unotes', {})[slug] ? h('p', { class: 'prof-note' }, h('small', { class: 'muted' }, '📝 Ta note (visible seulement par toi)'), h('br'), load('fire.unotes', {})[slug]) : null,
