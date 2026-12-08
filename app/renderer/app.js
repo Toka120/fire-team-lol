@@ -51,6 +51,8 @@
     shroom: ['Champi', '<rect x="16" y="26" width="18" height="18" rx="7" fill="#fff1dc"/><path d="M5 27 C5 13 15 6 25 6 C35 6 45 13 45 27 Z" fill="#e8434f"/><circle cx="17" cy="15" r="3" fill="#fff"/><circle cx="31" cy="12" r="2.5" fill="#fff"/><circle cx="37" cy="21" r="2.2" fill="#fff"/>', 'low'],
     astro: ['Astro', '<path d="M25 3 L31 17 L46 18 L34 28 L38 44 L25 35 L12 44 L16 28 L4 18 L19 17Z" fill="#ffd23d" stroke="#ffb02e" stroke-width="1.5" stroke-linejoin="round"/>'],
     drako: ['Drako', '<path d="M12 14 L8 4 L18 11 M38 14 L42 4 L32 11" fill="#7c5cff"/><ellipse cx="25" cy="28" rx="17" ry="16" fill="#9d7bff"/><path d="M6 26 L1 20 L6 31 Z M44 26 L49 20 L44 31Z" fill="#c4b0ff"/><ellipse cx="25" cy="38" rx="8" ry="4" fill="#c4b0ff"/>'],
+    // Le renard-lanterne : compagnon original de FIRE, avec ses animations de sommeil et de joie.
+    renard: ['Renard-lanterne', null, 'img:../assets/pets/renard.webp', { sleep: '../assets/pets/renard-dodo.webp', joy: '../assets/pets/renard-joie.webp' }],
     briar: ['Briar (chibi)', null, 'img:../assets/pets/briar.webp'],
     orbes: ['Mage aux orbes (chibi)', null, 'img:../assets/pets/orbes.webp'],
     croco: ['Croco (chibi)', null, 'img:../assets/pets/croco.webp'],
@@ -13787,9 +13789,20 @@
     setTimeout(() => { try { petSign(); } catch (e) { /* */ } }, 1200);
     petAnim('hop', 600); setTimeout(() => petSay(pickOne(['Salut ! 👋', 'Coucou ' + (vocalMe() ? vocalName(vocalMe()) : '') + ' !'])), 400);
   }
-  function petAnim(k, ms) { if (!PET.el) return; PET.el.classList.remove('a-hop', 'a-spin', 'a-wiggle', 'a-happy', 'a-dizzy'); void PET.el.offsetWidth; PET.el.classList.add('a-' + k); clearTimeout(PET.act); PET.act = setTimeout(() => PET.el && PET.el.classList.remove('a-' + k), ms || 800); }
+  // Compagnon en image avec plusieurs animations (renard) : on change d'image selon l'état.
+  function petImg(state) {
+    if (!PET.el) return;
+    const p = PETS[(looks() || {}).pet] || null, alt = p && p[3];
+    const img = PET.el.querySelector('.pet-img img');
+    if (!alt || !img) return;
+    const src = state === 'sleep' ? alt.sleep : state === 'joy' ? alt.joy : p[2].slice(4);
+    if (src && img.getAttribute('src') !== src) img.setAttribute('src', src);
+    clearTimeout(PET.imgT);
+    if (state === 'joy') PET.imgT = setTimeout(() => petImg(PET.asleep ? 'sleep' : 'idle'), 1400);
+  }
+  function petAnim(k, ms) { if (!PET.el) return; if ((k === 'happy' || k === 'hop') && !PET.asleep) petImg('joy'); PET.el.classList.remove('a-hop', 'a-spin', 'a-wiggle', 'a-happy', 'a-dizzy'); void PET.el.offsetWidth; PET.el.classList.add('a-' + k); clearTimeout(PET.act); PET.act = setTimeout(() => PET.el && PET.el.classList.remove('a-' + k), ms || 800); }
   function petSay(t, ms) { if (!PET.el || !t) return; PET.bub.textContent = t; PET.el.classList.add('talk'); clearTimeout(PET.bubT); PET.bubT = setTimeout(() => PET.el && PET.el.classList.remove('talk'), ms || 2600); }
-  function petWake() { PET.asleep = false; if (PET.el) PET.el.classList.remove('sleep'); petAnim('hop', 600); petSay(pickOne(PET_TALK.wake)); }
+  function petWake() { PET.asleep = false; if (PET.el) PET.el.classList.remove('sleep'); petImg('idle'); petAnim('hop', 600); petSay(pickOne(PET_TALK.wake)); }
   function petClick() {
     PET.last = Date.now();
     aiToggle();
@@ -13911,7 +13924,7 @@
   function petHeart() { if (!PET.el) return; for (let i = 0; i < 3; i++) { const c = h('i', { class: 'pet-heart', style: `left:${30 + i * 18}%;animation-delay:${i * 0.15}s` }, '💗'); PET.el.append(c); setTimeout(() => c.remove(), 1600); } }
   function petReact(kind) {
     if (!PET.el) return;
-    if (PET.asleep) { PET.asleep = false; PET.el.classList.remove('sleep'); }
+    if (PET.asleep) { PET.asleep = false; PET.el.classList.remove('sleep'); petImg('idle'); }
     const anim = { win: 'hop', start: 'hop', end: 'happy', look: 'spin', clip: 'hop', chat: 'wiggle', lose: 'wiggle', meh: 'wiggle', clipfeed: 'hop' }[kind] || 'hop';
     petAnim(anim, 900); if (kind === 'win' || kind === 'end') petHeart();
     petSay(pickOne(PET_TALK[kind] || PET_TALK.click));
@@ -13926,7 +13939,7 @@
   function petStart() {
     // Briar est le compagnon de toute l'équipe : chacun l'a au premier lancement s'il n'en avait pas encore,
     // une seule fois (si on l'enlève ou qu'on en choisit un autre dans la Boutique, FIRE ne la remet pas).
-    if (!UX.petPicked) { const L = looks(); setUx({ petPicked: true, look: L.pet ? L : { ...L, pet: 'briar' } }); }
+    if (!UX.petPicked) { const L = looks(); setUx({ petPicked: true, look: L.pet ? L : { ...L, pet: 'renard' } }); }
     petSync();
     let raf = 0;
     document.addEventListener('mousemove', (e) => { if (raf) return; raf = requestAnimationFrame(() => { raf = 0; petLook(e); }); }, { passive: true });
@@ -13946,7 +13959,7 @@
       try { petSign(); } catch (e) { /* */ }
       // Endormi après 3 minutes sans souris ni clavier
       const idle = Date.now() - PET.last;
-      if (!PET.asleep && idle > 180000) { PET.asleep = true; PET.el.classList.add('sleep'); }
+      if (!PET.asleep && idle > 180000) { PET.asleep = true; PET.el.classList.add('sleep'); petImg('sleep'); }
       // Petits gestes de temps en temps
       if (!PET.asleep && ++PET.tick % 6 === 0 && Math.random() < 0.5) petAnim(pickOne(['hop', 'wiggle']), 800);
     }, 2000);

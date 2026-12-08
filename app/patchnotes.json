@@ -1,6 +1,17 @@
 {
   "versions": [
     {
+      "v": "2.0.81",
+      "date": "2026-12-08",
+      "titre": "🦊 Nouveau compagnon : le renard-lanterne",
+      "items": [
+        [
+          "new",
+          "Nouveau compagnon, créé pour FIRE : le renard-lanterne 🦊. Sa queue de flamme et sa lanterne s’animent en boucle. Il s’endort (yeux fermés, flammes calmes) quand tu ne fais rien, et il est tout content quand tu passes la souris dessus ou quand il te répond. C’est le compagnon par défaut des nouveaux joueurs. Les autres le trouvent dans le choix du compagnon."
+        ]
+      ]
+    },
+    {
       "v": "2.0.80",
       "date": "2026-12-08",
       "titre": "📖 Lexique : Domingo, Misaya, explications plus courtes",
