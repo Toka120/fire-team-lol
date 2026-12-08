@@ -13866,14 +13866,46 @@
       AI.err ? h('div', { class: 'ai-err' }, h('p', { class: 'bad small' }, '⚠ ' + AI.err), h('button', { class: 'btn-ghost small-btn', onclick: () => { const last = AI.msgs[AI.msgs.length - 1]; if (!last || last.role !== 'user') return; AI.msgs = AI.msgs.slice(0, -1); aiSend(last.content); } }, '↻ Réessayer')) : null);
     AI.el.replaceChildren(
       h('div', { class: 'ai-h' }, h('b', null, `💬 ${name}`), h('small', { class: 'muted' }, AI.on ? 'IA' + (AI.ia ? ' · ' + AI.ia : '') : ''), h('span', { class: 'spacer' }),
-        AI.msgs.length ? h('button', { class: 'linkbtn small', title: 'Nouvelle conversation', onclick: () => { AI.msgs = []; save('fire.ai.chat', []); aiPaint(); } }, '🗑') : null,
+        AI.on && AI.view !== 'arch' && AI.msgs.length ? h('button', { class: 'linkbtn small', title: 'Nouvelle conversation (l’actuelle est archivée)', onclick: () => { aiArchive(); aiPaint(); } }, '✨ Nouvelle') : null,
+        AI.on ? h('button', { class: 'linkbtn small' + (AI.view === 'arch' ? ' on' : ''), title: 'Conversations archivées', onclick: () => { AI.view = AI.view === 'arch' ? '' : 'arch'; AI.q = ''; aiPaint(); } }, AI.view === 'arch' ? '← Retour' : `🗂${aiArch().length ? ' ' + aiArch().length : ''}`) : null,
         h('button', { class: 'linkbtn', title: 'Fermer', onclick: aiToggle }, '✕')),
       AI.on === false ? h('div', { class: 'ai-off' }, h('p', null, coach ? '🔑 Pour que je parle, ajoute une clé Gemini (gratuite) dans 📣 Parole du coach › ⚙️ Réglages coach, et coche « Le chibi parle à toute l’équipe » pour que tout le monde en profite.' : '😴 Je ne peux pas encore parler : le coach doit activer l’IA du chibi dans ses réglages.'),
         coach ? h('button', { class: 'btn-fire small-btn', onclick: () => { aiToggle(); go('coach'); setTimeout(() => { const d = [...document.querySelectorAll('details.settings')].find((x) => /Réglages coach/.test(x.textContent)); if (d) { d.open = true; d.scrollIntoView({ block: 'center' }); } }, 200); } }, '⚙️ Ouvrir les réglages coach') : null)
-        : AI.on === null ? h('p', { class: 'muted small ai-off' }, 'Je me réveille…') : list,
-      AI.on ? h('div', { class: 'ai-in' }, inp, h('button', { class: 'btn-fire small-btn', disabled: AI.busy ? true : null, onclick: () => aiSend(inp.value) }, AI.busy ? '…' : '➤')) : null,
+        : AI.on === null ? h('p', { class: 'muted small ai-off' }, 'Je me réveille…') : AI.view === 'arch' ? aiArchView() : list,
+      AI.on && AI.view !== 'arch' ? h('div', { class: 'ai-in' }, inp, h('button', { class: 'btn-fire small-btn', disabled: AI.busy ? true : null, onclick: () => aiSend(inp.value) }, AI.busy ? '…' : '➤')) : null,
       AI.on ? h('small', { class: 'muted ai-note' }, 'Réponses générées par une IA : elles peuvent se tromper.') : null);
     list.scrollTop = list.scrollHeight;
+  }
+  // Conversations archivées avec le chibi : « ✨ Nouvelle » range l'actuelle ici (50 au plus, sur ce PC).
+  // On peut la reprendre, l'envoyer dans 📝 Mon carnet, la copier ou la supprimer.
+  const aiArch = () => { const l = load('fire.ai.arch', []); return Array.isArray(l) ? l : []; };
+  function aiArchive() {
+    const msgs = AI.msgs.filter((m) => m && m.content);
+    if (msgs.some((m) => m.role === 'user')) {
+      const first = (msgs.find((m) => m.role === 'user') || {}).content || 'Conversation';
+      save('fire.ai.arch', [{ id: 'c' + Date.now().toString(36), titre: first.replace(/\s+/g, ' ').slice(0, 70), at: (msgs[msgs.length - 1] || {}).at || Date.now(), msgs }, ...aiArch()].slice(0, 50));
+    }
+    AI.msgs = []; save('fire.ai.chat', []);
+  }
+  const aiConvText = (c) => c.msgs.map((m) => (m.role === 'user' ? 'Moi : ' : '🐾 ') + String(m.content || '').replace(/\[\[ouvrir:[\w-]+\]\]/g, '').trim()).join('\n\n');
+  function aiArchView() {
+    const all = aiArch(), q = admNorm(AI.q || '').trim();
+    const shown = all.filter((c) => !q || admNorm(c.titre + ' ' + c.msgs.map((m) => m.content).join(' ')).includes(q));
+    const set = (l) => { save('fire.ai.arch', l); aiPaint(); };
+    return h('div', { class: 'ai-list ai-arch' },
+      all.length > 4 ? h('input', { class: 'inp ai-arch-q', type: 'search', placeholder: '🔎 Chercher dans mes conversations', value: AI.q || '', oninput: (e) => { AI.q = e.target.value; const pos = e.target.selectionStart; aiPaint(); const i = AI.el && AI.el.querySelector('.ai-arch-q'); if (i) { i.focus(); try { i.setSelectionRange(pos, pos); } catch (er) { /* */ } } } }) : null,
+      !all.length ? h('p', { class: 'muted small' }, 'Aucune conversation archivée. Quand tu cliques « ✨ Nouvelle », l’ancienne conversation est rangée ici : tu peux la relire ou la reprendre plus tard.') : null,
+      all.length && !shown.length ? h('p', { class: 'muted small' }, 'Aucune conversation ne correspond.') : null,
+      shown.map((c) => h('div', { class: 'ai-conv' + (AI.openC === c.id ? ' open' : '') },
+        h('button', { class: 'ai-conv-h', onclick: () => { AI.openC = AI.openC === c.id ? null : c.id; aiPaint(); } },
+          h('b', null, c.titre), h('small', { class: 'muted' }, `${dayFr(new Date(c.at).toISOString().slice(0, 10), { day: 'numeric', month: 'short' })} · ${c.msgs.length} messages`)),
+        AI.openC === c.id ? h('div', { class: 'ai-conv-b' },
+          h('div', { class: 'ai-conv-msgs' }, c.msgs.map(aiBubble)),
+          h('div', { class: 'row ai-conv-act' },
+            h('button', { class: 'btn-fire small-btn', onclick: () => { const rest = aiArch().filter((x) => x.id !== c.id); AI.msgs.length ? (aiArchive(), save('fire.ai.arch', [...aiArch().filter((x) => x.id !== c.id)])) : save('fire.ai.arch', rest); AI.msgs = c.msgs.slice(-30); save('fire.ai.chat', AI.msgs); AI.view = ''; AI.openC = null; aiPaint(); } }, '↩ Reprendre'),
+            h('button', { class: 'chip small', title: 'Copier dans 📝 Mon carnet', onclick: () => { const n = { id: 'n' + Date.now().toString(36), titre: '🐾 ' + c.titre, texte: aiConvText(c), cat: 'idee', pin: false, cree: Date.now(), at: Date.now() }; save('fire.notes', [n, ...(Array.isArray(load('fire.notes', [])) ? load('fire.notes', []) : [])].slice(0, 500)); setToast('📝 Ajoutée à Mon carnet', ['Ouvrir', () => { go('notes'); }], 5000); } }, '📝 Carnet'),
+            h('button', { class: 'chip small', onclick: () => { try { navigator.clipboard.writeText(aiConvText(c)); setToast('📋 Conversation copiée'); } catch (e) { /* */ } } }, '📋'),
+            h('button', { class: 'chip small bad', title: 'Supprimer', onclick: () => { if (AI.delC !== c.id) { AI.delC = c.id; aiPaint(); return; } AI.delC = null; set(aiArch().filter((x) => x.id !== c.id)); } }, AI.delC === c.id ? 'Sûr ? 🗑' : '🗑'))) : null)));
   }
   setTimeout(aiCheck, 8000); setInterval(aiCheck, 10 * 60000);
   function petHeart() { if (!PET.el) return; for (let i = 0; i < 3; i++) { const c = h('i', { class: 'pet-heart', style: `left:${30 + i * 18}%;animation-delay:${i * 0.15}s` }, '💗'); PET.el.append(c); setTimeout(() => c.remove(), 1600); } }

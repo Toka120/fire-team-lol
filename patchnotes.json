@@ -1,6 +1,17 @@
 {
   "versions": [
     {
+      "v": "2.0.77",
+      "date": "2026-12-08",
+      "titre": "🗂️ Conversations du chibi archivées",
+      "items": [
+        [
+          "new",
+          "Chibi : « ✨ Nouvelle » range la conversation en cours dans les archives au lieu de l’effacer. Le bouton 🗂 les liste, jusqu’à 50, avec une recherche. Tu peux relire une conversation, la reprendre là où tu l’avais laissée, l’envoyer dans 📝 Mon carnet, la copier ou la supprimer. Tout reste sur ton PC."
+        ]
+      ]
+    },
+    {
       "v": "2.0.76",
       "date": "2026-12-08",
       "titre": "🗄️ Historique des games à vie, 📝 Mon carnet",

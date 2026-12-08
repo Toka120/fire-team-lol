@@ -4846,3 +4846,13 @@ body.lite #fire-pet .pet-sign, body.calm #fire-pet .pet-sign { animation: none; 
 .nb-undo { padding: 8px 12px; border-radius: var(--r); background: var(--panel2); border: 1px solid var(--line); font-size: 13px; }
 .nb-empty { text-align: center; padding: 26px; }
 .nb-empty .nb-ideas { justify-content: center; margin-top: 6px; }
+/* Conversations archivées du chibi */
+.ai-h .linkbtn.on { color: var(--fire1); }
+.ai-arch { gap: 6px; }
+.ai-conv { border: 1px solid rgba(255, 255, 255, .08); border-radius: 12px; background: rgba(255, 255, 255, .03); }
+.ai-conv.open { border-color: rgba(255, 179, 71, .45); }
+.ai-conv-h { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; width: 100%; padding: 8px 10px; background: none; border: 0; color: var(--fg); text-align: left; cursor: pointer; }
+.ai-conv-h b { font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
+.ai-conv-b { padding: 0 10px 10px; display: flex; flex-direction: column; gap: 8px; }
+.ai-conv-msgs { display: flex; flex-direction: column; gap: 6px; max-height: 260px; overflow-y: auto; }
+.ai-conv-act { gap: 6px; flex-wrap: wrap; }
