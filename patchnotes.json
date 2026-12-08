@@ -1,6 +1,17 @@
 {
   "versions": [
     {
+      "v": "2.0.79",
+      "date": "2026-12-08",
+      "titre": "📖 Lexique complet : 275 mots",
+      "items": [
+        [
+          "new",
+          "Lexique : 242 nouveaux mots de League of Legends (AA, all-in, backdoor, freeze, insec, kite, peel, proxy, split push, wombo combo…), expliqués simplement avec les noms du jeu en français (Saut éclair, Châtiment, Balise de contrôle…). Ceux que FIRE expliquait déjà gardent leur définition, sans doublon. Ces mots sont dans la page Lexique et dans sa recherche, mais pas soulignés partout dans l’app, pour qu’elle reste lisible."
+        ]
+      ]
+    },
+    {
       "v": "2.0.78",
       "date": "2026-12-08",
       "titre": "↔️ Menu de gauche réglable",
