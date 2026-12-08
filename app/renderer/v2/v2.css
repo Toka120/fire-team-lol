@@ -630,3 +630,15 @@ html.v2 .v2-fold-ic { font-size: 15px; letter-spacing: 0; }
 html.v2 .v2-sub-t { padding: 6px 12px 6px 18px; color: var(--fg); font: 700 12.5px/18px var(--v2-font); opacity: .85; border-left: 2px solid color-mix(in srgb, var(--fire1) 45%, transparent); border-radius: 0 6px 6px 0; margin-left: 10px; width: calc(100% - 10px); }
 html.v2 .v2-sub-t .v2-fold-ar { color: var(--fire1); }
 html.v2 .v2-sub-t:hover { opacity: 1; background: color-mix(in srgb, var(--fire1) 10%, transparent); }
+
+/* ---------- Menu de gauche à largeur réglable ---------- */
+.v2-grip { display: none; }
+@media (min-width: 1280px) {
+  html.v2 .v2-grip { display: block; position: fixed; top: 0; bottom: 0; left: calc(var(--v2-side) - 4px); width: 8px; z-index: 40; cursor: col-resize; touch-action: none; }
+  html.v2 .v2-grip::after { content: ''; position: absolute; top: 0; bottom: 0; left: 3px; width: 2px; background: transparent; transition: background .15s; }
+  html.v2 .v2-grip:hover::after, html.v2 .v2-grip:focus-visible::after, html.v2.side-drag .v2-grip::after { background: var(--accent, #ff6b3d); }
+  html.v2.side-custom { --v2-side: var(--side-u) !important; }
+  html.v2.side-custom .v2-side > * { zoom: var(--side-k, 1); }
+  html.v2.side-custom #chat:not(.open) { width: calc(var(--v2-side) - 16px) !important; }
+  html.v2.side-drag, html.v2.side-drag * { cursor: col-resize !important; user-select: none !important; }
+}

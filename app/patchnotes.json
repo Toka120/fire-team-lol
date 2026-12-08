@@ -1,6 +1,21 @@
 {
   "versions": [
     {
+      "v": "2.0.78",
+      "date": "2026-12-08",
+      "titre": "↔️ Menu de gauche réglable",
+      "items": [
+        [
+          "new",
+          "Menu de gauche : tire son bord droit pour l’élargir ou le réduire (de 180 à 440 px). Le texte et les icônes grossissent avec la largeur. Double-clic sur le bord : taille d’origine. Au clavier : flèches ← →. La taille est gardée sur ce PC."
+        ],
+        [
+          "fix",
+          "Menu personnalisé (Admin) : une nouvelle rubrique va dans sa catégorie habituelle si elle existe dans le menu (Mon carnet → Outils, Lexique → Apprendre, Séances → Équipe), au lieu de « Autres »."
+        ]
+      ]
+    },
+    {
       "v": "2.0.77",
       "date": "2026-12-08",
       "titre": "🗂️ Conversations du chibi archivées",

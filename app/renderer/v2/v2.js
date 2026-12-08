@@ -71,7 +71,19 @@
       const pos = new Map(opts.order.map((id, i) => [id, i]));
       G = G.map(([t, ids, k]) => [t, ids.map((id, i) => [id, i]).sort((a, b) => (pos.has(a[0]) && pos.has(b[0]) ? pos.get(a[0]) - pos.get(b[0]) : a[1] - b[1])).map(([id]) => id), k]);
     }
-    const placed = new Set(G.flatMap(([, ids]) => ids));
+    let placed = new Set(G.flatMap(([, ids]) => ids));
+    // Menu personnalisé : une rubrique nouvelle (ajoutée après coup) va dans sa catégorie habituelle si elle existe
+    // dans ce menu (ex. « Mon carnet » dans « Outils »), au lieu de « Autres ».
+    if (Array.isArray(custom) && custom.length) {
+      const low = (t) => String(t || '').trim().toLowerCase();
+      for (const x of items) {
+        if (placed.has(x.id)) continue;
+        const def = GROUPS.find(([t, ids]) => t && ids.includes(x.id));
+        const tgt = def && G.find(([t]) => low(t) === low(def[0]));
+        if (tgt) { tgt[1] = [...tgt[1], x.id]; placed.add(x.id); }
+      }
+      placed = new Set(G.flatMap(([, ids]) => ids));
+    }
     const rest = items.map((x) => x.id).filter((id) => !placed.has(id));
     if (rest.length) G.splice(G.length - 1, 0, [Array.isArray(custom) && custom.length ? 'Autres' : 'Pages', rest]);
     // Favoris en haut, rubriques jamais ouvertes dans « Plus » : chaque rubrique n'apparaît qu'une fois.
@@ -345,7 +357,46 @@
     root.querySelectorAll('.tag.tag-cap:not([data-v2])').forEach((el) => { el.dataset.v2 = '1'; ribbon(el, el); });
   }
 
+  // Largeur du menu de gauche réglable : on tire son bord droit (180 à 440 px). Le texte grossit avec la largeur.
+  // Double-clic sur le bord : taille d'origine. Gardé sur ce PC.
+  const SIDE_KEY = 'fire.side.w';
+  function sideApply(w) {
+    const H = document.documentElement;
+    if (!w) { H.classList.remove('side-custom'); H.style.removeProperty('--side-u'); H.style.removeProperty('--side-k'); return; }
+    w = Math.max(180, Math.min(440, Math.round(w)));
+    H.classList.add('side-custom');
+    H.style.setProperty('--side-u', w + 'px');
+    H.style.setProperty('--side-k', String(Math.max(0.9, Math.min(1.45, 1 + (w - 240) / 400)).toFixed(3)));
+  }
+  function sideGrip() {
+    if (document.querySelector('.v2-grip')) return;
+    let w0 = null; try { w0 = Number(JSON.parse(localStorage.getItem(SIDE_KEY) || 'null')) || null; } catch (e) { /* */ }
+    sideApply(w0);
+    const g = document.createElement('div');
+    g.className = 'v2-grip'; g.title = 'Glisse pour élargir ou réduire le menu (double-clic : taille d’origine)';
+    g.setAttribute('role', 'separator'); g.setAttribute('aria-orientation', 'vertical'); g.setAttribute('aria-label', 'Largeur du menu'); g.tabIndex = 0;
+    const save = (w) => { try { if (w) localStorage.setItem(SIDE_KEY, JSON.stringify(w)); else localStorage.removeItem(SIDE_KEY); } catch (e) { /* */ } };
+    const cur = () => { const sd = document.querySelector('.v2-side'); return sd ? sd.getBoundingClientRect().width : 240; };
+    g.addEventListener('pointerdown', (e) => {
+      if (e.button) return;
+      e.preventDefault();
+      const x0 = e.clientX, start = cur();
+      try { g.setPointerCapture(e.pointerId); } catch (er) { /* */ }
+      document.documentElement.classList.add('side-drag');
+      let last = start;
+      const mv = (ev) => { last = Math.max(180, Math.min(440, start + ev.clientX - x0)); sideApply(last); };
+      const up = () => { g.removeEventListener('pointermove', mv); g.removeEventListener('pointerup', up); g.removeEventListener('pointercancel', up); document.documentElement.classList.remove('side-drag'); save(Math.round(last)); };
+      g.addEventListener('pointermove', mv); g.addEventListener('pointerup', up); g.addEventListener('pointercancel', up);
+    });
+    g.addEventListener('dblclick', () => { sideApply(null); save(null); });
+    g.addEventListener('keydown', (e) => {
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+      e.preventDefault(); const w = Math.max(180, Math.min(440, cur() + (e.key === 'ArrowRight' ? 20 : -20))); sideApply(w); save(w);
+    });
+    document.body.append(g);
+  }
   function mount() {
+    try { sideGrip(); } catch (e) { /* */ }
     const shell = document.getElementById('app');
     const top = shell && shell.querySelector('.topbar');
     if (!shell || !top || shell.querySelector('.v2-side')) return;
