@@ -1,6 +1,21 @@
 {
   "versions": [
     {
+      "v": "2.0.82",
+      "date": "2026-12-08",
+      "titre": "🦊 Le renard-lanterne saute de joie",
+      "items": [
+        [
+          "new",
+          "Renard-lanterne : une vraie animation de joie. Il bondit en levant sa lanterne, ferme les yeux de bonheur, puis se rassoit."
+        ],
+        [
+          "fix",
+          "Renard-lanterne : repos, sommeil et joie ont maintenant exactement le même cadrage, donc il ne change plus de taille en passant de l’un à l’autre."
+        ]
+      ]
+    },
+    {
       "v": "2.0.81",
       "date": "2026-12-08",
       "titre": "🦊 Nouveau compagnon : le renard-lanterne",

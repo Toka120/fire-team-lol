@@ -13792,13 +13792,15 @@
   // Compagnon en image avec plusieurs animations (renard) : on change d'image selon l'état.
   function petImg(state) {
     if (!PET.el) return;
+    if (state === 'joy' && PET.imgT && PET.joyOn) return;
+    PET.joyOn = state === 'joy';
     const p = PETS[(looks() || {}).pet] || null, alt = p && p[3];
     const img = PET.el.querySelector('.pet-img img');
     if (!alt || !img) return;
     const src = state === 'sleep' ? alt.sleep : state === 'joy' ? alt.joy : p[2].slice(4);
     if (src && img.getAttribute('src') !== src) img.setAttribute('src', src);
     clearTimeout(PET.imgT);
-    if (state === 'joy') PET.imgT = setTimeout(() => petImg(PET.asleep ? 'sleep' : 'idle'), 1400);
+    if (state === 'joy') PET.imgT = setTimeout(() => petImg(PET.asleep ? 'sleep' : 'idle'), 1650); // la joie dure ~1,6 s
   }
   function petAnim(k, ms) { if (!PET.el) return; if ((k === 'happy' || k === 'hop') && !PET.asleep) petImg('joy'); PET.el.classList.remove('a-hop', 'a-spin', 'a-wiggle', 'a-happy', 'a-dizzy'); void PET.el.offsetWidth; PET.el.classList.add('a-' + k); clearTimeout(PET.act); PET.act = setTimeout(() => PET.el && PET.el.classList.remove('a-' + k), ms || 800); }
   function petSay(t, ms) { if (!PET.el || !t) return; PET.bub.textContent = t; PET.el.classList.add('talk'); clearTimeout(PET.bubT); PET.bubT = setTimeout(() => PET.el && PET.el.classList.remove('talk'), ms || 2600); }
