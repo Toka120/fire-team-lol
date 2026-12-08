@@ -1,6 +1,21 @@
 {
   "versions": [
     {
+      "v": "2.0.80",
+      "date": "2026-12-08",
+      "titre": "📖 Lexique : Domingo, Misaya, explications plus courtes",
+      "items": [
+        [
+          "new",
+          "Lexique : « Faire une Domingo » (un Saut éclair dans un mur) et « Misaya » (le bait de Twisted Fate : Carte dorée prête, Zhonya, puis stun). 278 mots en tout."
+        ],
+        [
+          "fix",
+          "Lexique : les explications les plus longues ont été raccourcies, pour aller à l’essentiel."
+        ]
+      ]
+    },
+    {
       "v": "2.0.79",
       "date": "2026-12-08",
       "titre": "📖 Lexique complet : 275 mots",
