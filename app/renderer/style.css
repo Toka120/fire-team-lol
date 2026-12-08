@@ -4822,3 +4822,27 @@ input[type="time"]::-webkit-calendar-picker-indicator { cursor: pointer; filter:
 @keyframes psBlink { 0%, 100% { box-shadow: 0 4px 10px rgba(0, 0, 0, .45), 0 0 0 0 rgba(239, 90, 90, 0); } 50% { box-shadow: 0 4px 10px rgba(0, 0, 0, .45), 0 0 16px 2px rgba(239, 90, 90, .7); } }
 body.lite #fire-pet .pet-sign, body.calm #fire-pet .pet-sign { animation: none; }
 .v2-brand span.brand-long, .brand-sm span.brand-long { font-size: .74em; white-space: nowrap; letter-spacing: -.1px; }
+/* 📝 Mon carnet */
+.nb-page { display: flex; flex-direction: column; gap: 12px; }
+.nb-bar { gap: 10px; flex-wrap: wrap; align-items: center; }
+.nb-q { flex: 1; min-width: 200px; max-width: 420px; }
+.nb-filt { gap: 6px; flex-wrap: wrap; }
+.nb-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; }
+.nb-card { text-align: left; display: flex; flex-direction: column; gap: 6px; padding: 12px 14px; border-radius: var(--r); background: var(--panel); border: 1px solid var(--line); color: var(--fg); cursor: pointer; transition: border-color .15s, transform .15s; min-height: 120px; }
+.nb-card:hover { border-color: var(--fire1); transform: translateY(-1px); }
+.nb-card.on { border-color: var(--fire1); box-shadow: 0 0 0 1px var(--fire1); }
+.nb-card.pin { background: linear-gradient(180deg, rgba(255, 179, 71, .08), var(--panel)); }
+.nb-ch { display: flex; align-items: center; gap: 8px; }
+.nb-ch b { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nb-card p { margin: 0; font-size: 13px; line-height: 1.4; color: var(--muted); white-space: pre-wrap; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; }
+.nb-ed { display: flex; flex-direction: column; gap: 10px; border-color: rgba(255, 179, 71, .45); }
+.nb-ed-top { gap: 10px; align-items: center; }
+.nb-ed-t { flex: 1; font-size: 16px; font-weight: 700; }
+.nb-ed-x { width: 100%; min-height: 200px; resize: vertical; line-height: 1.5; font-family: inherit; }
+.nb-cats, .nb-ed-act, .nb-ideas { gap: 6px; flex-wrap: wrap; align-items: center; }
+.nb-ed-act .grow { flex: 1; }
+.nb-saved { opacity: 0; transition: opacity .3s; white-space: nowrap; }
+.nb-saved.on { opacity: 1; color: var(--ok); }
+.nb-undo { padding: 8px 12px; border-radius: var(--r); background: var(--panel2); border: 1px solid var(--line); font-size: 13px; }
+.nb-empty { text-align: center; padding: 26px; }
+.nb-empty .nb-ideas { justify-content: center; margin-top: 6px; }

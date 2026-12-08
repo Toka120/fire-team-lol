@@ -1349,6 +1349,10 @@ ipcMain.handle('revue:share', (e, g, who, shots) => coach.revueShare(g, who, sho
 ipcMain.handle('revue:ia', (e, req, who) => coach.revueIa(req || {}, who));
 ipcMain.handle('scrims', () => coach.scrims());
 ipcMain.handle('stats:push', (e, payload, who) => coach.statsPush(payload || {}, who));
+// Archive des games à vie (disque du PC + espace de l'équipe)
+ipcMain.handle('arch:add', (e, slug, matches) => coach.archAdd(slug, matches));
+ipcMain.handle('arch:get', (e, slugs) => coach.archGet(slugs));
+ipcMain.handle('arch:sync', (e, slugs, force) => coach.archSync(slugs, force).catch((er) => ({ ok: false, error: String((er && er.message) || er) })));
 ipcMain.handle('stats:get', () => coach.statsGet());
 ipcMain.handle('puz:bank', () => coach.puzzleBank());
 ipcMain.handle('puz:request', (e, slug, level, have) => coach.puzzleRequest(slug, level, have));

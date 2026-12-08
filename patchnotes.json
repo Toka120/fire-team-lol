@@ -1,6 +1,33 @@
 {
   "versions": [
     {
+      "v": "2.0.76",
+      "date": "2026-12-08",
+      "titre": "🗄️ Historique des games à vie, 📝 Mon carnet",
+      "items": [
+        [
+          "new",
+          "Historique à vie : chaque game lue est gardée pour toujours, dans une archive par joueur sur le PC, et dans l’espace chiffré de l’équipe (un fichier par joueur et par année, nom du joueur caché). Un nouveau PC, un nouveau coach ou une réinstallation retrouve tout l’historique. Le suivi peut se faire sur des années."
+        ],
+        [
+          "new",
+          "Stats : nouvelles périodes « 90 derniers jours », « Cette année » et « Tout l’historique ». « Depuis le… » accepte n’importe quelle date."
+        ],
+        [
+          "new",
+          "Jour par jour : les games d’avant le début de l’équipe sont rangées semaine par semaine (« Semaine du 5 mai 2025 »), au lieu d’un seul gros bloc. L’année s’affiche quand ce n’est pas l’année en cours."
+        ],
+        [
+          "new",
+          "Actualisation plus rapide : quand l’archive couvre déjà la période, FIRE ne demande à dpm.lol que les jours depuis la dernière game connue. Il relit tout une fois par semaine pour rester sûr."
+        ],
+        [
+          "new",
+          "📝 Mon carnet (idée du chibi !) : un bloc-notes perso dans Outils. Objectifs, matchups, conseils du coach, idées, avec recherche, catégories, notes épinglées et copie. Tout s’enregistre tout seul, reste sur ton PC et n’est envoyé à personne."
+        ]
+      ]
+    },
+    {
       "v": "2.0.75",
       "date": "2026-12-07",
       "titre": "📅 Semaines 1 et 2 : relecture complète et historique conservé",

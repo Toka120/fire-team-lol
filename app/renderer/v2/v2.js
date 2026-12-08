@@ -39,7 +39,7 @@
     patch: 'Patch notes', settings: 'Paramètres', admin: 'Admin',
   };
   const GROUPS = [['Équipe', ['accueil', 'recompenses', 'stats', 'pool', 'planning', 'seances']], ['Jeu', ['draft', 'train', 'jeux']],
-    ['Apprendre', ['parcours', 'apprendre', 'puzzle', 'puzdraft', 'guides', 'coach', 'lexique', 'worlds', 'lolpatch']], ['Outils', ['revue', 'scrims', 'parties', 'outils', 'reunion']], ['Social', ['chat', 'idees', 'vocal', 'clips', 'stream', 'boutique']], [null, ['admin', 'annonces', 'carnet', 'patch', 'settings']]];
+    ['Apprendre', ['parcours', 'apprendre', 'puzzle', 'puzdraft', 'guides', 'coach', 'lexique', 'worlds', 'lolpatch']], ['Outils', ['notes', 'revue', 'scrims', 'parties', 'outils', 'reunion']], ['Social', ['chat', 'idees', 'vocal', 'clips', 'stream', 'boutique']], [null, ['admin', 'annonces', 'carnet', 'patch', 'settings']]];
 
   // Sous-catégories des grandes catégories (une rubrique rangée nulle part reste dans la catégorie, à la fin).
   const SUBS = {

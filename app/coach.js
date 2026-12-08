@@ -4040,4 +4040,156 @@ async function appsRelay() {
 const appsRelay0 = appsRelay;
 appsRelay = async function () { const r = await appsRelay0(); try { await launcherRelay(); } catch (e) { /* */ } return r; };
 
-module.exports = { staffCodesGet, staffCodesSet, tokenSync, capRetour, staffUnlock, staffNotesGet, staffNotesSet, staffKeyTry, aiAsk, aiChat, aiState, tokenHealth, capGet, capSet, diagRead, prefsPull, prefsPush, devicesSync, deviceLogout, staffAll, staffCoach, staffModo, rosterTick, rosterAll, rosterMine, rosterSet, rosterMove, poolsOf, bugsHub, bugStatut, bugAnswer, journalAdd, journalGet, journalRestore, activityOf, discordState, discordSet, discordTick, discordEvent, discordSend, codesList, codeMake, codeRevoke, codesGet, multiState, multiSwitch, teamsMine, teamMembre, devKeyMake, devSet, devClear, planningOf, coachsList, coachsAdd, maintGet, rwRemoteGet, rwRemotePost, rwPush, rwBoard, teamsInfo, teamActivate, activeTeam, publicGet, publicPost, publicOptin, publicOptins, planKeyMake, planGet, planSet, planClear, appSelfKey, appKeysList, appKeyMake, appKeyRevoke, appsRelay, _apps: { canonJ, appCert, relayOne, outboxDir }, appCfgGet, appCfgPost, appAssetPut, appAssetGet, clipShare, clipFeed, clipThumb, clipOp, clipFetch, _clipCrypto: { sealBuf, openBuf }, forumGet, forumOp, bugReply, bugReplies, annonceGet, annoncePost, annonceLu, annonceLus, puzzleBank, puzzleRequest, puzzleGenerate, statsPush, statsGet, revues, revueGet, revueShare, revueNote, revueShots, revueIa, scrims, scrimSave, rempSeal, rempOpen, chat, chatSend, chatDelete, membres, membreDemande, membreDecision, salons, salonsSave, adminSetup, roles, rolesSave, activityPush, activityAll, staffNotes, staffNoteSave, sendBug, listBugs, closeBug, pools, savePools, planning, savePlanning, champions, init, unlock, isUnlocked, coachState, coachUnlock, coachLeave, chefUnlock, chefLeave, coachSave, generate, publish, unpublish, list, message, _test: { pickJson, cleanFiche, cleanSvg, scrypt, norm } };
+// ===== Archive des games, à vie =====
+// Chaque game lue est gardée pour toujours : sur le PC (un fichier compressé par joueur, dans le dossier de FIRE)
+// et dans l'espace de données de l'équipe (un fichier chiffré avec la clé d'équipe par joueur et par année),
+// pour qu'un nouveau PC, un nouveau coach ou une réinstallation retrouve tout l'historique, même sur des années.
+const ARCH = { mem: new Map(), meta: null, syncing: false };
+const archTeam = () => getConfig().team_id || 'fire';
+const archDir = () => path.join(dir(), 'archive', archTeam());
+const archH = (slug) => crypto.createHash('sha256').update('archive:' + String(slug)).digest('hex').slice(0, 24);
+const archYear = (m) => new Date(m.t).getUTCFullYear();
+const archOk = (m) => m && m.id != null && Number.isFinite(Number(m.t)) && Number(m.t) > 1262304000000; // après 2010
+function archUnion(a, b) {
+  // b gagne pour une même game (lecture plus récente) ; tri du plus récent au plus ancien.
+  const map = new Map();
+  for (const m of a || []) if (archOk(m)) map.set(String(m.id), m);
+  let added = 0;
+  for (const m of b || []) { if (!archOk(m)) continue; if (!map.has(String(m.id))) added++; map.set(String(m.id), m); }
+  return { list: [...map.values()].sort((x, y) => y.t - x.t), added };
+}
+function archRead(slug) {
+  const k = archTeam() + ':' + slug;
+  if (ARCH.mem.has(k)) return ARCH.mem.get(k);
+  let list = [];
+  try { list = JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(archDir(), archH(slug) + '.json.gz'))).toString('utf8')).matches || []; } catch (e) { /* pas encore d'archive */ }
+  ARCH.mem.set(k, list);
+  return list;
+}
+function archWrite(slug, list) {
+  fs.mkdirSync(archDir(), { recursive: true });
+  const f = path.join(archDir(), archH(slug) + '.json.gz'), tmp = f + '.tmp';
+  fs.writeFileSync(tmp, zlib.gzipSync(Buffer.from(JSON.stringify({ v: 1, slug, matches: list }), 'utf8')));
+  fs.renameSync(tmp, f);
+  ARCH.mem.set(archTeam() + ':' + slug, list);
+}
+function archMeta() {
+  if (ARCH.meta && ARCH.meta.team === archTeam()) return ARCH.meta;
+  let m = null;
+  try { m = JSON.parse(fs.readFileSync(path.join(archDir(), 'meta.json'), 'utf8')); } catch (e) { /* neuf */ }
+  ARCH.meta = { team: archTeam(), dirty: (m && m.dirty) || {}, rsha: (m && m.rsha) || {}, pullAt: (m && m.pullAt) || 0 };
+  return ARCH.meta;
+}
+function archMetaSave() {
+  const m = archMeta();
+  try { fs.mkdirSync(archDir(), { recursive: true }); fs.writeFileSync(path.join(archDir(), 'meta.json'), JSON.stringify({ dirty: m.dirty, rsha: m.rsha, pullAt: m.pullAt })); } catch (e) { /* */ }
+}
+function archMerge(slug, matches, markDirty) {
+  slug = String(slug || '').slice(0, 80);
+  if (!slug || !Array.isArray(matches) || !matches.length) return { added: 0, total: archRead(slug).length };
+  const cur = archRead(slug);
+  const ids = new Set(cur.map((m) => String(m.id)));
+  const { list, added } = archUnion(cur, matches);
+  if (!added) return { added: 0, total: cur.length };
+  archWrite(slug, list);
+  if (markDirty) {
+    const m = archMeta(), ys = new Set(m.dirty[slug] || []);
+    for (const x of matches) if (archOk(x) && !ids.has(String(x.id))) ys.add(archYear(x));
+    m.dirty[slug] = [...ys];
+    archMetaSave();
+  }
+  return { added, total: list.length };
+}
+function archAdd(slug, matches) {
+  try { return { ok: true, ...archMerge(slug, matches, true) }; } catch (e) { return { ok: false, error: String((e && e.message) || e) }; }
+}
+function archGet(slugs) {
+  const data = {};
+  for (const s of (Array.isArray(slugs) ? slugs : []).slice(0, 200)) { const l = archRead(String(s)); if (l.length) data[s] = l; }
+  return { ok: true, data };
+}
+async function archPutRemote(tok, dr, p, box, sha) {
+  const body = { message: 'Archive des games', content: Buffer.from(JSON.stringify(box), 'utf8').toString('base64'), branch: 'main', ...(sha ? { sha } : {}) };
+  const r = await http(apiOf(dr) + nsPath(p), { method: 'PUT', headers: { ...ghHeaders(tok), 'content-type': 'application/json' }, body: JSON.stringify(body) }, 30000);
+  if (r.status === 409 || r.status === 422) return { conflict: true };
+  if (!r.ok) throw new Error(`GitHub a refusé l'envoi (${r.status})`);
+  const j = await r.json().catch(() => ({}));
+  return { ok: true, sha: j && j.content && j.content.sha };
+}
+async function archReadRemote(tok, dr, p) {
+  const r = await http(apiOf(dr) + nsPath(p) + '?ref=main', { headers: { ...ghHeaders(tok), Accept: 'application/vnd.github.raw+json' } }, 30000);
+  if (r.status === 404) return null;
+  if (!r.ok) throw new Error(`GitHub a refusé la lecture (${r.status})`);
+  const box = JSON.parse(await r.text());
+  const o = openGz(box);
+  return Array.isArray(o && o.matches) ? o.matches : [];
+}
+// Envoie les années modifiées, puis (toutes les 6 h, ou sur demande) récupère ce que les autres PC ont archivé.
+async function archSync(slugs, force) {
+  if (ARCH.syncing) return { ok: true, busy: true };
+  const dr = getConfig().data_repo;
+  if (!teamKey() || !dr) return { ok: false, error: "code d'équipe manquant" };
+  const tok = await teamToken().catch(() => null);
+  if (!tok) return { ok: false, error: 'jeton d’équipe absent' };
+  ARCH.syncing = true;
+  const m = archMeta();
+  let pushed = 0, pulled = 0;
+  const errs = [];
+  try {
+    // 1) Envoi : chaque année d'un joueur où l'on a de nouvelles games.
+    for (const slug of Object.keys(m.dirty)) {
+      for (const year of m.dirty[slug] || []) {
+        const p = `archive/${archH(slug)}/${year}.json`;
+        try {
+          for (let essai = 0; essai < 3; essai++) {
+            const g = await http(apiOf(dr) + nsPath(p) + '?ref=main', { headers: ghHeaders(tok) }, 30000);
+            let sha = null, remote = [];
+            if (g.ok) { const j = await g.json(); sha = j.sha; remote = await archReadRemote(tok, dr, p); }
+            else if (g.status !== 404) throw new Error(`GitHub a refusé la lecture (${g.status})`);
+            archMerge(slug, remote, false); // ce que d'autres PC ont ajouté
+            const mine = archRead(slug).filter((x) => archYear(x) === year);
+            const u = archUnion(remote, mine);
+            if (!u.added && sha) { m.rsha[p] = sha; break; }
+            const box = sealGz({ v: 1, slug, year, matches: u.list }, 'archive');
+            const r = await archPutRemote(tok, dr, p, box, sha);
+            if (r.conflict) { await iaSleep(400 + essai * 600); continue; }
+            m.rsha[p] = r.sha || null; pushed++;
+            break;
+          }
+          m.dirty[slug] = (m.dirty[slug] || []).filter((y) => y !== year);
+        } catch (e) { errs.push(String((e && e.message) || e)); }
+      }
+      if (!(m.dirty[slug] || []).length) delete m.dirty[slug];
+      archMetaSave();
+    }
+    // 2) Réception : la liste des années de chaque joueur, on ne relit que les fichiers qui ont changé.
+    if (force || Date.now() - m.pullAt > 6 * 3600000) {
+      for (const slug of (Array.isArray(slugs) ? slugs : []).slice(0, 200)) {
+        const d = `archive/${archH(slug)}`;
+        try {
+          const r = await http(apiOf(dr) + nsPath(d) + '?ref=main', { headers: ghHeaders(tok) }, 30000);
+          if (r.status === 404) continue;
+          if (!r.ok) throw new Error(`GitHub a refusé la lecture (${r.status})`);
+          const items = await r.json();
+          for (const it of Array.isArray(items) ? items : []) {
+            if (!/^\d{4}\.json$/.test(it.name)) continue;
+            const p = d + '/' + it.name;
+            if (m.rsha[p] && m.rsha[p] === it.sha) continue;
+            const remote = await archReadRemote(tok, dr, p);
+            const res = archMerge(slug, remote, false);
+            pulled += res.added;
+            // Notre PC a des games de cette année que le fichier n'a pas : à renvoyer.
+            const year = Number(it.name.slice(0, 4)), ids = new Set(remote.map((x) => String(x.id)));
+            if (archRead(slug).some((x) => archYear(x) === year && !ids.has(String(x.id)))) { const ys = new Set(m.dirty[slug] || []); ys.add(year); m.dirty[slug] = [...ys]; }
+            m.rsha[p] = it.sha;
+          }
+        } catch (e) { errs.push(String((e && e.message) || e)); }
+      }
+      if (!errs.length) m.pullAt = Date.now();
+      archMetaSave();
+    }
+  } finally { ARCH.syncing = false; }
+  return { ok: !errs.length, pushed, pulled, error: errs[0] || '' };
+}
+
+module.exports = { archAdd, archGet, archSync, staffCodesGet, staffCodesSet, tokenSync, capRetour, staffUnlock, staffNotesGet, staffNotesSet, staffKeyTry, aiAsk, aiChat, aiState, tokenHealth, capGet, capSet, diagRead, prefsPull, prefsPush, devicesSync, deviceLogout, staffAll, staffCoach, staffModo, rosterTick, rosterAll, rosterMine, rosterSet, rosterMove, poolsOf, bugsHub, bugStatut, bugAnswer, journalAdd, journalGet, journalRestore, activityOf, discordState, discordSet, discordTick, discordEvent, discordSend, codesList, codeMake, codeRevoke, codesGet, multiState, multiSwitch, teamsMine, teamMembre, devKeyMake, devSet, devClear, planningOf, coachsList, coachsAdd, maintGet, rwRemoteGet, rwRemotePost, rwPush, rwBoard, teamsInfo, teamActivate, activeTeam, publicGet, publicPost, publicOptin, publicOptins, planKeyMake, planGet, planSet, planClear, appSelfKey, appKeysList, appKeyMake, appKeyRevoke, appsRelay, _apps: { canonJ, appCert, relayOne, outboxDir }, appCfgGet, appCfgPost, appAssetPut, appAssetGet, clipShare, clipFeed, clipThumb, clipOp, clipFetch, _clipCrypto: { sealBuf, openBuf }, forumGet, forumOp, bugReply, bugReplies, annonceGet, annoncePost, annonceLu, annonceLus, puzzleBank, puzzleRequest, puzzleGenerate, statsPush, statsGet, revues, revueGet, revueShare, revueNote, revueShots, revueIa, scrims, scrimSave, rempSeal, rempOpen, chat, chatSend, chatDelete, membres, membreDemande, membreDecision, salons, salonsSave, adminSetup, roles, rolesSave, activityPush, activityAll, staffNotes, staffNoteSave, sendBug, listBugs, closeBug, pools, savePools, planning, savePlanning, champions, init, unlock, isUnlocked, coachState, coachUnlock, coachLeave, chefUnlock, chefLeave, coachSave, generate, publish, unpublish, list, message, _test: { pickJson, cleanFiche, cleanSvg, scrypt, norm } };

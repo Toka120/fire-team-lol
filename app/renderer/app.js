@@ -411,6 +411,8 @@
     if (S.period === 'obj' && S.obj) return new Date(S.obj.debut + 'T00:00:00').getTime();
     if (S.period === 'since' && S.since) return new Date(S.since + 'T00:00:00').getTime();
     if (S.period === '1') { const d = new Date(); d.setHours(0, 0, 0, 0); return d.getTime(); }
+    if (S.period === 'annee') return new Date(new Date().getFullYear(), 0, 1).getTime();
+    if (S.period === 'tout') return 0;
     const n = S.period === 'since' ? 7 : Number(S.period);
     return Date.now() - n * 86400000;
   }
@@ -421,6 +423,8 @@
     if (S.period === 'obj' && S.obj) return `cette semaine (depuis le ${dateFr(S.obj.debut)})`;
     if (S.period === 'since' && S.since) { const d = new Date(S.since + 'T00:00:00'); return `depuis le ${d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })}`; }
     if (S.period === '1') return "aujourd'hui";
+    if (S.period === 'annee') return `depuis le 1er janvier ${new Date().getFullYear()}`;
+    if (S.period === 'tout') return 'sur tout l’historique';
     return `les ${S.period === 'since' ? 7 : S.period} derniers jours`;
   }
 
@@ -555,7 +559,7 @@
     setInterval(() => loadLolPatch(true), 6 * 3600 * 1000);
     later(4800, loadChampions);
     later(6000, () => window.fire.team([]).then((r) => { if (r && r.games) { S.teamGames = r.games; if (S.section === 'stats' && !typing()) render(); } }).catch(() => {}));
-    startupRefresh();
+    archInit().catch(() => {}).finally(() => startupRefresh());
     S.timer = setInterval(refreshContent, REFRESH_EVERY);
     // Personnalisation du créateur (menu Admin) : appliquée tout de suite (copie gardée), puis relue en ligne.
     try { appCfgApply(); } catch (e) { /* */ }
@@ -585,6 +589,7 @@
     }, 60000);
   }
 
+  const ARCHV_OK = () => !!(window.fire && window.fire.arch);
   function wire() {
     const sel = $('period'), since = $('since');
     const today = new Date();
@@ -604,7 +609,7 @@
       sel.insertBefore(o, sel.firstChild);
       sel.value = 'debut';
     }
-    since.min = FC.ymd(min);
+    since.min = ARCHV_OK() ? '2010-01-01' : FC.ymd(min); // avec l'archive à vie, n'importe quelle date
     sel.onchange = () => {
       S.period = sel.value;
       since.hidden = S.period !== 'since';
@@ -5110,16 +5115,68 @@
     if (known.length) { S.lastRefresh = Math.min(...known); renderStatus(); }
     setTimeout(() => { if (!S.refreshing) refreshAll(); }, 20000);
   }
-  // Les games déjà lues sont gardées : une lecture plus courte (dpm.lol lent, ancienne version, autre PC)
-  // ne fait plus disparaître les premières semaines. On garde 400 jours au plus.
-  function keepOld(prev, fresh) {
-    fresh = Array.isArray(fresh) ? fresh : [];
-    const old = prev && Array.isArray(prev.matches) ? prev.matches : [];
-    if (!old.length) return fresh;
-    const ids = new Set(fresh.map((m) => m && m.id)), min = Date.now() - 400 * 86400000;
-    const first = fresh.reduce((t, x) => Math.min(t, (x && x.t) || Infinity), Infinity);
-    const add = old.filter((m) => m && !ids.has(m.id) && m.t >= min && m.t < first);
-    return add.length ? fresh.concat(add).sort((a, b) => b.t - a.t) : fresh;
+  // ===== Historique à vie =====
+  // Toutes les games lues sont gardées pour toujours : sur le PC (archive sur le disque, sans limite de taille)
+  // et dans l'espace chiffré de l'équipe, une archive par joueur et par année. Le suivi peut donc se faire sur des années.
+  // La mémoire de la fenêtre ne garde que les ~4 derniers mois (elle est limitée) : le reste revient de l'archive au lancement.
+  const ARCHV = (window.fire && window.fire.arch) || null;
+  const KEEP_LS = 130 * 86400000;
+  function unionM(a, b) {
+    const map = new Map();
+    for (const m of a || []) if (m && m.id != null) map.set(String(m.id), m);
+    for (const m of b || []) if (m && m.id != null) map.set(String(m.id), m);
+    return [...map.values()].sort((x, y) => y.t - x.t);
+  }
+  const keepOld = (prev, fresh) => unionM(prev && prev.matches, fresh);
+  function setPlayerData(slug, res, archive) {
+    const prev = S.data[slug] || {};
+    S.data[slug] = { ...prev, matches: unionM(prev.matches, res.matches), champs: res.champs, rank: res.rank, record: res.record, at: res.at, acc: res.acc };
+    if (archive && ARCHV && Array.isArray(res.matches) && res.matches.length) ARCHV.add(slug, res.matches).catch(() => {});
+  }
+  // Copie « légère » des stats : 4 derniers mois de games (mémoire de la fenêtre, stats partagées avec les téléphones).
+  function slimData(d) {
+    const min = Date.now() - KEEP_LS, out = {};
+    for (const [k, v] of Object.entries(d || {})) out[k] = v && Array.isArray(v.matches) ? { ...v, matches: v.matches.filter((m) => m && m.t >= min) } : v;
+    return out;
+  }
+  function saveData() { save('fire.data', ARCHV ? slimData(S.data) : S.data); }
+  const ARCH = { loaded: false, syncAt: 0 };
+  async function archInit() {
+    if (!ARCHV || ARCH.loaded) return;
+    ARCH.loaded = true;
+    const slugs = S.players.filter((p) => p.slug && !p.solo).map((p) => p.slug);
+    // Ce que la fenêtre avait déjà (anciennes versions) part dans l'archive avant d'être allégé.
+    for (const sl of slugs) { const d = S.data[sl]; if (d && Array.isArray(d.matches) && d.matches.length) await ARCHV.add(sl, d.matches).catch(() => {}); }
+    await archPullIn(slugs);
+    setTimeout(() => archSync(false), 90000);
+  }
+  async function archPullIn(slugs) {
+    const r = await ARCHV.get(slugs).catch(() => null);
+    if (!r || !r.ok) return;
+    let more = false;
+    for (const [sl, list] of Object.entries(r.data || {})) {
+      const cur = (S.data[sl] && S.data[sl].matches) || [];
+      if (list.length > cur.length || (list.length && cur.length && list[list.length - 1].t < cur[cur.length - 1].t)) { S.data[sl] = { ...(S.data[sl] || {}), matches: unionM(list, cur) }; more = true; }
+    }
+    if (more) { markDuoFlex(); if (S.section === 'stats' && !typing()) render(); }
+  }
+  async function archSync(force) {
+    if (!ARCHV || SUB() || window.FIRE_MOBILE) return;
+    if (!force && Date.now() - ARCH.syncAt < 20 * 60000) return;
+    ARCH.syncAt = Date.now();
+    const slugs = S.players.filter((p) => p.slug && !p.solo).map((p) => p.slug);
+    const r = await ARCHV.sync(slugs, !!force).catch(() => null);
+    if (r && r.pulled) await archPullIn(slugs);
+  }
+  // Lecture rapide : quand l'archive couvre déjà toute la période (relecture complète il y a moins de 7 jours),
+  // on ne demande à dpm.lol que les jours depuis la dernière game connue.
+  function fetchDaysFor(p) {
+    const full = fetchDays(p);
+    if (!ARCHV || load('fire.deep', 0) < 75) return { days: full, full: true };
+    const F = (load('fire.full', {}) || {})[p.slug], ms = (S.data[p.slug] && S.data[p.slug].matches) || [];
+    if (!F || Date.now() - F.at > 7 * 86400000 || F.from > Date.now() - full * 86400000 + 86400000 || !ms.length) return { days: full, full: true };
+    const since = Math.ceil((Date.now() - ms[0].t) / 86400000) + 2;
+    return since < full ? { days: Math.max(2, since), full: false } : { days: full, full: true };
   }
   async function refreshAll() {
     if (S.refreshing) return;
@@ -5140,14 +5197,16 @@
         if (S.section === 'stats' && S.view === 'hub') render();
         let res;
         if (flexAccs(p).length) await fetchFlexAccounts(p);
+        const FD = fetchDaysFor(p);
         if (Array.isArray(p.comptes) && p.comptes.length) res = await fetchAccounts(p);
-        else { try { res = await window.fire.fetchPlayer({ slug: p.slug, pseudo: p.pseudo, puuid: p.puuid || (load('fire.puuids', {}) || {})[p.slug] || ((S.cfg && S.cfg.puuids) || {})[String(p.pseudo || '').toLowerCase()] || null, pages: p.stats_depuis ? 70 : 40 }, fetchDays(p)); } catch (e) { res = { ok: false, error: String(e) }; } }
+        else { try { res = await window.fire.fetchPlayer({ slug: p.slug, pseudo: p.pseudo, puuid: p.puuid || (load('fire.puuids', {}) || {})[p.slug] || ((S.cfg && S.cfg.puuids) || {})[String(p.pseudo || '').toLowerCase()] || null, pages: p.stats_depuis ? 70 : 40 }, FD.days); } catch (e) { res = { ok: false, error: String(e) }; } }
         // Identifiant Riot gardé : la prochaine lecture marche même si dpm.lol tarde à répondre (membres ajoutés par l'accueil).
         if (res && res.ok && res.puuid && !p.puuid) { const m = load('fire.puuids', {}) || {}; if (m[p.slug] !== res.puuid) { m[p.slug] = res.puuid; save('fire.puuids', m); } }
         if (res && res.ok) {
-          S.data[p.slug] = { matches: keepOld(S.data[p.slug], res.matches), champs: res.champs, rank: res.rank, record: res.record, at: res.at, acc: res.acc };
+          setPlayerData(p.slug, res, true);
+          if (FD.full && !(Array.isArray(p.comptes) && p.comptes.length)) { const F = load('fire.full', {}) || {}; F[p.slug] = { from: Date.now() - FD.days * 86400000, at: Date.now() }; save('fire.full', F); }
           markDuoFlex();
-          save('fire.data', S.data);
+          saveData();
           S.status[p.slug] = { state: 'ok', at: res.at };
         } else {
           S.status[p.slug] = { state: 'error', error: (res && res.error) || 'erreur inconnue' };
@@ -5161,7 +5220,8 @@
     S.lastRefresh = Date.now();
     $('refresh').disabled = false;
     if (list.every((p) => S.status[p.slug] && S.status[p.slug].state === 'ok')) save('fire.deep', 75);
-    markDuoFlex(); save('fire.data', S.data);
+    setTimeout(() => archSync(false), 5000);
+    markDuoFlex(); saveData();
     try { rwCheck(); } catch (e) { /* */ }
     renderStatus();
     if (S.section === 'stats' && !typing()) render();
@@ -5209,7 +5269,7 @@
     try { vocalLiveBanner(); } catch (e) { /* salon pas encore prêt */ }
     $('period-box').hidden = S.section !== 'stats' || S.view === 'team' || basicView();
     const back = $('back');
-    back.hidden = S.section === 'admin' || String(S.section).startsWith('p_') || S.section === 'carnet' || S.section === 'capitaine' || S.section === 'seances' || S.section === 'lexique' || S.section === 'annonces' || S.section === 'boutique' || S.section === 'parcours' || S.section === 'puzzle' || S.section === 'apprendre' || S.section === 'puzdraft' || S.section === 'accueil' || S.section === 'scrims' || S.section === 'revue' || S.section === 'clips' || S.section === 'reunion' || S.section === 'outils' || S.section === 'parties' || S.section === 'chat' || S.section === 'web' || S.section === 'settings' || S.section === 'pool' || S.section === 'planning' || S.section === 'jeux' || S.section === 'worlds' || S.section === 'patch' || S.section === 'lolpatch' || S.section === 'train' || S.section === 'vocal' || S.section === 'draft' || !(S.section === 'stats' ? (S.view === 'player' || S.view === 'team') : S.section === 'guides' ? !!(S.theme || S.guideCat) : !!S.ficheId);
+    back.hidden = S.section === 'admin' || String(S.section).startsWith('p_') || S.section === 'carnet' || S.section === 'capitaine' || S.section === 'seances' || S.section === 'lexique' || S.section === 'notes' || S.section === 'annonces' || S.section === 'boutique' || S.section === 'parcours' || S.section === 'puzzle' || S.section === 'apprendre' || S.section === 'puzdraft' || S.section === 'accueil' || S.section === 'scrims' || S.section === 'revue' || S.section === 'clips' || S.section === 'reunion' || S.section === 'outils' || S.section === 'parties' || S.section === 'chat' || S.section === 'web' || S.section === 'settings' || S.section === 'pool' || S.section === 'planning' || S.section === 'jeux' || S.section === 'worlds' || S.section === 'patch' || S.section === 'lolpatch' || S.section === 'train' || S.section === 'vocal' || S.section === 'draft' || !(S.section === 'stats' ? (S.view === 'player' || S.view === 'team') : S.section === 'guides' ? !!(S.theme || S.guideCat) : !!S.ficheId);
     const gc = catOf(S.guideCat);
     back.textContent = S.section === 'stats' ? '← Équipe' : S.section === 'guides' ? (S.theme && gc ? `← ${gc.titre}` : '← Lanes et principes') : '← Parole du coach';
     if (worksBlocked(S.section)) renderWorks();
@@ -5225,6 +5285,7 @@
     else if (S.section === 'capitaine') renderCapitaine();
     else if (S.section === 'seances') renderSeances();
     else if (S.section === 'lexique') renderLexique();
+    else if (S.section === 'notes') renderNotes();
     else if (S.section === 'annonces') renderAnnonces();
     else if (S.section === 'boutique') renderBoutique();
     else if (S.section === 'recompenses') renderRecompenses();
@@ -5391,13 +5452,13 @@
         const p = list[i++];
         S.status[p.slug] = { state: 'loading' };
         let res; try { res = await window.fire.fetchPlayer({ slug: p.slug, pseudo: p.pseudo, puuid: (load('fire.puuids', {}) || {})[p.slug] || ((S.cfg && S.cfg.puuids) || {})[String(p.pseudo || '').toLowerCase()] || null, pages: 14 }, fetchDays(p)); } catch (e) { res = { ok: false, error: String(e) }; }
-        if (res && res.ok) { S.data[p.slug] = { matches: res.matches, champs: res.champs, rank: res.rank, record: res.record, at: res.at, acc: res.acc }; S.status[p.slug] = { state: 'ok', at: res.at }; }
+        if (res && res.ok) { setPlayerData(p.slug, res, false); S.status[p.slug] = { state: 'ok', at: res.at }; }
         else S.status[p.slug] = { state: 'error', error: (res && res.error) || 'erreur inconnue' };
         if (S.section === 'stats' && S.statsTeam === o.id && !typing()) render();
       }
     };
     await Promise.all([worker(), worker()]);
-    o.busy = false; o.loading = false; save('fire.data', S.data);
+    o.busy = false; o.loading = false; saveData();
     if (S.section === 'stats' && S.statsTeam === o.id && !typing()) render();
   }
   function renderStatsOther() {
@@ -5453,6 +5514,7 @@
     ['FIRE', '⚙️', 'Nouveautés et réglages', ['patch', 'settings']]];
   const ACC_DESC = {
     lexique: 'Les mots de LoL et de FIRE expliqués simplement, de A à Z.',
+    notes: 'Ton bloc-notes perso : objectifs, matchups, conseils du coach, idées. Gardé sur ton PC.',
     seances: 'Avant, pendant et après chaque séance : objectif, exercices et débrief du coach.',
     boutique: 'Effets de profil, pseudos animés et packs, tout gratuit.',
     stats: 'Les stats de chaque joueur et de l’équipe, les games en direct.', pool: 'Les champions de chacun : obligatoires, maîtrisés, à travailler.', planning: 'Qui joue quand, et les créneaux de coaching individuel.',
@@ -6083,7 +6145,7 @@
       S.teamState = 'ok'; S.teamAt = r.at;
       S.sharedAt = r.at; S.sharedBy = r.by || '';
       markDuoFlex();
-      save('fire.data', S.data);
+      saveData();
     } else list.forEach((p) => { S.status[p.slug] = S.data[p.slug] ? { state: 'ok', at: S.data[p.slug].at } : { state: 'error', error: (r && r.error) || 'stats indisponibles' }; });
     S.refreshing = false; S.lastRefresh = Date.now(); $('refresh').disabled = false;
     renderStatus(); if (S.section === 'stats' && !typing()) render();
@@ -6094,7 +6156,7 @@
     const ids = new Set((cands || []).map((g) => g.id));
     const team = {}; for (const [k, v] of Object.entries(S.teamGames || {})) if (ids.has(k) || ids.has(Number(k))) team[k] = v;
     const status = {}; for (const [k, v] of Object.entries(S.status || {})) if (v && v.state === 'ok') status[k] = { state: 'ok', at: v.at };
-    window.fire.stats.push({ data: S.data, team, status }, vocalMe()).catch(() => {});
+    window.fire.stats.push({ data: slimData(S.data), team, status }, vocalMe()).catch(() => {});
   }
 
   // q : 440 = Flex, 710 = 5c5 du week-end (classé 5v5 en équipe). Jamais les deux ensemble.
@@ -6634,7 +6696,7 @@
     RWB.games = true; render();
     let res; try { res = await window.fire.fetchPlayer({ slug: p.slug, pseudo: p.pseudo, puuid: p.puuid || (load('fire.puuids', {}) || {})[p.slug] || null }, 7); } catch (e) { res = null; }
     RWB.games = false;
-    if (res && res.ok) { const old = S.data[p.slug] || {}; S.data[p.slug] = { ...old, matches: res.matches, champs: res.champs, rank: res.rank, record: res.record, at: res.at, acc: res.acc }; if (!p.solo) save('fire.data', S.data); rwCheck(); }
+    if (res && res.ok) { setPlayerData(p.slug, res, !p.solo); if (!p.solo) saveData(); rwCheck(); }
     else popup('⚠ Lecture impossible', 'dpm.lol ne répond pas pour le moment. Réessaie dans un instant.', null);
     render();
   }
@@ -7078,7 +7140,7 @@
     SOLO.busy = false;
     if (res && res.ok) {
       if (res.puuid) { const m = load('fire.puuids', {}) || {}; m[p.slug] = res.puuid; save('fire.puuids', m); }
-      S.data[p.slug] = { matches: res.matches, champs: res.champs, rank: res.rank, record: res.record, at: res.at, acc: res.acc };
+      setPlayerData(p.slug, res, false);
       S.status[p.slug] = { state: 'ok', at: res.at };
       try { rwCheck(); } catch (e) { /* */ }
     } else { S.status[p.slug] = { state: 'error', error: (res && res.error) || 'erreur' }; SOLO.err = `Compte introuvable ou dpm.lol injoignable (${(res && res.error) || 'erreur'}). Vérifie le pseudo et le #tag.`; }
@@ -7380,10 +7442,12 @@
     const map = new Map();
     items.forEach((x) => {
       const d = ymdOf(x);
-      // Les games jouées avant le début de l'équipe sont regroupées à part (« Avant la semaine 1 »).
+      // Avant le début de l'équipe (historique archivé, parfois sur des années) : une semaine par semaine du calendrier,
+      // numérotée 0, -1, -2… et affichée « Semaine du 5 mai 2025 ».
       if (d < anchor) {
-        if (!map.has(0)) map.set(0, { n: 0, start: d, end: addDays(anchor, -1), items: [] });
-        const z = map.get(0); if (d < z.start) z.start = d; z.items.push(x); return;
+        const mon = mondayOf(d), n = -Math.round((dOf(mon0) - dOf(mon)) / (7 * 86400000));
+        if (!map.has(n)) { const e = addDays(mon, 6); map.set(n, { n, pre: true, start: mon, end: e < anchor ? e : addDays(anchor, -1), items: [] }); }
+        map.get(n).items.push(x); return;
       }
       const n = Math.floor(Math.round((dOf(mondayOf(d)) - dOf(mon0)) / 86400000) / 7) + 1;
       if (!map.has(n)) {
@@ -7394,8 +7458,9 @@
     });
     return [...map.values()].sort((a, b) => a.n - b.n);
   }
-  const weekTitle = (w) => (w.n ? `Semaine ${w.n}` : 'Avant la semaine 1');
-  const weekRangeFr = (w) => `du ${dayFr(w.start, { weekday: 'long', day: 'numeric', month: 'long' }).replace(/^(\S+) 1 /, '$1 1er ')} au ${dayFr(w.end, { weekday: 'long', day: 'numeric', month: 'long' }).replace(/^(\S+) 1 /, '$1 1er ')}`;
+  const weekTitle = (w) => (w.pre || w.n <= 0 ? `Semaine du ${dayFr(w.start, { day: 'numeric', month: 'long', year: 'numeric' }).replace(/^1 /, '1er ')}` : `Semaine ${w.n}`);
+  const weekRangeFr = (w) => { const y = String(w.end).slice(0, 4) !== String(new Date().getFullYear()); const o = { weekday: 'long', day: 'numeric', month: 'long', ...(y ? { year: 'numeric' } : {}) };
+    return `du ${dayFr(w.start, { weekday: 'long', day: 'numeric', month: 'long' }).replace(/^(\S+) 1 /, '$1 1er ')} au ${dayFr(w.end, o).replace(/^(\S+) 1 /, '$1 1er ')}`; };
   // Garde ouverts les blocs dépliés (semaines, jours) quand la page se redessine.
   S.openFold = S.openFold || {};
   function fold(key, defOpen, summary, body, cls) {
@@ -10472,7 +10537,7 @@
     const upd = !u.store && ((u.auto && u.state === 'ready') || (u.latest && newer(u.latest, S.version))) ? '1' : null;
     const items = [['accueil', '🏠', 'Accueil'], ['recompenses', '🎁', 'Récompenses', (() => { try { return rwClaimable() || null; } catch (e) { return null; } })()], ['stats', '📊', 'Stats des joueurs', Object.keys(liveAll()).length ? String(Object.keys(liveAll()).length) : null, Object.keys(liveAll()).length ? 'navlive' : null], ['pool', '🧙', 'POOL', newsCount('pool') || null], ['planning', '📅', 'Planning', planTodo() || null], ...(!SUB() && window.fire.cap ? [['seances', '🎯', 'Séances', (() => { try { return seUnseen() || null; } catch (e) { return null; } })()]] : []), ['jeux', '🎮', 'Détente', newsCount('jeux') || null], ['train', '🎯', 'Micro'],
       ['chat', '💬', 'Discussion', chatUnread() || null], ['idees', '💡', 'Boîte à idées'], ['vocal', '🎙️', 'Vocal', vocalBadge(), vocalLive() ? 'navlive' : null], ['clips', '🎬', 'Clips', cfUnseen() || null], ['boutique', '🛍️', 'Boutique', shopNew() ? 'NEW' : null], ['equipes', '🌐', 'Équipes', pubUnseen() || null], ['stream', '🟣', 'Stream', TWITCH.live ? 'LIVE' : null, TWITCH.live ? 'navlive' : null], ['draft', '⚡', 'Draft', draftBadge()], ['worlds', '🏆', 'E-sport'], ['guides', '📚', 'Lanes et principes', newsCount('guides') || null], ['scrims', '🤝', 'Scrims'], ['parcours', '🗺️', 'Parcours'], ['apprendre', '🎓', 'Apprendre en jouant'], ['puzdraft', '🧩', 'Puzzles de draft', pzDue() ? '!' : null], ['puzzle', '🧩', 'Puzzle du jour', window.FIRE_PUZZLES && !(gpSave().days || {})[gpToday()] ? '!' : null],
-      ['coach', '📣', 'Parole du coach', n || null], ['lexique', '📖', 'Lexique'], ['revue', '🎞️', 'Revue de parties'], ['parties', '🔬', 'Analyse de parties'], ['outils', '🧰', 'Outils'], ...(meetOk() ? [['reunion', '🧑‍🏫', 'Salle de réunion']] : []), ...(annMine() ? [['annonces', '📢', 'Annonces']] : []), ...(capOk() ? [['capitaine', '👑', 'Capitaine']] : []), ...(isStaff() ? [['carnet', '📒', 'Carnet de bord', pendingCount() || null]] : []), ['patch', '🆕', 'Patch notes', bugRepUnseen() ? String(bugRepUnseen()) : patchUnseen() ? '!' : null], ['lolpatch', '📜', 'Patchs LoL', lolUnseen() ? '!' : null], ['settings', '⚙️', 'Paramètres', upd]];
+      ['coach', '📣', 'Parole du coach', n || null], ['lexique', '📖', 'Lexique'], ['notes', '📝', 'Mon carnet'], ['revue', '🎞️', 'Revue de parties'], ['parties', '🔬', 'Analyse de parties'], ['outils', '🧰', 'Outils'], ...(meetOk() ? [['reunion', '🧑‍🏫', 'Salle de réunion']] : []), ...(annMine() ? [['annonces', '📢', 'Annonces']] : []), ...(capOk() ? [['capitaine', '👑', 'Capitaine']] : []), ...(isStaff() ? [['carnet', '📒', 'Carnet de bord', pendingCount() || null]] : []), ['patch', '🆕', 'Patch notes', bugRepUnseen() ? String(bugRepUnseen()) : patchUnseen() ? '!' : null], ['lolpatch', '📜', 'Patchs LoL', lolUnseen() ? '!' : null], ['settings', '⚙️', 'Paramètres', upd]];
     if (SUB()) { const keep = items.filter(([id]) => SUB_OK.has(id)); items.length = 0; items.push(...keep); }
     if (basicView()) { const st = items.find((x) => x[0] === 'stats'); if (st) st[2] = 'Mes stats'; }
     if (basicView()) { const keep = items.filter(([id]) => !['annonces', 'carnet', 'capitaine', 'reunion'].includes(id) && (id !== 'admin' || !S.basic)); items.length = 0; items.push(...keep); }
@@ -16703,6 +16768,70 @@
 
   // 📖 La page Lexique (menu › Apprendre) : les mêmes mots que la fenêtre, avec une recherche et les lettres de A à Z.
   const LXP = { q: '' };
+  // ----- 📝 Mon carnet : bloc-notes perso (idée du chibi) -----
+  // Objectifs, matchups, conseils du coach, idées : rien que pour le joueur, gardé sur ce PC (jamais envoyé).
+  const NB = { q: '', cat: '', edit: null, undo: null, t: 0 };
+  const NB_CATS = [['libre', '📝', 'Libre'], ['objectif', '🎯', 'Objectif'], ['matchup', '⚔️', 'Matchup'], ['coach', '📣', 'Conseil du coach'], ['idee', '💡', 'Idée']];
+  const NBC = Object.fromEntries(NB_CATS.map((c) => [c[0], c]));
+  const nbAll = () => { const l = load('fire.notes', []); return Array.isArray(l) ? l : []; };
+  const nbSave = (l) => save('fire.notes', l.slice(0, 500));
+  function nbNew(cat) {
+    const n = { id: 'n' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), titre: '', texte: '', cat: cat || NB.cat || 'libre', pin: false, cree: Date.now(), at: Date.now() };
+    nbSave([n, ...nbAll()]); NB.edit = n.id; renderNotes();
+    setTimeout(() => { const i = document.querySelector('.nb-ed-t'); if (i) i.focus(); }, 30);
+  }
+  function nbPatch(id, patch, redraw) {
+    const l = nbAll(), n = l.find((x) => x.id === id); if (!n) return;
+    Object.assign(n, patch, { at: Date.now() }); nbSave(l);
+    if (redraw) renderNotes();
+    else { const s = document.querySelector('.nb-saved'); if (s) { s.textContent = '✓ Enregistré'; s.classList.add('on'); clearTimeout(NB.t); NB.t = setTimeout(() => s.classList.remove('on'), 1200); } }
+  }
+  function nbDel(id) {
+    const l = nbAll(), i = l.findIndex((x) => x.id === id); if (i < 0) return;
+    NB.undo = { n: l[i], i, at: Date.now() }; l.splice(i, 1); nbSave(l);
+    if (NB.edit === id) NB.edit = null;
+    renderNotes(); setTimeout(() => { if (NB.undo && Date.now() - NB.undo.at >= 8000) { NB.undo = null; if (S.section === 'notes') renderNotes(); } }, 8100);
+  }
+  function nbText(n) { return `${NBC[n.cat] ? NBC[n.cat][1] + ' ' : ''}${n.titre || 'Sans titre'}\n${n.texte || ''}`.trim(); }
+  function renderNotes() {
+    const box = $('view');
+    if (!box || S.section !== 'notes') return;
+    const q = admNorm(NB.q).trim(), all = nbAll();
+    const shown = all.filter((n) => (!NB.cat || n.cat === NB.cat) && (!q || admNorm((n.titre || '') + ' ' + (n.texte || '')).includes(q)))
+      .sort((a, b) => (b.pin - a.pin) || b.at - a.at);
+    const ed = NB.edit && all.find((x) => x.id === NB.edit);
+    const card = (n) => h('button', { class: 'nb-card' + (n.pin ? ' pin' : '') + (n.id === NB.edit ? ' on' : ''), onclick: () => { NB.edit = n.id; renderNotes(); } },
+      h('div', { class: 'nb-ch' }, h('span', { class: 'nb-cat' }, (NBC[n.cat] || NBC.libre)[1]), h('b', null, n.titre || 'Sans titre'), n.pin ? h('span', { class: 'nb-pin', title: 'Épinglée' }, '📌') : null),
+      h('p', null, (n.texte || '').slice(0, 220) || h('i', { class: 'muted' }, 'Note vide')),
+      h('small', { class: 'muted' }, 'Modifiée ' + ago(n.at)));
+    const editor = ed ? h('div', { class: 'card nb-ed' },
+      h('div', { class: 'row nb-ed-top' },
+        h('input', { class: 'inp nb-ed-t', placeholder: 'Titre (ex. : Contre Zed, mes 3 règles)', value: ed.titre, maxlength: 120, oninput: (e) => nbPatch(ed.id, { titre: e.target.value }) }),
+        h('span', { class: 'nb-saved muted small' }, '')),
+      h('div', { class: 'row nb-cats' }, NB_CATS.map(([k, ico, l]) => h('button', { class: 'chip small' + (ed.cat === k ? ' on' : ''), onclick: () => nbPatch(ed.id, { cat: k }, true) }, ico + ' ' + l))),
+      h('textarea', { class: 'inp nb-ed-x', rows: 12, maxlength: 20000, placeholder: 'Écris ce que tu veux retenir : ce qui a marché, ce que le coach t’a dit, ton plan pour la prochaine game…', oninput: (e) => nbPatch(ed.id, { texte: e.target.value }) }, ed.texte || ''),
+      h('div', { class: 'row nb-ed-act' },
+        h('button', { class: 'chip small', onclick: () => nbPatch(ed.id, { pin: !ed.pin }, true) }, ed.pin ? '📌 Désépingler' : '📌 Épingler'),
+        h('button', { class: 'chip small', onclick: () => { try { navigator.clipboard.writeText(nbText(ed)); setToast('📋 Note copiée'); } catch (e) { /* */ } } }, '📋 Copier'),
+        h('button', { class: 'chip small bad', onclick: () => nbDel(ed.id) }, '🗑️ Supprimer'),
+        h('span', { class: 'grow' }),
+        h('button', { class: 'btn-fire small-btn', onclick: () => { NB.edit = null; renderNotes(); } }, '✓ Fermer'))) : null;
+    box.replaceChildren(h('div', { class: 'nb-page' },
+      h('div', { class: 'lxp-top' }, h('h1', null, '📝 Mon carnet'),
+        h('p', { class: 'muted' }, 'Tes notes perso : objectifs, matchups, conseils du coach, idées. Rien que pour toi : elles restent sur ce PC et ne sont envoyées à personne.')),
+      NB.undo ? h('div', { class: 'nb-undo' }, `« ${NB.undo.n.titre || 'Sans titre'} » supprimée. `, h('button', { class: 'linkbtn', onclick: () => { const l = nbAll(); l.splice(Math.min(NB.undo.i, l.length), 0, NB.undo.n); nbSave(l); NB.undo = null; renderNotes(); } }, 'Annuler')) : null,
+      h('div', { class: 'row nb-bar' },
+        h('button', { class: 'btn-fire small-btn', onclick: () => nbNew() }, '+ Nouvelle note'),
+        h('input', { class: 'inp nb-q', type: 'search', placeholder: '🔎 Chercher dans mes notes', value: NB.q, oninput: (e) => { NB.q = e.target.value; const pos = e.target.selectionStart; renderNotes(); const i = document.querySelector('.nb-q'); if (i) { i.focus(); try { i.setSelectionRange(pos, pos); } catch (er) { /* */ } } } }),
+        all.length ? h('button', { class: 'chip small', title: 'Copier toutes les notes (pour les garder ailleurs)', onclick: () => { try { navigator.clipboard.writeText(all.map(nbText).join('\n\n———\n\n')); setToast(`📋 ${all.length} note${all.length > 1 ? 's' : ''} copiée${all.length > 1 ? 's' : ''}`); } catch (e) { /* */ } } }, '📋 Tout copier') : null),
+      h('div', { class: 'row nb-filt' }, h('button', { class: 'chip small' + (!NB.cat ? ' on' : ''), onclick: () => { NB.cat = ''; renderNotes(); } }, `Toutes (${all.length})`),
+        NB_CATS.map(([k, ico, l]) => { const c = all.filter((n) => n.cat === k).length; return c || NB.cat === k ? h('button', { class: 'chip small' + (NB.cat === k ? ' on' : ''), onclick: () => { NB.cat = NB.cat === k ? '' : k; renderNotes(); } }, `${ico} ${l} (${c})`) : null; })),
+      editor,
+      shown.length ? h('div', { class: 'nb-grid' }, shown.map(card))
+        : h('div', { class: 'card nb-empty' }, all.length ? h('p', { class: 'muted' }, 'Aucune note ne correspond.')
+          : [h('p', null, 'Ton carnet est vide.'), h('p', { class: 'muted small' }, 'Idées pour commencer :'),
+            h('div', { class: 'row nb-ideas' }, [['objectif', '🎯 Mon objectif de la semaine'], ['matchup', '⚔️ Un matchup difficile'], ['coach', '📣 Ce que le coach m’a dit']].map(([k, l]) => h('button', { class: 'chip', onclick: () => { nbNew(k); nbPatch(NB.edit, { titre: l.replace(/^\S+ /, '') }, true); setTimeout(() => { const x = document.querySelector('.nb-ed-x'); if (x) x.focus(); }, 40); } }, l)))])));
+  }
   function renderLexique() {
     const box = $('view');
     if (!box || S.section !== 'lexique') return;
@@ -16866,7 +16995,7 @@
       h('p', { class: 'muted small' }, 'Les joueurs n’apparaissent ici que s’ils l’ont accepté. Mise à jour par le staff de l’équipe' + (PUB.page && PUB.page.at ? ` le ${dayFr(FC.ymd(new Date(PUB.page.at)))}.` : '.')));
   }
   // ===== Formules : Basique (sans code), Premium Joueur (clé du créateur), Premium Élite (code d'équipe d'Alpha) =====
-  const PLAN_BASIC = new Set(['equipes', 'accueil', 'recompenses', 'stats', 'draft', 'clips', 'boutique', 'outils', 'worlds', 'lolpatch', 'stream', 'settings', 'web']);
+  const PLAN_BASIC = new Set(['notes', 'equipes', 'accueil', 'recompenses', 'stats', 'draft', 'clips', 'boutique', 'outils', 'worlds', 'lolpatch', 'stream', 'settings', 'web']);
   const PLAN_JOUEUR = new Set([...PLAN_BASIC, 'lexique', 'guides', 'apprendre', 'puzzle', 'puzdraft', 'parcours', 'train', 'jeux', 'patch']);
   // Premium Équipe (MEJAÏ CLICK et les autres équipes) : l'espace d'équipe, avec leurs propres fiches.
   // « Parole du coach » et « Lanes et principes » : seulement le contenu de LEUR coach et de LEUR capitaine (jamais celui d'Alpha).
@@ -16963,7 +17092,7 @@
         h('div', { class: 'row' }, p === 'basique' ? h('button', { class: 'btn-fire small-btn', onclick: () => planKeyEnter(keyBox) }, '🔑 J’ai une clé Premium') : null,
           h('button', { class: 'btn-ghost small-btn', onclick: planToTeam }, '👥 J’ai un code d’équipe')), keyBox));
   }
-  const SUB_OK = new Set(['lexique', 'equipes', 'boutique', 'accueil', 'stats', 'planning', 'jeux', 'puzzle', 'stream', 'train', 'clips', 'vocal', 'worlds', 'lolpatch', 'patch', 'settings', 'web', 'outils']);
+  const SUB_OK = new Set(['notes', 'lexique', 'equipes', 'boutique', 'accueil', 'stats', 'planning', 'jeux', 'puzzle', 'stream', 'train', 'clips', 'vocal', 'worlds', 'lolpatch', 'patch', 'settings', 'web', 'outils']);
   const roomOk = (r) => (!SUB() || (r && r.id !== 'coaching' && !r.staff)) && salonOk(r);
   const subSlugs = () => S.players.filter((p) => p.slug && isSub(p)).map((p) => p.slug);
   function subInit() {
