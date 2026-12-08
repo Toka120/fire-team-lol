@@ -4649,7 +4649,8 @@
     const TABS = [['bord', '📋 Tableau de bord'], ...(effOk ? [['equipes', '🛡️ Équipes']] : []), ['seances', '📅 Séances'], ['joueurs', '🧑 Joueurs'], ['stats', '📊 Stats'], ['lib', '📚 Bibliothèque'], ['notes', '🔒 Notes du staff'], ['reglages', '⚙️ Réglages']];
     if (!TABS.some((x) => x[0] === CAPX.tab)) CAPX.tab = 'bord';
     if (CAPX.tab === 'joueurs' || CAPX.tab === 'notes') capPrivLoad();
-    const body = CAPX.tab === 'bord' ? [capDashboard(), capMotCard()]
+    // Le code à donner est aussi tout en haut du tableau de bord (le 1er onglet), pas seulement dans 🛡️ Équipes.
+    const body = CAPX.tab === 'bord' ? [inviteCard(), capDashboard(), capMotCard()]
       : CAPX.tab === 'seances' ? [capSessions(), capDebriefs()]
       : CAPX.tab === 'equipes' ? [inviteCard(), h('div', { class: 'card' }, teamsAdminTab())]
       : CAPX.tab === 'joueurs' ? [capPlayers()]

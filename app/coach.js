@@ -3481,36 +3481,52 @@ async function staffNotesSet(patch, who) {
 }
 // ---------- Codes d'invitation : le staff les voit et les copie dans FIRE (chiffrés avec la clé du staff) ----------
 const STAFF_CODES = 'staff/codes.json';
+// Copie des codes chiffrée avec la clé de l'équipe : tout le staff (capitaine et coachs par leur rôle) la lit
+// sans avoir à taper un code en plus. Les joueurs connaissent déjà le code d'équipe (ils l'ont tapé pour entrer),
+// et la carte n'est affichée qu'au staff.
+const STAFF_CODES_T = 'staff/codes-equipe.json';
+const invCodesClean = (d) => ({ equipe: str((d && d.equipe) || '', 40), remplacant: str((d && d.remplacant) || '', 40) });
 async function staffCodesGet() {
   if (!isStaffHere()) return { ok: false, error: 'réservé au staff' };
-  const key = staffKeyNow();
-  if (!key) return { ok: true, locked: true };
   const dr = getConfig().data_repo || null;
   if (!dr) return { ok: false, error: 'pas de dépôt de données' };
-  try {
-    const box = await readPublic(STAFF_CODES, dr, await teamToken());
-    const d = box ? openWith(key, box) : {};
-    return { ok: true, codes: { equipe: str(d.equipe, 40), remplacant: str(d.remplacant, 40) }, hasRemp: !!getConfig().remplacant_scrypt };
-  } catch (e) { return { ok: false, error: 'codes illisibles : entre de nouveau ton code coach ou capitaine' }; }
+  const hasRemp = !!getConfig().remplacant_scrypt;
+  let t = null;
+  try { t = await teamRead(STAFF_CODES_T); } catch (e) { t = null; }
+  const key = staffKeyNow();
+  let k = null;
+  if (key) {
+    try { const box = await readPublic(STAFF_CODES, dr, await teamToken()); k = box ? openWith(key, box) : null; } catch (e) { k = null; }
+  }
+  const T = invCodesClean(t), K = invCodesClean(k);
+  const codes = { equipe: T.equipe || K.equipe, remplacant: T.remplacant || K.remplacant };
+  // Les codes n'existaient que dans le fichier du staff : on en fait la copie lisible par tout le staff.
+  if ((K.equipe && !T.equipe) || (K.remplacant && !T.remplacant)) teamWrite(STAFF_CODES_T, () => codes, 'Codes d’invitation (équipe)').catch(() => {});
+  return { ok: true, codes, hasRemp };
 }
 async function staffCodesSet(codes) {
   if (!isStaffHere()) return { ok: false, error: 'réservé au staff' };
-  const key = staffKeyNow();
-  if (!key) return { ok: false, error: 'entre d’abord ton code coach ou capitaine (onglet 🔒)' };
   const cfg = getConfig(), next = {};
   codes = codes && typeof codes === 'object' ? codes : {};
   if (codes.equipe) { if (!(await matches(codes.equipe, cfg.code_scrypt))) return { ok: false, error: 'ce n’est pas le code d’équipe' }; next.equipe = String(codes.equipe).trim().toUpperCase(); }
   if (codes.remplacant) { if (!(await matches(codes.remplacant, cfg.remplacant_scrypt))) return { ok: false, error: 'ce n’est pas le code remplaçant' }; next.remplacant = String(codes.remplacant).trim().toUpperCase(); }
+  if (!next.equipe && !next.remplacant) return { ok: false, error: 'entre au moins un code' };
   const dr = cfg.data_repo || null, tok = dr ? await teamToken() : null;
   if (!dr || !tok) return { ok: false, error: "le jeton d'équipe manque" };
-  for (let i = 0; i < 4; i++) {
-    const cur = await ghGet(tok, STAFF_CODES, dr);
-    let d = {}; try { d = cur && cur.json ? openWith(key, cur.json) : {}; } catch (e) { d = {}; }
-    const v = { equipe: next.equipe || d.equipe || '', remplacant: next.remplacant || d.remplacant || '' };
-    const r = await ghPut(tok, STAFF_CODES, sealWith(key, v, STAFF_CODES), cur && cur.sha, 'Codes d’invitation (staff)', dr);
-    if (r.ok) return { ok: true, codes: v };
-  }
-  return { ok: false, error: 'réessaie' };
+  try {
+    const v = await teamWrite(STAFF_CODES_T, (d) => { const c = invCodesClean(d); return { equipe: next.equipe || c.equipe, remplacant: next.remplacant || c.remplacant }; }, 'Codes d’invitation (équipe)');
+    // Le fichier réservé au staff (clé du staff) est aussi tenu à jour quand ce PC a la clé.
+    const key = staffKeyNow();
+    if (key) {
+      for (let i = 0; i < 4; i++) {
+        const cur = await ghGet(tok, STAFF_CODES, dr);
+        let d = {}; try { d = cur && cur.json ? openWith(key, cur.json) : {}; } catch (e) { d = {}; }
+        const r = await ghPut(tok, STAFF_CODES, sealWith(key, { equipe: v.equipe || d.equipe || '', remplacant: v.remplacant || d.remplacant || '' }, STAFF_CODES), cur && cur.sha, 'Codes d’invitation (staff)', dr);
+        if (r.ok) break;
+      }
+    }
+    return { ok: true, codes: invCodesClean(v) };
+  } catch (e) { return { ok: false, error: String((e && e.message) || e) }; }
 }
 // ---------- Paramètres : mes réglages sur tous mes PC, et mes appareils ----------
 // Fichiers de l'équipe, chiffrés avec sa clé, un par membre : reglages/<moi>.json et appareils/<moi>.json.
