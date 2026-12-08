@@ -14426,7 +14426,7 @@
         : items.filter((x) => x.sub === 'Page' && x.id && x.id !== S.section).sort((a, b) => (vis[b.id] || 0) - (vis[a.id] || 0)).slice(0, 6).map((x) => ({ ...x, sub: 'Souvent ouvert' }))
           .concat(items.filter((x) => x.sub.startsWith('Action')))).slice(0, 14);
       QS.res = res; QS.i = Math.min(QS.i, Math.max(0, res.length - 1));
-      list.replaceChildren(...(res.length ? res.map((x, i) => h('button', { class: 'qs-it' + (i === QS.i ? ' on' : ''), onmouseenter: () => { QS.i = i; paint(); }, onclick: () => pickIt(x) },
+      list.replaceChildren(...(res.length ? res.map((x, i) => h('button', { class: 'qs-it' + (i === QS.i ? ' on' : ''), onmouseenter: () => { if (QS.i === i) return; QS.i = i; list.querySelectorAll('.qs-it').forEach((b, j) => b.classList.toggle('on', j === i)); }, onpointerdown: (e) => { if (e.button) return; e.preventDefault(); pickIt(x); }, onclick: (e) => { if (e.detail === 0) pickIt(x); } },
         h('span', { class: 'qs-ico' }, x.ico), h('b', null, x.label), h('small', { class: 'muted' }, x.sub))) : [h('p', { class: 'muted small qs-none' }, 'Rien trouvé.')]));
     };
     const close = () => { if (QS.el) QS.el.remove(); QS.el = null; };
