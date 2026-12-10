@@ -1476,6 +1476,7 @@ ipcMain.handle('bgvid:set', (e, data, ext) => {
 });
 ipcMain.handle('bgvid:clear', () => { const f = bgVidFile(); try { if (f) fs.unlinkSync(f); } catch (e) { /* */ } return true; });
 ipcMain.handle('forum:get', (e, id) => coach.forumGet(String(id || '')));
+ipcMain.handle('forum:img', (e, id) => coach.forumImg(String(id || '')));
 ipcMain.handle('forum:op', async (e, id, op) => {
   op = op && typeof op === 'object' ? op : {};
   const r = await coach.forumOp(String(id || ''), op);

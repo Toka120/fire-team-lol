@@ -1,6 +1,25 @@
 {
   "versions": [
     {
+      "v": "2.0.89",
+      "date": "2026-12-10",
+      "titre": "Des images dans la boîte à idées",
+      "items": [
+        [
+          "new",
+          "Boîte à idées et forums : ajoute jusqu’à 4 images à une idée ou à un commentaire, avec le bouton 🖼️ Image, en collant (Ctrl+V) ou en glissant le fichier."
+        ],
+        [
+          "new",
+          "Les images s’affichent dans l’idée, en petit dans la liste, et s’agrandissent au clic (← → pour passer de l’une à l’autre, Échap pour fermer)."
+        ],
+        [
+          "improve",
+          "Les images sont réduites avant l’envoi et chiffrées avec la clé de l’équipe, comme le reste. Supprimer une idée supprime aussi ses images."
+        ]
+      ]
+    },
+    {
       "v": "2.0.88",
       "date": "2026-12-10",
       "titre": "L’Accueil s’ouvre de nouveau en haut",

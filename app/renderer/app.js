@@ -13598,6 +13598,89 @@
     // La fenêtre détachée n'a pas le vocal (qui prévient des nouveautés) : elle relit le fil toutes les 30 s.
     if (DETACH && !IDP.timer) IDP.timer = setInterval(() => { if (!foTyping() && !FO.open) forumLoad('ch:idees', true); }, 30000);
   }
+  // ----- Images dans la boîte à idées et les forums : 4 par message, réduites avant l'envoi (1600 px, ~850 Ko au plus) -----
+  const FOIMG = new Map(), FOIMG_OK = new Map();
+  function foImgGet(id) {
+    if (FOIMG_OK.has(id)) return Promise.resolve(FOIMG_OK.get(id));
+    if (!FOIMG.has(id)) {
+      const pr = (window.fire.forum && window.fire.forum.img ? window.fire.forum.img(id) : Promise.resolve(null)).catch(() => null).then((r) => {
+        const v = r && r.ok && r.img ? r.img : null;
+        if (v) FOIMG_OK.set(id, v); else setTimeout(() => FOIMG.delete(id), 30000);
+        document.querySelectorAll('img[data-foimg="' + id + '"]').forEach((x) => { const b = x.parentElement; if (v) { x.src = v; if (b) b.classList.remove('wait'); } else if (b) { b.classList.remove('wait'); b.classList.add('miss'); } });
+        return v;
+      });
+      FOIMG.set(id, pr);
+    }
+    return FOIMG.get(id);
+  }
+  async function foImgShrink(file) {
+    const url = URL.createObjectURL(file);
+    try {
+      const im = await new Promise((ok, ko) => { const i = new Image(); i.onload = () => ok(i); i.onerror = ko; i.src = url; });
+      let max = 1600, q = 0.86, out = '';
+      for (let k = 0; k < 7; k++) {
+        const sc = Math.min(1, max / Math.max(im.naturalWidth || 1, im.naturalHeight || 1));
+        const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(im.naturalWidth * sc)); c.height = Math.max(1, Math.round(im.naturalHeight * sc));
+        c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+        out = c.toDataURL('image/webp', q);
+        if (!out.startsWith('data:image/webp')) out = c.toDataURL('image/jpeg', q);
+        if (out.length <= 850000) return out;
+        max = Math.round(max * 0.8); q = Math.max(0.6, q - 0.07);
+      }
+      return null;
+    } finally { URL.revokeObjectURL(url); }
+  }
+  async function foAddImgs(list, files) {
+    const pics = [...(files || [])].filter((f) => /^image\//.test(f.type));
+    if (!pics.length) return;
+    FO.err = '';
+    for (const f of pics) {
+      if (list.length >= 4) { FO.err = '4 images au maximum par message.'; break; }
+      if (f.size > 30e6) { FO.err = 'Image trop lourde (30 Mo au maximum avant réduction).'; continue; }
+      const d = await foImgShrink(f).catch(() => null);
+      if (d) list.push(d); else FO.err = 'Cette image n’a pas pu être lue.';
+    }
+    FO.keepScroll = true; foBump();
+  }
+  // Coller (Ctrl+V) ou glisser une image dans la zone de saisie.
+  const foPasteDrop = (list) => ({
+    onpaste: (e) => { const fs = [...((e.clipboardData && e.clipboardData.files) || [])].filter((f) => /^image\//.test(f.type)); if (fs.length) { e.preventDefault(); foAddImgs(list, fs); } },
+    ondragover: (e) => { if ([...((e.dataTransfer && e.dataTransfer.types) || [])].includes('Files')) { e.preventDefault(); e.currentTarget.classList.add('fo-drop'); } },
+    ondragleave: (e) => { e.currentTarget.classList.remove('fo-drop'); },
+    ondrop: (e) => { e.currentTarget.classList.remove('fo-drop'); const fs = [...((e.dataTransfer && e.dataTransfer.files) || [])]; if (fs.some((f) => /^image\//.test(f.type))) { e.preventDefault(); foAddImgs(list, fs); } },
+  });
+  function foAttach(list) {
+    const inp = h('input', { type: 'file', accept: 'image/png,image/jpeg,image/webp,image/gif', multiple: true, class: 'fo-att-file', onchange: (e) => { const fs = [...e.target.files]; e.target.value = ''; foAddImgs(list, fs); } });
+    return h('div', { class: 'fo-att' },
+      list.map((src, i) => h('div', { class: 'fo-att-th' }, h('img', { src, alt: 'Image jointe' }),
+        h('button', { type: 'button', title: 'Retirer cette image', onclick: (e) => { e.stopPropagation(); list.splice(i, 1); FO.keepScroll = true; foBump(); } }, '✕'))),
+      list.length < 4 ? h('button', { type: 'button', class: 'btn-ghost small-btn fo-att-add', title: 'Ajouter une image (tu peux aussi la coller avec Ctrl+V ou la glisser ici)', onclick: (e) => { e.stopPropagation(); inp.click(); } }, '🖼️ Image') : null,
+      list.length ? h('small', { class: 'muted' }, `${list.length}/4`) : h('small', { class: 'muted fo-att-tip' }, 'ou colle-la (Ctrl+V), ou glisse-la ici'),
+      inp);
+  }
+  function foGallery(ids, small) {
+    if (!Array.isArray(ids) || !ids.length) return null;
+    return h('div', { class: 'fo-gal' + (small ? ' mini' : '') + ' n' + Math.min(ids.length, 4) }, ids.map((id) => {
+      const ok = FOIMG_OK.get(id);
+      const box = h('div', { class: 'fo-gi' + (ok ? '' : ' wait') },
+        h('img', { 'data-foimg': id, src: ok || null, alt: 'Image jointe', title: 'Agrandir', onclick: (e) => { e.stopPropagation(); if (FOIMG_OK.get(id)) foLightbox(ids, id); } }));
+      if (!ok) setTimeout(() => foImgGet(id), 0);
+      return box;
+    }));
+  }
+  function foLightbox(ids, id) {
+    let k = Math.max(0, ids.indexOf(id));
+    const img = h('img', { alt: 'Image jointe', onclick: (e) => e.stopPropagation() });
+    const n = h('span', { class: 'fo-lb-n' });
+    const show = () => { foImgGet(ids[k]).then((v) => { if (v) img.src = v; }); n.textContent = ids.length > 1 ? `${k + 1} / ${ids.length}` : ''; };
+    const step = (d) => (e) => { if (e) e.stopPropagation(); k = (k + d + ids.length) % ids.length; show(); };
+    const close = () => { ov.remove(); document.removeEventListener('keydown', key, true); };
+    const key = (e) => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); } else if (ids.length > 1 && e.key === 'ArrowRight') step(1)(); else if (ids.length > 1 && e.key === 'ArrowLeft') step(-1)(); };
+    const ov = h('div', { class: 'lightbox fo-lb', onclick: close }, img, n,
+      h('button', { class: 'fo-lb-x', title: 'Fermer (Échap)', onclick: close }, '✕'),
+      ids.length > 1 ? [h('button', { class: 'fo-lb-p', title: 'Précédente', onclick: step(-1) }, '‹'), h('button', { class: 'fo-lb-s', title: 'Suivante', onclick: step(1) }, '›')] : null);
+    document.body.appendChild(ov); document.addEventListener('keydown', key, true); show();
+  }
   function forumView(conv) {
     const me = vocalMe();
     const idees = conv === 'ch:idees' || chanType(conv) === 'idees';
@@ -13622,7 +13705,8 @@
     const p = FO.open && all.find((x) => x.id === FO.open);
     if (p) {
       const sd = FO.statDraft[p.id] || { statut: p.statut || 'nouvelle', reponse: p.reponse || '' };
-      const ta = h('textarea', { class: 'inp fo-in', rows: 3, maxlength: 2000, placeholder: 'Ajoute un commentaire…', oninput: (e) => { FO.reply = e.target.value; } });
+      const rimg = FO.rimg && FO.rimg.post === p.id ? FO.rimg.l : (FO.rimg = { post: p.id, l: [] }).l;
+      const ta = h('textarea', { class: 'inp fo-in', rows: 3, maxlength: 2000, placeholder: 'Ajoute un commentaire… (tu peux coller une image)', oninput: (e) => { FO.reply = e.target.value; }, ...foPasteDrop(rimg) });
       ta.value = FO.reply || '';
       const nRep = (p.replies || []).length;
       return h('div', { class: 'fo rd' },
@@ -13631,6 +13715,7 @@
           h('div', { class: 'rd-body' }, meta(p, true),
             h('h2', { class: 'rd-title' }, p.title),
             p.text ? h('div', { class: 'fo-text rd-text' }, p.text) : null,
+            foGallery(p.imgs),
             idees && p.reponse ? h('div', { class: 'rd-official' }, h('b', null, `🛡️ Réponse du staff${p.statutPar ? ' · ' + vocalName(p.statutPar) : ''}`), h('div', null, p.reponse)) : null,
             h('div', { class: 'rd-acts' }, h('span', { class: 'rd-act' }, `💬 ${nRep} commentaire${nRep > 1 ? 's' : ''}`),
               staffHere() ? h('button', { class: 'rd-act', onclick: () => forumDo(conv, { type: 'pin', post: p.id, on: !p.pin }) }, p.pin ? '📌 Désépingler' : '📌 Épingler') : null,
@@ -13639,14 +13724,14 @@
           h('div', { class: 'sal-chips' }, Object.entries(IDEE).map(([k, [ico, l]]) => h('button', { class: 'chip' + (sd.statut === k ? ' on' : ''), onclick: () => { FO.statDraft[p.id] = { ...sd, statut: k }; foBump(); } }, ico + ' ' + l))),
           h('input', { class: 'inp', maxlength: 500, placeholder: 'Un mot pour expliquer (facultatif)', value: sd.reponse, oninput: (e) => { FO.statDraft[p.id] = { ...(FO.statDraft[p.id] || sd), reponse: e.target.value }; } }),
           h('div', null, h('button', { class: 'btn-fire small-btn', disabled: FO.busy ? true : null, onclick: () => { const d = FO.statDraft[p.id] || sd; forumDo(conv, { type: 'statut', post: p.id, statut: d.statut, reponse: d.reponse }, () => { delete FO.statDraft[p.id]; }); } }, 'Enregistrer'))) : null,
-        me ? h('div', { class: 'rd-comment-box' }, ta, err, h('div', { class: 'row' }, h('span', { class: 'spacer' }),
-          h('button', { class: 'btn-fire small-btn', disabled: FO.busy ? true : null, onclick: () => { const t = (FO.reply || '').trim(); if (!t) return; forumDo(conv, { type: 'reply', post: p.id, reply: foId(), text: t }, () => { FO.reply = ''; }); } }, FO.busy ? 'Envoi…' : 'Commenter')))
+        me ? h('div', { class: 'rd-comment-box', ...foPasteDrop(rimg) }, ta, foAttach(rimg), err, h('div', { class: 'row' }, h('span', { class: 'spacer' }),
+          h('button', { class: 'btn-fire small-btn', disabled: FO.busy ? true : null, onclick: () => { const t = (FO.reply || '').trim(); if (!t && !rimg.length) return; forumDo(conv, { type: 'reply', post: p.id, reply: foId(), text: t, images: rimg.length ? rimg.slice() : undefined }, () => { FO.reply = ''; FO.rimg = null; }); } }, FO.busy ? 'Envoi…' : 'Commenter')))
           : h('button', { class: 'btn-ghost', onclick: askWho }, '👤 Choisis qui tu es pour commenter'),
         h('div', { class: 'rd-comments' }, !nRep ? h('p', { class: 'muted small' }, 'Pas encore de commentaire : donne ton avis !') : null,
           (p.replies || []).map((r) => h('div', { class: 'rd-c' }, avatarEl(r.by, 'rd-av'),
             h('div', { class: 'rd-c-body' }, h('div', { class: 'rd-meta' }, who(r.by), h('span', { class: 'muted' }, ' · ' + foAgo(r.at)),
               canDel(r.by) ? h('button', { class: 'rd-act danger mini', title: 'Supprimer', onclick: () => forumDo(conv, { type: 'del', post: p.id, reply: r.id }) }, '🗑') : null),
-              h('div', { class: 'fo-text' }, r.text))))));
+              r.text ? h('div', { class: 'fo-text' }, r.text) : null, foGallery(r.imgs, true))))));
     }
     // ---- Le fil ----
     const sort = FO.sort[conv] || 'hot';
@@ -13656,14 +13741,16 @@
     const key = sort === 'top' ? foScore : sort === 'new' ? (x) => x.at : foHot;
     list.sort((a, b) => (b.pin ? 1 : 0) - (a.pin ? 1 : 0) || key(b) - key(a) || b.at - a.at);
     const d = FO.draft && FO.draft.conv === conv ? FO.draft : null;
-    const titleIn = h('input', { class: 'inp rd-title-in', maxlength: 100, placeholder: idees ? 'Ton idée en une phrase' : 'Titre', value: d ? d.title : '', oninput: (e) => { d.title = e.target.value; } });
-    const textIn = h('textarea', { class: 'inp fo-in', rows: 4, maxlength: 2000, placeholder: idees ? 'Explique-la : pourquoi, comment, pour qui… (facultatif)' : 'Ton message (facultatif)', oninput: (e) => { d.text = e.target.value; } });
+    if (d && !Array.isArray(d.imgs)) d.imgs = [];
+    const pd = d ? foPasteDrop(d.imgs) : {};
+    const titleIn = h('input', { class: 'inp rd-title-in', maxlength: 100, placeholder: idees ? 'Ton idée en une phrase' : 'Titre', value: d ? d.title : '', oninput: (e) => { d.title = e.target.value; }, onpaste: pd.onpaste });
+    const textIn = h('textarea', { class: 'inp fo-in', rows: 4, maxlength: 2000, placeholder: idees ? 'Explique-la : pourquoi, comment, pour qui… Ajoute une image si ça aide (facultatif)' : 'Ton message (facultatif)', oninput: (e) => { d.text = e.target.value; }, onpaste: pd.onpaste });
     if (d) textIn.value = d.text || '';
-    const create = d ? h('div', { class: 'rd-create open' },
-      h('b', null, idees ? '💡 Nouvelle idée' : '＋ Nouveau sujet'), titleIn, textIn, err,
+    const create = d ? h('div', { class: 'rd-create open', ondragover: pd.ondragover, ondragleave: pd.ondragleave, ondrop: pd.ondrop },
+      h('b', null, idees ? '💡 Nouvelle idée' : '＋ Nouveau sujet'), titleIn, textIn, foAttach(d.imgs), err,
       h('div', { class: 'row' }, h('span', { class: 'spacer' }),
         h('button', { class: 'btn-ghost small-btn', onclick: () => { FO.draft = null; FO.err = ''; foBump(); } }, 'Annuler'),
-        h('button', { class: 'btn-fire small-btn', disabled: FO.busy ? true : null, onclick: () => { if (!String(d.title || '').trim()) { FO.err = 'Donne un titre à ton ' + word + '.'; foBump(); return; } forumDo(conv, { type: 'post', post: foId(), title: d.title.trim(), text: (d.text || '').trim() }, () => { FO.draft = null; }); } }, FO.busy ? 'Envoi…' : (idees ? 'Publier l’idée' : 'Publier'))))
+        h('button', { class: 'btn-fire small-btn', disabled: FO.busy ? true : null, onclick: () => { if (!String(d.title || '').trim()) { FO.err = 'Donne un titre à ton ' + word + '.'; foBump(); return; } forumDo(conv, { type: 'post', post: foId(), title: d.title.trim(), text: (d.text || '').trim(), images: d.imgs && d.imgs.length ? d.imgs.slice() : undefined }, () => { FO.draft = null; }); } }, FO.busy ? 'Envoi…' : (idees ? 'Publier l’idée' : 'Publier'))))
       : h('div', { class: 'rd-create', role: 'button', tabindex: '0', onclick: () => { if (!me) { askWho(); return; } FO.draft = { conv, title: '', text: '' }; FO.err = ''; foBump(); setTimeout(() => { const i = CHP.list && CHP.list.querySelector('.rd-title-in'); if (i) i.focus(); }, 30); } },
         me ? avatarEl(me, 'rd-av') : h('span', { class: 'rd-av' }, '👤'), h('span', { class: 'rd-fake-in' }, idees ? 'Propose une idée…' : 'Lance une discussion…'), h('span', { class: 'btn-fire small-btn' }, idees ? '💡 Proposer' : '＋ Créer'));
     const tab = (k, l) => h('button', { class: 'rd-tab' + (sort === k ? ' on' : ''), onclick: () => { FO.sort[conv] = k; foBump(); } }, l);
@@ -13678,8 +13765,9 @@
         votes(x),
         h('div', { class: 'rd-body' }, meta(x), h('div', { class: 'rd-title' }, x.title),
           x.text ? h('p', { class: 'rd-ex' }, x.text) : null,
+          foGallery((x.imgs || []).slice(0, 3), true),
           idees && x.reponse ? h('div', { class: 'rd-official mini' }, '🛡️ ', x.reponse.length > 120 ? x.reponse.slice(0, 120) + '…' : x.reponse) : null,
-          h('div', { class: 'rd-acts' }, h('span', { class: 'rd-act' }, `💬 ${n} commentaire${n > 1 ? 's' : ''}`)))); }));
+          h('div', { class: 'rd-acts' }, h('span', { class: 'rd-act' }, `💬 ${n} commentaire${n > 1 ? 's' : ''}`), x.imgs && x.imgs.length ? h('span', { class: 'rd-act' }, `🖼️ ${x.imgs.length} image${x.imgs.length > 1 ? 's' : ''}`) : null))); }));
   }
   const chatConvOf = (m, me) => (!m.to ? (m.ch ? (isChan('ch:' + m.ch) ? 'ch:' + m.ch : null) : 'team') : m.from === me ? m.to : m.to === me ? (dmAllowedFrom(m.from) ? m.from : null) : null);
   const chatVisible = (m, me) => chatConvOf(m, me) != null && !isBanned(m.from);

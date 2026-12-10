@@ -85,7 +85,7 @@ contextBridge.exposeInMainWorld('fire', {
   jeux: { data: call('jeux:data'), lore: call('jeux:lore') },
   worlds: call('worlds:season'),
   notify: call('notify'),
-  forum: { get: call('forum:get'), op: call('forum:op') },
+  forum: { get: call('forum:get'), op: call('forum:op'), img: call('forum:img') },
   splashFocus: call('splash:focus'),
   bgVideo: { get: call('bgvid:get'), set: call('bgvid:set'), clear: call('bgvid:clear') },
   perf: { game: call('perf:game') },

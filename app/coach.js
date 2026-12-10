@@ -1532,6 +1532,29 @@ async function salonsSave(d) {
 const forumPath = (id) => 'forums/' + salonId(id) + '.json';
 const IDEE_ST = ['nouvelle', 'etude', 'acceptee', 'faite', 'refusee'];
 const fid = (x) => String(x || '').replace(/[^\w-]/g, '').slice(0, 40);
+// Images jointes aux idées et aux commentaires : un fichier chiffré par image (le fil reste léger), 4 au plus par message.
+const forumImgPath = (id) => 'forums/img/' + fid(id) + '.json';
+const FORUM_IMG_MAX = 900000;
+function forumImgsClean(l) {
+  let tot = 0;
+  return (Array.isArray(l) ? l : []).filter((x) => typeof x === 'string' && /^data:image\/(jpeg|webp|png);base64,[A-Za-z0-9+/=]+$/.test(x) && x.length <= FORUM_IMG_MAX && (tot += x.length) <= 2800000).slice(0, 4);
+}
+async function forumImgsPut(base, l, by) {
+  const ids = [];
+  for (let i = 0; i < l.length; i++) { const iid = fid(base + '-i' + i); await teamWrite(forumImgPath(iid), () => ({ img: l[i], by, at: Date.now() }), 'Image du forum'); ids.push(iid); }
+  return ids;
+}
+async function forumImg(id) {
+  id = fid(id);
+  if (!id) return { ok: false, error: 'image inconnue' };
+  try { const d = await teamRead(forumImgPath(id)); return d && d.img ? { ok: true, img: d.img } : { ok: false, error: 'image introuvable' }; }
+  catch (e) { return { ok: false, error: String((e && e.message) || e) }; }
+}
+async function forumImgsDel(ids) {
+  const dr = getConfig().data_repo || null, tok = dr ? await teamToken().catch(() => null) : null;
+  if (!dr || !tok) return;
+  for (const iid of ids || []) { try { const cur = await ghGet(tok, forumImgPath(iid), dr); if (cur && cur.sha) await ghDelete(tok, forumImgPath(iid), cur.sha, 'Image du forum supprimée', dr); } catch (e) { /* tant pis : le fichier reste chiffré */ } }
+}
 async function forumGet(id) {
   id = salonId(id);
   if (!id) return { ok: false, error: 'salon inconnu', posts: [] };
@@ -1544,7 +1567,12 @@ async function forumOp(id, op) {
   if (!id) return { ok: false, error: 'salon inconnu' };
   if (!by) return { ok: false, error: 'choisis d’abord qui tu es' };
   const staff = isStaffHere();
+  let gone = [];
   try {
+    // Les images d'abord : le message ne paraît qu'une fois ses images enregistrées.
+    const pics = forumImgsClean(op.images);
+    if (Array.isArray(op.images) && op.images.length && !pics.length) throw new Error('image trop lourde ou dans un format non pris en charge');
+    const imgs = pics.length && (op.type === 'post' || op.type === 'reply') ? await forumImgsPut(op.type === 'post' ? pid : pid + '-' + fid(op.reply), pics, by) : [];
     const d = await teamWrite(forumPath(id), (cur) => {
       const posts = cur && Array.isArray(cur.posts) ? cur.posts : [];
       const p = posts.find((x) => x.id === pid);
@@ -1552,13 +1580,13 @@ async function forumOp(id, op) {
         const title = str(op.title, 100), text = str(op.text, 2000);
         if (!title) throw new Error('donne un titre');
         if (!pid) throw new Error('post sans identifiant');
-        if (!p) posts.unshift({ id: pid, title, text, by, at: Date.now(), last: Date.now(), statut: 'nouvelle', votes: [by], replies: [] });
+        if (!p) posts.unshift({ id: pid, title, text, by, at: Date.now(), last: Date.now(), statut: 'nouvelle', votes: [by], replies: [], ...(imgs.length ? { imgs } : {}) });
       } else if (!p) throw new Error('ce post n’existe plus');
       else if (op.type === 'reply') {
         const text = str(op.text, 2000), rid = fid(op.reply);
-        if (!text || !rid) throw new Error('réponse vide');
+        if ((!text && !imgs.length) || !rid) throw new Error('réponse vide');
         p.replies = Array.isArray(p.replies) ? p.replies : [];
-        if (!p.replies.some((r) => r.id === rid)) p.replies.push({ id: rid, by, text, at: Date.now() });
+        if (!p.replies.some((r) => r.id === rid)) p.replies.push({ id: rid, by, text, at: Date.now(), ...(imgs.length ? { imgs } : {}) });
         p.replies = p.replies.slice(-300); p.last = Date.now();
       } else if (op.type === 'vote') {
         // ▲ pour (dir 1), ▼ contre (dir -1), 0 retire le vote. Les anciennes versions envoient seulement on: vrai/faux.
@@ -1580,13 +1608,16 @@ async function forumOp(id, op) {
           if (!r) throw new Error('message introuvable');
           if (r.by !== by && !staff) throw new Error('tu ne peux supprimer que tes messages');
           p.replies = p.replies.filter((x) => x !== r);
+          gone = (r.imgs || []).slice();
         } else {
           if (p.by !== by && !staff) throw new Error('tu ne peux supprimer que tes posts');
           posts.splice(posts.indexOf(p), 1);
+          gone = (p.imgs || []).concat(...(p.replies || []).map((x) => x.imgs || []));
         }
       } else throw new Error('action inconnue');
       return { posts: posts.slice(0, 300), maj: Date.now() };
     }, 'Forum ' + id);
+    if (gone.length) forumImgsDel(gone).catch(() => {});
     return { ok: true, posts: d.posts };
   } catch (e) { return { ok: false, error: String((e && e.message) || e) }; }
 }
@@ -4208,4 +4239,4 @@ async function archSync(slugs, force) {
   return { ok: !errs.length, pushed, pulled, error: errs[0] || '' };
 }
 
-module.exports = { archAdd, archGet, archSync, staffCodesGet, staffCodesSet, tokenSync, capRetour, staffUnlock, staffNotesGet, staffNotesSet, staffKeyTry, aiAsk, aiChat, aiState, tokenHealth, capGet, capSet, diagRead, prefsPull, prefsPush, devicesSync, deviceLogout, staffAll, staffCoach, staffModo, rosterTick, rosterAll, rosterMine, rosterSet, rosterMove, poolsOf, bugsHub, bugStatut, bugAnswer, journalAdd, journalGet, journalRestore, activityOf, discordState, discordSet, discordTick, discordEvent, discordSend, codesList, codeMake, codeRevoke, codesGet, multiState, multiSwitch, teamsMine, teamMembre, devKeyMake, devSet, devClear, planningOf, coachsList, coachsAdd, maintGet, rwRemoteGet, rwRemotePost, rwPush, rwBoard, teamsInfo, teamActivate, activeTeam, publicGet, publicPost, publicOptin, publicOptins, planKeyMake, planGet, planSet, planClear, appSelfKey, appKeysList, appKeyMake, appKeyRevoke, appsRelay, _apps: { canonJ, appCert, relayOne, outboxDir }, appCfgGet, appCfgPost, appAssetPut, appAssetGet, clipShare, clipFeed, clipThumb, clipOp, clipFetch, _clipCrypto: { sealBuf, openBuf }, forumGet, forumOp, bugReply, bugReplies, annonceGet, annoncePost, annonceLu, annonceLus, puzzleBank, puzzleRequest, puzzleGenerate, statsPush, statsGet, revues, revueGet, revueShare, revueNote, revueShots, revueIa, scrims, scrimSave, rempSeal, rempOpen, chat, chatSend, chatDelete, membres, membreDemande, membreDecision, salons, salonsSave, adminSetup, roles, rolesSave, activityPush, activityAll, staffNotes, staffNoteSave, sendBug, listBugs, closeBug, pools, savePools, planning, savePlanning, champions, init, unlock, isUnlocked, coachState, coachUnlock, coachLeave, chefUnlock, chefLeave, coachSave, generate, publish, unpublish, list, message, _test: { pickJson, cleanFiche, cleanSvg, scrypt, norm } };
+module.exports = { archAdd, archGet, archSync, staffCodesGet, staffCodesSet, tokenSync, capRetour, staffUnlock, staffNotesGet, staffNotesSet, staffKeyTry, aiAsk, aiChat, aiState, tokenHealth, capGet, capSet, diagRead, prefsPull, prefsPush, devicesSync, deviceLogout, staffAll, staffCoach, staffModo, rosterTick, rosterAll, rosterMine, rosterSet, rosterMove, poolsOf, bugsHub, bugStatut, bugAnswer, journalAdd, journalGet, journalRestore, activityOf, discordState, discordSet, discordTick, discordEvent, discordSend, codesList, codeMake, codeRevoke, codesGet, multiState, multiSwitch, teamsMine, teamMembre, devKeyMake, devSet, devClear, planningOf, coachsList, coachsAdd, maintGet, rwRemoteGet, rwRemotePost, rwPush, rwBoard, teamsInfo, teamActivate, activeTeam, publicGet, publicPost, publicOptin, publicOptins, planKeyMake, planGet, planSet, planClear, appSelfKey, appKeysList, appKeyMake, appKeyRevoke, appsRelay, _apps: { canonJ, appCert, relayOne, outboxDir }, appCfgGet, appCfgPost, appAssetPut, appAssetGet, clipShare, clipFeed, clipThumb, clipOp, clipFetch, _clipCrypto: { sealBuf, openBuf }, forumGet, forumOp, forumImg, bugReply, bugReplies, annonceGet, annoncePost, annonceLu, annonceLus, puzzleBank, puzzleRequest, puzzleGenerate, statsPush, statsGet, revues, revueGet, revueShare, revueNote, revueShots, revueIa, scrims, scrimSave, rempSeal, rempOpen, chat, chatSend, chatDelete, membres, membreDemande, membreDecision, salons, salonsSave, adminSetup, roles, rolesSave, activityPush, activityAll, staffNotes, staffNoteSave, sendBug, listBugs, closeBug, pools, savePools, planning, savePlanning, champions, init, unlock, isUnlocked, coachState, coachUnlock, coachLeave, chefUnlock, chefLeave, coachSave, generate, publish, unpublish, list, message, _test: { pickJson, cleanFiche, cleanSvg, scrypt, norm } };
