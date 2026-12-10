@@ -5679,9 +5679,19 @@
     if (typeof f === 'string') return h('p', { class: 'acc-fun', title: 'Un nouveau message à chaque visite' }, f);
     return h('button', { class: 'acc-fun acc-news', title: 'Voir', onclick: () => go(f.go) }, h('b', null, f.ico + ' ' + f.lab + ' : '), f.txt, ' →');
   }
+  // Le conteneur qui défile autour d'un élément (pour garder la position quand une page se redessine).
+  function scrollerOf(el) {
+    for (let e = el; e && e !== document.body; e = e.parentElement) { const o = getComputedStyle(e).overflowY; if ((o === 'auto' || o === 'scroll') && e.scrollHeight > e.clientHeight) return e; }
+    return document.scrollingElement || document.documentElement;
+  }
   function renderAccueil() {
     if (basicView()) { renderBasicHome(); return; }
     const view = $('view');
+    // L'Accueil se redessine (Personnaliser, un bloc ajouté ou retiré…) : on reste au même endroit au lieu de remonter en haut.
+    if (view && view.querySelector('.acc-hero')) {
+      const sc = scrollerOf(view), top = sc.scrollTop;
+      if (top > 0) { const keep = () => { sc.scrollTop = top; }; queueMicrotask(keep); requestAnimationFrame(keep); }
+    }
     const A = accPrefs(), hid = new Set(A.hide || []);
     const items = S.navItems || [];
     const by = Object.fromEntries(items.map((x) => [x[0], x]));

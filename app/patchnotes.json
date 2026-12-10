@@ -1,6 +1,17 @@
 {
   "versions": [
     {
+      "v": "2.0.86",
+      "date": "2026-12-10",
+      "titre": "✏️ Personnaliser l’accueil sans que l’écran saute",
+      "items": [
+        [
+          "fix",
+          "Accueil › ✏️ Personnaliser : ajouter ou retirer un bloc, épingler une rubrique ne fait plus remonter l’écran tout en haut à chaque clic. L’accueil reste là où tu étais."
+        ]
+      ]
+    },
+    {
       "v": "2.0.85",
       "date": "2026-12-10",
       "titre": "🆕 Rejoindre l’équipe avec son Riot ID ou un lien u.gg / op.gg",
