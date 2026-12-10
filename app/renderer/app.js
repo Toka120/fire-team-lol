@@ -5680,6 +5680,7 @@
     return h('button', { class: 'acc-fun acc-news', title: 'Voir', onclick: () => go(f.go) }, h('b', null, f.ico + ' ' + f.lab + ' : '), f.txt, ' →');
   }
   // Le conteneur qui défile autour d'un élément (pour garder la position quand une page se redessine).
+  var NAV_GO = false;
   function scrollerOf(el) {
     for (let e = el; e && e !== document.body; e = e.parentElement) { const o = getComputedStyle(e).overflowY; if ((o === 'auto' || o === 'scroll') && e.scrollHeight > e.clientHeight) return e; }
     return document.scrollingElement || document.documentElement;
@@ -5688,7 +5689,8 @@
     if (basicView()) { renderBasicHome(); return; }
     const view = $('view');
     // L'Accueil se redessine (Personnaliser, un bloc ajouté ou retiré…) : on reste au même endroit au lieu de remonter en haut.
-    if (view && view.querySelector('.acc-hero')) {
+    // Seulement quand c'est l'Accueil déjà affiché qui se redessine : en arrivant d'une autre page (go), on part du haut.
+    if (view && !NAV_GO && S.section === 'accueil' && view.querySelector('.acc-hero.acc-home')) {
       const sc = scrollerOf(view), top = sc.scrollTop;
       if (top > 0) { const keep = () => { sc.scrollTop = top; }; queueMicrotask(keep); requestAnimationFrame(keep); }
     }
@@ -5760,7 +5762,7 @@
     const live = Object.keys(liveAll()).length;
     view.replaceChildren(...[
       launcherBanner(),
-      h('header', { class: 'acc-hero' },
+      h('header', { class: 'acc-hero acc-home' },
         h('div', { class: 'acc-hero-txt' }, h('small', { class: 'acc-kick' }, teamKick()), h('h1', null, `${hello}${me ? ' ' + String(me.pseudo).split('#')[0] : ''} 👋`),
           accFun(hr),
           (() => { try { return avBanner(); } catch (e) { return null; } })(),
@@ -7787,7 +7789,8 @@
     if (sec === 'train') S.trOpen = false;
     if (sec === 'apprendre') J.lhome = true;
     if (sec === 'worlds') { loadJeux(); loadWorlds(W.year); }
-    render();
+    NAV_GO = true;
+    try { render(); } finally { NAV_GO = false; }
     window.scrollTo(0, 0);
   }
 

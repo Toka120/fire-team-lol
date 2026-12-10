@@ -1,6 +1,21 @@
 {
   "versions": [
     {
+      "v": "2.0.88",
+      "date": "2026-12-10",
+      "titre": "L’Accueil s’ouvre de nouveau en haut",
+      "items": [
+        [
+          "fix",
+          "En revenant à l’Accueil depuis une autre page (Récompenses, Boutique…), il s’ouvre en haut au lieu de reprendre la position de la page d’avant."
+        ],
+        [
+          "fix",
+          "Les clics dans ✏️ Personnaliser gardent toujours la page là où tu étais."
+        ]
+      ]
+    },
+    {
       "v": "2.0.87",
       "date": "2026-12-10",
       "titre": "✏️ Accueil : les raccourcis du bas se retirent aussi",
