@@ -1,6 +1,17 @@
 {
   "versions": [
     {
+      "v": "2.0.87",
+      "date": "2026-12-10",
+      "titre": "✏️ Accueil : les raccourcis du bas se retirent aussi",
+      "items": [
+        [
+          "fix",
+          "Accueil › ✏️ Personnaliser : les raccourcis du bas (« Tes raccourcis ») ont maintenant tous un ✕ pour les retirer, même ceux choisis automatiquement. Et le bloc entier peut être masqué avec « 📌 Raccourcis en bas » dans les blocs affichés."
+        ]
+      ]
+    },
+    {
       "v": "2.0.86",
       "date": "2026-12-10",
       "titre": "✏️ Personnaliser l’accueil sans que l’écran saute",

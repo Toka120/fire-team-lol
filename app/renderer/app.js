@@ -5546,7 +5546,7 @@
     const v = accVisits(); v[sec] = (v[sec] || 0) + 1; save('fire.visits', v);
   }
   // Accueil personnalisé (sur ce PC) : blocs cachés et rubriques épinglées, dans l'ordre choisi.
-  const ACC_W = [['plan', '📅', 'Planning du jour'], ['obj', '🎯', 'Objectif de la semaine'], ['rdv', '⏰', 'Prochain rendez-vous'], ['chat', '💬', 'Discussion'], ['coach', '📣', 'Parole du coach'], ['puzzle', '🧩', 'Puzzle du jour'], ['clips', '🎬', 'Clips de l’équipe'], ['boutique', '🛍️', 'Boutique'], ['vocal', '🎙️', 'Salon vocal'], ['live', '🔴', 'Coéquipiers en game'], ['news', '🆕', 'Nouveautés qui défilent']];
+  const ACC_W = [['plan', '📅', 'Planning du jour'], ['obj', '🎯', 'Objectif de la semaine'], ['rdv', '⏰', 'Prochain rendez-vous'], ['chat', '💬', 'Discussion'], ['coach', '📣', 'Parole du coach'], ['puzzle', '🧩', 'Puzzle du jour'], ['clips', '🎬', 'Clips de l’équipe'], ['boutique', '🛍️', 'Boutique'], ['vocal', '🎙️', 'Salon vocal'], ['live', '🔴', 'Coéquipiers en game'], ['news', '🆕', 'Nouveautés qui défilent'], ['raccourcis', '📌', 'Raccourcis en bas']];
   const accPrefs = () => ({ pins: null, hide: [], ...load('fire.acc', {}) });
   const accSave = (patch) => { save('fire.acc', { ...accPrefs(), ...patch }); renderAccueil(); };
   const ACCE = { edit: false };
@@ -5776,11 +5776,13 @@
       capAccueilCard(),
       SUB() || (MOBILE && !S.plan) || hid.has('plan') ? null : todayPlanCard(),
       ws.filter(Boolean).length ? h('div', { class: 'acc-ws-grid' }, ...ws.filter(Boolean)) : null,
-      top.length ? h('section', { class: 'acc-cat' }, h('div', { class: 'acc-ch' }, h('div', null, h('h2', null, pinned ? '📌 Épinglé' : 'Tes raccourcis'), h('small', { class: 'muted' }, pinned ? 'Les rubriques que tu as choisies' : 'Les rubriques que tu ouvres le plus · « Personnaliser » pour choisir les tiennes'))),
+      top.length && !hid.has('raccourcis') ? h('section', { class: 'acc-cat' }, h('div', { class: 'acc-ch' }, h('div', null, h('h2', null, pinned ? '📌 Épinglé' : 'Tes raccourcis'), h('small', { class: 'muted' }, pinned ? 'Les rubriques que tu as choisies' : 'Les rubriques que tu ouvres le plus · « Personnaliser » pour choisir les tiennes'))),
         h('div', { class: 'acc-grid acc-top' }, ...top.map((id, k) => { const it = by[id]; return h('div', { class: 'acc-pin' }, h('button', { class: 'acc-card', 'data-id': id, onclick: () => go(id) },
           h('span', { class: 'acc-ico' }, icon(id)), h('span', { class: 'acc-txt' }, h('b', null, it[2]), h('small', null, ACC_DESC[id] || '')),
           h('span', { class: 'acc-badge', hidden: it[3] ? null : '' }, it[3] || ''), h('span', { class: 'acc-go' }, '→')),
-          ACCE.edit && pinned ? h('div', { class: 'acc-pin-act' }, h('button', { title: 'Avant', disabled: k === 0 ? true : null, onclick: () => move(id, -1) }, '←'), h('button', { title: 'Après', disabled: k === top.length - 1 ? true : null, onclick: () => move(id, 1) }, '→'), h('button', { title: 'Retirer de l’accueil', onclick: () => accPin(id, false) }, '✕')) : null); }))) : null].filter(Boolean));
+          // En mode Personnaliser, chaque raccourci peut être retiré (même ceux choisis automatiquement : ils deviennent alors ta liste à toi).
+          ACCE.edit ? h('div', { class: 'acc-pin-act' }, pinned ? h('button', { title: 'Avant', disabled: k === 0 ? true : null, onclick: () => move(id, -1) }, '←') : null, pinned ? h('button', { title: 'Après', disabled: k === top.length - 1 ? true : null, onclick: () => move(id, 1) }, '→') : null,
+            h('button', { title: 'Retirer de l’accueil', onclick: () => (pinned ? accPin(id, false) : accSave({ pins: top.filter((x) => x !== id) })) }, '✕')) : null); }))) : null].filter(Boolean));
   }
 
   // ----- Accueil des stats : le planning du jour (qui est là) et l'accès direct au coaching individuel -----
