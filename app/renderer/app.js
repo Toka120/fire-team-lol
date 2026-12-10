@@ -17533,7 +17533,10 @@
     if (!t) return null;
     let slug = '';
     const m = t.match(/dpm\.lol\/(?:[a-z]{2}\/)?([^?#]+)/i);
+    // Liens des autres sites de stats (u.gg, op.gg, League of Graphs, Mobalytics, Porofessor) : on en tire le Riot ID « Nom-TAG ».
+    const o = !m && t.match(/(?:u\.gg\/lol\/profile|op\.gg\/(?:lol\/)?summoners?|leagueofgraphs\.com\/(?:[a-z]{2}\/)?summoner|mobalytics\.gg\/lol\/profile|porofessor\.gg\/(?:[a-z]{2}\/)?(?:live|partie-en-direct|profile)?)\/[a-z0-9]{2,5}\/([^/?#]+)/i);
     if (m) slug = m[1].replace(/\/+$/, '').split('/')[0];
+    else if (o) slug = o[1];
     else if (/#/.test(t)) { const j = t.lastIndexOf('#'); const n = t.slice(0, j), tag = t.slice(j + 1); if (!n.trim() || !tag.trim()) return null; slug = encodeURIComponent(n.trim()) + '-' + encodeURIComponent(tag.trim()); }
     else return null;
     let dec = slug; try { dec = decodeURIComponent(slug); } catch (e) { /* */ }
@@ -17552,7 +17555,7 @@
       box.replaceChildren(h('div', { class: 'who-card nm-card' },
         h('div', { class: 'who-t' }, '🆕 Rejoindre l’équipe'),
         h('p', { class: 'muted' }, 'Colle le lien de ton profil dpm.lol (ou ton Riot ID « Pseudo#TAG »). Ton profil se charge tout de suite pour toi. Le créateur, un coach ou le chef d’équipe le valide ensuite pour toute l’équipe.'),
-        h('label', { class: 'fld' }, h('span', null, 'Ton lien dpm.lol'), h('input', { class: 'inp', placeholder: 'https://dpm.lol/Pseudo-TAG', value: st.link, oninput: (e) => { st.link = e.target.value; st.err = ''; const k = document.querySelector('.nm-who'); const pp = dpmParse(st.link); if (k) k.textContent = pp ? '✓ ' + pp.pseudo : ''; } })),
+        h('label', { class: 'fld' }, h('span', null, 'Ton Riot ID ou ton lien de profil'), h('input', { class: 'inp', placeholder: 'Pseudo#TAG, ou un lien dpm.lol / u.gg / op.gg', value: st.link, oninput: (e) => { st.link = e.target.value; st.err = ''; const k = document.querySelector('.nm-who'); const pp = dpmParse(st.link); if (k) k.textContent = pp ? '✓ ' + pp.pseudo : ''; } })),
         h('div', { class: 'nm-who good small' }, parsed ? '✓ ' + parsed.pseudo : ''),
         h('label', { class: 'fld' }, h('span', null, 'Ton poste'), h('div', { class: 'row ux-seg' }, ['Top', 'Jungle', 'Mid', 'ADC', 'Support'].map((r) => h('button', { class: 'chip', 'aria-pressed': String(st.role === r), onclick: () => { st.role = r; paint(); } }, (FC.ROLES[roleIdOf(r)] || {}).ico + ' ' + r)))),
         h('label', { class: 'nrow' }, h('input', { type: 'checkbox', checked: st.sub ? true : null, onchange: (e) => { st.sub = e.target.checked; } }), h('span', null, 'Je suis remplaçant')),
@@ -17561,7 +17564,7 @@
         h('div', { class: 'row' },
           h('button', { class: 'btn-fire small-btn', disabled: st.busy ? true : null, onclick: async () => {
             const pp = dpmParse(st.link);
-            if (!pp) { st.err = 'Colle un lien dpm.lol (ex. https://dpm.lol/Pseudo-TAG) ou ton Riot ID Pseudo#TAG.'; paint(); return; }
+            if (!pp) { st.err = 'Colle ton Riot ID (ex. Pseudo#TAG) ou un lien de profil dpm.lol, u.gg, op.gg…'; paint(); return; }
             if (S.players.some((p) => p.slug === pp.slug && !p.pending)) { st.err = 'Ce joueur est déjà dans l’équipe : choisis-le dans la liste.'; paint(); return; }
             st.busy = true; paint();
             const role = st.role + (st.sub ? ' (Remplaçant)' : '');

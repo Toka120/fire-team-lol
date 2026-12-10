@@ -1,6 +1,17 @@
 {
   "versions": [
     {
+      "v": "2.0.85",
+      "date": "2026-12-10",
+      "titre": "🆕 Rejoindre l’équipe avec son Riot ID ou un lien u.gg / op.gg",
+      "items": [
+        [
+          "new",
+          "Rejoindre l’équipe : en plus du lien dpm.lol, on peut coller son Riot ID (Pseudo#TAG) ou un lien de profil u.gg, op.gg, League of Graphs, Mobalytics ou Porofessor. FIRE en tire le Riot ID tout seul."
+        ]
+      ]
+    },
+    {
       "v": "2.0.84",
       "date": "2026-12-08",
       "titre": "🔎 Recherche : les résultats sont cliquables",
