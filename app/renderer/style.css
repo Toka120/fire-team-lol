@@ -4885,3 +4885,12 @@ body.lite #fire-pet .pet-sign, body.calm #fire-pet .pet-sign { animation: none; 
 .fo-lb-s { right: 18px; top: 50%; transform: translateY(-50%); }
 .fo-lb-x:hover, .fo-lb-p:hover, .fo-lb-s:hover { background: rgba(255,255,255,.25); }
 .fo-lb-n { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); color: #fff; opacity: .8; font-size: 13px; }
+
+/* Fenêtre de saisie de FIRE (remplace prompt(), absent de l'appli) */
+.ask-modal { z-index: 10050; }
+.ask-modal .code-card { max-width: 460px; width: calc(100vw - 40px); }
+.ask-modal .ask-q { margin: 6px 0 10px; line-height: 1.4; }
+.ask-modal .inp { width: 100%; box-sizing: border-box; }
+.ask-modal textarea.inp { resize: vertical; min-height: 70px; }
+.ask-modal .ask-btns { margin-top: 12px; gap: 8px; }
+.ask-modal .ask-danger { background: #c0392b; border-color: #c0392b; color: #fff; }

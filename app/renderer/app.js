@@ -3982,7 +3982,7 @@
         prev ? h('button', { class: 'btn-ghost small-btn', title: 'Copier l’objectif, le déroulé, le message et les exercices de la séance précédente', onclick: () => { const x = capCap().plans[prev]; if ((P.objectif || P.exos.length) && !confirm('Remplacer ce que tu as écrit par la séance du ' + dayFr(prev, { weekday: 'long', day: 'numeric' }) + ' ?')) return; CAPO.planDraft = { objectif: x.objectif, deroule: x.deroule, texte: x.texte || '', exos: (x.exos || []).map((e) => ({ id: exoId(), texte: e.texte })), focus: {}, adv: P.adv }; renderCapitaine(); } }, '↺ Reprendre la séance précédente') : null,
         lib.seances.length ? h('select', { class: 'inp pl-type', onchange: (e) => { const x = lib.seances.find((y) => y.id === e.target.value); if (!x) return; if ((P.objectif || P.exos.length) && !confirm('Remplacer ce que tu as écrit par la séance type « ' + x.nom + ' » ?')) { e.target.value = ''; return; } CAPO.planDraft = { ...capFromType(x), adv: P.adv }; renderCapitaine(); } }, h('option', { value: '' }, '📄 Séance type…'), lib.seances.map((x) => h('option', { value: x.id }, x.nom))) : null,
         capAiBtn('plan', '✨ L’IA prépare la séance', (r) => { if ((P.objectif || P.exos.length) && !confirm('Remplacer ce que tu as écrit par la proposition de l’IA ?')) return; Object.assign(P, { objectif: r.plan.objectif, deroule: r.plan.deroule, texte: r.plan.texte, exos: r.plan.exos.map((t) => ({ id: exoId(), texte: t })) }); CAPO.msg = '✨ Séance proposée par l’IA : relis et modifie avant d’enregistrer.'; }),
-        h('button', { class: 'btn-ghost small-btn', title: 'Garder cette séance pour la réutiliser', onclick: () => { const nom = prompt('Nom de la séance type (ex. « Séance vision », « Prépa scrim ») :', P.objectif ? P.objectif.slice(0, 50) : ''); if (!nom || !nom.trim()) return; capSet({ lib: { addSeance: { nom, objectif: P.objectif, deroule: P.deroule, texte: P.texte, exos: P.exos.map((e) => e.texte).filter(Boolean) } } }, '📄 Séance type enregistrée dans 📚 Bibliothèque.'); } }, '💾 Enregistrer comme séance type')),
+        h('button', { class: 'btn-ghost small-btn', title: 'Garder cette séance pour la réutiliser', onclick: async () => { const nom = await askText('Nom de la séance type (ex. « Séance vision », « Prépa scrim ») :', P.objectif ? P.objectif.slice(0, 50) : '', { title: '💾 Séance type', max: 80, ok: 'Enregistrer' }); if (!nom || !nom.trim()) return; capSet({ lib: { addSeance: { nom, objectif: P.objectif, deroule: P.deroule, texte: P.texte, exos: P.exos.map((e) => e.texte).filter(Boolean) } } }, '📄 Séance type enregistrée dans 📚 Bibliothèque.'); } }, '💾 Enregistrer comme séance type')),
       h('div', { class: 'se-edit-h avant' }, '🎯 AVANT LA SÉANCE', h('small', null, ' — ce que l’équipe doit savoir en arrivant')),
       h('input', { class: 'inp', maxlength: 200, placeholder: '🎯 Objectif de la séance, en une phrase. Ex. « Jouer autour du drake : vision 1:30 avant chaque objectif »', value: P.objectif, oninput: (e) => { P.objectif = e.target.value; } }),
       h('textarea', { class: 'inp', rows: 2, maxlength: 800, placeholder: '🗓️ Déroulé, ex. « 20 h : review · 20 h 30 : 2 scrims · 22 h : débrief »', oninput: (e) => { P.deroule = e.target.value; } }, P.deroule),
@@ -4028,7 +4028,7 @@
         h('span', { class: 'se-exo-ico' }, e.fait === true ? '✅' : e.fait === false ? '❌' : '⏳'),
         h('div', { class: 'se-exo-t' }, h('span', null, e.texte), e.note ? h('small', { class: 'muted' }, '💬 ' + e.note) : null),
         editable ? h('div', { class: 'se-exo-btns' }, EXO_ST.map(([v, ico, l]) => h('button', { class: 'chip', 'aria-pressed': String(e.fait === v), title: l, onclick: () => capSet({ exo: { date: d, id: e.id, fait: v } }, v === true ? '✅ Exercice fait.' : v === false ? 'Exercice noté « pas fait ».' : '').then(() => { if (S.section === 'seances') renderSeances(); }) }, ico + ' ' + l)),
-          h('button', { class: 'linkbtn small', title: 'Ajouter une note', onclick: () => { const n = prompt('Note sur cet exercice (facultatif) :', e.note || ''); if (n !== null) capSet({ exo: { date: d, id: e.id, note: n } }).then(() => { if (S.section === 'seances') renderSeances(); }); } }, '💬')) : null)));
+          h('button', { class: 'linkbtn small', title: 'Ajouter une note', onclick: async () => { const n = await askText('Note sur cet exercice (facultatif) :', e.note || '', { title: '💬 Note', max: 300, multi: true }); if (n !== null) capSet({ exo: { date: d, id: e.id, note: n } }).then(() => { if (S.section === 'seances') renderSeances(); }); } }, '💬')) : null)));
   }
   const RESS = { top: ['😄', 'Au top'], ok: ['🙂', 'Ça va'], fatigue: ['😴', 'Fatigué'], tilt: ['😤', 'Tilté'] };
   // Les avis des joueurs sur une séance (vue du staff) : moyenne, ressentis, ce qu'ils ont appris.
@@ -4422,7 +4422,7 @@
     return h('button', { class: 'btn-ghost small-btn cap-ai', disabled: CAPX.ai ? true : null, onclick: async () => {
       const x = extra ? extra() : null;
       let sujet = x && x.sujet;
-      if (kind !== 'resume' && !sujet) { sujet = prompt(kind === 'plan' ? 'Thème de la séance ? (ex. « jouer autour du drake », « le wave management en bot »)' : 'Thème des exercices ? (ex. « la vision », « le laning du jungle »)', ''); if (!sujet || !sujet.trim()) return; }
+      if (kind !== 'resume' && !sujet) { sujet = await askText(kind === 'plan' ? 'Thème de la séance ? (ex. « jouer autour du drake », « le wave management en bot »)' : 'Thème des exercices ? (ex. « la vision », « le laning du jungle »)', '', { title: '✨ IA du coach', max: 200 }); if (!sujet || !sujet.trim()) return; }
       CAPX.ai = kind; CAPO.msg = '✨ L’IA réfléchit…'; renderCapitaine();
       const r = await window.fire.ai.ask({ kind, sujet, texte: x && x.texte, poste: x && x.poste }).catch((e) => ({ ok: false, error: String(e) }));
       CAPX.ai = '';
@@ -6930,6 +6930,34 @@
     document.body.append(el);
     setTimeout(() => inp.focus(), 30);
   }
+  // ----- Petite fenêtre de saisie de FIRE : remplace prompt(), qui n'existe pas dans l'appli (Electron le refuse). -----
+  // Renvoie le texte tapé, ou null si on annule (comme prompt()).
+  function askText(question, def, o) {
+    o = o || {};
+    return new Promise((res) => {
+      const old = document.getElementById('ask-modal'); if (old) old.remove();
+      const multi = !!o.multi;
+      const inp = h(multi ? 'textarea' : 'input', { class: 'inp', maxlength: o.max || 300, rows: multi ? 3 : null, placeholder: o.placeholder || '' });
+      inp.value = def || '';
+      let done = false;
+      const end = (v) => { if (done) return; done = true; el.remove(); document.removeEventListener('keydown', key, true); res(v); };
+      const ok = () => end(inp.value);
+      const key = (e) => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); end(null); } else if (e.key === 'Enter' && (!multi || e.ctrlKey) && document.activeElement === inp) { e.preventDefault(); ok(); } };
+      const el = h('div', { id: 'ask-modal', class: 'code-modal ask-modal', role: 'dialog', 'aria-modal': 'true', 'aria-label': o.title || question, onclick: (e) => { if (e.target === el) end(null); } },
+        h('div', { class: 'code-card' },
+          h('button', { class: 'code-x', 'aria-label': 'Fermer', onclick: () => end(null) }, '✕'),
+          o.title ? h('h2', null, o.title) : null,
+          h('p', { class: 'ask-q' }, question),
+          inp,
+          o.hint ? h('p', { class: 'muted small' }, o.hint) : null,
+          h('div', { class: 'row ask-btns' }, h('span', { class: 'spacer' }),
+            h('button', { class: 'btn-ghost', onclick: () => end(null) }, 'Annuler'),
+            h('button', { class: o.danger ? 'btn-fire ask-danger' : 'btn-fire', onclick: ok }, o.ok || 'OK'))));
+      document.body.append(el);
+      document.addEventListener('keydown', key, true);
+      setTimeout(() => { inp.focus(); try { inp.select(); } catch (e) { /* */ } }, 30);
+    });
+  }
   // ----- Ouverture d'un cadeau : une fenêtre au milieu de FIRE, la boîte qui s'ouvre, puis ce qu'il y a dedans -----
   const GIFTQ = { list: [], open: false };
   function giftQueue(list) {
@@ -8725,12 +8753,12 @@
         h('div', { class: 'cx-head' }, vocalName(slug), roleBadge(slug)),
         cxItem('Profil', () => { vctxClose(); openProfile(slug); }),
         cxItem('Envoyer un message', () => { vctxClose(); CH.conv = slug; go('chat'); }),
-        cxItem('Ajouter une note', () => { vctxClose(); const notes = load('fire.unotes', {}); const n = prompt(`Ta note sur ${vocalName(slug)} (visible seulement par toi) :`, notes[slug] || ''); if (n != null) { if (n.trim()) notes[slug] = n.trim().slice(0, 300); else delete notes[slug]; save('fire.unotes', notes); } }),
+        cxItem('Ajouter une note', async () => { vctxClose(); const notes = load('fire.unotes', {}); const n = await askText(`Ta note sur ${vocalName(slug)} (visible seulement par toi) :`, notes[slug] || '', { title: '📝 Note', max: 300, multi: true }); if (n != null) { if (n.trim()) notes[slug] = n.trim().slice(0, 300); else delete notes[slug]; save('fire.unotes', notes); } }),
         cxSep(),
         v ? cxRange('Volume de l’utilisateur', Math.min(5, v.vols[slug] ?? 1), 0, 5, (n) => FV().setVol(slug, n)) : null,
         v ? cxCheck('Rendre muet', lm, () => { FV().setLocalMute(slug, !lm); setTimeout(paint, 50); }) : null,
         cxCheck('Désactiver la vidéo', camOff, () => { VX.hideCam = VX.hideCam || {}; if (camOff) delete VX.hideCam[slug]; else VX.hideCam[slug] = true; renderVocal(); setTimeout(paint, 50); }),
-        cxItem('Changer le pseudo', () => { vctxClose(); const n = prompt(`Pseudo de ${vocalName(slug)} pour toi seulement (vide = pseudo normal) :`, nicks[slug] || ''); if (n != null) { if (n.trim()) nicks[slug] = n.trim().slice(0, 24); else delete nicks[slug]; save('fire.nicks', nicks); render(); } }),
+        cxItem('Changer le pseudo', async () => { vctxClose(); const n = await askText(`Pseudo de ${vocalName(slug)} pour toi seulement (vide = pseudo normal) :`, nicks[slug] || '', { title: '✏️ Pseudo', max: 24 }); if (n != null) { if (n.trim()) nicks[slug] = n.trim().slice(0, 24); else delete nicks[slug]; save('fire.nicks', nicks); render(); } }),
         cxItem('Inviter dans mon salon', () => { vctxClose(); try { FV().invite(slug); vocalToast(`Invitation envoyée à ${vocalName(slug)}`, true); } catch (e) { /* */ } }),
         staff && !isCreatorSlug(slug) ? [cxSep(),
           ...sub('roles', 'Rôles', [cxCheck('Modérateur', isModo(slug), async () => { const set = new Set(STF.modos || []); if (set.has(slug)) set.delete(slug); else set.add(slug);
@@ -16101,7 +16129,7 @@
       const banRow = (p) => { const b = B.find((x) => x.slug === p.slug);
         return h('div', { class: 'adm-it' + (b ? ' off' : '') }, avatarEl(p.slug, 'adm-av'), h('b', { class: 'adm-ptitle' }, banName(p)), h('small', { class: 'muted ban-grps' }, p.grps.filter((g) => g !== '🚫 banni').join(' · ')), b ? h('small', { class: 'bad' }, '🚫 banni' + (b.why ? ' · ' + b.why : '')) : null,
           b ? h('button', { class: 'btn-ghost small-btn', onclick: () => set({ bans: B.filter((x) => x.slug !== p.slug) }) }, '↺ Débannir')
-            : p.slug === vocalMe() ? h('small', { class: 'muted' }, 'c’est toi') : isCreatorSlug(p.slug) ? h('small', { class: 'muted' }, '👑 créateur, intouchable') : h('button', { class: 'btn-ghost small-btn adm-ban', onclick: () => { const why = prompt(`Bannir ${banName(p)} ? Raison (facultatif) :`, ''); if (why === null) return; set({ bans: B.concat([{ slug: p.slug, why: String(why).slice(0, 200), at: Date.now() }]) }); } }, '🚫 Bannir')); };
+            : p.slug === vocalMe() ? h('small', { class: 'muted' }, 'c’est toi') : isCreatorSlug(p.slug) ? h('small', { class: 'muted' }, '👑 créateur, intouchable') : h('button', { class: 'btn-ghost small-btn adm-ban', onclick: async () => { const why = await askText(`Bannir ${banName(p)} de FIRE ? Raison (facultatif) :`, '', { title: '🚫 Bannir', max: 200, ok: '🚫 Bannir', danger: true, hint: 'Son FIRE se verrouille, il quitte le vocal et disparaît des listes. Tu pourras le débannir ici.' }); if (why === null) return; set({ bans: B.concat([{ slug: p.slug, why: String(why).slice(0, 200), at: Date.now() }]) }); } }, '🚫 Bannir')); };
       body = h('div', { class: 'adm-sec' },
         h('div', { class: 'card adm-grp' }, h('b', null, '🚫 Bannir ou débannir'), h('p', { class: 'muted small' }, 'Un membre banni voit son FIRE se verrouiller (même s’il change de pseudo), il quitte le vocal, disparaît des listes et ses messages ne s’affichent plus. Ça s’applique à la publication. Pour une coupure totale, le coach peut aussi changer le code d’équipe.'),
           h('div', { class: 'row ban-tools' }, h('input', { class: 'inp', type: 'search', placeholder: `🔎 Chercher parmi les ${everyone.length} membres (nom, équipe, rôle…)`, value: ADM.banQ || '',

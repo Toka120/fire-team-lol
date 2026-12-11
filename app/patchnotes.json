@@ -1,6 +1,21 @@
 {
   "versions": [
     {
+      "v": "2.0.90",
+      "date": "2026-12-11",
+      "titre": "Le bannissement fonctionne",
+      "items": [
+        [
+          "fix",
+          "Admin › Bannir un membre : le bouton « 🚫 Bannir » ne faisait rien dans l’appli. Une fenêtre FIRE demande maintenant la raison (facultative), puis « Publier pour toute l’équipe » applique le bannissement."
+        ],
+        [
+          "fix",
+          "Même correction pour « 💾 Enregistrer comme séance type », la note d’un exercice, le thème demandé par l’IA du coach, et « Ajouter une note » / « Changer le pseudo » dans le vocal."
+        ]
+      ]
+    },
+    {
       "v": "2.0.89",
       "date": "2026-12-10",
       "titre": "Des images dans la boîte à idées",
