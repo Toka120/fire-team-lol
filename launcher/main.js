@@ -14,7 +14,12 @@ const RAW = 'https://raw.githubusercontent.com/Toka120/fire-team-lol/main/';
 const TEAM_SETUP = 'https://github.com/Toka120/fire-team-lol/releases/latest/download/FIRE-LoL-Setup.exe';
 const TEAM_EXE = 'FIRE LoL.exe'; // nom du programme de FIRE Team (inchangé pour garder les données de chacun)
 const LOCAL = process.env.LOCALAPPDATA || path.join(os.homedir(), 'AppData', 'Local');
-const APPS_DIR = process.env.FIRE_LAUNCHER_APPS || path.join(LOCAL, 'FIRE Launcher', 'apps');
+// Version Microsoft Store : Windows enferme le launcher dans une « bulle » où AppData est redirigé vers un dossier caché.
+// Les applis y plantaient (refus de certification du 08/12/2026). Elles vont donc dans un vrai dossier de l'utilisateur,
+// et sont installées et lancées hors de la bulle (par l'Explorateur), comme des programmes normaux.
+const STORE_BOX = !!process.windowsStore;
+const OUT_DIR = path.join(os.homedir(), 'FIRE Launcher');
+const APPS_DIR = process.env.FIRE_LAUNCHER_APPS || (STORE_BOX ? path.join(OUT_DIR, 'apps') : path.join(LOCAL, 'FIRE Launcher', 'apps'));
 // Valeurs de secours si le manifeste en ligne est injoignable au tout premier lancement.
 const DEFAULT_APPS = {
   kiting: { name: 'FIRE Kiting', exe: 'FIRE Kiting.exe', url: 'https://github.com/Toka120/fire-team-lol/releases/download/apps/FIRE-Kiting.exe', sha256: '', version: '' },
@@ -266,6 +271,26 @@ function launch(exe, args) {
   c.on('error', () => {});
   c.unref();
 }
+// Store : ce qui est ouvert par l'Explorateur tourne hors de la bulle du Store. Avec des arguments, on passe par un
+// raccourci (.lnk) posé à côté, puisque l'Explorateur ne transmet pas d'arguments.
+function launchOut(exe, args) {
+  if (!STORE_BOX || process.platform !== 'win32') return launch(exe, args);
+  let target = exe;
+  if (args && args.length) {
+    const lnk = path.join(OUT_DIR, 'lancement', path.basename(exe, '.exe') + '.lnk');
+    try { fs.mkdirSync(path.dirname(lnk), { recursive: true }); if (shell.writeShortcutLink(lnk, 'replace', { target: exe, args: args.join(' '), cwd: path.dirname(exe) })) target = lnk; } catch (e) { /* sans arguments */ }
+  }
+  const c = spawn(path.join(process.env.SystemRoot || 'C:\\Windows', 'explorer.exe'), [target], { detached: true, stdio: 'ignore', windowsHide: false });
+  c.on('error', () => launch(exe, args));
+  c.unref();
+}
+// Installé par une ancienne version Store, dans la bulle ? (le fichier n'existe alors que dans le dossier caché)
+function inBox(exe) {
+  if (!STORE_BOX) return false;
+  const pkg = storePkgDir(), rel = path.relative(LOCAL, exe || '');
+  return !!(pkg && rel && !rel.startsWith('..') && !path.isAbsolute(rel) && fs.existsSync(path.join(pkg, 'LocalCache', 'Local', rel)));
+}
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const mb = (n) => (n / 1048576).toFixed(n > 104857600 ? 0 : 1).replace('.', ',') + ' Mo';
 const pctTxt = (t, pct, got, total) => t + (pct != null ? ` ${Math.round(pct)} %` : '') + (total ? `  (${mb(got)} / ${mb(total)})` : '');
 
@@ -300,12 +325,31 @@ async function playTeam(P, opts) {
   const isRun = (await running()).has(TEAM_EXE.toLowerCase());
   const need = !inst || opts.repair || !!(latest && inst.version && newer(latest, inst.version));
   if (need) {
-    const tmp = path.join(os.tmpdir(), 'FIRE-Team-Setup-' + Date.now() + '.exe');
+    const tmp = path.join(STORE_BOX ? path.join(OUT_DIR, 'telechargements') : os.tmpdir(), 'FIRE-Team-Setup-' + Date.now() + '.exe');
     const t = inst ? `Mise à jour vers la version ${latest || 'la plus récente'}…` : 'Téléchargement de FIRE Team…';
     await download(TEAM_SETUP, tmp, (pct, got, total) => P(pctTxt(t, pct, got, total), pct));
     if (isRun) { P('Fermeture de FIRE Team pour la mise à jour…'); await killExe(TEAM_EXE); }
     P('Installation de FIRE Team…');
-    const code = await new Promise((res) => { const c = spawn(tmp, ['/S'], { windowsHide: true }); c.on('exit', res); c.on('error', () => res(-1)); });
+    let code;
+    if (STORE_BOX && process.platform === 'win32') {
+      // Hors de la bulle : l'installeur est lancé par l'Explorateur, on suit la liste des programmes jusqu'à la fin.
+      const before = inst ? inst.version : '';
+      launchOut(tmp, ['/S']);
+      const name = path.basename(tmp).toLowerCase(), t0 = Date.now();
+      let seen = false, gone = 0;
+      for (;;) {
+        await sleep(2000);
+        const run = (await running()).has(name);
+        if (run) { seen = true; gone = 0; } else gone++;
+        const cur = await teamInstall();
+        const done = cur && cur.version && (latest ? !newer(latest, cur.version) : cur.version !== before);
+        if (done && !run) break;
+        if ((seen && gone >= 3) || (!seen && Date.now() - t0 > 45000) || Date.now() - t0 > 300000) break;
+      }
+      code = 'Store';
+    } else {
+      code = await new Promise((res) => { const c = spawn(tmp, ['/S'], { windowsHide: true }); c.on('exit', res); c.on('error', () => res(-1)); });
+    }
     setTimeout(() => { try { fs.rmSync(tmp, { force: true }); } catch (e) { /* */ } }, 5000);
     inst = await teamInstall();
     if (!inst) throw new Error(`l'installation n'a pas abouti (code ${code})`);
@@ -314,7 +358,7 @@ async function playTeam(P, opts) {
   if (!inst) throw new Error('FIRE Team est introuvable');
   if (need) storeFixShortcut();
   P('Lancement de FIRE Team…');
-  launch(inst.exe, ['--from-launcher']);
+  if (inBox(inst.exe)) launch(inst.exe, ['--from-launcher']); else launchOut(inst.exe, ['--from-launcher']);
   return { ok: true, already: isRun && !need, updated: need };
 }
 async function playExe(id, P, opts) {
@@ -333,7 +377,7 @@ async function playExe(id, P, opts) {
     writeJson(recPath(id), { sha256: sum, version: a.version || '', at: Date.now() });
   }
   P(`Lancement de ${a.name}…`);
-  launch(exe, []);
+  launchOut(exe, []);
   return { ok: true };
 }
 
