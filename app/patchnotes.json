@@ -1,6 +1,29 @@
 {
   "versions": [
     {
+      "v": "2.0.93",
+      "date": "2026-12-13",
+      "titre": "Le dock en bas remplace la colonne",
+      "items": [
+        [
+          "new",
+          "Nouveau menu : un dock en bas de l’écran avec tes 5 rubriques favorites (Accueil, POOL, Planning, Draft et Discussion au départ). La colonne de gauche disparaît : toute la largeur est pour la page."
+        ],
+        [
+          "new",
+          "« ▦ Tout » ouvre un panneau avec toutes les rubriques rangées par catégorie. L’étoile ☆ met une rubrique dans ton dock, ★ l’en retire (5 au maximum). Échap ou un clic à côté referme le panneau."
+        ],
+        [
+          "improve",
+          "Les pastilles restent visibles : sur l’icône du dock, et sur « Tout » quand il y a du nouveau ailleurs. Une page ouverte qui n’est pas dans ton dock s’affiche à gauche du dock, pour savoir où tu es."
+        ],
+        [
+          "info",
+          "Tu préfères la colonne ? Paramètres › Menu à ta façon › « ⬅️ Colonne à gauche » (ou Ctrl+K, « Menu en colonne »)."
+        ]
+      ]
+    },
+    {
       "v": "2.0.92",
       "date": "2026-12-13",
       "titre": "Un menu de gauche plus clair",

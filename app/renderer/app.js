@@ -1722,7 +1722,7 @@
   // =====================================================================================================
   // Les réglages de confort (pas les données : stats, messages, codes…).
   const PREF_DEF = {
-    'fire.theme': 'fire', 'fire.font': {}, 'fire.ux': {}, 'fire.notif': {}, 'fire.start': 'last', 'fire.simple': false, 'fire.nav.simple': true, 'fire.nav.fav': [], 'fire.nav.my': {},
+    'fire.theme': 'fire', 'fire.font': {}, 'fire.ux': {}, 'fire.notif': {}, 'fire.start': 'last', 'fire.simple': false, 'fire.nav.simple': true, 'fire.nav.fav': [], 'fire.nav.my': {}, 'fire.nav.dock': true,
     'fire.lex.off': false, 'fire.clips': {}, 'fire.rdv': {}, 'fire.vocal.toasts': true, 'fire.vocal.follow': true, 'fire.vocal.auto': false, 'fire.vocal.pip': false, 'fire.vocal.selfcam': true,
     'fire.vocal.novideo': true, 'fire.vocal.sharesound': false, 'fire.vocal.screenring': false, 'fire.vocal.layout': 'grid', 'fire.adm.layout': 'cartes', 'fire.train.mode': 'dodge',
   };
@@ -1734,7 +1734,7 @@
     'ux.dys': '♿ Police pour la dyslexie', 'ux.sat': '🎨 Saturation des couleurs', 'ux.dnd': '🌙 Ne pas déranger pendant une partie', 'ux.quiet': '🌙 Heures calmes', 'ux.nsound': '🔊 Son des notifications',
     'ux.dm': '💬 Qui peut m’écrire en privé', 'ux.hideLive': '🎮 Cacher ma partie en direct', 'ux.streamer': '📺 Mode streamer', 'ux.fx': '✨ Animations du fond', 'ux.lite': '🖥️ Mode léger',
     'notif.on': '🔔 Notifications Windows', 'notif.app': '🔔 Pop-ups dans FIRE', 'notif.cat': '🔔 Notifications par type',
-    'fire.start': '🚀 Page d’ouverture', 'fire.simple': '🧸 Mode simple', 'fire.nav.simple': '🧭 Rubriques peu utilisées rangées dans « Plus »', 'fire.nav.fav': '★ Rubriques épinglées', 'fire.nav.my': '🧭 Ordre et rubriques masquées du menu',
+    'fire.start': '🚀 Page d’ouverture', 'fire.simple': '🧸 Mode simple', 'fire.nav.simple': '🧭 Rubriques peu utilisées rangées dans « Plus »', 'fire.nav.fav': '★ Rubriques épinglées', 'fire.nav.dock': '⬇️ Menu en dock en bas', 'fire.nav.my': '🧭 Ordre et rubriques masquées du menu',
     'fire.lex.off': '📖 Mots expliqués (lexique)', 'fire.clips': '🎬 Réglages des clips', 'fire.rdv': '⏰ Rappels de rendez-vous', 'fire.vocal.toasts': '🎙️ Bulles du vocal', 'fire.vocal.follow': '🎙️ Suivre l’écran partagé',
     'fire.vocal.auto': '🎙️ Rejoindre le vocal tout seul', 'fire.vocal.pip': '🎙️ Mini-fenêtre du vocal', 'fire.vocal.selfcam': '🎙️ Voir ma caméra', 'fire.vocal.novideo': '🎙️ Vidéo coupée à l’arrivée',
     'fire.vocal.sharesound': '🎙️ Son du partage d’écran', 'fire.vocal.screenring': '🎙️ Cadre autour de l’écran partagé', 'fire.vocal.layout': '🎙️ Disposition du vocal', 'fire.adm.layout': '🛠️ Apparence du centre de contrôle', 'fire.train.mode': '🎯 Mode d’entraînement',
@@ -1982,7 +1982,11 @@
     const commit = (fn) => { const m = navMy(); const flat = G.flatMap(([, ids]) => sorted(ids)); const next = fn({ ...m, order: flat }); save('fire.nav.my', next); renderNav(); renderSettings(); };
     const move = (gIds, id, dir) => commit((m) => { const list = m.order.slice(); const g = sorted(gIds); const i = g.indexOf(id), j = i + dir; if (j < 0 || j >= g.length) return m; const a = list.indexOf(g[i]), b = list.indexOf(g[j]); [list[a], list[b]] = [list[b], list[a]]; return { ...m, order: list }; });
     const hidden = new Set(my.hide || []);
-    return uxCard('🧭 Menu à ta façon', 'Range les rubriques de la barre de gauche dans l’ordre que tu veux (glisse-les ou utilise ↑ ↓), et masque celles dont tu ne te sers pas. Une rubrique masquée reste trouvable avec 🔎.',
+    const dockNow = !!(window.FIREV2 && window.FIREV2.on && window.FIREV2.dockOn && window.FIREV2.dockOn());
+    return uxCard('🧭 Menu à ta façon', 'Choisis ton type de menu, puis range les rubriques dans l’ordre que tu veux (glisse-les ou utilise ↑ ↓), et masque celles dont tu ne te sers pas. Une rubrique masquée reste trouvable avec 🔎.',
+      window.FIREV2 && window.FIREV2.dock ? h('div', { class: 'row', style: 'gap:8px;margin-bottom:10px;flex-wrap:wrap' }, h('span', { class: 'muted small' }, 'Type de menu :'),
+        h('button', { class: dockNow ? 'btn-fire small-btn' : 'btn-ghost small-btn', 'aria-pressed': String(dockNow), onclick: () => { window.FIREV2.dock(true); renderSettings(); } }, '⬇️ Dock en bas (5 favoris + Tout)'),
+        h('button', { class: !dockNow ? 'btn-fire small-btn' : 'btn-ghost small-btn', 'aria-pressed': String(!dockNow), onclick: () => { window.FIREV2.dock(false); renderSettings(); } }, '⬅️ Colonne à gauche')) : null,
       window.FIREV2 && window.FIREV2.foldAll ? h('div', { class: 'row', style: 'gap:8px;margin-bottom:8px' }, h('span', { class: 'muted small' }, 'Catégories du menu (clique sur leur titre pour les replier) :'),
         h('button', { class: 'btn-ghost small-btn', onclick: () => window.FIREV2.foldAll(false) }, '▾ Tout déplier'), h('button', { class: 'btn-ghost small-btn', onclick: () => window.FIREV2.foldAll(true) }, '▸ Tout replier')) : null,
       G.map(([title, ids]) => h('div', { class: 'menu-grp' }, h('div', { class: 'rs-colh' }, title || 'Autres'),
@@ -14520,6 +14524,7 @@
     add('📖', 'Lexique (KDA, CS/min, Flex…)', 'Action · aide', () => lexOpen());
     add('🧸', simpleOn() ? 'Mode simple : désactiver' : 'Mode simple : activer (l’essentiel, en plus grand)', 'Action · affichage', () => simpleSet(!simpleOn()));
     add('🚀', 'Démarrer FIRE avec Windows', 'Action · réglage', async () => { try { const b2 = await window.fire.background.set({ startup: true, bg: true }); popup(b2 && b2.startup ? '🚀 C’est fait' : '🚀 Pas possible ici', b2 && b2.startup ? 'FIRE démarrera avec Windows (en arrière-plan) : les rappels arrivent toujours.' : 'Cette version de FIRE ne peut pas démarrer avec Windows.', null); } catch (e) { /* */ } });
+    if (window.FIREV2 && window.FIREV2.dock) add('🧭', window.FIREV2.dockOn() ? 'Menu en colonne à gauche' : 'Menu en dock en bas', 'Action · menu', () => window.FIREV2.dock(!window.FIREV2.dockOn()));
     add('📋', load('fire.nav.simple', true) ? 'Menu complet (tout afficher)' : 'Menu simplifié (ranger les rubriques jamais ouvertes)', 'Action · menu', () => { save('fire.nav.simple', !load('fire.nav.simple', true)); renderNav(); });
     add('🔄', 'Chercher une mise à jour', 'Action', () => { S.setTab = 'maj'; go('settings'); checkUpdate(); });
     if (S.section && (S.navItems || []).some((x) => x[0] === S.section)) add(navFav().includes(S.section) ? '★' : '☆', (navFav().includes(S.section) ? 'Retirer des favoris : ' : 'Épingler en favori : ') + ((S.navItems.find((x) => x[0] === S.section) || [])[2] || ''), 'Action · menu', () => navPin(S.section));
@@ -16541,7 +16546,7 @@
 
   // ----- Aide à la première visite de chaque rubrique (« ❔ » en haut pour la revoir) -----
   const SEC_HELP = {
-    accueil: ['Ta page de départ : la journée de l’équipe, ce qui t’attend et tes raccourcis.', ['Regarde le planning du jour et tes rendez-vous en haut.', '« ✏️ Personnaliser » choisit les blocs affichés et tes rubriques épinglées.', 'Le menu de gauche ouvre tout le reste ; Ctrl+K trouve n’importe quoi.']],
+    accueil: ['Ta page de départ : la journée de l’équipe, ce qui t’attend et tes raccourcis.', ['Regarde le planning du jour et tes rendez-vous en haut.', '« ✏️ Personnaliser » choisit les blocs affichés et tes rubriques épinglées.', (window.FIREV2 && window.FIREV2.on && window.FIREV2.dockOn && window.FIREV2.dockOn() ? 'Le dock en bas ouvre tes 5 rubriques favorites, « Tout » le reste ; Ctrl+K trouve n’importe quoi.' : 'Le menu de gauche ouvre tout le reste ; Ctrl+K trouve n’importe quoi.')]],
     stats: ['Les stats de chaque joueur et de l’équipe, et qui est en game en ce moment.', ['Choisis la période en haut (7 jours, 30 jours…).', 'Clique sur un joueur pour tout son détail : champions, jour par jour, points forts.', '« ⟳ » en haut met les stats à jour tout de suite.']],
     pool: ['Les champions de chacun pour la semaine : obligatoires, maîtrisés, à travailler.', ['Choisis la semaine avec les pastilles.', 'Dis qui tu es (« Je suis »), puis « ✏️ Faire ma tierlist ».', 'Les 🎯 obligatoires comptent pour l’objectif de la semaine.']],
     planning: ['Qui joue quand, et les créneaux de coaching individuel.', ['Choisis ton pseudo dans « Je suis ».', 'Pour chaque jour : ✅ Présent, 🕐 En retard, ❔ Incertain ou ❌ Absent.', '« 🎓 Dispos des coachs » pour demander un coaching individuel.']],
@@ -16709,6 +16714,7 @@
     const f = navFav(); const on = f.includes(id);
     save('fire.nav.fav', on ? f.filter((x) => x !== id) : f.concat(id).slice(0, 9));
     renderNav();
+    if (window.FIREV2 && window.FIREV2.dockOn && window.FIREV2.on && window.FIREV2.dockOn()) return;
     popup(on ? '☆ Retiré des favoris' : '★ Épinglé en favori', on ? 'La rubrique reprend sa place dans le menu.' : 'Elle est maintenant en haut du menu (Ctrl+1 à 9 pour les ouvrir au clavier).', null);
   }
   function navOpts(items) {

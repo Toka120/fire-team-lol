@@ -58,6 +58,86 @@
   const isClosed = (k) => { if (NARROW && NARROW.matches) return false; const f = foldGet(); return k in f ? !!f[k] : DEF_CLOSED.includes(k); };
   function foldSet(k, closed) { const f = foldGet(); f[k] = closed; try { localStorage.setItem(FOLD_KEY, JSON.stringify(f)); } catch (e) { /* */ } }
   let lastNav = null;
+  // ----- Dock en bas (2.0.93) : 5 rubriques favorites toujours à portée, « Tout » pour le reste. Remplace la colonne de gauche
+  // (Paramètres › Menu à ta façon pour revenir à la colonne). Les ★ du dock sont les favoris du menu (fire.nav.fav).
+  const DOCK_KEY = 'fire.nav.dock', DOCK_MAX = 5, DOCK_DEF = ['accueil', 'pool', 'planning', 'draft', 'chat'];
+  const dockOn = () => { try { const v = JSON.parse(localStorage.getItem(DOCK_KEY)); return v == null ? true : !!v; } catch (e) { return true; } };
+  let dockAll = false, dockMsg = '';
+  function dockClass() { document.documentElement.classList.toggle('dock', !!on && dockOn()); }
+  function dockRender(G, by, current, go, opts) {
+    let el = document.getElementById('v2-dock');
+    if (!el) { el = document.createElement('nav'); el.id = 'v2-dock'; el.setAttribute('aria-label', 'Menu'); document.body.append(el); }
+    const favAll = (opts.fav || []).filter((id) => by[id]);
+    const fav = (favAll.length ? favAll : DOCK_DEF.filter((id) => by[id])).slice(0, DOCK_MAX);
+    const icoOf = (id) => { const ic = NAV[id] ? icon('navigation.' + NAV[id]) : null; if (ic) return ic; const e = document.createElement('span'); e.className = 'v2i v2-emo'; e.textContent = (by[id] && by[id].ico) || '📄'; return e; };
+    const badgeOf = (it, cls) => { if (!it || !it.badge) return null; const n = document.createElement('span'); n.className = cls + (it.soft ? ' soft' : ''); n.textContent = it.soft ? '' : it.badge; n.title = it.soft ? 'Du nouveau' : 'À voir'; return n; };
+    const close = () => { dockAll = false; dockMsg = ''; if (lastNav) nav(...lastNav); };
+    const open = (id) => { dockAll = false; dockMsg = ''; go(id); };
+    const btn = (id, extra) => {
+      const it = by[id]; const b = document.createElement('button'); b.type = 'button';
+      b.className = 'dk' + (current === id && !dockAll ? ' on' : '') + (extra ? ' ' + extra : ''); b.dataset.dock = id; b.title = it.label;
+      b.setAttribute('aria-label', it.label + (it.badge ? ` (${it.badge})` : '')); if (current === id) b.setAttribute('aria-current', 'page');
+      const l = document.createElement('span'); l.className = 'dk-l'; l.textContent = it.label;
+      b.append(icoOf(id), l); const bd = badgeOf(it, 'dk-b'); if (bd) b.append(bd);
+      b.addEventListener('click', () => open(id));
+      return b;
+    };
+    const bar = document.createElement('div'); bar.className = 'dock-bar';
+    // La page ouverte, si elle n'est pas dans le dock, apparaît à gauche (pour savoir où l'on est).
+    if (current && by[current] && !fav.includes(current) && !dockAll) { bar.append(btn(current, 'cur')); const sp = document.createElement('span'); sp.className = 'dk-sep'; bar.append(sp); }
+    for (const id of fav) bar.append(btn(id));
+    const sep = document.createElement('span'); sep.className = 'dk-sep'; bar.append(sep);
+    const all = document.createElement('button'); all.type = 'button'; all.className = 'dk dk-all' + (dockAll ? ' on' : '');
+    all.setAttribute('aria-expanded', String(dockAll)); all.title = dockAll ? 'Fermer' : 'Toutes les rubriques';
+    const ai = document.createElement('span'); ai.className = 'dk-ai'; ai.textContent = dockAll ? '✕' : '▦';
+    const al = document.createElement('span'); al.className = 'dk-l'; al.textContent = dockAll ? 'Fermer' : 'Tout';
+    all.append(ai, al);
+    const hidden = G.flatMap(([, ids]) => ids).filter((id) => by[id] && !fav.includes(id));
+    const nb = hidden.reduce((x, id) => x + (by[id].badge && !by[id].soft ? Number(by[id].badge) || 1 : 0), 0);
+    if (!dockAll && nb) { const n = document.createElement('span'); n.className = 'dk-b'; n.textContent = String(nb); n.title = 'À voir dans les autres rubriques'; all.append(n); }
+    else if (!dockAll && hidden.some((id) => by[id].badge)) { const n = document.createElement('span'); n.className = 'dk-b soft'; n.title = 'Du nouveau dans les autres rubriques'; all.append(n); }
+    all.addEventListener('click', () => { dockAll = !dockAll; dockMsg = ''; if (lastNav) nav(...lastNav); });
+    bar.append(all);
+    const kids = [bar];
+    if (dockAll) {
+      const sh = document.createElement('div'); sh.className = 'dock-sheet'; sh.setAttribute('role', 'dialog'); sh.setAttribute('aria-label', 'Toutes les rubriques');
+      const hint = document.createElement('p'); hint.className = 'ds-hint';
+      hint.textContent = dockMsg || `Clique une rubrique pour l’ouvrir, ou son ☆ pour la mettre dans ton dock (${DOCK_MAX} au maximum).`;
+      if (dockMsg) hint.classList.add('warn');
+      const cols = document.createElement('div'); cols.className = 'ds-cols';
+      for (const [t, ids] of G) {
+        const list = ids.filter((id) => by[id]); if (!list.length) continue;
+        const c = document.createElement('div'); c.className = 'ds-col';
+        const ht = document.createElement('p'); ht.className = 'ds-t'; ht.textContent = t || 'Plus'; c.append(ht);
+        for (const id of list) {
+          const it = by[id]; const r = document.createElement('div'); r.className = 'ds-it' + (current === id ? ' on' : ''); r.setAttribute('role', 'button'); r.tabIndex = 0;
+          const l = document.createElement('span'); l.className = 'ds-l'; l.textContent = it.label;
+          r.append(icoOf(id), l); const bd = badgeOf(it, 'ds-b'); if (bd) r.append(bd);
+          const inDock = fav.includes(id);
+          if (opts.onPin) {
+            const p = document.createElement('button'); p.type = 'button'; p.className = 'ds-pin' + (inDock ? ' on' : ''); p.textContent = inDock ? '★' : '☆';
+            p.title = inDock ? 'Retirer du dock' : 'Mettre dans le dock';
+            p.addEventListener('click', (e) => {
+              e.stopPropagation();
+              if (!favAll.length) { try { localStorage.setItem('fire.nav.fav', JSON.stringify(fav)); } catch (x) { /* */ } }
+              if (!inDock && fav.length >= DOCK_MAX) { dockMsg = `Ton dock est plein (${DOCK_MAX}) : retire d’abord une rubrique avec son ★.`; if (lastNav) nav(...lastNav); return; }
+              dockMsg = ''; opts.onPin(id, true);
+            });
+            r.append(p);
+          }
+          r.addEventListener('click', () => open(id));
+          r.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(id); } });
+          c.append(r);
+        }
+        cols.append(c);
+      }
+      sh.append(hint, cols);
+      const veil = document.createElement('div'); veil.className = 'dock-veil'; veil.addEventListener('click', close);
+      kids.unshift(veil, sh);
+    }
+    el.replaceChildren(...kids);
+  }
+  window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && dockAll) { e.stopPropagation(); e.preventDefault(); dockAll = false; dockMsg = ''; if (lastNav) nav(...lastNav); } }, true);
   // items : [{ id, label, badge, cls }] ; go(id) ouvre la rubrique.
   // custom : catégories choisies par le créateur dans le menu Admin ([[titre, [ids]]]). Une rubrique rangée nulle part
   // va dans « Autres » : rien ne disparaît par erreur.
@@ -88,6 +168,9 @@
     }
     const rest = items.map((x) => x.id).filter((id) => !placed.has(id));
     if (rest.length) G.splice(G.length - 1, 0, [Array.isArray(custom) && custom.length ? 'Autres' : 'Pages', rest]);
+    dockClass();
+    if (on && dockOn()) dockRender(G.map(([t, ids]) => [t, ids.slice()]), by, current, go, opts);
+    else { const d = document.getElementById('v2-dock'); if (d) d.remove(); }
     // Favoris en haut, rubriques jamais ouvertes dans « Plus » : chaque rubrique n'apparaît qu'une fois.
     const fav = (opts.fav || []).filter((id) => by[id]), more = (opts.more || []).filter((id) => by[id] && !fav.includes(id));
     const moved = new Set([...fav, ...more]);
@@ -418,6 +501,8 @@
     main.className = 'v2-main';
     [...shell.children].forEach((c) => main.append(c));
     shell.append(side, main);
+    // Avec le dock en bas, il n'y a plus de colonne : le logo passe en haut à gauche.
+    const tb = brand.cloneNode(true); tb.classList.add('dock-brand'); top.prepend(tb);
     const status = document.getElementById('status');
     const back = document.getElementById('back');
     if (status) back ? back.after(status) : top.prepend(status);
@@ -430,7 +515,8 @@
 
   if (on) {
     document.documentElement.classList.add('v2');
+    dockClass();
     mount();
   }
-  window.FIREV2 = { on, icon, nav, foldAll: (closed) => { for (const k of [...Object.keys(SUBS), ...GROUPS.map((x) => x[0]).filter(Boolean), ...Object.entries(SUBS).flatMap(([g, l]) => l.map(([st]) => g + '/' + st))]) foldSet(k, closed); if (lastNav) nav(...lastNav); }, groups: () => GROUPS.slice(0, -1).map(([t, ids]) => [t, ids.slice()]), decorate, set: (v) => { try { localStorage.setItem('fire.ui.v1', JSON.stringify(!v)); } catch (e) { /* stockage indisponible */ } location.reload(); } };
+  window.FIREV2 = { on, icon, nav, dock: (v) => { try { localStorage.setItem(DOCK_KEY, JSON.stringify(!!v)); } catch (e) { /* */ } dockAll = false; dockClass(); if (lastNav) nav(...lastNav); }, dockOn, foldAll: (closed) => { for (const k of [...Object.keys(SUBS), ...GROUPS.map((x) => x[0]).filter(Boolean), ...Object.entries(SUBS).flatMap(([g, l]) => l.map(([st]) => g + '/' + st))]) foldSet(k, closed); if (lastNav) nav(...lastNav); }, groups: () => GROUPS.slice(0, -1).map(([t, ids]) => [t, ids.slice()]), decorate, set: (v) => { try { localStorage.setItem('fire.ui.v1', JSON.stringify(!v)); } catch (e) { /* stockage indisponible */ } location.reload(); } };
 }());

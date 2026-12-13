@@ -663,3 +663,41 @@ html.v2 .v2-fold-body .navbtn { padding-left: 10px; }
 html.v2 .v2-peek { margin: 0 0 8px 19px; width: calc(100% - 19px); }
 html.v2 .v2-group + .v2-group:not(.foot) { margin-top: 2px; }
 @media (max-width: 1279px) { html.v2 .v2-fold-body { margin-left: 0; padding-left: 0; border-left: 0; } html.v2 .v2-peek { margin-left: 0; width: auto; } }
+
+/* ----- Dock en bas (2.0.93) : plus de colonne à gauche ----- */
+html.v2 .dock-brand { display: none; }
+html.v2.dock .shell, html.v2.dock.side-custom .shell { grid-template-columns: minmax(0, 1fr) !important; }
+html.v2.dock .v2-side, html.v2.dock .v2-grip { display: none !important; }
+html.v2.dock .dock-brand { display: inline-flex; align-items: center; gap: 8px; margin-right: 8px; padding: 0; font: 800 16px/20px var(--v2-font); color: var(--fire1); white-space: nowrap; }
+html.v2.dock .dock-brand img { width: 28px; height: 28px; }
+html.v2.dock .v2-main { padding-bottom: 96px; }
+#v2-dock { position: fixed; left: 0; right: 0; bottom: 12px; z-index: 60; display: flex; flex-direction: column; align-items: center; pointer-events: none; }
+#v2-dock > * { pointer-events: auto; }
+#v2-dock .dock-bar { position: relative; z-index: 2; display: flex; align-items: center; gap: 4px; padding: 6px; border-radius: 18px; background: var(--panel); border: 1px solid var(--line); box-shadow: 0 10px 30px rgba(0, 0, 0, .35); }
+#v2-dock .dk { position: relative; display: flex; flex-direction: column; align-items: center; gap: 3px; width: 74px; padding: 7px 4px 6px; border: 0; border-radius: 12px; background: transparent; color: var(--muted); cursor: pointer; font: 600 11.5px/14px var(--v2-font); transition: background 120ms, color 120ms, transform 120ms; }
+#v2-dock .dk:hover { background: var(--panel2); color: var(--fg); transform: translateY(-2px); }
+#v2-dock .dk.on { background: color-mix(in srgb, var(--fire1) 16%, transparent); color: var(--fire1); box-shadow: inset 0 -2px 0 var(--fire1); }
+#v2-dock .dk.cur { opacity: .95; }
+#v2-dock .dk .v2i, #v2-dock .dk .v2-emo, #v2-dock .dk-ai { width: 22px; height: 22px; font-size: 19px; line-height: 22px; text-align: center; }
+#v2-dock .dk-l { max-width: 70px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#v2-dock .dk-b { position: absolute; top: 3px; right: 12px; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 8px; background: var(--bad); color: #fff; font: 700 10px/16px var(--v2-font); text-align: center; }
+#v2-dock .dk-b.soft { min-width: 8px; width: 8px; height: 8px; padding: 0; top: 6px; right: 20px; background: var(--fire1); }
+#v2-dock .dk-sep { width: 1px; align-self: stretch; margin: 6px 2px; background: var(--line); }
+#v2-dock .dock-veil { position: fixed; inset: 0; z-index: 0; background: rgba(0, 0, 0, .35); }
+#v2-dock .dock-sheet { position: relative; z-index: 1; width: min(960px, calc(100vw - 40px)); max-height: calc(100vh - 140px); overflow-y: auto; margin-bottom: 10px; padding: 14px 18px 16px; border-radius: 18px; background: var(--panel); border: 1px solid var(--line); box-shadow: 0 20px 50px rgba(0, 0, 0, .45); animation: dockUp 160ms var(--v2-ease); }
+@keyframes dockUp { from { opacity: 0; transform: translateY(10px); } }
+#v2-dock .ds-hint { margin: 0 0 10px; color: var(--muted); font-size: 12.5px; }
+#v2-dock .ds-hint.warn { color: var(--fire1); font-weight: 600; }
+#v2-dock .ds-cols { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 8px 16px; }
+#v2-dock .ds-t { margin: 0 0 4px; padding: 0 8px; color: var(--muted); font: 700 11.5px/16px var(--v2-font); letter-spacing: .06em; text-transform: uppercase; }
+#v2-dock .ds-it { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 8px; cursor: pointer; color: var(--fg); font-size: 13.5px; }
+#v2-dock .ds-it:hover, #v2-dock .ds-it:focus-visible { background: var(--panel2); outline: none; }
+#v2-dock .ds-it.on { background: color-mix(in srgb, var(--fire1) 14%, transparent); color: var(--fire1); }
+#v2-dock .ds-it .v2i, #v2-dock .ds-it .v2-emo { width: 18px; height: 18px; font-size: 16px; line-height: 18px; flex: none; }
+#v2-dock .ds-l { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#v2-dock .ds-b { min-width: 16px; height: 16px; padding: 0 4px; border-radius: 8px; background: var(--bad); color: #fff; font: 700 10px/16px var(--v2-font); text-align: center; }
+#v2-dock .ds-b.soft { min-width: 7px; width: 7px; height: 7px; padding: 0; background: var(--fire1); }
+#v2-dock .ds-pin { border: 0; background: none; padding: 0 2px; cursor: pointer; color: var(--muted); font-size: 15px; line-height: 1; opacity: .6; }
+#v2-dock .ds-it:hover .ds-pin, #v2-dock .ds-pin.on { opacity: 1; }
+#v2-dock .ds-pin.on { color: var(--fire1); }
+@media (max-width: 900px) { #v2-dock .dk { width: 58px; font-size: 10.5px; } #v2-dock .dk-l { max-width: 54px; } }
