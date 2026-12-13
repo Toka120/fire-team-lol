@@ -1,6 +1,25 @@
 {
   "versions": [
     {
+      "v": "2.0.91",
+      "date": "2026-12-13",
+      "titre": "Préparer la POOL de la semaine prochaine",
+      "items": [
+        [
+          "new",
+          "POOL : bouton « 📅 Préparer la semaine prochaine » pour les coachs. La semaine part du lundi suivant et reprend les tierlists de la semaine en cours ; vous la préparez le week-end, elle s’active toute seule lundi à minuit."
+        ],
+        [
+          "new",
+          "Une semaine préparée affiche « à venir » et un bandeau qui dit quand elle commence. D’ici là, la semaine en cours compte toujours pour les stats et l’objectif, et les joueurs ne reçoivent l’annonce « Nouvelle semaine » qu’au lundi."
+        ],
+        [
+          "improve",
+          "À minuit le lundi, la page POOL passe d’elle-même sur la nouvelle semaine, même si FIRE est resté ouvert."
+        ]
+      ]
+    },
+    {
       "v": "2.0.90",
       "date": "2026-12-11",
       "titre": "Le bannissement fonctionne",

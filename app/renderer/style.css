@@ -4894,3 +4894,9 @@ body.lite #fire-pet .pet-sign, body.calm #fire-pet .pet-sign { animation: none; 
 .ask-modal textarea.inp { resize: vertical; min-height: 70px; }
 .ask-modal .ask-btns { margin-top: 12px; gap: 8px; }
 .ask-modal .ask-danger { background: #c0392b; border-color: #c0392b; color: #fff; }
+
+/* POOL : semaine préparée à l'avance */
+.pool-soon { display: flex; align-items: center; gap: 14px; border-color: rgba(255, 170, 60, .45); background: linear-gradient(90deg, rgba(255, 150, 40, .12), transparent 70%), var(--panel); }
+.pool-soon .ps-ico { font-size: 26px; }
+.pool-soon > div { flex: 1; }
+.pool-soon-hint { margin: 8px 0; padding: 8px 12px; border-radius: 10px; background: rgba(255, 150, 40, .1); border: 1px solid rgba(255, 170, 60, .35); font-size: 13px; }

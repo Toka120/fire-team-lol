@@ -586,7 +586,8 @@
     setInterval(() => {
       const mon = mondayOf(todayYmd());
       if (mon === S.weekMon) return;
-      S.weekMon = mon; S.pools = poolsRoll(S.pools); applyWeek(); loadPools();
+      // La semaine préparée à l'avance prend le relais : la page POOL montre la nouvelle semaine en cours.
+      S.weekMon = mon; S.pools = poolsRoll(S.pools); if (!S.poolEdit && !S.cardEdit) S.poolWeek = null; applyWeek(); loadPools();
       if (['stats', 'accueil', 'pool'].includes(S.section) && !typing()) render(); else renderNav();
     }, 60000);
   }
@@ -7830,7 +7831,8 @@
   const JNEW = ['cdq', 'prix', 'stat', 'recette'];
   function newsIds(sec) {
     if (sec === 'pool') {
-      const w = (S.pools || []).slice().sort((a, b) => String(b.debut || '').localeCompare(String(a.debut || '')))[0];
+      // Une semaine préparée à l'avance n'est annoncée qu'à son lundi (minuit) : avant, elle reste « à venir ».
+      const w = (S.pools || []).filter((x) => String(x.debut || '') <= todayYmd()).sort((a, b) => String(b.debut || '').localeCompare(String(a.debut || '')))[0];
       if (!w) return [];
       const ids = ['week:' + w.id];
       const mine = S.moi && (w.joueurs || {})[S.moi];
@@ -17783,8 +17785,14 @@
       weekLabel(x) + (cur && x.id === cur.id ? ' · en cours' : x.debut > todayYmd() ? ' · à venir' : '')));
     if (!weeks.length) chips.push(h('button', { class: 'chip', 'aria-pressed': 'true' }, 'Pool actuel'));
     const tools = [];
+    const nextMon = addDays(mondayOf(todayYmd()), 7);
+    const nextW = weeks.find((x) => x.debut === nextMon);
     if (coach) {
-      tools.push(h('button', { class: 'btn-fire small-btn', onclick: () => startPoolEdit(null) }, '➕ Nouvelle semaine'));
+      // Préparée le week-end avec les coachs, elle prend le relais toute seule lundi à minuit.
+      tools.push(nextW
+        ? h('button', { class: 'btn-fire small-btn', onclick: () => { S.poolWeek = nextW.id; S.confirm = null; S.cardEdit = null; render(); } }, `📅 Semaine prochaine (préparée · ${dateFr(nextMon)})`)
+        : h('button', { class: 'btn-fire small-btn', title: `Elle commencera lundi ${dateFr(nextMon)} à minuit, toute seule`, onclick: () => startPoolEdit(null, nextMon) }, `📅 Préparer la semaine prochaine (${dateFr(nextMon)})`));
+      tools.push(h('button', { class: 'btn-ghost', onclick: () => startPoolEdit(null) }, '➕ Nouvelle semaine'));
       if (w) {
         tools.push(h('button', { class: 'btn-ghost', onclick: () => startPoolEdit(w) }, '✏️ Modifier la semaine'));
         const c = S.confirm === 'delpool:' + w.id;
@@ -17803,6 +17811,13 @@
     nodes.push(h('div', { class: 'chips' }, chips), tools.length ? h('div', { class: 'row' }, tools) : null);
 
     const obj = w ? (w.objectif ? { debut: w.debut, games: w.objectif, fin: rng.fin } : null) : (S.cfgObj ? { ...S.cfgObj } : null);
+    const soon = w && w.debut > todayYmd();
+    if (soon) nodes.push(h('div', { class: 'card pool-soon' },
+      h('span', { class: 'ps-ico' }, '🕛'),
+      h('div', null, h('b', null, `Semaine à venir : elle s’active toute seule ${dayFr(w.debut, { weekday: 'long', day: 'numeric', month: 'long' })} à minuit`),
+        h('div', { class: 'muted small' }, (cur ? `D’ici là, c’est la ${weekLabel(cur).toLowerCase()} qui compte pour les stats et l’objectif.` : 'D’ici là, rien ne change pour les stats et l’objectif.') +
+          (coach ? ' Vous pouvez la modifier autant que vous voulez jusque-là ; les joueurs ne seront prévenus qu’au moment où elle commence.' : ' Tu peux déjà regarder ta future tierlist.'))),
+      cur ? h('button', { class: 'btn-ghost small-btn', onclick: () => { S.poolWeek = cur.id; render(); } }, '← Semaine en cours') : null));
     nodes.push(h('div', { class: 'card week-banner' + ((S.poolFresh || []).length ? ' is-new' : '') },
       (S.poolFresh || []).length ? h('span', { class: 'new-tag wb-new' }, (S.poolFresh || []).some((x) => x.startsWith('week:')) ? 'Nouvelle semaine' : 'Mis à jour') : null,
       h('div', { class: 'wb-main' },
@@ -18014,15 +18029,16 @@
         e.err ? h('span', { class: 'bad small' }, '⚠ ' + e.err) : null));
   }
 
-  function startPoolEdit(w) {
+  function startPoolEdit(w, debutVoulu) {
     const weeks = S.pools || [];
-    const base = w || weeks[weeks.length - 1] || null;
+    // Semaine préparée à l'avance : on part de la semaine en cours (pas d'une autre semaine déjà préparée plus loin).
+    const base = w || (debutVoulu ? (weeks.filter((x) => x.debut < debutVoulu).pop() || null) : weeks[weeks.length - 1]) || null;
     const joueurs = {};
     for (const p of S.players.filter((x) => x.slug)) {
       const t = FC.normTiers(base && base.joueurs && base.joueurs[p.slug]);
       joueurs[p.slug] = t ? { O: [...t.O], M: [...t.M], T: [...(t.T || [])], par: (base.joueurs[p.slug] || {}).par, maj: (base.joueurs[p.slug] || {}).maj } : { O: [...((p._cfg && p._cfg.pool_ids) || p.pool_ids || [])], M: [...((p._cfg && p._cfg.maitrise_ids) || [])], T: [...((p._cfg && p._cfg.travail_ids) || [])] };
     }
-    const debut = w ? w.debut : (base ? addDays(base.debut, 7) : todayYmd());
+    const debut = w ? w.debut : debutVoulu || (base ? addDays(base.debut, 7) : todayYmd());
     S.poolEdit = { id: w ? w.id : null, debut, objectif: (w || base || {}).objectif || (S.cfgObj && S.cfgObj.games) || 20, note: w ? (w.note || '') : '', joueurs, err: '', busy: false };
     if (!S.champList) loadChampions();
     render();
@@ -18032,7 +18048,7 @@
   function renderPoolEditor(view) {
     const e = S.poolEdit;
     const debut = h('input', { type: 'date', value: e.debut });
-    debut.addEventListener('change', () => { e.debut = debut.value; });
+    debut.addEventListener('change', () => { e.debut = debut.value; render(); });
     const obj = h('input', { type: 'number', class: 'inp num', min: 0, max: 200, value: e.objectif });
     obj.addEventListener('input', () => { e.objectif = obj.value; });
     const note = h('textarea', { class: 'inp', rows: 2, placeholder: 'Consigne de la semaine (facultatif), ex. : 3 games minimum sur chaque champion obligatoire.' });
@@ -18043,20 +18059,22 @@
       return h('div', { class: 'card pool-card' }, h('div', { class: 'pc-who' }, h('span', { class: 'pc-ico' }, roleOf(p).ico), h('div', { class: 'pname' }, p.pseudo)),
         tierEditor(t, () => { t.par = 'coach'; t.maj = Date.now(); }));
     });
+    const later_ = () => e.debut > todayYmd();
     const save = h('button', { class: 'btn-fire small-btn', disabled: e.busy || !(S.poolWrite || S.coachState.github) ? true : null, onclick: async () => {
       e.busy = true; e.err = ''; render();
-      actLog('pool', 'Semaine de pool publiée');
+      actLog('pool', later_() ? `Semaine de pool du ${dateFr(e.debut)} préparée` : 'Semaine de pool publiée');
       const r = await window.fire.coach.savePools({ type: 'save', semaine: { id: e.id, debut: e.debut, objectif: e.objectif, note: e.note, joueurs: e.joueurs } });
       e.busy = false;
-      if (r.ok) { S.pools = r.semaines; const w = r.semaines.find((x) => x.debut === e.debut); S.poolWeek = w ? w.id : null; S.poolEdit = null; S.flash = 'Semaine publiée ✓ Les joueurs la verront à leur prochaine ouverture.'; applyWeek(); }
+      if (r.ok) { S.pools = r.semaines; const w = r.semaines.find((x) => x.debut === e.debut); S.poolWeek = w ? w.id : null; S.poolEdit = null; S.flash = later_() ? `Semaine du ${dateFr(e.debut)} préparée ✓ Elle s’activera toute seule ${dayFr(e.debut, { weekday: 'long', day: 'numeric', month: 'long' })} à minuit ; d’ici là, rien ne change pour les joueurs.` : 'Semaine publiée ✓ Les joueurs la verront à leur prochaine ouverture.'; applyWeek(); }
       else e.err = r.error;
       render();
-    } }, e.busy ? 'Publication…' : "📣 Publier pour l'équipe");
+    } }, e.busy ? 'Publication…' : later_() ? '📅 Enregistrer la semaine prochaine' : "📣 Publier pour l'équipe");
     view.replaceChildren(
       h('header', { class: 'sec-hero pool-hero' }, h('div', { class: 'sec-ico' }, e.id ? '✏️' : '➕'), h('div', null, h('h1', { class: 'title' }, e.id ? 'Modifier la semaine' : 'Nouvelle semaine'),
         h('p', { class: 'muted' }, "🎯 La ligne OBLIGATOIRE compte pour l'objectif. ⭐ MAÎTRISÉS : les champions sûrs du joueur. 🛠️ À TRAVAILLER : ceux qu'il apprend. Un champion peut être 🎯 et ⭐ à la fois."))),
       h('div', { class: 'card composer' },
         h('div', { class: 'row' }, h('label', { class: 'fld-inline' }, 'Début ', debut), h('label', { class: 'fld-inline' }, 'Objectif ', obj, ' games obligatoires')),
+        e.debut > todayYmd() ? h('p', { class: 'pool-soon-hint' }, `🕛 Semaine préparée à l’avance : elle s’activera toute seule ${dayFr(e.debut, { weekday: 'long', day: 'numeric', month: 'long' })} à minuit. D’ici là, la semaine en cours ne change pas et les joueurs ne sont pas prévenus.`) : null,
         note),
       ...blocks,
       h('div', { class: 'row' }, save, h('button', { class: 'btn-ghost', onclick: () => { S.poolEdit = null; render(); } }, 'Annuler'),
