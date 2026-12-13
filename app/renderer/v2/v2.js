@@ -48,7 +48,9 @@
   };
   // Catégories repliables : repliées par défaut sauf « Équipe » ; celle de la page ouverte est toujours dépliée.
   const FOLD_KEY = 'fire.nav.fold';
-  const DEF_CLOSED = ['Apprendre', 'Outils', 'Social', 'Autres', 'Pages', 'Apprendre/Fiches et coach', 'Apprendre/Actu LoL', 'Social/Partager'];
+  const DEF_CLOSED = ['Apprendre', 'Outils', 'Social', 'Autres', 'Pages'];
+  // Accordéon clair (2.0.92) : un seul niveau de tiroirs, plus de sous-catégories repliables (on ne savait plus ce qui était caché où).
+  const FLAT = true;
   const foldGet = () => { try { return JSON.parse(localStorage.getItem(FOLD_KEY) || '{}') || {}; } catch (e) { return {}; } };
   // Menu étroit (icônes seules) : pas de titres visibles, donc tout reste déplié.
   const NARROW = window.matchMedia ? window.matchMedia('(max-width: 1279px)') : null;
@@ -132,26 +134,29 @@
         const open = !isClosed(key);
         const t = document.createElement('button'); t.type = 'button'; t.className = cls + (open ? ' open' : '');
         t.setAttribute('aria-expanded', String(open));
-        const ar = document.createElement('span'); ar.className = 'v2-fold-ar'; ar.textContent = '▸'; t.append(ar);
         const ICO = { 'Équipe': '👥', 'Jeu': '🎮', 'Apprendre': '📚', 'Outils': '🧰', 'Social': '💬', 'Pages': '📄', 'Autres': '✨' };
         if (cls.includes('v2-fold') && ICO[label]) { const ic = document.createElement('span'); ic.className = 'v2-fold-ic'; ic.textContent = ICO[label]; t.append(ic); }
         const l = document.createElement('span'); l.className = 'v2-fold-l'; l.textContent = label; t.append(l);
         if (!open) {
+          // Fermée : combien de pages elle range, et un point (ou le nombre) s'il y a du nouveau dedans.
           const n = list.reduce((x, id) => x + (by[id] && by[id].badge && !by[id].soft ? Number(by[id].badge) || 1 : 0), 0);
           const soft = list.some((id) => by[id] && by[id].badge);
-          const c = document.createElement('span'); c.className = 'v2-fold-n' + (n ? ' hot' : soft ? ' soft' : ''); c.textContent = n ? String(n) : String(list.filter((id) => by[id]).length); t.append(c);
+          const cnt = list.filter((id) => by[id]).length;
+          const k = document.createElement('span'); k.className = 'v2-fold-k'; k.textContent = cnt + (cnt > 1 ? ' pages' : ' page'); t.append(k);
+          if (n || soft) { const c = document.createElement('span'); c.className = 'v2-fold-n' + (n ? ' hot' : ' soft'); c.textContent = n ? String(n) : ''; c.title = 'Du nouveau dedans'; t.append(c); }
         }
+        const ar = document.createElement('span'); ar.className = 'v2-fold-ar'; ar.setAttribute('aria-hidden', 'true'); ar.textContent = '›'; t.append(ar);
         t.title = open ? 'Replier' : 'Déplier : ' + list.map((id) => by[id] && by[id].label).filter(Boolean).join(', ');
         t.addEventListener('click', () => { foldSet(key, open); if (lastNav) nav(...lastNav); });
         return [t, open];
       };
-      const subs = !kind && title && SUBS[title] ? SUBS[title].map(([st, sids]) => [st, sids.filter((id) => ids.includes(id))]).filter(([, l]) => l.length) : null;
+      const subs = !FLAT && !kind && title && SUBS[title] ? SUBS[title].map(([st, sids]) => [st, sids.filter((id) => ids.includes(id))]).filter(([, l]) => l.length) : null;
       if (!title || kind === 'more') { for (const id of ids) if (by[id]) g.append(btnOf(id)); }
       else if (kind === 'fav') { const t = document.createElement('p'); t.className = 'v2-group-t'; t.textContent = title; g.append(t); for (const id of ids) if (by[id]) g.append(btnOf(id)); }
       else {
         const [hd, open] = fold(title, title, ids, 'v2-group-t v2-fold');
         g.append(hd);
-        if (!open && ids.includes(current) && by[current]) g.append(btnOf(current));
+        if (!open && ids.includes(current) && by[current]) { const b = btnOf(current); b.classList.add('v2-peek'); b.title = by[current].label + ' (page ouverte, catégorie repliée)'; g.append(b); }
         if (open) {
           const inSub = new Set((subs || []).flatMap(([, l]) => l));
           const loose = ids.filter((id) => !inSub.has(id));

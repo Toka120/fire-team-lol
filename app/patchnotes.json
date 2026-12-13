@@ -1,6 +1,25 @@
 {
   "versions": [
     {
+      "v": "2.0.92",
+      "date": "2026-12-13",
+      "titre": "Un menu de gauche plus clair",
+      "items": [
+        [
+          "improve",
+          "Menu de gauche en accordéon : chaque catégorie a une flèche › à droite qui pivote quand elle est ouverte, et son nom s’éclaire. Fermée, elle indique combien de pages elle range et un point orange s’il y a du nouveau dedans."
+        ],
+        [
+          "improve",
+          "Les pages d’une catégorie ouverte sont en retrait, avec un trait qui montre à quelle catégorie elles appartiennent."
+        ],
+        [
+          "improve",
+          "Plus de sous-tiroirs (« Se former », « Fiches et coach »…) : un seul niveau, on voit tout de suite ce qui est caché où. Si tu replies la catégorie de la page ouverte, cette page reste visible dessous."
+        ]
+      ]
+    },
+    {
       "v": "2.0.91",
       "date": "2026-12-13",
       "titre": "Préparer la POOL de la semaine prochaine",

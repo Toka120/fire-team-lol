@@ -642,3 +642,24 @@ html.v2 .v2-sub-t:hover { opacity: 1; background: color-mix(in srgb, var(--fire1
   html.v2.side-custom #chat:not(.open) { width: calc(var(--v2-side) - 16px) !important; }
   html.v2.side-drag, html.v2.side-drag * { cursor: col-resize !important; user-select: none !important; }
 }
+
+/* Menu de gauche en accordéon clair (2.0.92) : en-têtes simples, flèche à droite qui pivote, état ouvert/fermé lisible. */
+html.v2 .v2-fold { position: relative; margin: 0 0 2px; padding: 8px 10px 8px 12px; border: 0; border-radius: 8px; background: transparent; box-shadow: none;
+  color: var(--muted); font: 700 12px/18px var(--v2-font); letter-spacing: .06em; text-transform: uppercase; }
+html.v2 .v2-fold:hover { background: color-mix(in srgb, var(--fg) 6%, transparent); color: var(--fg); border: 0; }
+html.v2 .v2-fold.open { background: transparent; color: var(--fg); box-shadow: none; border: 0; }
+html.v2 .v2-fold-ic { font-size: 15px; letter-spacing: 0; filter: grayscale(.4); opacity: .8; }
+html.v2 .v2-fold.open .v2-fold-ic { filter: none; opacity: 1; }
+html.v2 .v2-fold-k { white-space: nowrap; font: 500 11.5px/16px var(--v2-font); letter-spacing: 0; text-transform: none; color: var(--muted); opacity: .85; }
+html.v2 .v2-fold-n { order: 0; }
+html.v2 .v2-fold-n.soft { min-width: 8px; width: 8px; height: 8px; padding: 0; border-radius: 50%; background: var(--fire1); box-shadow: none; }
+html.v2 .v2-fold-ar { order: 9; margin-left: 2px; width: 16px; text-align: center; font: 400 20px/1 var(--v2-font); color: var(--muted); transition: transform 160ms var(--v2-ease), color 160ms; }
+html.v2 .v2-fold.open .v2-fold-ar { transform: rotate(90deg); color: var(--fire1); }
+html.v2 .v2-fold:hover .v2-fold-ar { color: var(--fg); }
+/* Contenu d'une catégorie ouverte : décalé, avec un trait qui montre à quelle catégorie il appartient. */
+html.v2 .v2-fold-body { margin: 0 0 8px 19px; padding-left: 6px; border-left: 1px solid color-mix(in srgb, var(--fg) 12%, transparent); }
+html.v2 .v2-fold-body .navbtn { padding-left: 10px; }
+/* Page ouverte dans une catégorie repliée : on la voit quand même, en retrait. */
+html.v2 .v2-peek { margin: 0 0 8px 19px; width: calc(100% - 19px); }
+html.v2 .v2-group + .v2-group:not(.foot) { margin-top: 2px; }
+@media (max-width: 1279px) { html.v2 .v2-fold-body { margin-left: 0; padding-left: 0; border-left: 0; } html.v2 .v2-peek { margin-left: 0; width: auto; } }
