@@ -219,3 +219,5 @@ button.tbanner { cursor: pointer; }
 .plans-feat:hover .plans-img { transform: scale(1.04); opacity: .85; }
 .mbox.plans { width: min(1000px, 94vw); max-height: 90vh; }
 .plans-full { display: block; width: 100%; height: auto; border-radius: 14px; }
+/* Nom long (Team Manager eSport) : une seule ligne, plus petit, pour ne pas recouvrir le bouton Jouer */
+.play h1.long { font-size: 25px; letter-spacing: .3px; white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; margin-top: 14px; }

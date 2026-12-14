@@ -215,7 +215,7 @@
     const play_ = h('div', { class: 'card play' },
       h('span', { class: 'vpill' }, verOf(id)),
       h('img', { class: 'logo' + (a.round ? ' round' : ''), src: a.icon, alt: '' }),
-      h('h1', null, a.name.replace('Team Manager eSport ', '')),
+      (() => { const t = a.name.replace(/^(FIRE|Team Manager eSport) /, ''); return h('h1', { class: t.length > 12 ? 'long' : null }, t); })(),
       h('div', { class: 'tag' }, (C().tag || {})[id] || a.tag),
       h('div', { class: 'status ' + sc }, ST.admin && ST.admin.on && id !== 'team' ? h('button', { class: 'adm-pill' + (ST.admin.keys[id] ? '' : ' warn'), title: ST.admin.keys[id] ? 'Mode admin : le bouton 🔧 Admin de l’app s’ouvre directement' : 'Mode admin : ta clé n’est pas encore posée', onclick: () => adminModal() }, ST.admin.keys[id] ? '🛠️ Admin' : '⚠ Admin') : null, h('i'), stxt),
       go,
