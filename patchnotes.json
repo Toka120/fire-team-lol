@@ -1,6 +1,21 @@
 {
   "versions": [
     {
+      "v": "2.0.96",
+      "date": "2026-12-14",
+      "titre": "Les demandes d’entrée de toutes tes équipes, dans n’importe quelle vue",
+      "items": [
+        [
+          "fix",
+          "Carnet de bord › Demandes : une demande arrivée dans une autre équipe que celle ouverte (par exemple dans FIRE quand tu es dans la vue MEJAÏ CLICK) restait invisible. Elle apparaît maintenant dans « Dans tes autres équipes », avec Accepter et Refuser directement, sans changer de vue."
+        ],
+        [
+          "improve",
+          "La pastille du carnet de bord et la notification « Demande pour rejoindre une équipe » comptent les demandes de toutes les équipes que tu gères, avec le nom de l’équipe."
+        ]
+      ]
+    },
+    {
       "v": "2.0.95",
       "date": "2026-12-14",
       "titre": "Autorisation de capture : tous les membres",

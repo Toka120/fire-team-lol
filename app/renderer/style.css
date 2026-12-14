@@ -4909,3 +4909,10 @@ body.lite #fire-pet .pet-sign, body.calm #fire-pet .pet-sign { animation: none; 
 .adm-chk-t { display: flex; flex-direction: column; min-width: 0; line-height: 1.25; }
 .adm-chk-t > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .adm-chk-t small { font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Carnet de bord › Demandes : celles des autres équipes gérées depuis ce PC */
+.nm-sec { margin: 14px 0 8px; font-size: 15px; }
+.nm-other .nm-role { max-width: 240px; }
+.nm-other { border-color: rgba(255, 170, 60, .45); }
+.nm-other .nm-req { padding: 10px 0 4px; border-top: 1px solid rgba(255, 255, 255, .06); }
+.nm-other .nm-req:first-of-type { border-top: 0; }

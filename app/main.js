@@ -580,6 +580,7 @@ ipcMain.handle('roster:move', async (e, slug, from, to, info, who) => {
   return r;
 });
 ipcMain.handle('teams:pools', (e, id) => coach.poolsOf(String(id || '').slice(0, 40)));
+ipcMain.handle('staff:demandes', () => coach.demandesAll().catch((e) => ({ ok: false, error: String((e && e.message) || e) })));
 ipcMain.handle('teams:membre', async (e, id, slug, ok, role) => { const r = await coach.teamMembre(String(id || '').slice(0, 40), String(slug || '').slice(0, 100), ok === 'retirer' ? 'retirer' : !!ok, role); if (r && r.ok) coach.journalAdd('team', `${ok === 'retirer' ? 'Membre retiré' : ok ? 'Membre accepté' : 'Membre refusé'} : ${String(slug || '').split('#')[0].split('-')[0]} (${id})`).catch(() => {}); return r; });
 ipcMain.handle('teams:mine', () => coach.teamsMine());
 ipcMain.handle('multi:state', () => coach.multiState());

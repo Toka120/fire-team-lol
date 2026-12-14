@@ -4823,7 +4823,8 @@
     const view = $('view');
     if (!isStaff()) { view.replaceChildren(h('div', { class: 'card' }, h('p', null, 'Le carnet de bord est réservé au staff (créateur, coachs, chef d’équipe, modérateurs).'))); return; }
     if (!STF.act && !STF.loading) staffFetch();
-    const nPend = NM.list.filter((m) => m.statut === 'attente').length;
+    const nPend = pendingCount();
+    if (STF.tab === 'demandes' && Date.now() - DM.at > 60000) demandesLoad();
     const canEff = !!(S.coachState.coach || S.coachState.chef || S.coachState.admin) && !!(window.fire.roster && window.fire.roster.all);
     const tabs = [['demandes', `🆕 Demandes${nPend ? ' (' + nPend + ')' : ''}`], ...(canEff ? [['effectif', '🛡️ Équipes et effectif']] : []), ['activite', '👥 Activité de chacun'], ['journal', '📜 Journal'], ['notes', '📒 Notes du staff'], ['modo', '🛡️ Modération'], ['roles', '👑 Rôles']];
     const tabBar = h('div', { class: 'row plan-tabs' }, tabs.map(([k, l]) => h('button', { class: 'plan-tab', 'aria-pressed': String(STF.tab === k), onclick: () => { STF.tab = k; renderCarnet(); } }, l)),
@@ -4838,8 +4839,25 @@
     else if (STF.tab === 'demandes') {
       const canDecide = S.coachState.coach || S.coachState.chef || S.coachState.admin;
       const list = NM.list.slice().sort((a, b) => (a.statut === 'attente' ? -1 : 1) - (b.statut === 'attente' ? -1 : 1) || b.at - a.at);
+      const curTeam = (S.cfg && S.cfg.team_id ? (S.cfg.team_name || S.cfg.equipe) : (S.cfg && S.cfg.equipe)) || 'cette équipe';
+      const others = DM.teams.map((t) => h('div', { class: 'card nm-other' },
+        h('div', { class: 'nm-h' }, h('b', null, `🛡️ ${t.name}`), h('span', { class: 'chip cap-alert' }, `${t.attente.length} demande${t.attente.length > 1 ? 's' : ''} en attente`)),
+        t.attente.map((m) => {
+          const sel = { role: m.role };
+          return h('div', { class: 'nm-req' },
+            h('div', { class: 'nm-h' }, h('b', null, (FC.ROLES[roleIdOf(m.role)] || {}).ico + ' ' + m.pseudo), h('span', { class: 'chip' }, m.role), h('small', { class: 'muted' }, `${dayFrT(m.at)} ${hm(m.at)}`)),
+            m.note ? h('p', { class: 'small' }, '« ' + m.note + ' »') : null,
+            h('div', { class: 'row' },
+              h('button', { class: 'btn-ghost', onclick: () => webOpen('https://dpm.lol/' + m.slug) }, '📊 Voir son profil dpm.lol'),
+              canDecide ? [
+                h('select', { class: 'inp nm-role', onchange: (e) => { sel.role = e.target.value; } }, ['Top', 'Jungle', 'Mid', 'ADC', 'Support'].flatMap((r) => [r, r + ' (Remplaçant)']).map((r) => h('option', { value: r, selected: r === m.role ? true : null }, r))),
+                h('button', { class: 'btn-fire small-btn', onclick: async (e) => { e.target.disabled = true; const r = await window.fire.teams.membre(t.id, m.slug, true, sel.role).catch((er) => ({ ok: false, error: String(er) })); if (r && r.ok) { popup('✅ Accepté', `${m.pseudo} entre dans ${t.name}.`, null); DM.at = 0; await demandesLoad(); } else { e.target.disabled = false; alert('⚠ ' + ((r && r.error) || 'erreur')); } renderCarnet(); } }, '✅ Accepter'),
+                h('button', { class: 'btn-ghost', onclick: async () => { if (!confirm(`Refuser la demande de ${m.pseudo} pour ${t.name} ?`)) return; const r = await window.fire.teams.membre(t.id, m.slug, false, '').catch((er) => ({ ok: false, error: String(er) })); if (r && r.ok) { DM.at = 0; await demandesLoad(); } else alert('⚠ ' + ((r && r.error) || 'erreur')); renderCarnet(); } }, '❌ Refuser')]
+                : h('span', { class: 'muted small' }, 'Le créateur, un coach ou le chef de cette équipe la valide.')));
+        })));
       body = h('div', null,
         h('p', { class: 'muted small' }, 'Les nouveaux qui ont rejoint Team Manager eSport avec le code d’équipe. Vérifie leur profil dpm.lol, choisis leur poste, puis accepte : toute l’équipe les voit dans les 2 minutes.'),
+        others.length ? [h('h3', { class: 'nm-sec' }, 'Dans tes autres équipes'), ...others, h('h3', { class: 'nm-sec' }, `Dans ${curTeam}`)] : null,
         list.length ? list.map((m) => {
           const sel = { role: m.role };
           return h('div', { class: 'card nm-req' + (m.statut !== 'attente' ? ' done' : '') },
@@ -17683,8 +17701,28 @@
     if (S.players.map((p) => p.slug + p.role).join('|') !== before) { refreshAll(); }
     renderNav();
     if (S.section === 'carnet' && STF.tab === 'demandes' && !typing()) renderCarnet();
+    demandesLoad();
   }
-  const pendingCount = () => (isStaff() ? NM.list.filter((m) => m.statut === 'attente').length : 0);
+  // Demandes des AUTRES équipes que ce PC gère (FIRE vue depuis MEJAÏ CLICK, et l'inverse) : sans ça, une demande arrivée
+  // dans l'autre équipe restait invisible tant qu'on n'avait pas changé de vue (Kairo, 14/12/2026).
+  const DM = { teams: [], loading: false, at: 0 };
+  async function demandesLoad() {
+    if (!isStaff() || !(window.fire.staff && window.fire.staff.demandes) || DM.loading) return;
+    DM.loading = true;
+    let r; try { r = await window.fire.staff.demandes(); } catch (e) { r = null; }
+    DM.loading = false;
+    if (!r || !r.ok) return;
+    DM.teams = (r.teams || []).filter((t) => t.id !== r.cur && (t.attente || []).length); DM.at = Date.now();
+    const fresh = DM.teams.flatMap((t) => t.attente.map((m) => ({ t, m }))).filter(({ t, m }) => !NM.seen.includes(t.id + ':' + m.slug));
+    if (fresh.length) {
+      notifyDesk('coach', '🆕 Demande pour rejoindre une équipe', fresh.map(({ t, m }) => `${m.pseudo} (${t.name})`).join(', ') + ' attend ta validation dans le carnet de bord.', 'carnet');
+      NM.seen = NM.seen.concat(fresh.map(({ t, m }) => t.id + ':' + m.slug)).slice(-150); save('fire.membres.vus', NM.seen);
+    }
+    renderNav();
+    if (S.section === 'carnet' && STF.tab === 'demandes' && !typing()) renderCarnet();
+  }
+  const pendOthers = () => (isStaff() ? DM.teams.reduce((n, t) => n + (t.attente || []).length, 0) : 0);
+  const pendingCount = () => (isStaff() ? NM.list.filter((m) => m.statut === 'attente').length + pendOthers() : 0);
   // Lien dpm.lol (ou Riot ID « Pseudo#TAG ») → identifiant dpm.lol et pseudo.
   function dpmParse(txt) {
     let t = String(txt || '').trim();

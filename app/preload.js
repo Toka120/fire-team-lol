@@ -76,7 +76,7 @@ contextBridge.exposeInMainWorld('fire', {
     share: call('clips:share'), feed: call('clips:feed'), thumb: call('clips:thumb'), op: call('clips:op'), fetch: call('clips:fetch') },
   chat: { list: call('chat'), send: call('chat:send') },
   salons: { list: call('salons'), save: call('salons:save') },
-  staff: { adminSetup: call('admin:setup'), roles: call('roles'), rolesSave: call('roles:save'), actPush: call('act:push'), actAll: call('act:all'),
+  staff: { demandes: call('staff:demandes'), adminSetup: call('admin:setup'), roles: call('roles'), rolesSave: call('roles:save'), actPush: call('act:push'), actAll: call('act:all'),
     rempSeal: call('remp:seal'), rempOpen: call('remp:open'),
     membres: call('membres'), demande: call('membres:demande'), decision: call('membres:decision'),
     notes: call('staff:notes'), noteSave: call('staff:save'), chatDelete: call('chat:delete') },

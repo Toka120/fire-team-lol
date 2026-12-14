@@ -2295,6 +2295,32 @@ function bugTeamsHere() {
   }
   return out;
 }
+// Toutes les équipes que ce PC peut lire, quelle que soit la vue ouverte : l'équipe affichée, les autres (vue Alpha),
+// celles du code coach multi-équipes (FIRE compris quand on est dans la vue MEJAÏ CLICK) et celles activées par le créateur.
+function teamsReach() {
+  const raw = getRaw() || {}, out = bugTeamsHere(), has = new Set(out.map((t) => t.id));
+  const add = (id, hex) => {
+    const tid = id || 'alpha';
+    if (!hex || has.has(tid) || (tid !== 'alpha' && !(raw.equipes || {})[tid])) return;
+    try { out.push({ id: tid, name: tid === 'alpha' ? (raw.equipe || 'Alpha') : (raw.equipes[tid].equipe || tid), key: Buffer.isBuffer(hex) ? hex : Buffer.from(String(hex), 'hex'), pre: tid === 'alpha' ? '' : 'equipes/' + tid + '/' }); has.add(tid); } catch (e) { /* clé illisible */ }
+  };
+  const m = multiOn(); if (m) for (const [id, hex] of Object.entries(m.teams || {})) add(id, hex);
+  if (adminOn()) { try { for (const [id, hex] of Object.entries(teamKeys())) add(id, hex); } catch (e) { /* */ } }
+  return out;
+}
+// Demandes d'entrée en attente dans toutes ces équipes (le carnet de bord les montre toutes, dans n'importe quelle vue).
+async function demandesAll() {
+  const dr = getConfig().data_repo || null;
+  if (!dr) return { ok: true, cur: getConfig().team_id || 'alpha', teams: [] };
+  const tok = await teamToken().catch(() => null);
+  const teams = await Promise.all(teamsReach().map(async (t) => {
+    try {
+      const b = await readPublic(t.pre + MEMBRES, dr, tok); const d = b ? openWith(t.key, b) : null;
+      return { id: t.id, name: t.name, attente: (d && Array.isArray(d.membres) ? d.membres : []).map(cleanMembre).filter(Boolean).filter((m) => m.statut === 'attente') };
+    } catch (e) { return { id: t.id, name: t.name, attente: [], erreur: 'lecture impossible' }; }
+  }));
+  return { ok: true, cur: getConfig().team_id || 'alpha', teams };
+}
 const bugHubOk = () => !!(coachState().coach || adminOn() || multiOn());
 async function bugEtatRead(t, tok, dr) {
   try { const b = await readPublic(t.pre + BUG_ETAT, dr, tok); const d = b ? openWith(t.key, b) : null; return { s: (d && d.s) || {}, regles: (d && Array.isArray(d.regles)) ? d.regles : [] }; }
@@ -2998,7 +3024,7 @@ async function poolsOf(id) {
 // Le créateur accepte, refuse ou retire un membre d'une autre équipe (Bravo…), depuis Admin › Équipes FIRE.
 async function teamMembre(id, slug, ok, role) {
   if (!rosterCan(id)) return { ok: false, error: 'tu peux voir cette équipe, mais seul son staff (ou le créateur) peut la modifier' };
-  const t = bugTeamsHere().find((x) => x.id === id);
+  const t = teamsReach().find((x) => x.id === id);
   if (!t) return { ok: false, error: "active d'abord cette équipe avec son code" };
   const dr = getConfig().data_repo || null;
   const tok = dr ? await teamToken() : null;
@@ -3067,7 +3093,7 @@ function rosterCan(id) {
   if (adminOn()) return true;
   const cur = getConfig().team_id || 'alpha';
   if (id === cur) return isStaffHere();
-  return !!coachState().coach && bugTeamsHere().some((t) => t.id === id);
+  return !!coachState().coach && teamsReach().some((t) => t.id === id);
 }
 // Voir les autres équipes sans pouvoir les modifier : chaque équipe publie un résumé de son effectif, chiffré avec une clé
 // commune à toutes les équipes. Le créateur range cette clé dans chaque équipe (chiffrée avec la clé de l'équipe).
@@ -4239,4 +4265,4 @@ async function archSync(slugs, force) {
   return { ok: !errs.length, pushed, pulled, error: errs[0] || '' };
 }
 
-module.exports = { archAdd, archGet, archSync, staffCodesGet, staffCodesSet, tokenSync, capRetour, staffUnlock, staffNotesGet, staffNotesSet, staffKeyTry, aiAsk, aiChat, aiState, tokenHealth, capGet, capSet, diagRead, prefsPull, prefsPush, devicesSync, deviceLogout, staffAll, staffCoach, staffModo, rosterTick, rosterAll, rosterMine, rosterSet, rosterMove, poolsOf, bugsHub, bugStatut, bugAnswer, journalAdd, journalGet, journalRestore, activityOf, discordState, discordSet, discordTick, discordEvent, discordSend, codesList, codeMake, codeRevoke, codesGet, multiState, multiSwitch, teamsMine, teamMembre, devKeyMake, devSet, devClear, planningOf, coachsList, coachsAdd, maintGet, rwRemoteGet, rwRemotePost, rwPush, rwBoard, teamsInfo, teamActivate, activeTeam, publicGet, publicPost, publicOptin, publicOptins, planKeyMake, planGet, planSet, planClear, appSelfKey, appKeysList, appKeyMake, appKeyRevoke, appsRelay, _apps: { canonJ, appCert, relayOne, outboxDir }, appCfgGet, appCfgPost, appAssetPut, appAssetGet, clipShare, clipFeed, clipThumb, clipOp, clipFetch, _clipCrypto: { sealBuf, openBuf }, forumGet, forumOp, forumImg, bugReply, bugReplies, annonceGet, annoncePost, annonceLu, annonceLus, puzzleBank, puzzleRequest, puzzleGenerate, statsPush, statsGet, revues, revueGet, revueShare, revueNote, revueShots, revueIa, scrims, scrimSave, rempSeal, rempOpen, chat, chatSend, chatDelete, membres, membreDemande, membreDecision, salons, salonsSave, adminSetup, roles, rolesSave, activityPush, activityAll, staffNotes, staffNoteSave, sendBug, listBugs, closeBug, pools, savePools, planning, savePlanning, champions, init, unlock, isUnlocked, coachState, coachUnlock, coachLeave, chefUnlock, chefLeave, coachSave, generate, publish, unpublish, list, message, _test: { pickJson, cleanFiche, cleanSvg, scrypt, norm } };
+module.exports = { archAdd, archGet, archSync, staffCodesGet, staffCodesSet, tokenSync, capRetour, staffUnlock, staffNotesGet, staffNotesSet, staffKeyTry, aiAsk, aiChat, aiState, tokenHealth, capGet, capSet, diagRead, prefsPull, prefsPush, devicesSync, deviceLogout, staffAll, staffCoach, staffModo, rosterTick, rosterAll, rosterMine, rosterSet, rosterMove, poolsOf, bugsHub, bugStatut, bugAnswer, journalAdd, journalGet, journalRestore, activityOf, discordState, discordSet, discordTick, discordEvent, discordSend, codesList, codeMake, codeRevoke, codesGet, multiState, multiSwitch, teamsMine, teamMembre, devKeyMake, devSet, devClear, planningOf, coachsList, coachsAdd, maintGet, rwRemoteGet, rwRemotePost, rwPush, rwBoard, teamsInfo, teamActivate, activeTeam, publicGet, publicPost, publicOptin, publicOptins, planKeyMake, planGet, planSet, planClear, appSelfKey, appKeysList, appKeyMake, appKeyRevoke, appsRelay, _apps: { canonJ, appCert, relayOne, outboxDir }, appCfgGet, appCfgPost, appAssetPut, appAssetGet, clipShare, clipFeed, clipThumb, clipOp, clipFetch, _clipCrypto: { sealBuf, openBuf }, forumGet, forumOp, forumImg, bugReply, bugReplies, annonceGet, annoncePost, annonceLu, annonceLus, puzzleBank, puzzleRequest, puzzleGenerate, statsPush, statsGet, revues, revueGet, revueShare, revueNote, revueShots, revueIa, scrims, scrimSave, rempSeal, rempOpen, chat, chatSend, chatDelete, membres, membreDemande, membreDecision, demandesAll, salons, salonsSave, adminSetup, roles, rolesSave, activityPush, activityAll, staffNotes, staffNoteSave, sendBug, listBugs, closeBug, pools, savePools, planning, savePlanning, champions, init, unlock, isUnlocked, coachState, coachUnlock, coachLeave, chefUnlock, chefLeave, coachSave, generate, publish, unpublish, list, message, _test: { pickJson, cleanFiche, cleanSvg, scrypt, norm } };
