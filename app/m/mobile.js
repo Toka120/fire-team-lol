@@ -1,4 +1,4 @@
-// FIRE LoL sur téléphone : coque d'application mobile autour de l'interface du PC.
+// Team Manager eSport sur téléphone : coque d'application mobile autour de l'interface du PC.
 // Barre du haut avec le titre de la rubrique, barre d'onglets en bas (icônes du menu du PC), menu « Plus » en plein écran
 // avec toutes les rubriques par catégorie, tirer vers le bas pour mettre à jour, bouton retour d'Android qui ferme le menu.
 (function () {
@@ -147,12 +147,12 @@
   let phT = 0;
   const trimPh = () => { phT = 0; for (const x of document.querySelectorAll('textarea[placeholder], input[placeholder]')) { const v = x.getAttribute('placeholder'); const n = v.replace(/\s*\((?:Entrée|Maj|Ctrl)[^)]*\)/g, '').replace(/…\s*$/, '…'); if (n !== v) x.setAttribute('placeholder', n); } };
   new MutationObserver(() => { if (!phT) phT = requestAnimationFrame(trimPh); }).observe(document.body, { childList: true, subtree: true });
-  // iPhone dans Safari : petit conseil pour installer FIRE sur l'écran d'accueil (une seule fois).
+  // iPhone dans Safari : petit conseil pour installer Team Manager eSport sur l'écran d'accueil (une seule fois).
   try {
     const ios = /iphone|ipad|ipod/i.test(navigator.userAgent), standalone = window.navigator.standalone || matchMedia('(display-mode: standalone)').matches;
     if (ios && !standalone && !localStorage.getItem('fire.web.a2hs')) {
       setTimeout(() => {
-        const tip = el('div', 'mob-a2hs', '<b>Installe FIRE comme une app</b><span>Touche <i>Partager</i> ⬆️ puis « Sur l’écran d’accueil ». Tu auras l’icône, le plein écran et les notifications.</span>');
+        const tip = el('div', 'mob-a2hs', '<b>Installe Team Manager eSport comme une app</b><span>Touche <i>Partager</i> ⬆️ puis « Sur l’écran d’accueil ». Tu auras l’icône, le plein écran et les notifications.</span>');
         const x = el('button', '', '✕'); x.onclick = () => { tip.remove(); localStorage.setItem('fire.web.a2hs', '1'); }; tip.append(x); document.body.append(tip);
       }, 4000);
     }

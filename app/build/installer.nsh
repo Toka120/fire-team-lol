@@ -44,8 +44,11 @@
   RMDir /r "$INSTDIR"
 !macroend
 
-; FIRE LoL s'appelle maintenant FIRE Team : on retire les anciens raccourcis « FIRE LoL » (le programme et les données ne bougent pas).
+; L'app s'appelle maintenant Team Manager eSport (ex-FIRE LoL, ex-FIRE Team) : on retire les anciens raccourcis
+; (le programme et les données ne bougent pas ; le nouveau raccourci « Team Manager eSport » est créé par l'installeur).
 !macro customInstall
   Delete "$DESKTOP\FIRE LoL.lnk"
   Delete "$SMPROGRAMS\FIRE LoL.lnk"
+  Delete "$DESKTOP\FIRE Team.lnk"
+  Delete "$SMPROGRAMS\FIRE Team.lnk"
 !macroend

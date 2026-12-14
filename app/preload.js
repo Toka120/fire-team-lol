@@ -4,7 +4,7 @@ const call = (ch) => (...a) => ipcRenderer.invoke(ch, ...a);
 
 contextBridge.exposeInMainWorld('fire', {
   config: call('config'),
-  // Navigateur intégré : les liens s'ouvrent dans FIRE.
+  // Navigateur intégré : les liens s'ouvrent dans Team Manager eSport.
   web: { load: call('web:load'), bounds: call('web:bounds'), nav: call('web:nav'), hide: call('web:hide'), close: call('web:close'),
     onOpen: (cb) => ipcRenderer.on('web:open', (e, u) => cb(u)), onState: (cb) => ipcRenderer.on('web:state', (e, st) => cb(st)), onEsc: (cb) => ipcRenderer.on('web:esc', () => cb()) },
   // Taille du texte (Paramètres › Polices d'écriture) : vrai zoom de la fenêtre, les clics restent justes partout.

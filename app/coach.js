@@ -1,4 +1,4 @@
-// FIRE LoL - « Parole du coach » (processus principal).
+// Team Manager eSport - « Parole du coach » (processus principal).
 // - Codes : le code d'équipe et le code coach sont vérifiés avec scrypt (empreinte lente, publiée dans joueurs.json).
 // - Fiches : générées avec l'API Claude (recherche web), chiffrées en AES-256-GCM avec une clé tirée du code
 //   d'équipe, puis publiées dans le dépôt GitHub (dossier coach/). Seuls ceux qui ont le code peuvent les lire.
@@ -34,7 +34,7 @@ async function matches(code, spec) {
 
 // Chiffré par Windows quand c'est possible ; sinon (ou si le chiffrement échoue) en clair dans le dossier de l'application.
 // Copie en mémoire des secrets déjà lus : le déchiffrement Windows (DPAPI) bloque le processus principal à chaque
-// lecture, et FIRE en fait des dizaines au démarrage. Seul FIRE écrit ces fichiers, la copie reste donc juste.
+// lecture, et Team Manager eSport en fait des dizaines au démarrage. Seul Team Manager eSport écrit ces fichiers, la copie reste donc juste.
 const SECRETS = new Map();
 function writeSecret(name, obj) {
   const txt = JSON.stringify(obj);
@@ -342,7 +342,7 @@ async function coachUnlock(code) {
 
 function coachLeave() { removeFile('coach.bin'); removeFile('multi.bin'); return coachState(); }
 // ---------- Coach de toutes les équipes (un seul code, joueurs.json → coach_multi) ----------
-// Le code ouvre la clé de chaque équipe (chiffrée avec ce code). FIRE garde ces clés sur ce PC et passe d'une équipe
+// Le code ouvre la clé de chaque équipe (chiffrée avec ce code). Team Manager eSport garde ces clés sur ce PC et passe d'une équipe
 // à l'autre en mode coach complet : stats, pools, planning, discussion, coaching… Retirer coach_multi du fichier coupe le passage.
 function multiOn() {
   const m = readSecret('multi.bin'); const M = (getRaw() || {}).coach_multi;
@@ -384,9 +384,9 @@ function multiState() {
 }
 function multiSwitch(id) { return multiApply(String(id || '')); }
 
-// ---------- Discord : ce qui se passe dans FIRE, publié sur le serveur de l'équipe (webhook) ----------
+// ---------- Discord : ce qui se passe dans Team Manager eSport, publié sur le serveur de l'équipe (webhook) ----------
 // Le lien du webhook reste chiffré sur le PC du créateur (discord.bin), jamais dans les dépôts.
-// Publié : patch notes de FIRE Team (quand la version est annoncée), nouvelle version du launcher, annonces publiques,
+// Publié : patch notes de Team Manager eSport (quand la version est annoncée), nouvelle version du launcher, annonces publiques,
 // événements de récompenses, idées acceptées ou faites. Personne n'est mentionné (@everyone désactivé).
 const DISCORD_RE = /^https:\/\/(?:ptb\.|canary\.)?(?:discord|discordapp)\.com\/api\/webhooks\/\d{5,25}\/[\w-]{20,120}$/;
 const DISCORD_OPTS = { patch: true, launcher: true, annonces: true, events: true, idees: true };
@@ -404,7 +404,7 @@ async function discordSend(body, url) {
   if (!d) return { ok: false, error: 'Discord n’est pas branché' };
   try {
     const r = await http(d.url + '?wait=true', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ username: 'FIRE Team', avatar_url: DISCORD_AV, allowed_mentions: { parse: [] }, ...body }) }, 20000);
+      body: JSON.stringify({ username: 'Team Manager eSport', avatar_url: DISCORD_AV, allowed_mentions: { parse: [] }, ...body }) }, 20000);
     if (r.status === 404 || r.status === 401) return { ok: false, error: 'lien du webhook refusé par Discord (supprimé ?)' };
     if (!r.ok) return { ok: false, error: 'Discord a répondu ' + r.status };
     return { ok: true };
@@ -414,8 +414,8 @@ const dcEmbed = (o) => ({ embeds: [{ color: 0xff6a2b, timestamp: new Date().toIS
 function dcPatchEmbed(x) {
   const ico = { new: '✨', fix: '🛠️', add: '✨', perf: '⚡', change: '🔄' };
   const lines = (x.items || []).map(([k, t]) => `${ico[k] || '•'} ${t}`);
-  return dcEmbed({ title: dcClip(`🔥 FIRE Team ${x.v}${x.titre ? ' · ' + x.titre : ''}`, 250), description: dcClip(lines.join('\n'), 3900),
-    footer: { text: 'Mise à jour automatique au prochain lancement de FIRE' } });
+  return dcEmbed({ title: dcClip(`🔥 Team Manager eSport ${x.v}${x.titre ? ' · ' + x.titre : ''}`, 250), description: dcClip(lines.join('\n'), 3900),
+    footer: { text: 'Mise à jour automatique au prochain lancement de Team Manager eSport' } });
 }
 function discordState() {
   if (!adminOn()) return { ok: false, error: 'réservé au créateur' };
@@ -431,7 +431,7 @@ async function discordSet(url, opts) {
   if (url) {
     url = String(url).trim().replace(/\?.*$/, '');
     if (!DISCORD_RE.test(url)) return { ok: false, error: 'ce n’est pas un lien de webhook Discord (https://discord.com/api/webhooks/…)' };
-    const t = await discordSend({ content: '✅ **FIRE Team** est branché sur ce salon : les nouveautés de l’app arriveront ici.' }, url);
+    const t = await discordSend({ content: '✅ **Team Manager eSport** est branché sur ce salon : les nouveautés de l’app arriveront ici.' }, url);
     if (!t.ok) return t;
     // Point de départ : rien de l'historique n'est republié, seulement ce qui sortira après.
     writeSecret('discord.bin', { url, opts: { ...DISCORD_OPTS, ...((cur && cur.opts) || {}), ...(opts || {}) }, lastPatch: String((getRaw() || {}).derniere_version || ''), lastLauncher: await launcherVersion(), evs: (cur && cur.evs) || [] });
@@ -443,7 +443,7 @@ async function discordSet(url, opts) {
   return discordState();
 }
 let dcBusy = false;
-// Toutes les 10 min sur le PC du créateur : nouvelle version annoncée de FIRE Team, nouvelle version du launcher.
+// Toutes les 10 min sur le PC du créateur : nouvelle version annoncée de Team Manager eSport, nouvelle version du launcher.
 async function discordTick(loadPatch, force) {
   const d = dcGet();
   if (!d || dcBusy || !adminOn()) return { ok: false };
@@ -461,7 +461,7 @@ async function discordTick(loadPatch, force) {
       const lv = await launcherVersion();
       const last = (dcGet() || {}).lastLauncher || '';
       if (lv && last && vNewer(lv, last)) {
-        const r = await discordSend(dcEmbed({ title: `🚀 FIRE Launcher ${lv}`, description: 'Une nouvelle version du launcher est disponible : elle s’installe toute seule à son prochain lancement.' }));
+        const r = await discordSend(dcEmbed({ title: `🚀 Team Manager eSport Launcher ${lv}`, description: 'Une nouvelle version du launcher est disponible : elle s’installe toute seule à son prochain lancement.' }));
         if (r.ok) writeSecret('discord.bin', { ...dcGet(), lastLauncher: lv });
       } else if (lv && !last) writeSecret('discord.bin', { ...dcGet(), lastLauncher: lv });
     }
@@ -473,7 +473,7 @@ async function discordEvent(kind, x) {
   const d = dcGet();
   if (!d || !d.opts[kind]) return;
   try {
-    if (kind === 'annonces') await discordSend(dcEmbed({ title: '📢 Annonce', description: dcClip(x.texte, 3900), footer: { text: x.who ? 'Par ' + x.who : 'FIRE Team' } }));
+    if (kind === 'annonces') await discordSend(dcEmbed({ title: '📢 Annonce', description: dcClip(x.texte, 3900), footer: { text: x.who ? 'Par ' + x.who : 'Team Manager eSport' } }));
     if (kind === 'events') {
       const seen = new Set(d.evs || []);
       const fresh = (x.events || []).filter((e) => e && e.id && !seen.has(e.id) && e.end > Date.now());
@@ -483,12 +483,12 @@ async function discordEvent(kind, x) {
       }
       writeSecret('discord.bin', { ...dcGet(), evs: [...seen, ...fresh.map((e) => e.id)].slice(-100) });
     }
-    if (kind === 'idees') await discordSend(dcEmbed({ title: dcClip(`${x.statut === 'faite' ? '🚀 Idée réalisée' : '✅ Idée acceptée'} : ${x.title}`, 250), description: dcClip(x.reponse || 'Proposée dans la boîte à idées de FIRE.', 3900) }));
+    if (kind === 'idees') await discordSend(dcEmbed({ title: dcClip(`${x.statut === 'faite' ? '🚀 Idée réalisée' : '✅ Idée acceptée'} : ${x.title}`, 250), description: dcClip(x.reponse || 'Proposée dans la boîte à idées de Team Manager eSport.', 3900) }));
   } catch (e) { /* Discord indisponible : l'app continue */ }
 }
 
 // ---------- Codes gérés par le créateur (Admin › Codes) ----------
-// public/codes.json (dépôt de données), signé par le créateur : les codes créés depuis FIRE (empreinte scrypt + clé de
+// public/codes.json (dépôt de données), signé par le créateur : les codes créés depuis Team Manager eSport (empreinte scrypt + clé de
 // l'équipe chiffrée avec le code) et la liste des codes retirés, y compris ceux d'origine de joueurs.json (« b:<équipe>:<rôle> »).
 // Un code retiré n'ouvre plus rien, et les PC qui l'avaient utilisé perdent ce qu'il donnait (sauf le PC du créateur).
 const CODES_FILE = 'public/codes.json';
@@ -553,7 +553,7 @@ function teamKeyOf(id) {
 async function codesWrite(fn, label) {
   const dr = getConfig().data_repo || null;
   const tok = dr ? await teamToken() : null;
-  if (!dr || !tok) throw new Error("FIRE Team n'est pas connecté à l'équipe");
+  if (!dr || !tok) throw new Error("Team Manager eSport n'est pas connecté à l'équipe");
   const k = adminKey();
   for (let i = 0; i < 4; i++) {
     const cur = await ghGet(tok, CODES_FILE, dr);
@@ -568,7 +568,7 @@ async function codesWrite(fn, label) {
 const ROLE_PFX = { equipe: '', coach: 'COACH', chef: 'CHEF', multi: 'COACHX' };
 async function codeMake(team, role, label) {
   if (!adminOn()) return { ok: false, error: 'réservé au créateur' };
-  if (getConfig().team_id) return { ok: false, error: 'fais-le depuis ton FIRE en équipe Alpha' };
+  if (getConfig().team_id) return { ok: false, error: 'fais-le depuis ton appli en équipe Alpha' };
   if (!CODE_ROLES.includes(role)) return { ok: false, error: 'type de code inconnu' };
   const raw = getRaw() || {};
   team = role === 'multi' ? '*' : String(team || 'alpha');
@@ -694,7 +694,7 @@ async function coachSave(keys) {
 
 // ---------- Génération d'une fiche avec Claude ----------
 
-const SYSTEM = `Tu es l'assistant du coach de FIRE Team, une équipe amateur de League of Legends (classé Solo/Duo, serveur EUW).
+const SYSTEM = `Tu es l'assistant du coach de FIRE, une équipe amateur de League of Legends (classé Solo/Duo, serveur EUW).
 Le coach te donne un sujet ou une consigne. Fais d'abord une recherche web (guides récents, vidéos YouTube de coachs reconnus, patch en cours si c'est utile), puis rédige une fiche claire en français pour les joueurs : simple, concrète, compréhensible par tous, tutoiement, ton direct et encourageant. Reformule avec tes propres mots, sans longues citations. Vocabulaire : garde les mots de LoL que tous les joueurs utilisent (back, wave, lane, push, freeze, bounce, crash, drake, soul, Herald, scuttle, ward, pink, dive, gank, roam, fight, item, ult, cooldown), jamais leur traduction (rentrer, vague, voie, pousser, dragon, balise, plongée…).
 
 Réponds UNIQUEMENT par un objet JSON valide, sans texte avant ni après et sans bloc de code, au format :
@@ -864,7 +864,7 @@ async function iaKey() {
   return iaShared.k ? { p: iaShared.p || 'mistral', k: iaShared.k, m: iaShared.m || '', ms: iaShared.ms || [] } : null;
 }
 async function aiState() { const k = await iaKey().catch(() => null); return { ok: true, on: !!k, ia: k ? IA_P[k.p].name : '' }; }
-const CHIBI_SYS = `Tu es le compagnon chibi de FIRE Team, une app pour une équipe amateur de League of Legends (serveur EUW).
+const CHIBI_SYS = `Tu es le compagnon chibi de Team Manager eSport, une app pour une équipe amateur de League of Legends (serveur EUW).
 Tu parles en français, avec un ton chaleureux, motivant et un peu taquin, comme un coéquipier. Réponses courtes : 2 à 6 phrases, ou une petite liste.
 Tu aides sur League of Legends (macro, micro, wave, vision, objectifs, draft, mental, champions, routines d'entraînement) et sur l'utilisation de l'app.
 Si une rubrique de l'app répond au besoin, termine par une ligne [[ouvrir:ID]] avec l'ID exact de la rubrique (une seule), pris dans la liste fournie.
@@ -1055,7 +1055,7 @@ async function ghDelete(token, p, sha, message, repo) {
 }
 
 const fichesRepo = () => (getConfig().team_id ? getConfig().data_repo || undefined : undefined);
-// Écrire des fiches : le coach, et dans les autres équipes que FIRE le capitaine aussi (« ça reste un coach »).
+// Écrire des fiches : le coach, et dans les autres équipes que Team Manager eSport le capitaine aussi (« ça reste un coach »).
 const ficheWriter = () => { const st = coachState(); return !!(st.coach || (getConfig().team_id && st.chef)); };
 async function ficheTok(c) { if (getConfig().team_id) return (await teamToken().catch(() => null)) || null; return (c && c.github) || null; }
 async function updateIndex(token, change) {
@@ -1283,7 +1283,7 @@ async function savePools(action) {
 // ---------- Planning : le coach coche les jours et heures de jeu, chaque joueur répond présent / absent / incertain ----------
 // Même stockage que les pools : planning.json dans le dépôt de données (jeton d'équipe), sinon coach/planning.json (jeton du coach).
 const PLANNING = 'coach/planning.json';
-// Les dispos des coachs et les demandes sont dans un fichier à part : les anciennes versions de FIRE
+// Les dispos des coachs et les demandes sont dans un fichier à part : les anciennes versions de Team Manager eSport
 // réécrivent planning.json sans connaître ces données (c'est ce qui les avait effacées le 12/11).
 const PLANNING_C = 'coach/planning-coachs.json';
 const PLANNING_C_DATA = 'planning-coachs.json';
@@ -1296,7 +1296,7 @@ const isYmd = (d) => /^\d{4}-\d{2}-\d{2}$/.test(String(d || ''));
 const STATUTS = ['present', 'absent', 'incertain', 'retard'];
 
 // Horaires précis (15h30, 18h45…) : plages en minutes depuis minuit (« a » peut dépasser 24h). Les heures pleines
-// touchées restent dans « heures » pour les anciennes versions de FIRE.
+// touchées restent dans « heures » pour les anciennes versions de Team Manager eSport.
 function cleanPlages(p) {
   const out = [];
   for (const x of Array.isArray(p) ? p : []) {
@@ -1644,7 +1644,7 @@ async function clipRelease(tok, dr) {
   if (r.ok) return r.json();
   if (r.status !== 404) throw new Error('GitHub a refusé la lecture des clips (' + r.status + ')');
   r = await http(base + '/releases', { method: 'POST', headers: { ...ghHeaders(tok), 'content-type': 'application/json' },
-    body: JSON.stringify({ tag_name: 'clips', name: 'Clips de l’équipe (chiffrés)', body: 'Clips partagés dans FIRE LoL, chiffrés avec le code d’équipe.', prerelease: true }) });
+    body: JSON.stringify({ tag_name: 'clips', name: 'Clips de l’équipe (chiffrés)', body: 'Clips partagés dans Team Manager eSport, chiffrés avec le code d’équipe.', prerelease: true }) });
   if (!r.ok) throw new Error(r.status === 403 || r.status === 404 ? "le jeton d'équipe ne permet pas encore de publier des clips (il lui faut le droit « Contents : écriture »)" : 'GitHub a refusé la création de l’espace clips (' + r.status + ')');
   return r.json();
 }
@@ -1704,7 +1704,7 @@ async function clipOp(op) {
     return { ok: true, clips: d.clips };
   } catch (e) { return { ok: false, error: String((e && e.message) || e) }; }
 }
-// Télécharge et déchiffre un clip partagé (gardé 14 jours dans le dossier de FIRE pour le revoir sans attendre).
+// Télécharge et déchiffre un clip partagé (gardé 14 jours dans le dossier de Team Manager eSport pour le revoir sans attendre).
 async function clipFetch(id, file, asset) {
   id = fid(id); file = String(file || '').replace(/[^\w.-]/g, '').slice(0, 60);
   if (!id || !file) return { ok: false, error: 'clip inconnu' };
@@ -1725,7 +1725,7 @@ async function clipFetch(id, file, asset) {
 }
 // ---------- Carnet de bord (staff) : rôles, activité de chacun, notes du staff, modération ----------
 // Fichiers chiffrés avec le code d'équipe dans le dépôt de données. L'activité : un fichier par membre,
-// écrit seulement par son FIRE (pas de conflit), lu par le carnet de bord du staff.
+// écrit seulement par son appli (pas de conflit), lu par le carnet de bord du staff.
 const ROLES = 'roles.json', STAFF = 'staff.json';
 const actPath = (slug) => 'activite/' + crypto.createHash('sha256').update(String(slug)).digest('hex').slice(0, 24) + '.json';
 async function teamRead(p) {
@@ -1750,7 +1750,7 @@ async function teamWrite(p, fn, label) {
   }
   throw new Error("le fichier a changé pendant l'enregistrement, réessaie");
 }
-// ---------- Annonces du créateur : un message qui bloque tous les FIRE jusqu'à « Accepter et continuer » ----------
+// ---------- Annonces du créateur : un message qui bloque toutes les applis jusqu'à « Accepter et continuer » ----------
 // Le fichier est dans le dépôt de données, chiffré deux fois : avec la clé de l'équipe (titulaires, coachs) et
 // avec celle des remplaçants. Il est signé par la clé du créateur (gardée sur SON PC) : personne d'autre ne peut
 // en publier une, même avec le code d'équipe. Chacun dit qu'il l'a lue dans son petit fichier (pas de conflit).
@@ -1845,7 +1845,7 @@ async function annoncePost(texte, who, retirer, to, subs, also) {
     throw new Error("l'annonce a changé pendant l'envoi, réessaie");
   } catch (e) { return { ok: false, error: String((e && e.message) || e) }; }
 }
-// ---------- Personnalisation de FIRE par le créateur (menu Admin) ----------
+// ---------- Personnalisation de Team Manager eSport par le créateur (menu Admin) ----------
 // Rubriques masquées ou renommées, textes, messages de l'accueil, couleurs, nom de l'app, CSS : un seul fichier
 // dans le dépôt de données, chiffré pour l'équipe et signé par la clé du créateur. Sans signature valide, ignoré.
 const APPCFG = 'admin/app.json';
@@ -1971,9 +1971,9 @@ async function appCfgPost(cfg, who, opt) {
     for (let i = 0; i < 4; i++) {
       const cur = await ghGet(tok, APPCFG, dr);
       const file = { v: 1, at: a.at, team: seal(a, APPCFG), remp: rempSeal(a) };
-      const r = await ghPut(tok, APPCFG, file, cur && cur.sha, 'Personnalisation de FIRE', dr);
+      const r = await ghPut(tok, APPCFG, file, cur && cur.sha, 'Personnalisation de Team Manager eSport', dr);
       if (r.ok) {
-        saveCache('appcfg', file); await otherTeamsWrite(tok, dr, APPCFG, (key) => ({ v: 1, at: a.at, team: sealWith(key, a, APPCFG), remp: null }), 'Personnalisation de FIRE');
+        saveCache('appcfg', file); await otherTeamsWrite(tok, dr, APPCFG, (key) => ({ v: 1, at: a.at, team: sealWith(key, a, APPCFG), remp: null }), 'Personnalisation de Team Manager eSport');
         await cfgSnapshot(a);
         const parts = cfgDiff(avant ? appCfgClean(avant.cfg) : appCfgClean({}), a.cfg);
         const what = (opt && opt.label) ? opt.label : !Object.keys(a.cfg || {}).some((k) => JSON.stringify(a.cfg[k]) !== JSON.stringify(appCfgClean({})[k])) ? 'Tout remis par défaut' : parts.length ? 'Personnalisation : ' + parts.slice(0, 6).join(', ') : 'Personnalisation republiée (sans changement)';
@@ -2053,7 +2053,7 @@ async function rolesSave(modos, who) {
   } catch (e) { return { ok: false, error: String((e && e.message) || e) }; }
 }
 const cleanEvt = (e) => ({ t: Math.min(Number(e && e.t) || Date.now(), Date.now() + 60000), k: str(e && e.k, 20), d: str(e && e.d, 160) });
-// Mon activité (envoyée par mon FIRE toutes les quelques minutes) : 600 dernières actions, plus la dernière présence.
+// Mon activité (envoyée par mon appli toutes les quelques minutes) : 600 dernières actions, plus la dernière présence.
 async function activityPush(slug, evts) {
   slug = String(slug || '').slice(0, 80);
   if (!slug) return { ok: false };
@@ -2241,7 +2241,7 @@ async function sendBug(b) {
     return { ok: true, id };
   } catch (e) { return { ok: false, error: String(e.message || e) }; }
 }
-// Infos techniques jointes au rapport (version de Windows, mémoire, fin du journal de FIRE, dernières erreurs).
+// Infos techniques jointes au rapport (version de Windows, mémoire, fin du journal de Team Manager eSport, dernières erreurs).
 function techClean(t) {
   if (!t || typeof t !== 'object') return null;
   const o = {};
@@ -2316,7 +2316,7 @@ async function bugHubCtx(team) {
   if (!bugHubOk()) return { error: 'réservé au coach et au créateur' };
   const dr = getConfig().data_repo || null;
   const tok = dr ? await teamToken().catch(() => null) : null;
-  if (!dr || !tok) return { error: "FIRE Team n'est pas connecté au dépôt de l'équipe" };
+  if (!dr || !tok) return { error: "Team Manager eSport n'est pas connecté au dépôt de l'équipe" };
   const teams = bugTeamsHere();
   if (team === undefined) return { dr, tok, teams };
   const t = teams.find((x) => x.id === team);
@@ -2437,7 +2437,7 @@ async function journalRestore(id, who) {
   if (!e || !e.avant) return { ok: false, error: 'pas de copie de l’état d’avant pour ce changement' };
   try {
     const dr = getConfig().data_repo || null; const tok = dr ? await teamToken() : null;
-    if (!dr || !tok) return { ok: false, error: "FIRE Team n'est pas connecté à l'équipe" };
+    if (!dr || !tok) return { ok: false, error: "Team Manager eSport n'est pas connecté à l'équipe" };
     const f = await readPublic(histPath(e.avant), dr, tok);
     const a = f && f.team ? open(f.team) : null;
     if (!a || !appCfgVerify(a)) return { ok: false, error: 'copie introuvable ou abîmée' };
@@ -2445,7 +2445,7 @@ async function journalRestore(id, who) {
     return r;
   } catch (err) { return { ok: false, error: String((err && err.message) || err) }; }
 }
-// Activité (version de FIRE, dernière présence) des membres d'une autre équipe, pour « Qui est à jour ».
+// Activité (version de Team Manager eSport, dernière présence) des membres d'une autre équipe, pour « Qui est à jour ».
 async function activityOf(id, slugs) {
   if (!adminOn() && !multiOn() && !coachState().coach) return { ok: false, error: 'réservé au staff' };
   const hex = otherKeys()[id]; const dr = getConfig().data_repo || null;
@@ -2457,7 +2457,7 @@ async function activityOf(id, slugs) {
   return { ok: true, act: out };
 }
 
-// Réponses aux rapports de bug : le coach répond, la personne reçoit une notification dans son FIRE.
+// Réponses aux rapports de bug : le coach répond, la personne reçoit une notification dans son appli.
 // Un petit fichier par membre (chiffré avec le code d'équipe), écrit par le coach, lu par la personne.
 const bugRepPath = (slug) => 'bugs/reponses/' + crypto.createHash('sha256').update(String(slug)).digest('hex').slice(0, 24) + '.json';
 async function bugReply(o) {
@@ -2669,7 +2669,7 @@ async function statsGet() {
   if (!dr || !teamKey()) return { ok: false, error: "code d'équipe manquant" };
   try {
     const box = await readPublic('stats.json', dr, tok, statsBranch());
-    if (!box) return { ok: false, error: 'aucune stat partagée pour l’instant : un PC de l’équipe doit ouvrir FIRE' };
+    if (!box) return { ok: false, error: 'aucune stat partagée pour l’instant : un PC de l’équipe doit ouvrir Team Manager eSport' };
     return { ok: true, ...openGz(box) };
   } catch (e) { return { ok: false, error: String((e && e.message) || e) }; }
 }
@@ -2767,7 +2767,7 @@ async function revueNote(id, note, del) {
 // ---------- FIRE Kiting / FIRE Listen : clés admin données par le créateur, et publications de l'équipe ----------
 // Une clé = certificat (qui, quelles apps, clé publique) signé par la clé de créateur + la clé privée de la personne.
 // Les créations faites dans le menu admin de Kiting/Listen sont signées avec cette clé, déposées dans
-// %LOCALAPPDATA%\FIRE\envois, puis FIRE Team (ouvert et connecté à l'équipe) les vérifie et les envoie dans apps/<app>.json.
+// %LOCALAPPDATA%\Team Manager eSport\envois, puis Team Manager eSport (ouvert et connecté à l'équipe) les vérifie et les envoie dans apps/<app>.json.
 const APPS = ['kiting', 'listen'];
 const APPS_KEYS = 'apps/keys.json';
 const b64u = (b) => Buffer.from(b).toString('base64url');
@@ -2786,7 +2786,7 @@ function byAdmin(sigB64u, data, list) {
 }
 const byAdminC = (sig, data) => byAdmin(sig, data, adminPubs());
 // ---------- Codes dev / admin donnés par le créateur ----------
-// FIREDEV1.<certificat>.<signature du créateur>[.<clé privée>] : « dev » voit tout FIRE et les menus Admin sans rien publier ;
+// FIREDEV1.<certificat>.<signature du créateur>[.<clé privée>] : « dev » voit tout Team Manager eSport et les menus Admin sans rien publier ;
 // « admin » publie aussi (annonces, cadeaux, personnalisation, page publique) avec sa propre clé, listée par le créateur
 // dans apps/keys.json (« delegues »). Retirer le code l'enlève de cette liste : ses droits tombent partout.
 const DEV_LV = ['dev', 'admin'];
@@ -2908,7 +2908,7 @@ async function appKeyRevoke(id, on = true) {
 // Dossier d'envoi partagé avec FIRE Kiting / FIRE Listen (lu seulement sur PC, jamais sur téléphone).
 const outboxDir = () => path.join(process.env.LOCALAPPDATA || path.join(process.env.USERPROFILE || process.env.HOME || '.', 'AppData', 'Local'), 'FIRE', 'envois');
 // ---------- Autres équipes, vues du PC du créateur ----------
-// Le créateur active une équipe avec son code : FIRE Team calcule sa clé, y range le jeton d'équipe (chiffré avec
+// Le créateur active une équipe avec son code : Team Manager eSport calcule sa clé, y range le jeton d'équipe (chiffré avec
 // cette clé) et garde la clé sur ce PC pour lui envoyer la personnalisation et les annonces.
 const teamKeys = () => readSecret('equipes.bin') || {};
 async function otherTeamsWrite(tok, dr, rel, make, label, only) {
@@ -2938,7 +2938,7 @@ async function teamsInfo() {
   }
   return { ok: true, teams: out, current: getConfig().team_id || '' };
 }
-// Le créateur (FIRE en équipe Alpha) lit le planning d'une autre équipe activée, en lecture seule.
+// Le créateur (Team Manager eSport en équipe Alpha) lit le planning d'une autre équipe activée, en lecture seule.
 // Clés des autres équipes sur ce PC : celles que le créateur a activées, et celles des codes coach entrés en plus d'Alpha.
 function otherKeys() {
   if (getConfig().team_id) return {};
@@ -2961,13 +2961,13 @@ async function teamsMine() {
   return { ok: true, teams: out };
 }
 async function planningOf(id) {
-  if (getConfig().team_id) return { ok: false, error: 'fais-le depuis ton FIRE en équipe Alpha' };
+  if (getConfig().team_id) return { ok: false, error: 'fais-le depuis ton appli en équipe Alpha' };
   const t = (getRaw().equipes || {})[id];
   if (!t) return { ok: false, error: 'équipe inconnue' };
   const hex = otherKeys()[id];
   if (!hex) return { ok: false, error: adminOn() ? "active d'abord cette équipe dans Admin › Équipes FIRE (avec son code d'équipe)" : 'entre le code coach de cette équipe avec le bouton 🔑 CODE' };
   const dr = getConfig().data_repo || null;
-  if (!dr) return { ok: false, error: "FIRE Team n'est pas connecté au dépôt de l'équipe" };
+  if (!dr) return { ok: false, error: "Team Manager eSport n'est pas connecté au dépôt de l'équipe" };
   const key = Buffer.from(hex, 'hex');
   const tok = await teamToken();
   const rd = async (rel) => { const b = await readPublic('equipes/' + id + '/' + rel, dr, tok); return b ? openWith(key, b) : null; };
@@ -2982,12 +2982,12 @@ async function planningOf(id) {
 }
 // Pools (tierlists de la semaine) d'une autre équipe, en lecture seule.
 async function poolsOf(id) {
-  if (getConfig().team_id) return { ok: false, error: 'fais-le depuis ton FIRE en équipe Alpha' };
+  if (getConfig().team_id) return { ok: false, error: 'fais-le depuis ton appli en équipe Alpha' };
   const t = (getRaw().equipes || {})[id];
   const hex = otherKeys()[id];
   if (!t || !hex) return { ok: false, error: 'équipe non activée sur ce PC' };
   const dr = getConfig().data_repo || null;
-  if (!dr) return { ok: false, error: "FIRE Team n'est pas connecté au dépôt de l'équipe" };
+  if (!dr) return { ok: false, error: "Team Manager eSport n'est pas connecté au dépôt de l'équipe" };
   try {
     const tok = await teamToken();
     const b = await readPublic('equipes/' + id + '/pools.json', dr, tok);
@@ -3002,7 +3002,7 @@ async function teamMembre(id, slug, ok, role) {
   if (!t) return { ok: false, error: "active d'abord cette équipe avec son code" };
   const dr = getConfig().data_repo || null;
   const tok = dr ? await teamToken() : null;
-  if (!dr || !tok) return { ok: false, error: "FIRE Team n'est pas connecté à l'équipe" };
+  if (!dr || !tok) return { ok: false, error: "Team Manager eSport n'est pas connecté à l'équipe" };
   const key = t.key, p = t.pre + MEMBRES;
   try {
     for (let i = 0; i < 4; i++) {
@@ -3114,7 +3114,7 @@ async function vueRead(kx, id, tok, dr) {
 async function rosterAll() {
   if (!(adminOn() || multiOn() || isStaffHere())) return { ok: false, error: 'réservé au créateur, aux admins, aux coachs et aux capitaines' };
   const dr = getConfig().data_repo || null;
-  if (!dr) return { ok: false, error: "FIRE Team n'est pas connecté au dépôt de l'équipe" };
+  if (!dr) return { ok: false, error: "Team Manager eSport n'est pas connecté au dépôt de l'équipe" };
   const tok = await teamToken().catch(() => null);
   const raw = getRaw() || {}, out = [];
   const here = bugTeamsHere();
@@ -3144,7 +3144,7 @@ async function rosterAll() {
 }
 // Toutes les 30 minutes, le PC du créateur et du staff tient à jour le résumé de son équipe pour les autres.
 async function rosterTick() { try { if (adminOn() || isStaffHere() || multiOn()) await rosterAll(); } catch (e) { /* hors ligne */ } }
-// L'effectif de MON équipe (lu par tous les FIRE de l'équipe pour afficher le bon roster).
+// L'effectif de MON équipe (lu par toutes les applis de l'équipe pour afficher le bon roster).
 async function rosterMine() {
   try { return { ok: true, eff: cleanEff(await teamRead(EFFECTIF)) }; } catch (e) { return { ok: false, error: String((e && e.message) || e) }; }
 }
@@ -3154,7 +3154,7 @@ async function keyedWrite(id, rel, fn, label) {
   if (!t) throw new Error("équipe non activée sur ce PC : entre son code dans Admin › Équipes, puis « ⚡ Activer »");
   const dr = getConfig().data_repo || null;
   const tok = dr ? await teamToken() : null;
-  if (!dr || !tok) throw new Error("FIRE Team n'est pas connecté à l'équipe");
+  if (!dr || !tok) throw new Error("Team Manager eSport n'est pas connecté à l'équipe");
   const p = t.pre + rel;
   for (let i = 0; i < 4; i++) {
     const cur = await ghGet(tok, p, dr);
@@ -3510,7 +3510,7 @@ async function staffNotesSet(patch, who) {
   }
   return { ok: false, error: "le fichier a changé pendant l'enregistrement, réessaie" };
 }
-// ---------- Codes d'invitation : le staff les voit et les copie dans FIRE (chiffrés avec la clé du staff) ----------
+// ---------- Codes d'invitation : le staff les voit et les copie dans Team Manager eSport (chiffrés avec la clé du staff) ----------
 const STAFF_CODES = 'staff/codes.json';
 // Copie des codes chiffrée avec la clé de l'équipe : tout le staff (capitaine et coachs par leur rôle) la lit
 // sans avoir à taper un code en plus. Les joueurs connaissent déjà le code d'équipe (ils l'ont tapé pour entrer),
@@ -3623,7 +3623,7 @@ function deviceLogout() {
 // GitHub renvoie la date d'expiration du jeton dans un en-tête : on prévient avant qu'il expire.
 // Chaque équipe garde sa copie du jeton GitHub (coach/acces.json, chiffrée avec SA clé). Quand le créateur renouvelle
 // le jeton dans son équipe, les autres équipes gardaient l'ancien (expiré) : leurs coachs ne pouvaient plus rien enregistrer.
-// Sur le PC d'un admin, FIRE recopie le jeton valide dans les équipes activées sur ce PC dont le jeton est refusé ou absent.
+// Sur le PC d'un admin, Team Manager eSport recopie le jeton valide dans les équipes activées sur ce PC dont le jeton est refusé ou absent.
 async function tokenOk(tok, dr) {
   try { const r = await http('https://api.github.com/repos/' + dr, { headers: ghHeaders(tok) }, 15000); if (r.status === 401) return false; if (!r.ok) return null; const j = await r.json().catch(() => ({})); return !(j && j.permissions && j.permissions.push === false); } catch (e) { return null; }
 }
@@ -3667,7 +3667,7 @@ async function tokenHealth() {
 async function staffAll() {
   if (!adminOn()) return { ok: false, error: 'réservé au créateur' };
   const dr = getConfig().data_repo || null;
-  if (!dr) return { ok: false, error: "FIRE Team n'est pas connecté au dépôt de l'équipe" };
+  if (!dr) return { ok: false, error: "Team Manager eSport n'est pas connecté au dépôt de l'équipe" };
   const tok = await teamToken().catch(() => null);
   const raw = getRaw() || {};
   const teams = await Promise.all(bugTeamsHere().map(async (t) => {
@@ -3724,13 +3724,13 @@ async function staffModo(id, slug, on) {
 }
 async function teamActivate(id, code) {
   if (!adminOn()) return { ok: false, error: 'réservé au créateur' };
-  if (getConfig().team_id) return { ok: false, error: 'fais-le depuis ton FIRE en équipe Alpha' };
+  if (getConfig().team_id) return { ok: false, error: 'fais-le depuis ton appli en équipe Alpha' };
   const t = (getRaw().equipes || {})[id];
   if (!t) return { ok: false, error: 'équipe inconnue' };
   if (!(await matches(code, t.code_scrypt))) return { ok: false, error: 'ce n’est pas le code de cette équipe' };
   const dr = getConfig().data_repo || null;
   const tok = dr ? await teamToken() : null;
-  if (!dr || !tok) return { ok: false, error: "FIRE Team n'est pas connecté à l'équipe" };
+  if (!dr || !tok) return { ok: false, error: "Team Manager eSport n'est pas connecté à l'équipe" };
   const key = await scrypt(norm(code), t.fiches_salt);
   const p = 'equipes/' + id + '/coach/acces.json';
   try {
@@ -3777,7 +3777,7 @@ async function publicPost(page) {
   if (!adminLike()) return { ok: false, error: 'réservé au créateur et aux admins' };
   const dr = getConfig().data_repo || null;
   const tok = dr ? await teamToken() : null;
-  if (!dr || !tok) return { ok: false, error: "FIRE Team n'est pas connecté à l'équipe" };
+  if (!dr || !tok) return { ok: false, error: "Team Manager eSport n'est pas connecté à l'équipe" };
   const payload = { v: 1, at: Date.now(), ...publicClean(page) };
   const file = { payload, sig: b64u(crypto.sign('sha256', Buffer.from(canonJ(payload)), p1363(crypto.createPrivateKey(signKey().priv)))) };
   for (let i = 0; i < 4; i++) {
@@ -3787,8 +3787,8 @@ async function publicPost(page) {
   }
   return { ok: false, error: 'la page a changé pendant l’envoi, réessaie' };
 }
-// ---------- Maintenance (réglée par le créateur dans le studio du FIRE Launcher) ----------
-// Le launcher publie launcher/config.json, signé par le créateur. Quand FIRE Team y est « en maintenance », chaque FIRE
+// ---------- Maintenance (réglée par le créateur dans le studio du Team Manager eSport Launcher) ----------
+// Le launcher publie launcher/config.json, signé par le créateur. Quand Team Manager eSport y est « en maintenance », chaque Team Manager eSport
 // ouvert le voit en moins d'une minute et se bloque derrière un écran de maintenance (sauf chez le créateur).
 let maintCache = { at: 0, v: null };
 async function maintGet() {
@@ -3856,7 +3856,7 @@ async function rwRemotePost(data, names) {
   if (!adminLike()) return { ok: false, error: 'réservé au créateur' };
   const dr = getConfig().data_repo || null;
   const tok = dr ? await teamToken() : null;
-  if (!dr || !tok) return { ok: false, error: "FIRE Team n'est pas connecté à l'équipe" };
+  if (!dr || !tok) return { ok: false, error: "Team Manager eSport n'est pas connecté à l'équipe" };
   // Les nouveaux destinataires arrivent en clair (pseudos) : on ne publie que leurs empreintes.
   const d = { ...(data || {}) };
   d.gifts = (Array.isArray(d.gifts) ? d.gifts : []).map((g) => ({ ...g, to: (g.to || []).map((x) => (x === '*' || /^[0-9a-f]{16}$/.test(x) ? x : rwHash(x))) }));
@@ -3882,7 +3882,7 @@ async function publicOptins() {
 // ---------- Formules : clés Premium Joueur ----------
 // « FIREPLAN1.<certificat>.<signature du créateur> » : le certificat dit qui et quelle formule. Pas de clé privée dedans :
 // la clé ne sert qu'à prouver que le créateur l'a donnée. Elle se retire comme les clés des apps (liste apps/keys.json).
-const PLANS = ['joueur', 'complet']; // complet : tout FIRE sauf l'espace de l'équipe Alpha
+const PLANS = ['joueur', 'complet']; // complet : tout Team Manager eSport sauf l'espace de l'équipe Alpha
 async function planKeyMake(who, plan) {
   if (!adminOn()) return { ok: false, error: 'réservé au créateur' };
   who = String(who || '').trim().slice(0, 40);
@@ -3929,14 +3929,14 @@ async function planGet() {
 }
 async function planSet(key) {
   const c = planParse(key);
-  if (!c) return { ok: false, error: 'ce n’est pas une clé FIRE valide (elle commence par FIREPLAN1.)' };
+  if (!c) return { ok: false, error: 'ce n’est pas une clé Team Manager eSport valide (elle commence par FIREPLAN1.)' };
   if ((await planRevoked()).has(c.id)) return { ok: false, error: 'cette clé a été retirée par le créateur' };
   writeSecret('plan.bin', { key: String(key).replace(/\s+/g, '') });
   return planGet();
 }
 function planClear() { removeFile('plan.bin'); return { ok: true }; }
 // ---------- Mode admin sur le PC du créateur ----------
-// Sur ton PC (et seulement là où ta clé de créateur existe), FIRE crée une fois ta propre clé Kiting + Listen et la pose
+// Sur ton PC (et seulement là où ta clé de créateur existe), Team Manager eSport crée une fois ta propre clé Kiting + Listen et la pose
 // dans les deux apps : leur menu 🔧 Admin s'ouvre sans rien coller. Un repère dit au launcher de passer en mode admin.
 const localDir = () => process.env.LOCALAPPDATA || path.join(process.env.USERPROFILE || process.env.HOME || '.', 'AppData', 'Local');
 const APP_DIRS = { kiting: 'FIRE Kiting', listen: 'FIRE Listen' };
@@ -3968,7 +3968,7 @@ async function appSelfKey(force) {
   return { ok: true, key: mine.id, apps: done };
 }
 // ---------- Launcher de l'équipe (mode admin du créateur) ----------
-// Le launcher du créateur dépose sa configuration dans le dossier d'envois ; FIRE Team la nettoie, la signe avec la
+// Le launcher du créateur dépose sa configuration dans le dossier d'envois ; Team Manager eSport la nettoie, la signe avec la
 // clé du créateur et la publie (launcher/config.json + images). Chaque launcher vérifie la signature avant d'afficher.
 const LAUNCHER_CFG = 'launcher/config.json';
 async function launcherRelay() {
@@ -3980,7 +3980,7 @@ async function launcherRelay() {
   if (!adminOn()) { for (const f of files) done(f, { ok: false, error: 'seul le créateur peut publier le launcher' }); return { ok: false, n: 0 }; }
   const dr = getConfig().data_repo || null;
   const tok = dr ? await teamToken() : null;
-  if (!dr || !tok) return { ok: false, n: files.length, error: 'FIRE Team n’est pas connecté à l’équipe' };
+  if (!dr || !tok) return { ok: false, n: files.length, error: 'Team Manager eSport n’est pas connecté à l’équipe' };
   const { launcherClean, launcherImages } = require('./launcher-clean');
   // Seul le plus récent compte : les envois plus anciens sont remplacés.
   files.sort();
@@ -3996,13 +3996,13 @@ async function launcherRelay() {
       const buf = fs.readFileSync(path.join(OUTBOX, 'launcher-assets', name));
       if (buf.length > 3 * 1048576) throw new Error('image trop lourde (3 Mo au maximum)');
       if (crypto.createHash('sha256').update(buf).digest('hex') !== name.split('.')[0]) throw new Error('image abîmée');
-      await ghPutRaw(tok, p, buf, null, 'FIRE Launcher : image ajoutée', dr);
+      await ghPutRaw(tok, p, buf, null, 'Team Manager eSport Launcher : image ajoutée', dr);
     }
     const k = adminKey();
     const payload = { v: 1, at: Date.now(), cfg };
     const file = { payload, sig: b64u(crypto.sign('sha256', Buffer.from(canonJ(payload)), p1363(crypto.createPrivateKey(k.priv)))) };
     let ok = false;
-    for (let i = 0; i < 4 && !ok; i++) { const cur = await ghGet(tok, LAUNCHER_CFG, dr); const r = await ghPut(tok, LAUNCHER_CFG, file, cur && cur.sha, 'FIRE Launcher : personnalisation', dr); ok = !!r.ok; }
+    for (let i = 0; i < 4 && !ok; i++) { const cur = await ghGet(tok, LAUNCHER_CFG, dr); const r = await ghPut(tok, LAUNCHER_CFG, file, cur && cur.sha, 'Team Manager eSport Launcher : personnalisation', dr); ok = !!r.ok; }
     if (!ok) throw new Error('la configuration a changé pendant l’envoi, réessaie');
     done(f, { ok: true });
     return { ok: true, n: 1 };
@@ -4050,7 +4050,7 @@ async function relayOne(box, revoked, dr, tok) {
     if (doc.items.some((x) => x.kind === clean.kind && x.id === clean.id && x.at >= clean.at)) return { ok: true, note: 'déjà à jour' };
     doc.items = doc.items.filter((x) => !(x.kind === clean.kind && x.id === clean.id)).concat([clean]).slice(-600);
     doc.v = 1; doc.at = Date.now();
-    const r = await ghPut(tok, `apps/${app}.json`, doc, cur && cur.sha, `FIRE ${app === 'kiting' ? 'Kiting' : 'Listen'} : ${clean.del ? 'retrait' : 'publication'} (${clean.kind})`, dr);
+    const r = await ghPut(tok, `apps/${app}.json`, doc, cur && cur.sha, `Team Manager eSport ${app === 'kiting' ? 'Kiting' : 'Listen'} : ${clean.del ? 'retrait' : 'publication'} (${clean.kind})`, dr);
     if (r.ok) return { ok: true };
   }
   throw new Error('les publications ont changé pendant l’envoi, réessaie');
@@ -4065,7 +4065,7 @@ async function appsRelay() {
   if (!files.length || relayBusy) return { ok: true, n: 0 };
   const dr = getConfig().data_repo || null;
   const tok = dr ? await teamToken() : null;
-  if (!dr || !tok) return { ok: false, n: files.length, error: 'FIRE Team n’est pas connecté à l’équipe' };
+  if (!dr || !tok) return { ok: false, n: files.length, error: 'Team Manager eSport n’est pas connecté à l’équipe' };
   relayBusy = true;
   let n = 0;
   try {
@@ -4088,7 +4088,7 @@ const appsRelay0 = appsRelay;
 appsRelay = async function () { const r = await appsRelay0(); try { await launcherRelay(); } catch (e) { /* */ } return r; };
 
 // ===== Archive des games, à vie =====
-// Chaque game lue est gardée pour toujours : sur le PC (un fichier compressé par joueur, dans le dossier de FIRE)
+// Chaque game lue est gardée pour toujours : sur le PC (un fichier compressé par joueur, dans le dossier de Team Manager eSport)
 // et dans l'espace de données de l'équipe (un fichier chiffré avec la clé d'équipe par joueur et par année),
 // pour qu'un nouveau PC, un nouveau coach ou une réinstallation retrouve tout l'historique, même sur des années.
 const ARCH = { mem: new Map(), meta: null, syncing: false };

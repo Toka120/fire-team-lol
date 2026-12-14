@@ -1,8 +1,8 @@
-// FIRE LoL - application de bureau (Electron).
+// Team Manager eSport - application de bureau (Electron).
 // Lit les stats des joueurs sur dpm.lol dans une fenêtre cachée, puis les affiche.
 
 const { app, BrowserWindow, WebContentsView, ipcMain, session, shell, Notification, Tray, Menu, desktopCapturer, globalShortcut, screen, net, dialog } = require('electron');
-// Les sites voient FIRE comme un Chrome normal. Avec la signature d'Electron, dpm.lol croyait être dans sa propre
+// Les sites voient Team Manager eSport comme un Chrome normal. Avec la signature d'Electron, dpm.lol croyait être dans sa propre
 // application DPM et affichait « Connecte-toi à DPM » au lieu des stats.
 function cleanUA() {
   try {
@@ -11,7 +11,7 @@ function cleanUA() {
   } catch (e) { /* */ }
 }
 cleanUA();
-// Anti capture : les fenêtres de FIRE apparaissent noires dans les captures d'écran, les enregistrements
+// Anti capture : les fenêtres de Team Manager eSport apparaissent noires dans les captures d'écran, les enregistrements
 // et les partages d'écran (Discord, OBS, outil Capture de Windows…). Demandé par l'équipe pour garder ses infos privées.
 let captureBlock = true;
 app.on('browser-window-created', (e, w) => { try { w.setContentProtection(captureBlock); } catch (err) { /* */ } });
@@ -39,7 +39,7 @@ const DPM = 'https://dpm.lol/';
 let mainWin = null;
 
 // ---------- Arrière-plan et notifications de bureau ----------
-// Réglages de l'ordinateur (pas de l'équipe) : garder FIRE ouvert près de l'horloge quand on ferme la fenêtre,
+// Réglages de l'ordinateur (pas de l'équipe) : garder Team Manager eSport ouvert près de l'horloge quand on ferme la fenêtre,
 // et le lancer au démarrage de Windows, pour recevoir les notifications même fenêtre fermée.
 let tray = null;
 let quitting = false;
@@ -54,16 +54,16 @@ function startupOn() {
   try { return !!app.getLoginItemSettings({ path: exePath(), args: ['--hidden'] }).openAtLogin; } catch (e) { return false; }
 }
 function showMain() {
-  if (launcherWin && !launcherWin.isDestroyed()) { launcherWin.show(); launcherWin.focus(); return; } // le launcher ouvrira FIRE juste après
+  if (launcherWin && !launcherWin.isDestroyed()) { launcherWin.show(); launcherWin.focus(); return; } // le launcher ouvrira Team Manager eSport juste après
   if (!mainWin || mainWin.isDestroyed()) { createMainWindow(true); return; }
   if (mainWin.isMinimized()) mainWin.restore();
   mainWin.show();
   mainWin.focus();
 }
 // Nom de l'app pour cette équipe (« FIRE - MEJAÏ CLICK » hors équipe FIRE) : envoyé par la fenêtre, affiché au survol de l'icône près de l'horloge.
-let appLabel = 'FIRE Team';
+let appLabel = 'Team Manager eSport';
 ipcMain.on('app:label', (e, l) => {
-  const v = String(l || '').replace(/[\r\n]/g, ' ').trim().slice(0, 60) || 'FIRE Team';
+  const v = String(l || '').replace(/[\r\n]/g, ' ').trim().slice(0, 60) || 'Team Manager eSport';
   if (v === appLabel) return;
   appLabel = v;
   if (tray) tray.setToolTip(inVoice ? appLabel + ' · en vocal' : appLabel);
@@ -79,7 +79,7 @@ function ensureTray() {
   } catch (e) { tray = null; }
 }
 function dropTray() { if (tray) { tray.destroy(); tray = null; } }
-// En vocal, fermer la fenêtre ne coupe pas l'appel (comme Discord) : FIRE se range près de l'horloge.
+// En vocal, fermer la fenêtre ne coupe pas l'appel (comme Discord) : Team Manager eSport se range près de l'horloge.
 let inVoice = false;
 ipcMain.on('vocal:on', (e, on) => {
   inVoice = !!on;
@@ -88,14 +88,14 @@ ipcMain.on('vocal:on', (e, on) => {
 });
 function trayMenu() {
   return Menu.buildFromTemplate([
-    { label: 'Ouvrir FIRE Team', click: showMain },
+    { label: 'Ouvrir Team Manager eSport', click: showMain },
     ...(inVoice ? [{ label: 'Quitter le vocal', click: () => { if (mainWin && !mainWin.isDestroyed()) mainWin.webContents.send('vocal:leave'); } }] : []),
     { type: 'separator' },
-    { label: 'Quitter FIRE Team', click: () => { quitting = true; app.quit(); } }
+    { label: 'Quitter Team Manager eSport', click: () => { quitting = true; app.quit(); } }
   ]);
 }
 function notify(title, body, section, silent, flash) {
-  // Rappel de rendez-vous : l'icône de FIRE clignote dans la barre des tâches jusqu'à ce qu'on revienne sur FIRE.
+  // Rappel de rendez-vous : l'icône de Team Manager eSport clignote dans la barre des tâches jusqu'à ce qu'on revienne sur Team Manager eSport.
   if (flash && mainWin && !mainWin.isDestroyed() && !mainWin.isFocused()) {
     try { mainWin.flashFrame(true); mainWin.once('focus', () => { try { mainWin.flashFrame(false); } catch (e) { /* */ } }); } catch (e) { /* */ }
   }
@@ -109,7 +109,7 @@ function notify(title, body, section, silent, flash) {
   return true;
 }
 
-// Redémarrage après une mise à jour faite pendant que personne ne regardait FIRE : on revient caché près
+// Redémarrage après une mise à jour faite pendant que personne ne regardait Team Manager eSport : on revient caché près
 // de l'horloge, sans jamais passer devant un jeu ou une autre fenêtre.
 const quietPath = () => path.join(app.getPath('userData'), 'relance-discrete.json');
 // Mode de la relance après une mise à jour : 'tray' (caché près de l'horloge), 'min' (réduit dans la barre des
@@ -123,7 +123,7 @@ function relaunchMode() {
   } catch (e) { return null; }
 }
 
-// Écran (moniteur) où FIRE s'ouvre : 'last' (là où il était fermé, par défaut), 'primary' (écran principal) ou l'id d'un écran.
+// Écran (moniteur) où Team Manager eSport s'ouvre : 'last' (là où il était fermé, par défaut), 'primary' (écran principal) ou l'id d'un écran.
 const winPath = () => path.join(app.getPath('userData'), 'fenetre.json');
 function winPrefs() { try { return { display: 'last', ...JSON.parse(fs.readFileSync(winPath(), 'utf8')) }; } catch (e) { return { display: 'last' }; } }
 function saveWinPrefs(p) { try { fs.writeFileSync(winPath(), JSON.stringify(p)); } catch (e) { /* facultatif */ } }
@@ -174,7 +174,7 @@ ipcMain.handle('window:setDisplay', (e, id) => {
 });
 
 function createMainWindow(forceShow) {
-  // Lancement avec Windows ou relance discrète : FIRE démarre caché (icône près de l'horloge),
+  // Lancement avec Windows ou relance discrète : Team Manager eSport démarre caché (icône près de l'horloge),
   // pour ne jamais s'afficher par-dessus une partie en cours.
   const mode = forceShow ? null : relaunchMode();
   const hidden = !forceShow && (startHidden || mode === 'tray');
@@ -188,7 +188,7 @@ function createMainWindow(forceShow) {
     minWidth: 900,
     minHeight: 640,
     backgroundColor: '#0B0D10',
-    title: 'FIRE Team',
+    title: 'Team Manager eSport',
     icon: path.join(__dirname, 'assets', 'fire.ico'),
     autoHideMenuBar: true,
     webPreferences: {
@@ -204,24 +204,24 @@ function createMainWindow(forceShow) {
   });
   // Agrandie en plein écran si elle l'était, sans jamais faire apparaître une fenêtre censée rester cachée.
   // « Ne répond pas » : on note quand et combien de temps (diagnostic.log), et si l'affichage reste bloqué 20 s,
-  // FIRE le recharge tout seul plutôt que de laisser une fenêtre figée.
+  // Team Manager eSport le recharge tout seul plutôt que de laisser une fenêtre figée.
   let hangAt = 0, hangTimer = null;
   const diag = diagLog;
   mainWin.on('unresponsive', () => {
     hangAt = Date.now(); diag(`affichage bloqué, ${Math.round((Date.now() - T_START) / 1000)} s après le lancement`);
     clearTimeout(hangTimer);
-    hangTimer = setTimeout(() => { if (hangAt && mainWin && !mainWin.isDestroyed()) { markCrash('FIRE est resté figé 20 secondes et s’est rechargé'); mainWin.webContents.forcefullyCrashRenderer(); mainWin.webContents.reload(); } }, 20000);
+    hangTimer = setTimeout(() => { if (hangAt && mainWin && !mainWin.isDestroyed()) { markCrash('Team Manager eSport est resté figé 20 secondes et s’est rechargé'); mainWin.webContents.forcefullyCrashRenderer(); mainWin.webContents.reload(); } }, 20000);
   });
   mainWin.on('responsive', () => { if (hangAt) { diag(`débloqué après ${Math.round((Date.now() - hangAt) / 1000)} s`); FREEZES.push({ what: 'fenêtre « Ne répond pas »', ms: Date.now() - hangAt, t: Math.round((hangAt - T_START) / 1000), at: Date.now() }); } hangAt = 0; clearTimeout(hangTimer); });
-  mainWin.webContents.on('render-process-gone', (e, d) => { diag('affichage arrêté : ' + (d && d.reason)); if (d && d.reason !== 'clean-exit') markCrash(({ crashed: 'L’affichage de FIRE a planté', oom: 'FIRE a manqué de mémoire', killed: 'Windows a arrêté l’affichage de FIRE', 'launch-failed': 'L’affichage de FIRE n’a pas pu démarrer', 'integrity-failure': 'Un fichier de FIRE est abîmé', abnormal: 'L’affichage de FIRE s’est arrêté' })[d.reason] || 'L’affichage de FIRE s’est arrêté (' + d.reason + ')'); if (d && d.reason !== 'clean-exit' && mainWin && !mainWin.isDestroyed()) setTimeout(() => { try { mainWin.webContents.reload(); } catch (err) { /* */ } }, 1500); });
+  mainWin.webContents.on('render-process-gone', (e, d) => { diag('affichage arrêté : ' + (d && d.reason)); if (d && d.reason !== 'clean-exit') markCrash(({ crashed: 'L’affichage de Team Manager eSport a planté', oom: 'Team Manager eSport a manqué de mémoire', killed: 'Windows a arrêté l’affichage de Team Manager eSport', 'launch-failed': 'L’affichage de Team Manager eSport n’a pas pu démarrer', 'integrity-failure': 'Un fichier de Team Manager eSport est abîmé', abnormal: 'L’affichage de Team Manager eSport s’est arrêté' })[d.reason] || 'L’affichage de Team Manager eSport s’est arrêté (' + d.reason + ')'); if (d && d.reason !== 'clean-exit' && mainWin && !mainWin.isDestroyed()) setTimeout(() => { try { mainWin.webContents.reload(); } catch (err) { /* */ } }, 1500); });
   if (sb.max) { if (!hidden && !minimized) mainWin.maximize(); else mainWin.once('show', () => { try { mainWin.maximize(); } catch (e) { /* */ } }); }
   trackBounds(mainWin);
   if (hidden) ensureTray();
   // Relance après une mise à jour automatique : la fenêtre revient réduite dans la barre des tâches,
   // sans prendre la main (on ne passe jamais devant un jeu).
   if (minimized) { ensureTray(); mainWin.once('ready-to-show', () => { try { mainWin.minimize(); } catch (e) { /* */ } }); }
-  // Avec l'arrière-plan activé, fermer la fenêtre la cache seulement : FIRE reste près de l'horloge.
-  // Arrêt ou redémarrage de Windows : FIRE se ferme normalement.
+  // Avec l'arrière-plan activé, fermer la fenêtre la cache seulement : Team Manager eSport reste près de l'horloge.
+  // Arrêt ou redémarrage de Windows : Team Manager eSport se ferme normalement.
   mainWin.on('session-end', () => { quitting = true; });
   mainWin.on('close', (e) => {
     if (quitting || (!bgPrefs().bg && !inVoice)) return;
@@ -231,8 +231,8 @@ function createMainWindow(forceShow) {
     e.preventDefault();
     mainWin.hide();
     ensureTray();
-    if (inVoice) { notify('Tu es toujours en vocal', 'FIRE est rangé près de l’horloge : l’appel continue. Clic droit sur l’icône FIRE pour quitter le vocal ou FIRE.', null, true); return; }
-    if (!trayHintShown) { trayHintShown = true; notify('FIRE Team reste ouvert', "Tu recevras les notifications ici. Clic droit sur l'icône FIRE près de l'horloge pour quitter."); }
+    if (inVoice) { notify('Tu es toujours en vocal', 'Team Manager eSport est rangé près de l’horloge : l’appel continue. Clic droit sur l’icône Team Manager eSport pour quitter le vocal ou Team Manager eSport.', null, true); return; }
+    if (!trayHintShown) { trayHintShown = true; notify('Team Manager eSport reste ouvert', "Tu recevras les notifications ici. Clic droit sur l'icône Team Manager eSport près de l'horloge pour quitter."); }
   });
   hideAdSlots(mainWin.webContents);
   // League of Listen (Détente) : interface traduite en français dans le cadre du jeu.
@@ -245,7 +245,7 @@ function createMainWindow(forceShow) {
     } catch (err) { /* cadre fermé entre-temps */ }
   });
   mainWin.loadFile(path.join(__dirname, 'renderer', 'index.html'));
-  // Les liens (op.gg, YouTube, dpm.lol, mid.gg…) s'ouvrent DANS FIRE, dans le navigateur intégré : on reste sur l'application.
+  // Les liens (op.gg, YouTube, dpm.lol, mid.gg…) s'ouvrent DANS Team Manager eSport, dans le navigateur intégré : on reste sur l'application.
   // Seuls les téléchargements d'installeur passent par le navigateur de Windows.
   mainWin.webContents.setWindowOpenHandler(({ url }) => { openLink(url); return { action: 'deny' }; });
   mainWin.webContents.on('will-navigate', (e, url) => {
@@ -290,7 +290,7 @@ const AD_CSS = '[id^="div-gpt-ad"],[id*="google_ads_iframe"],[class*="adthrive"]
 // Sans connexion la première fois : on se rabat sur notre propre liste de régies.
 let adWebOn = false;
 // YouTube ne marche pas avec le bloqueur (lecteur gris ou noir, même avec des exceptions) : le bloqueur est coupé
-// tant que le navigateur de FIRE est sur YouTube, et remis dès qu'on va sur un autre site.
+// tant que le navigateur de Team Manager eSport est sur YouTube, et remis dès qu'on va sur un autre site.
 let webBlocker = null, webBlockerOn = false;
 function webBlockFor(url) {
   if (!webBlocker || !/^https?:/.test(String(url || ''))) return;
@@ -319,7 +319,7 @@ async function adblockWeb() {
     catch (e) { const buf = await fs.promises.readFile(cache).catch(() => null); if (buf) blocker = ElectronBlocker.deserialize(new Uint8Array(buf)); }
     if (!blocker) throw new Error('listes indisponibles');
     try { blocker.updateFromDiff({ added: AD_HOSTS.map((h) => '||' + h + '^$third-party') }); } catch (e) { /* */ }
-    // YouTube : certaines règles des listes (scripts anti-pub) cassent le lecteur dans FIRE (écran noir, la vidéo ne se lance pas).
+    // YouTube : certaines règles des listes (scripts anti-pub) cassent le lecteur dans Team Manager eSport (écran noir, la vidéo ne se lance pas).
     // On laisse YouTube tranquille pour que les vidéos des matchups et des guides marchent toujours.
     try { blocker.updateFromDiff({ added: ['@@||youtube.com^$document', '@@||youtube-nocookie.com^$document', '@@||googlevideo.com^', '@@||ytimg.com^', '@@||ggpht.com^'] }); } catch (e) { /* */ }
     blocker.enableBlockingInSession(s);
@@ -365,7 +365,7 @@ ipcMain.handle('screen:sources', async () => {
     return list.filter((x) => x.name && !x.thumbnail.isEmpty()).map((x) => ({ id: x.id, name: x.name, screen: x.id.startsWith('screen:'), thumb: x.thumbnail.toDataURL(), hz: hzOf(x) }));
   } catch (e) { return []; }
 });
-// Son du PC sans le son de FIRE (voix du salon, sons, streams regardés), comme Discord : Windows sait
+// Son du PC sans le son de Team Manager eSport (voix du salon, sons, streams regardés), comme Discord : Windows sait
 // capter « tout sauf une application » depuis Windows 10 22H2 (build 19045) et Windows 11.
 // La page le demande (restrictOwnAudio) et Electron choisit alors cette capture à la place de « tout le son ».
 const winBuild = () => { const b = Number(String(require('os').release()).split('.')[2]); return Number.isFinite(b) ? b : 0; };
@@ -414,12 +414,12 @@ const lcu = require('./lcu');
 ipcMain.handle('lcu:draft', () => lcu.draft().catch(() => ({ client: false, phase: 'None', allies: [], enemies: [] })));
 ipcMain.handle('lcu:runes', (e, key, pos) => lcu.runes(key, pos).catch((err) => ({ ok: false, error: String(err && err.message || err) })));
 ipcMain.handle('lcu:import', (e, raw, label, replaceId) => lcu.importPage(raw, label, replaceId).catch((err) => ({ ok: false, error: String(err && err.message || err) })));
-// Les stats LoLalytics s'ouvrent aussi dans le navigateur intégré de FIRE.
+// Les stats LoLalytics s'ouvrent aussi dans le navigateur intégré de Team Manager eSport.
 ipcMain.handle('lcu:stats', (e, url) => openLink(url));
 
-// ---------- Navigateur intégré : les pages web s'affichent dans FIRE, sous la barre de FIRE ----------
+// ---------- Navigateur intégré : les pages web s'affichent dans Team Manager eSport, sous la barre de Team Manager eSport ----------
 // Une vue web posée sur la zone de contenu de la fenêtre (le renderer donne la place exacte et la barre d'outils).
-// Pas d'accès à FIRE ni au PC depuis ces pages : bac à sable, session séparée, aucune autorisation sauf le plein écran.
+// Pas d'accès à Team Manager eSport ni au PC depuis ces pages : bac à sable, session séparée, aucune autorisation sauf le plein écran.
 let webView = null;
 const WEB_OK = /^https?:\/\//i;
 const isInstaller = (u) => /\.(exe|msi|msix|appx|zip)(\?|#|$)/i.test(u) || /\/releases\/(latest\/)?download\//.test(u);
@@ -475,7 +475,7 @@ ipcMain.handle('web:nav', (e, a) => {
   if (a === 'reload') wc.reload();
   if (a === 'stop') wc.stop();
 });
-// Cacher la page (une fenêtre de FIRE passe par-dessus) ou la fermer (retour à FIRE).
+// Cacher la page (une fenêtre de Team Manager eSport passe par-dessus) ou la fermer (retour à Team Manager eSport).
 ipcMain.handle('web:hide', (e, on) => { if (!webView || !mainWin || mainWin.isDestroyed()) return; if (on) mainWin.contentView.removeChildView(webView); else if (!mainWin.contentView.children.includes(webView)) mainWin.contentView.addChildView(webView); });
 ipcMain.handle('web:close', () => {
   if (!webView) return;
@@ -589,7 +589,7 @@ ipcMain.handle('solo:open', (e, sec) => {
   sec = ['idees'].includes(sec) ? sec : 'idees';
   const w0 = soloWins[sec];
   if (w0 && !w0.isDestroyed()) { if (w0.isMinimized()) w0.restore(); w0.show(); w0.focus(); return true; }
-  const w = soloWins[sec] = new BrowserWindow({ width: 820, height: 900, minWidth: 520, minHeight: 500, backgroundColor: '#0B0D10', title: 'Boîte à idées · FIRE Team',
+  const w = soloWins[sec] = new BrowserWindow({ width: 820, height: 900, minWidth: 520, minHeight: 500, backgroundColor: '#0B0D10', title: 'Boîte à idées · Team Manager eSport',
     icon: path.join(__dirname, 'assets', 'fire.ico'), autoHideMenuBar: true,
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true } });
   try { w.setContentProtection(captureBlock); } catch (err) { /* */ }
@@ -862,7 +862,7 @@ setInterval(async () => {
   if (mainWin && !mainWin.isDestroyed()) mainWin.webContents.send('live:update', g);
 }, 2500);
 
-// ---------- Revue de parties : FIRE enregistre chaque partie jouée (API locale officielle, rien d'autre) ----------
+// ---------- Revue de parties : Team Manager eSport enregistre chaque partie jouée (API locale officielle, rien d'autre) ----------
 // Toutes les 10 s de jeu : le tableau (KDA, sbires, niveau, objets, mort) ; tous les événements (kills, objectifs, tours).
 // À la fin de la partie, tout est rangé dans userData/parties/<début>.json pour la rubrique « Revue de parties ».
 const partiesDir = () => path.join(app.getPath('userData'), 'parties');
@@ -906,7 +906,7 @@ function recSave(r) {
   } catch (e) { /* disque plein ou dossier protégé */ }
 }
 app.on('before-quit', () => { try { if (REC) { recSave(REC); REC = null; } } catch (e) { /* */ } });
-// Liste des parties enregistrées : chaque fichier (souvent lourd) n'est lu qu'une fois, sans bloquer FIRE ;
+// Liste des parties enregistrées : chaque fichier (souvent lourd) n'est lu qu'une fois, sans bloquer Team Manager eSport ;
 // on garde son résumé en mémoire tant qu'il ne change pas.
 const PARTY_SUM = new Map();
 ipcMain.handle('parties:list', async () => {
@@ -940,7 +940,7 @@ ipcMain.handle('parties:save', (e, d) => {
     fs.mkdirSync(partiesDir(), { recursive: true }); fs.writeFileSync(path.join(partiesDir(), d.id + '.json'), txt); return true;
   } catch (err) { return false; }
 });
-// Vidéo de la partie entière (Revue de parties) : écrite au fur et à mesure dans Vidéos\FIRE Clips\Parties.
+// Vidéo de la partie entière (Revue de parties) : écrite au fur et à mesure dans Vidéos\Team Manager eSport Clips\Parties.
 const vodDir = () => path.join(clipDir(), 'Parties');
 const VOD = { fd: null, file: '' };
 ipcMain.handle('vod:open', () => {
@@ -981,19 +981,19 @@ ipcMain.on('parties:pos', (e, t, pts) => {
   if (REC.pos.length > 8000) return;
   REC.pos.push({ t: Math.max(0, Math.round(Number(t) || 0)), p: pts.map((x) => (Array.isArray(x) ? [x[0] | 0, x[1] | 0, x[2] | 0] : null)) });
 });
-// Icônes Data Dragon lues par FIRE (pour la mini-carte : pas de problème d'origine dans le canvas).
+// Icônes Data Dragon lues par Team Manager eSport (pour la mini-carte : pas de problème d'origine dans le canvas).
 ipcMain.handle('dd:image', async (e, p) => {
   if (!/^cdn\/[\w.]+\/img\/champion\/[A-Za-z0-9]+\.png$/.test(String(p || ''))) return null;
   try { const r = await fetch('https://ddragon.leagueoflegends.com/' + p); return r.ok ? Buffer.from(await r.arrayBuffer()) : null; } catch (err) { return null; }
 });
 ipcMain.handle('parties:delete', (e, id) => { try { if (!/^\d+$/.test(String(id))) return false; fs.unlinkSync(path.join(partiesDir(), id + '.json')); return true; } catch (err) { return false; } });
 
-// ---------- Clips instantanés : rangés dans Vidéos\FIRE Clips ----------
+// ---------- Clips instantanés : rangés dans Vidéos\Team Manager eSport Clips ----------
 const CLIP_MAX = 150 * 1024 * 1024;
 // ---------- Journal technique (diagnostic.log) et plantages : joints aux rapports de bug ----------
 const diagLog = (line) => { try { const f = path.join(app.getPath('userData'), 'diagnostic.log'); try { if (fs.statSync(f).size > 400000) fs.writeFileSync(f, fs.readFileSync(f, 'utf8').slice(-200000)); } catch (e) { /* nouveau fichier */ } fs.appendFileSync(f, `${new Date().toISOString()} ${line}\n`); } catch (e) { /* */ } };
 const crashFile = () => path.join(app.getPath('userData'), 'crash.json');
-// Chien de garde : si le cœur de FIRE ne répond plus pendant plus d'une seconde, on le note (avec le moment depuis le lancement).
+// Chien de garde : si le cœur de Team Manager eSport ne répond plus pendant plus d'une seconde, on le note (avec le moment depuis le lancement).
 const T_START = Date.now();
 const FREEZES = [];
 function freezeNote(what, ms) {
@@ -1001,9 +1001,9 @@ function freezeNote(what, ms) {
   FREEZES.push(x); if (FREEZES.length > 30) FREEZES.shift();
   diagLog(`figé (${what}) ${x.ms} ms, ${x.t} s après le lancement`);
 }
-{ let last = Date.now(); setInterval(() => { const n = Date.now(), lag = n - last - 250; if (lag > 1000) freezeNote('cœur de FIRE', lag); last = n; }, 250).unref(); }
+{ let last = Date.now(); setInterval(() => { const n = Date.now(), lag = n - last - 250; if (lag > 1000) freezeNote('cœur de Team Manager eSport', lag); last = n; }, 250).unref(); }
 function markCrash(reason) { diagLog('plantage : ' + reason); try { fs.writeFileSync(crashFile(), JSON.stringify({ at: Date.now(), reason: String(reason).slice(0, 200), version: app.getVersion() })); } catch (e) { /* */ } }
-process.on('uncaughtException', (err) => { diagLog('erreur interne : ' + String((err && err.stack) || err).slice(0, 600)); markCrash('Erreur interne de FIRE'); });
+process.on('uncaughtException', (err) => { diagLog('erreur interne : ' + String((err && err.stack) || err).slice(0, 600)); markCrash('Erreur interne de Team Manager eSport'); });
 process.on('unhandledRejection', (err) => { diagLog('promesse rejetée : ' + String((err && err.stack) || err).slice(0, 400)); });
 // Le journal sans infos personnelles : le dossier perso et le nom de session Windows sont masqués.
 function techInfo(errs) {
@@ -1024,12 +1024,14 @@ const clipDir = () => {
   // Dossier choisi dans Paramètres › Stockage (s'il existe toujours).
   try { const d = JSON.parse(fs.readFileSync(clipDirPath(), 'utf8')).dir; if (d && fs.existsSync(d)) return (CLIP_DIR = d); } catch (e) { /* pas de choix */ }
   for (const base of [() => app.getPath('videos'), () => path.join(app.getPath('home'), 'Videos')]) {
-    try { const b = base(); if (b && fs.existsSync(b)) return (CLIP_DIR = path.join(b, 'FIRE Clips')); } catch (e) { /* suivant */ }
+    // Nouveau nom « Team Manager eSport Clips » ; l'ancien dossier « FIRE Clips » reste utilisé s'il existe (les clips déjà faits y sont).
+    try { const b = base(); if (b && fs.existsSync(b)) { const old = path.join(b, 'FIRE Clips'); return (CLIP_DIR = fs.existsSync(old) ? old : path.join(b, 'Team Manager eSport Clips')); } } catch (e) { /* suivant */ }
   }
-  return (CLIP_DIR = path.join(app.getPath('userData'), 'FIRE Clips'));
+  const old = path.join(app.getPath('userData'), 'FIRE Clips');
+  return (CLIP_DIR = fs.existsSync(old) ? old : path.join(app.getPath('userData'), 'Team Manager eSport Clips'));
 };
 // Ouvre un dossier (ou montre un fichier) dans l'Explorateur, lancé à part : si Windows bloque ou plante,
-// FIRE n'est pas touché (shell.openPath / showItemInFolder tournent dans le processus de FIRE).
+// Team Manager eSport n'est pas touché (shell.openPath / showItemInFolder tournent dans le processus de Team Manager eSport).
 function openInExplorer(target, select) {
   return new Promise((res) => {
     const viaShell = () => Promise.resolve(select ? shell.showItemInFolder(target) : shell.openPath(target))
@@ -1055,7 +1057,7 @@ ipcMain.handle('clips:save', (e, data, meta) => {
     const stamp = `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())} ${z(d.getHours())}h${z(d.getMinutes())}m${z(d.getSeconds())}s`;
     const from = String((meta && meta.from) || '').replace(/[^\p{L}\p{N} _-]/gu, '').slice(0, 30).trim();
     const label = String((meta && meta.label) || '').replace(/[^\p{L}\p{N} _,+-]/gu, '').slice(0, 40).trim();
-    let name = `FIRE ${label ? label + ' ' : ''}${from ? 'de ' + from + ' ' : ''}${stamp}.mp4`;
+    let name = `Team Manager eSport ${label ? label + ' ' : ''}${from ? 'de ' + from + ' ' : ''}${stamp}.mp4`;
     let k = 2; while (fs.existsSync(path.join(clipDir(), name))) name = name.replace(/( \(\d+\))?\.mp4$/, ` (${k++}).mp4`);
     fs.writeFileSync(path.join(clipDir(), name), buf);
     const info = { auto: !!(meta && meta.auto), kind: String((meta && meta.kind) || (from ? 'recu' : 'manuel')).slice(0, 20), label, from, champ: String((meta && meta.champ) || '').replace(/[^A-Za-z0-9]/g, '').slice(0, 30), mode: String((meta && meta.mode) || '').slice(0, 40), at: Date.now() };
@@ -1137,13 +1139,13 @@ async function otpDragon() {
     return otpDD;
   } catch (e) { return cached || { v: null, runes: {}, spells: {} }; }
 }
-// Matchup : la page publique LoLalytics du matchup, lue à la demande (gardée 6 h), pour l'afficher dans FIRE.
+// Matchup : la page publique LoLalytics du matchup, lue à la demande (gardée 6 h), pour l'afficher dans Team Manager eSport.
 const muCache = new Map();
 ipcMain.handle('matchup', async (e, a, b, lane, tier) => {
   const slug = (id) => (id === 'MonkeyKing' ? 'wukong' : String(id || '').toLowerCase().replace(/[^a-z0-9]/g, ''));
   const ln = ['top', 'jungle', 'middle', 'bottom', 'support'].includes(lane) ? lane : '';
   if (!slug(a) || !slug(b)) return { ok: false, error: 'champion manquant' };
-  // Elo choisi dans FIRE (sinon Émeraude+, le choix par défaut de LoLalytics) : seulement ce rang est chargé.
+  // Elo choisi dans Team Manager eSport (sinon Émeraude+, le choix par défaut de LoLalytics) : seulement ce rang est chargé.
   const TIERS = ['all', 'iron', 'bronze', 'silver', 'gold', 'platinum', 'emerald', 'diamond', 'master', 'grandmaster', 'challenger', 'gold_plus', 'platinum_plus', 'emerald_plus', 'diamond_plus', 'master_plus'];
   const tr = TIERS.includes(tier) && tier !== 'emerald_plus' ? tier : '';
   const qs = [ln ? 'lane=' + ln : '', tr ? 'tier=' + tr : ''].filter(Boolean).join('&');
@@ -1211,7 +1213,7 @@ ipcMain.handle('dpm:champ', async (e, champ, lane, tier, region) => {
   const hit = champCache.get(url);
   if (hit && Date.now() - hit.at < 6 * 3600e3) return hit.r;
   try {
-    const r = await fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) FIRE Team', 'Accept-Language': 'en' } });
+    const r = await fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Team Manager eSport', 'Accept-Language': 'en' } });
     if (!r.ok) return { ok: false, error: 'OP.GG a répondu ' + r.status, url };
     const P = require('./opgg').parseSynergies(await r.text());
     if (!P.ok) return { ok: false, error: 'tableau des synergies introuvable sur OP.GG', url };
@@ -1420,7 +1422,7 @@ ipcMain.handle('plan:make', (e, who, plan) => coach.planKeyMake(who, plan));
 ipcMain.handle('dev:make', async (e, who, niveau) => { const r = await coach.devKeyMake(who, niveau); if (r && r.ok) coach.journalAdd('cles', `Code ${niveau === 'admin' ? 'admin' : 'dev'} créé pour ${String(who || '?').slice(0, 40)}`).catch(() => {}); return r; });
 ipcMain.handle('dev:set', (e, key) => coach.devSet(String(key || '').slice(0, 3000)));
 ipcMain.handle('dev:clear', () => coach.devClear());
-// Repère pour le FIRE Launcher : la version exacte qui tourne, et où elle est installée.
+// Repère pour le Team Manager eSport Launcher : la version exacte qui tourne, et où elle est installée.
 app.whenReady().then(() => { try { const f = path.join(process.env.LOCALAPPDATA || path.join(require('os').homedir(), 'AppData', 'Local'), 'FIRE', 'team.json'); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, JSON.stringify({ v: 1, version: app.getVersion(), exe: process.execPath, at: Date.now() })); } catch (e) { /* */ } });
 // Sur le PC du créateur : sa clé Kiting + Listen posée dans les deux apps, et le repère « mode admin » du launcher.
 app.whenReady().then(() => { setTimeout(() => coach.appSelfKey(false).catch(() => {}), 12000); setInterval(() => coach.appSelfKey(false).catch(() => {}), 3600000); });
@@ -1454,7 +1456,7 @@ ipcMain.handle('ann:lus', (e, slugs) => coach.annonceLus(slugs));
 ipcMain.handle('staff:save', (e, note, who) => coach.staffNoteSave(note, who));
 ipcMain.handle('chat:delete', (e, id, who) => coach.chatDelete(id, who));
 ipcMain.handle('salons:save', (e, d) => coach.salonsSave(d || {}));
-// Fond d'écran vidéo : le fichier choisi par le joueur est copié dans le dossier de FIRE (rien n'est envoyé en ligne).
+// Fond d'écran vidéo : le fichier choisi par le joueur est copié dans le dossier de Team Manager eSport (rien n'est envoyé en ligne).
 const bgVidDir = () => app.getPath('userData');
 const bgVidFile = () => { try { const f = fs.readdirSync(bgVidDir()).find((x) => /^fond-video\.(mp4|webm|mov|m4v)$/i.test(x)); return f ? path.join(bgVidDir(), f) : null; } catch (e) { return null; } };
 // Position du champion dans chaque splash (tools/splash_focus.py) : pour cadrer les bannières de profil sur le visage.
@@ -1490,7 +1492,7 @@ ipcMain.handle('forum:op', async (e, id, op) => {
 const discordPatches = () => remoteJson(PATCH_URL, 'patchnotes.json');
 ipcMain.handle('discord:state', () => coach.discordState());
 ipcMain.handle('discord:set', async (e, url, opts) => { const r = await coach.discordSet(typeof url === 'string' ? url.slice(0, 300) : null, opts && typeof opts === 'object' ? opts : null); if (r && r.ok && typeof url === 'string') coach.journalAdd('discord', url ? 'Discord branché' : 'Discord débranché').catch(() => {}); return r; });
-ipcMain.handle('discord:test', () => coach.discordSend({ content: '🧪 Test de **FIRE Team** : le salon reçoit bien les messages de l’app.' }));
+ipcMain.handle('discord:test', () => coach.discordSend({ content: '🧪 Test de **Team Manager eSport** : le salon reçoit bien les messages de l’app.' }));
 ipcMain.handle('discord:patch', () => coach.discordTick(discordPatches, 'patch'));
 setTimeout(() => coach.discordTick(discordPatches).catch(() => {}), 90000);
 setInterval(() => coach.discordTick(discordPatches).catch(() => {}), 10 * 60000);
@@ -1500,7 +1502,7 @@ setInterval(() => coach.rosterTick().catch(() => {}), 30 * 60000);
 ipcMain.handle('chat:send', (e, m) => coach.chatSend(m || {}));
 ipcMain.handle('planning:save', (e, action) => coach.savePlanning(action || {}));
 ipcMain.handle('bug:send', (e, b) => { b = b && typeof b === 'object' ? b : {}; return coach.sendBug({ ...b, tech: b.tech === false ? null : techInfo(b.errs) }); });
-// Après un plantage, FIRE propose (une fois) de le signaler.
+// Après un plantage, Team Manager eSport propose (une fois) de le signaler.
 ipcMain.handle('bug:crash', () => { try { const c = JSON.parse(fs.readFileSync(crashFile(), 'utf8')); return !c.vu && Date.now() - c.at < 86400000 ? c : null; } catch (e) { return null; } });
 ipcMain.handle('bug:crashSeen', () => { try { const c = JSON.parse(fs.readFileSync(crashFile(), 'utf8')); c.vu = Date.now(); fs.writeFileSync(crashFile(), JSON.stringify(c)); } catch (e) { /* */ } return true; });
 ipcMain.handle('bug:hub', () => coach.bugsHub());
@@ -1603,7 +1605,7 @@ async function fetchPlayer(player, days) {
   return r2.ok ? { ...r2, altSlug: alt } : r;
 }
 // Pages dpm.lol allégées (sans images ni WebGL) : bien moins lourdes pour le PC. Si elles échouent 3 fois de suite
-// sans aucune réussite, FIRE repasse aux pages complètes pour le reste de la session.
+// sans aucune réussite, Team Manager eSport repasse aux pages complètes pour le reste de la session.
 const DPM_LITE = { on: true, ok: false, fails: 0 };
 function dpmLiteResult(ok) {
   if (!DPM_LITE.on) return;
@@ -1709,7 +1711,7 @@ ipcMain.handle('dpm:team', async (e, reqs) => {
 // se mettre à jour seule : elle affiche un lien de téléchargement.
 
 const portable = !!process.env.PORTABLE_EXECUTABLE_DIR;
-// Version Microsoft Store : c'est le Store qui installe les mises à jour (règle du Store), FIRE ne se met pas à jour tout seul.
+// Version Microsoft Store : c'est le Store qui installe les mises à jour (règle du Store), Team Manager eSport ne se met pas à jour tout seul.
 const store = !!process.windowsStore;
 const canAutoUpdate = () => !!autoUpdater && app.isPackaged && !portable && !store;
 let updateState = { state: 'idle' };
@@ -1783,14 +1785,14 @@ async function latestTag() {
   } catch (e) { return null; }
 }
 ipcMain.handle('update:state', async () => ({ ...updateState, auto: canAutoUpdate(), portable, store, latest: store ? null : await latestTag() }));
-ipcMain.handle('notify', (e, m) => notify(String((m && m.title) || 'FIRE Team').slice(0, 120), String((m && m.body) || '').slice(0, 300), m && m.section, m && m.silent, !!(m && m.flash)));
+ipcMain.handle('notify', (e, m) => notify(String((m && m.title) || 'Team Manager eSport').slice(0, 120), String((m && m.body) || '').slice(0, 300), m && m.section, m && m.silent, !!(m && m.flash)));
 
 // ---------- Avancé : accélération matérielle, cache, son de Windows ----------
 // L'accélération matérielle se règle avant le démarrage : on lit le choix au lancement (redémarrage nécessaire).
 const gpuPath = () => path.join(app.getPath('userData'), 'gpu.json');
 const gpuOff = () => { try { return JSON.parse(fs.readFileSync(gpuPath(), 'utf8')).off === true; } catch (e) { return false; } };
 ipcMain.handle('gpu:get', () => ({ off: gpuOff(), active: !gpuAtStart }));
-// Mode jeu : pendant une partie, tous les processus de FIRE passent en priorité « inférieure à la normale » pour Windows,
+// Mode jeu : pendant une partie, tous les processus de Team Manager eSport passent en priorité « inférieure à la normale » pour Windows,
 // pour que le jeu passe d'abord. Le service audio garde sa priorité (le vocal ne doit pas hacher).
 let perfGame = false;
 function firePriority(low) {
@@ -1814,7 +1816,7 @@ ipcMain.handle('cache:clear', async () => {
 });
 ipcMain.handle('cache:size', () => session.defaultSession.getCacheSize().catch(() => 0));
 
-// ---------- Paramètres › Stockage : ce que FIRE occupe sur le disque ----------
+// ---------- Paramètres › Stockage : ce que Team Manager eSport occupe sur le disque ----------
 async function dirSize(dir, max = 20000) {
   let total = 0, n = 0;
   const walk = async (d, depth) => {
@@ -1842,10 +1844,10 @@ ipcMain.handle('storage:info', async () => {
 });
 ipcMain.handle('storage:clipdir', async (e, reset) => {
   if (reset) { try { fs.unlinkSync(clipDirPath()); } catch (err) { /* */ } CLIP_DIR = null; return { ok: true, dir: clipDir() }; }
-  const r = await dialog.showOpenDialog(mainWin, { title: 'Dossier des clips FIRE', defaultPath: clipDir(), properties: ['openDirectory', 'createDirectory'] }).catch(() => ({ canceled: true }));
+  const r = await dialog.showOpenDialog(mainWin, { title: 'Dossier des clips Team Manager eSport', defaultPath: clipDir(), properties: ['openDirectory', 'createDirectory'] }).catch(() => ({ canceled: true }));
   if (r.canceled || !r.filePaths || !r.filePaths[0]) return { ok: false };
   const dir = r.filePaths[0];
-  try { fs.mkdirSync(dir, { recursive: true }); fs.accessSync(dir, fs.constants.W_OK); } catch (err) { return { ok: false, error: 'FIRE ne peut pas écrire dans ce dossier' }; }
+  try { fs.mkdirSync(dir, { recursive: true }); fs.accessSync(dir, fs.constants.W_OK); } catch (err) { return { ok: false, error: 'Team Manager eSport ne peut pas écrire dans ce dossier' }; }
   fs.writeFileSync(clipDirPath(), JSON.stringify({ dir }));
   CLIP_DIR = null;
   return { ok: true, dir: clipDir() };
@@ -1853,7 +1855,7 @@ ipcMain.handle('storage:clipdir', async (e, reset) => {
 ipcMain.handle('storage:open', (e, what) => openInExplorer(what === 'clips' ? clipDir() : app.getPath('userData'), false));
 
 // ---------- Ouverture automatique quand LoL démarre ----------
-// Sélection des champions : FIRE s'ouvre sur Draft. En partie : FIRE peut se ranger près de l'horloge.
+// Sélection des champions : Team Manager eSport s'ouvre sur Draft. En partie : Team Manager eSport peut se ranger près de l'horloge.
 const lolAutoPath = () => path.join(app.getPath('userData'), 'lol-auto.json');
 const lolAutoPrefs = () => { try { return { open: false, hide: false, ...JSON.parse(fs.readFileSync(lolAutoPath(), 'utf8')) }; } catch (e) { return { open: false, hide: false }; } };
 ipcMain.handle('lolauto:get', () => lolAutoPrefs());
@@ -1899,7 +1901,7 @@ ipcMain.handle('update:rollback', async (e, v) => {
   if (!/^\d+\.\d+\.\d+$/.test(v)) return { ok: false, error: 'version inconnue' };
   const vn = v.split('.').map(Number);
   if (vn[0] < 2 || (vn[0] === 2 && vn[1] === 0 && vn[2] < 52)) return { ok: false, error: 'les versions avant la 2.0.52 se remettraient à jour toutes seules' };
-  if (!app.isPackaged || portable || store || process.platform !== 'win32') return { ok: false, error: 'possible seulement avec FIRE installé sur Windows (pas la version portable ni celle du Store)' };
+  if (!app.isPackaged || portable || store || process.platform !== 'win32') return { ok: false, error: 'possible seulement avec Team Manager eSport installé sur Windows (pas la version portable ni celle du Store)' };
   try {
     const base = `https://github.com/Toka120/fire-team-lol/releases/download/v${v}/`;
     const yml = await (await fetch(base + 'latest.yml', { headers: { 'User-Agent': 'FIRE-LoL' } })).text();
@@ -1919,13 +1921,13 @@ ipcMain.handle('update:rollback', async (e, v) => {
   } catch (err) { return { ok: false, error: String((err && err.message) || err) }; }
 });
 
-// ---------- Réparer FIRE : diagnostic en français, et petites réparations ----------
+// ---------- Réparer Team Manager eSport : diagnostic en français, et petites réparations ----------
 ipcMain.handle('diag:run', async () => {
   const out = [];
   const add = (id, ok, txt, fix) => out.push({ id, ok, txt, fix: fix || '' });
   const ping = async (url) => { try { const c = new AbortController(); const t = setTimeout(() => c.abort(), 6000); const r = await fetch(url, { method: 'GET', signal: c.signal, headers: { 'User-Agent': 'FIRE-LoL' } }); clearTimeout(t); return r.status; } catch (e) { return 0; } };
   const [gh, dpm] = await Promise.all([ping('https://api.github.com/rate_limit'), ping('https://dpm.lol/')]);
-  add('net', gh > 0, gh > 0 ? 'Internet et serveurs de FIRE : OK' : 'Pas de réponse des serveurs de FIRE (GitHub) : vérifie ta connexion internet.', gh > 0 ? '' : 'net');
+  add('net', gh > 0, gh > 0 ? 'Internet et serveurs de Team Manager eSport : OK' : 'Pas de réponse des serveurs de Team Manager eSport (GitHub) : vérifie ta connexion internet.', gh > 0 ? '' : 'net');
   add('dpm', dpm > 0 && dpm < 500, dpm > 0 && dpm < 500 ? 'dpm.lol répond : les stats peuvent se mettre à jour' : 'dpm.lol ne répond pas pour l’instant : les stats reviendront toutes seules.', '');
   let team = null; try { team = coach.isUnlocked(); } catch (e) { team = null; }
   add('code', !!team, team ? 'Code d’équipe enregistré sur ce PC' : 'Pas de code d’équipe sur ce PC.', team ? '' : 'code');
@@ -1943,11 +1945,11 @@ ipcMain.handle('diag:run', async () => {
   const behind = latest && latest.split('.').map(Number).some((x, i, a) => { const c = app.getVersion().split('.').map(Number); for (let k = 0; k < 3; k++) { if ((a[k] || 0) !== (c[k] || 0)) return (a[k] || 0) > (c[k] || 0); } return false; });
   add('version', !behind, behind ? `Une nouvelle version (${latest}) existe : tu as la ${app.getVersion()}.` : `Version ${app.getVersion()} : à jour`, behind ? 'update' : '');
   const cache = await session.defaultSession.getCacheSize().catch(() => 0);
-  add('cache', cache < 800e6, cache < 800e6 ? `Cache : ${Math.round(cache / 1e6)} Mo` : `Le cache est gros (${Math.round(cache / 1e6)} Mo) : le vider peut rendre FIRE plus rapide.`, cache < 800e6 ? '' : 'cache');
+  add('cache', cache < 800e6, cache < 800e6 ? `Cache : ${Math.round(cache / 1e6)} Mo` : `Le cache est gros (${Math.round(cache / 1e6)} Mo) : le vider peut rendre Team Manager eSport plus rapide.`, cache < 800e6 ? '' : 'cache');
   if (updateState.state === 'error') add('maj', false, 'La dernière mise à jour a échoué : ' + String(updateState.error || '').slice(0, 140), 'update');
   const fz = FREEZES.filter((x) => x.ms >= 1000);
-  if (fz.length) { const worst = fz.reduce((a, b) => (b.ms > a.ms ? b : a)); add('fige', false, `FIRE s’est figé ${fz.length} fois depuis son lancement (le plus long : ${(worst.ms / 1000).toFixed(1)} s, ${worst.what}, ${worst.t} s après l’ouverture). Joins ce diagnostic à un rapport de bug pour qu’on trouve la cause.`, ''); }
-  else add('fige', true, 'Aucun blocage depuis le lancement de FIRE', '');
+  if (fz.length) { const worst = fz.reduce((a, b) => (b.ms > a.ms ? b : a)); add('fige', false, `Team Manager eSport s’est figé ${fz.length} fois depuis son lancement (le plus long : ${(worst.ms / 1000).toFixed(1)} s, ${worst.what}, ${worst.t} s après l’ouverture). Joins ce diagnostic à un rapport de bug pour qu’on trouve la cause.`, ''); }
+  else add('fige', true, 'Aucun blocage depuis le lancement de Team Manager eSport', '');
   const hold = updPrefs().hold;
   if (hold) add('pause', false, `Les mises à jour sont en pause (tu es revenu à la ${hold}).`, 'resume');
   return { at: Date.now(), version: app.getVersion(), items: out };
@@ -1981,7 +1983,7 @@ ipcMain.handle('prefs:push', (e, me, prefs, from) => coach.prefsPush(String(me |
 ipcMain.handle('devices:sync', (e, me, dev, op) => coach.devicesSync(String(me || ''), dev, op));
 
 // Windows sait baisser le son des autres applications pendant un appel : on ouvre directement ce réglage.
-// Fin de partie : FIRE passe devant pour montrer les clips de la game (seulement à la fin, jamais pendant).
+// Fin de partie : Team Manager eSport passe devant pour montrer les clips de la game (seulement à la fin, jamais pendant).
 ipcMain.handle('win:front', () => {
   if (!mainWin || mainWin.isDestroyed()) return false;
   try { if (mainWin.isMinimized()) mainWin.restore(); mainWin.show(); mainWin.moveTop(); mainWin.focus(); if (!mainWin.isFocused()) mainWin.flashFrame(true); } catch (e) { /* */ }
@@ -1993,7 +1995,7 @@ ipcMain.handle('win:soundComms', () => {
 });
 
 // ---------- Mode streamer : OBS, Streamlabs ou XSplit ouvert sur ce PC ----------
-// Liste des programmes ouverts (tasklist de Windows), toutes les 20 s, seulement quand FIRE la demande.
+// Liste des programmes ouverts (tasklist de Windows), toutes les 20 s, seulement quand Team Manager eSport la demande.
 const STREAM_APPS = /^(obs64|obs32|obs|streamlabs obs|streamlabs desktop|xsplit\.core|xsplitbroadcaster|twitchstudio|prismlivestudio)\.exe$/i;
 let streamTimer = null, streamOn = false;
 function streamCheck() {
@@ -2059,17 +2061,17 @@ ipcMain.handle('update:check', async () => {
 });
 
 // ---------- Launcher ----------
-// Avant d'ouvrir FIRE, un petit écran cherche la mise à jour. S'il y en a une, il télécharge directement la DERNIÈRE
-// version publiée (jamais les intermédiaires) et l'installe tout de suite : FIRE s'ouvre déjà à jour, en une fois.
-// Pas de connexion, GitHub lent ou erreur : FIRE s'ouvre normalement (la mise à jour continue en arrière-plan).
+// Avant d'ouvrir Team Manager eSport, un petit écran cherche la mise à jour. S'il y en a une, il télécharge directement la DERNIÈRE
+// version publiée (jamais les intermédiaires) et l'installe tout de suite : Team Manager eSport s'ouvre déjà à jour, en une fois.
+// Pas de connexion, GitHub lent ou erreur : Team Manager eSport s'ouvre normalement (la mise à jour continue en arrière-plan).
 let launcherWin = null;
 function peekMode() { try { const j = JSON.parse(fs.readFileSync(quietPath(), 'utf8')); return Date.now() - (j.t || 0) > 600000 ? null : (j.mode || 'tray'); } catch (e) { return null; } }
 async function launcher() {
-  // Ouvert par FIRE Launcher : il vient déjà de tout mettre à jour, pas besoin de revérifier ici.
+  // Ouvert par Team Manager eSport Launcher : il vient déjà de tout mettre à jour, pas besoin de revérifier ici.
   if (!canAutoUpdate() || process.argv.includes('--from-launcher')) { createMainWindow(); setupUpdater(); return; }
   const silent = startHidden || peekMode() === 'tray'; // lancement avec Windows : pas d'écran, tout se fait en silence
   if (!silent) {
-    launcherWin = new BrowserWindow({ width: 420, height: 300, frame: false, transparent: true, resizable: false, maximizable: false, fullscreenable: false, show: false, center: true, title: 'FIRE Team', icon: path.join(__dirname, 'assets', 'fire.ico'),
+    launcherWin = new BrowserWindow({ width: 420, height: 300, frame: false, transparent: true, resizable: false, maximizable: false, fullscreenable: false, show: false, center: true, title: 'Team Manager eSport', icon: path.join(__dirname, 'assets', 'fire.ico'),
       webPreferences: { contextIsolation: true, sandbox: true, nodeIntegration: false } });
     launcherWin.once('ready-to-show', () => { if (launcherWin && !launcherWin.isDestroyed()) launcherWin.show(); });
     launcherWin.webContents.once('did-finish-load', () => js(`ver(${JSON.stringify(app.getVersion())})`));
@@ -2089,21 +2091,21 @@ async function launcher() {
     function end(r) { if (over) return; over = true; clearTimeout(timer); for (const [k, f] of Object.entries(H)) autoUpdater.removeListener(k, f); resolve(r); }
     function arm(ms) { clearTimeout(timer); timer = setTimeout(() => end('timeout'), ms); }
     for (const [k, f] of Object.entries(H)) autoUpdater.on(k, f);
-    arm(12000); // recherche : 12 s au maximum, ensuite FIRE s'ouvre quand même
+    arm(12000); // recherche : 12 s au maximum, ensuite Team Manager eSport s'ouvre quand même
     autoUpdater.autoDownload = true;
     autoUpdater.autoInstallOnAppQuit = true;
     checking = true;
     autoUpdater.checkForUpdates().catch(() => end('error')).finally(() => { checking = false; });
   });
   if (res === 'ready' && !(silent && await lolBusy())) {
-    st(`Installation de la version ${updateState.version}… FIRE se relance tout seul.`, 100);
+    st(`Installation de la version ${updateState.version}… Team Manager eSport se relance tout seul.`, 100);
     try { fs.writeFileSync(quietPath(), JSON.stringify({ t: Date.now(), mode: silent ? 'tray' : 'show' })); } catch (e) { /* */ }
     await new Promise((r) => setTimeout(r, 900));
     quitting = true;
-    try { autoUpdater.quitAndInstall(true, true); return; } catch (e) { quitting = false; /* on ouvre FIRE quand même */ }
+    try { autoUpdater.quitAndInstall(true, true); return; } catch (e) { quitting = false; /* on ouvre Team Manager eSport quand même */ }
   }
-  if (res === 'timeout' || res === 'error') st('Ouverture de FIRE…', -1);
-  // La fenêtre de FIRE d'abord, puis on ferme le launcher (sinon « plus aucune fenêtre » quitterait l'app).
+  if (res === 'timeout' || res === 'error') st('Ouverture de Team Manager eSport…', -1);
+  // La fenêtre de Team Manager eSport d'abord, puis on ferme le launcher (sinon « plus aucune fenêtre » quitterait l'app).
   setupUpdater(true);
   if (updateState.state === 'available' || updateState.state === 'progress') sendUpdate({});
   createMainWindow();
@@ -2111,14 +2113,14 @@ async function launcher() {
   if (lw && !lw.isDestroyed()) setTimeout(() => { try { lw.destroy(); } catch (e) { /* */ } }, 250);
 }
 
-// ---------- FIRE Launcher : installé en un clic depuis FIRE Team (bouton de l'Accueil et des Paramètres) ----------
+// ---------- Team Manager eSport Launcher : installé en un clic depuis Team Manager eSport (bouton de l'Accueil et des Paramètres) ----------
 const FL_SETUP = 'https://github.com/Toka120/fire-team-lol/releases/download/launcher/FIRE-Launcher-Setup.exe';
 function flExe() {
   if (process.platform !== 'win32') return Promise.resolve(null);
   return new Promise((res) => require('child_process').execFile('reg', ['query', 'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall', '/s'], { windowsHide: true, maxBuffer: 16 * 1024 * 1024 }, (err, out) => {
     for (const block of String(out || '').split(/\r?\n(?=HKEY_)/)) {
       const g = (k) => { const m = block.match(new RegExp('^\\s+' + k + '\\s+REG_\\w+\\s+(.*)$', 'mi')); return m ? m[1].trim() : ''; };
-      if (!/^FIRE Launcher\b/i.test(g('DisplayName'))) continue;
+      if (!/^(FIRE|Team Manager eSport) Launcher\b/i.test(g('DisplayName'))) continue;
       const icon = g('DisplayIcon').replace(/,\s*-?\d+$/, '').replace(/^"|"$/g, '');
       const dir = g('InstallLocation').replace(/^"|"$/g, '');
       const exe = /\.exe$/i.test(icon) ? icon : dir ? path.join(dir, 'FIRE Launcher.exe') : '';
@@ -2134,7 +2136,7 @@ let flBusy = false;
 ipcMain.handle('flauncher:status', async () => ({ installed: !!(await flExe()), busy: flBusy, win: process.platform === 'win32' }));
 ipcMain.handle('flauncher:open', async () => { const exe = await flExe(); if (exe) flRun(exe); return !!exe; });
 ipcMain.handle('flauncher:install', async (e) => {
-  if (process.platform !== 'win32') return { ok: false, error: 'FIRE Launcher existe seulement sur Windows' };
+  if (process.platform !== 'win32') return { ok: false, error: 'Team Manager eSport Launcher existe seulement sur Windows' };
   const have = await flExe();
   if (have) { flRun(have); return { ok: true, already: true }; }
   if (flBusy) return { ok: false, error: 'installation déjà en cours' };
@@ -2189,7 +2191,7 @@ if (!single) {
   // Un 2e lancement par Windows (démarrage auto) ne doit pas afficher la fenêtre : seulement un double-clic du joueur.
   app.on('second-instance', (e, argv) => { if (!(argv || []).includes('--hidden')) showMain(); openFromArgs(argv); });
   // Le bloqueur complet du navigateur intégré (listes lourdes à charger) n'est préparé qu'à sa première ouverture :
-  // au lancement, il bloquait FIRE quelques secondes (« ne répond pas »).
+  // au lancement, il bloquait Team Manager eSport quelques secondes (« ne répond pas »).
   app.whenReady().then(() => { lockPermissions(); blockAds(); screenShare(); launcher().catch(() => { if (!mainWin || mainWin.isDestroyed()) createMainWindow(); setupUpdater(true); }); });
   app.on('window-all-closed', () => { if ((!bgPrefs().bg && !inVoice) || quitting) app.quit(); });
 }

@@ -1,4 +1,4 @@
-// FIRE Launcher : installe, met à jour et lance les apps FIRE (FIRE Team, FIRE Kiting, FIRE Listen).
+// Team Manager eSport Launcher : installe, met à jour et lance les apps Team Manager eSport (Team Manager eSport, FIRE Kiting, FIRE Listen).
 // Chaque app est mise à jour en une fois, directement vers sa dernière version, avant d'être lancée.
 const { app, BrowserWindow, ipcMain, shell, net, Menu } = require('electron');
 const path = require('path');
@@ -12,7 +12,7 @@ try { ({ autoUpdater } = require('electron-updater')); } catch (e) { /* dévelop
 const PAGES = 'https://toka120.github.io/fire-team-lol/';
 const RAW = 'https://raw.githubusercontent.com/Toka120/fire-team-lol/main/';
 const TEAM_SETUP = 'https://github.com/Toka120/fire-team-lol/releases/latest/download/FIRE-LoL-Setup.exe';
-const TEAM_EXE = 'FIRE LoL.exe'; // nom du programme de FIRE Team (inchangé pour garder les données de chacun)
+const TEAM_EXE = 'FIRE LoL.exe'; // nom du programme de Team Manager eSport (inchangé pour garder les données de chacun)
 const LOCAL = process.env.LOCALAPPDATA || path.join(os.homedir(), 'AppData', 'Local');
 // Version Microsoft Store : Windows enferme le launcher dans une « bulle » où AppData est redirigé vers un dossier caché.
 // Les applis y plantaient (refus de certification du 08/12/2026). Elles vont donc dans un vrai dossier de l'utilisateur,
@@ -71,7 +71,7 @@ async function manifest() {
   return { ...(m || {}), apps };
 }
 
-// ---------- Dernière version de FIRE Team : celle de la release GitHub (la même que la mise à jour automatique) ----------
+// ---------- Dernière version de Team Manager eSport : celle de la release GitHub (la même que la mise à jour automatique) ----------
 const TEAM_YML = 'https://github.com/Toka120/fire-team-lol/releases/latest/download/latest.yml';
 let ymlCache = { at: 0, v: null };
 async function teamLatest(force) {
@@ -93,12 +93,12 @@ function regUninstall() {
   if (process.platform !== 'win32') return Promise.resolve('');
   return new Promise((res) => execFile('reg', ['query', 'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall', '/s'], { windowsHide: true, maxBuffer: 16 * 1024 * 1024 }, (e, out) => res(e ? '' : String(out))));
 }
-// FIRE Team (ex-FIRE LoL) : installé par son propre installeur, retrouvé dans la liste des programmes de Windows.
+// Team Manager eSport (ex-Team Manager eSport) : installé par son propre installeur, retrouvé dans la liste des programmes de Windows.
 async function teamInstall() {
   const out = await regUninstall();
   for (const block of out.split(/\r?\n(?=HKEY_)/)) {
     const g = (k) => { const m = block.match(new RegExp('^\\s+' + k + '\\s+REG_\\w+\\s+(.*)$', 'mi')); return m ? m[1].trim() : ''; };
-    if (!/^FIRE (LoL|Team)\b/i.test(g('DisplayName'))) continue;
+    if (!/^(FIRE (LoL|Team)|Team Manager eSport)\b/i.test(g('DisplayName')) || /Launcher/i.test(g('DisplayName'))) continue;
     const icon = g('DisplayIcon').replace(/,\s*-?\d+$/, '').replace(/^"|"$/g, '');
     const dir = g('InstallLocation').replace(/^"|"$/g, '');
     const exe = /\.exe$/i.test(icon) ? icon : dir ? path.join(dir, TEAM_EXE) : '';
@@ -111,7 +111,7 @@ async function teamInstall() {
   return null;
 }
 // Version réellement installée, par ordre de fiabilité : le package.json dans app.asar (lu octet par octet, sans
-// dépendre de la lecture « asar » d'Electron), le repère que FIRE Team écrit à chaque démarrage, la version du
+// dépendre de la lecture « asar » d'Electron), le repère que Team Manager eSport écrit à chaque démarrage, la version du
 // fichier .exe, puis celle de la liste des programmes. Sans version sûre, le launcher ne propose pas de mise à jour.
 const ofs = (() => { try { return require('original-fs'); } catch (e) { return fs; } })();
 function asarVersion(asar) {
@@ -163,7 +163,7 @@ const appDir = (id) => path.join(APPS_DIR, id);
 const recPath = (id) => path.join(appDir(id), 'installe.json');
 
 // ---------- Mode admin (PC du créateur) ----------
-// FIRE Team pose ce repère seulement là où la clé du créateur existe, avec sa clé Kiting + Listen dans les deux apps.
+// Team Manager eSport pose ce repère seulement là où la clé du créateur existe, avec sa clé Kiting + Listen dans les deux apps.
 // Le repère ne donne aucun droit : il fait juste apparaître les outils admin du launcher sur ce PC.
 const CREATOR = path.join(LOCAL, 'FIRE', 'createur.json');
 const OUTBOX = path.join(LOCAL, 'FIRE', 'envois');
@@ -178,7 +178,7 @@ function adminState() {
   return { on: true, at: m.at || 0, keys, pending };
 }
 // ---------- Personnalisation de l'équipe (actus, mise en avant, couleurs, visuels, bandeau, maintenance) ----------
-// Publiée par le créateur via FIRE Team, signée avec sa clé : un fichier non signé ou modifié est ignoré.
+// Publiée par le créateur via Team Manager eSport, signée avec sa clé : un fichier non signé ou modifié est ignoré.
 const { launcherClean, launcherImages, canonJ } = require('./launcher-clean');
 const DATA_RAW = 'https://raw.githubusercontent.com/Toka120/fire-lol-data/main/';
 const CREATOR_KEYS = ['MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE5Z236SzaO0W7oSRQlg2TSoR9CQMLmHNg+tIdgtxLR8n02SI73y2nj7cFi7EAOvIXumzgj3z2t6RY5C1Uz5Bf3A=='];
@@ -294,9 +294,9 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const mb = (n) => (n / 1048576).toFixed(n > 104857600 ? 0 : 1).replace('.', ',') + ' Mo';
 const pctTxt = (t, pct, got, total) => t + (pct != null ? ` ${Math.round(pct)} %` : '') + (total ? `  (${mb(got)} / ${mb(total)})` : '');
 
-// Version Store : Windows range dans le paquet du launcher ce qu'il installe sous AppData (FIRE Team y compris).
-// Le raccourci « FIRE Team » que l'installeur pose sur le bureau viserait alors un dossier invisible hors du launcher :
-// on le remplace par un raccourci qui ouvre FIRE Launcher (bouton Jouer). Un FIRE Team installé avant reste intact.
+// Version Store : Windows range dans le paquet du launcher ce qu'il installe sous AppData (Team Manager eSport y compris).
+// Le raccourci « Team Manager eSport » que l'installeur pose sur le bureau viserait alors un dossier invisible hors du launcher :
+// on le remplace par un raccourci qui ouvre Team Manager eSport Launcher (bouton Jouer). Un Team Manager eSport installé avant reste intact.
 function storePkgDir() {
   try { const base = path.join(LOCAL, 'Packages'); const d = fs.readdirSync(base).find((n) => /^Toks42o\.FIRELoL_/i.test(n)); return d ? path.join(base, d) : ''; } catch (e) { return ''; }
 }
@@ -314,22 +314,22 @@ function storeFixShortcut() {
     const priv = path.join(pkg, 'LocalCache', 'Local', rel);
     if (!fs.existsSync(priv)) continue; // installation « normale » de Windows : le raccourci marche déjà
     try {
-      shell.writeShortcutLink(lnk, 'replace', { target: path.join(process.env.SystemRoot || 'C:\\Windows', 'explorer.exe'), args: 'shell:AppsFolder\\' + path.basename(pkg) + '!FIRELoL', icon: priv, iconIndex: 0, description: 'Ouvrir FIRE Launcher' });
+      shell.writeShortcutLink(lnk, 'replace', { target: path.join(process.env.SystemRoot || 'C:\\Windows', 'explorer.exe'), args: 'shell:AppsFolder\\' + path.basename(pkg) + '!FIRELoL', icon: priv, iconIndex: 0, description: 'Ouvrir Team Manager eSport Launcher' });
     } catch (e) { /* raccourci laissé tel quel */ }
   }
 }
 async function playTeam(P, opts) {
-  P('Vérification de FIRE Team…');
+  P('Vérification de Team Manager eSport…');
   const latest = await teamLatest(true);
   let inst = await teamInstall();
   const isRun = (await running()).has(TEAM_EXE.toLowerCase());
   const need = !inst || opts.repair || !!(latest && inst.version && newer(latest, inst.version));
   if (need) {
     const tmp = path.join(STORE_BOX ? path.join(OUT_DIR, 'telechargements') : os.tmpdir(), 'FIRE-Team-Setup-' + Date.now() + '.exe');
-    const t = inst ? `Mise à jour vers la version ${latest || 'la plus récente'}…` : 'Téléchargement de FIRE Team…';
+    const t = inst ? `Mise à jour vers la version ${latest || 'la plus récente'}…` : 'Téléchargement de Team Manager eSport…';
     await download(TEAM_SETUP, tmp, (pct, got, total) => P(pctTxt(t, pct, got, total), pct));
-    if (isRun) { P('Fermeture de FIRE Team pour la mise à jour…'); await killExe(TEAM_EXE); }
-    P('Installation de FIRE Team…');
+    if (isRun) { P('Fermeture de Team Manager eSport pour la mise à jour…'); await killExe(TEAM_EXE); }
+    P('Installation de Team Manager eSport…');
     let code;
     if (STORE_BOX && process.platform === 'win32') {
       // Hors de la bulle : l'installeur est lancé par l'Explorateur, on suit la liste des programmes jusqu'à la fin.
@@ -355,9 +355,9 @@ async function playTeam(P, opts) {
     if (!inst) throw new Error(`l'installation n'a pas abouti (code ${code})`);
     if (latest && inst.version && newer(latest, inst.version)) throw new Error(`la mise à jour n'a pas pris (version ${inst.version} au lieu de ${latest}) : réessaie`);
   }
-  if (!inst) throw new Error('FIRE Team est introuvable');
+  if (!inst) throw new Error('Team Manager eSport est introuvable');
   if (need) storeFixShortcut();
-  P('Lancement de FIRE Team…');
+  P('Lancement de Team Manager eSport…');
   if (inBox(inst.exe)) launch(inst.exe, ['--from-launcher']); else launchOut(inst.exe, ['--from-launcher']);
   return { ok: true, already: isRun && !need, updated: need };
 }
@@ -419,14 +419,14 @@ ipcMain.handle('apps:uninstall', async (e, id) => {
   if ((await running()).has(String(a.exe).toLowerCase())) return { ok: false, error: `Ferme d'abord ${a.name}.` };
   try { fs.rmSync(appDir(id), { recursive: true, force: true }); return { ok: true }; } catch (err) { return { ok: false, error: String(err.message || err) }; }
 });
-// Notes de version de FIRE Team (format « v / items », et l'ancien « version / notes »).
-// Ouvre FIRE Team (mis à jour d'abord si besoin) directement sur Admin › Clés des apps.
+// Notes de version de Team Manager eSport (format « v / items », et l'ancien « version / notes »).
+// Ouvre Team Manager eSport (mis à jour d'abord si besoin) directement sur Admin › Clés des apps.
 ipcMain.handle('admin:keys', async () => {
   if (!adminState().on) return { ok: false, error: 'mode admin absent sur ce PC' };
   const inst = await teamInstall();
-  if (!inst) return { ok: false, error: 'FIRE Team n’est pas installé' };
+  if (!inst) return { ok: false, error: 'Team Manager eSport n’est pas installé' };
   const latest = await teamLatest(true);
-  if (latest && inst.version && newer(latest, inst.version)) return { ok: false, update: true, error: 'FIRE Team a une mise à jour : lance-le une fois depuis le launcher' };
+  if (latest && inst.version && newer(latest, inst.version)) return { ok: false, update: true, error: 'Team Manager eSport a une mise à jour : lance-le une fois depuis le launcher' };
   launch(inst.exe, ['--from-launcher', '--open=admin-keys']);
   return { ok: true };
 });
@@ -450,7 +450,7 @@ ipcMain.handle('admin:image', (e, dataUrl) => {
   fs.mkdirSync(draftDir(), { recursive: true }); fs.writeFileSync(path.join(draftDir(), name), buf);
   return { ok: true, name };
 });
-// Publication : déposée dans le dossier d'envois, FIRE Team la signe et la met en ligne (toutes les 15 s).
+// Publication : déposée dans le dossier d'envois, Team Manager eSport la signe et la met en ligne (toutes les 15 s).
 ipcMain.handle('admin:publish', () => {
   if (!adminState().on) return { ok: false, error: 'mode admin absent' };
   const c = launcherClean(readJson(draftPath(), null) || {});
@@ -505,7 +505,7 @@ function selfUpdate() {
 function createWindow() {
   win = new BrowserWindow({
     width: 1280, height: 780, minWidth: 1020, minHeight: 640, frame: false, show: false,
-    backgroundColor: '#0b0d10', title: 'FIRE Launcher', icon: path.join(__dirname, 'assets', 'fire.ico'),
+    backgroundColor: '#0b0d10', title: 'Team Manager eSport Launcher', icon: path.join(__dirname, 'assets', 'fire.ico'),
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, sandbox: true, nodeIntegration: false },
   });
   win.once('ready-to-show', () => { if (process.argv.includes('--minimized')) win.minimize(); else win.show(); });

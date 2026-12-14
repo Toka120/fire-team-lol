@@ -1,4 +1,4 @@
-// FIRE LoL (téléphone) : réseau d'abord, copie gardée pour s'ouvrir même hors connexion.
+// Team Manager eSport (téléphone) : réseau d'abord, copie gardée pour s'ouvrir même hors connexion.
 const CACHE = 'fire-v3';
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));

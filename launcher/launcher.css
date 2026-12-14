@@ -1,4 +1,4 @@
-/* FIRE Launcher */
+/* Team Manager eSport Launcher */
 :root {
   --ac: #ff7a2e; --ac2: #ffb02e; --acrgb: 255 122 46; --deep: #1a0d06;
   --ink: #f3f0ec; --mute: #f3f0ecaa; --line: #ffffff17;
@@ -213,7 +213,7 @@ button.tbanner { cursor: pointer; }
 .ad-foot .wbtn { min-width: 0; width: auto; height: 42px; padding: 0 22px; font-size: 15px; }
 .ad-body .wbtn { min-width: 0; width: auto; align-self: flex-start; height: 44px; padding: 0 22px; font-size: 15px; }
 
-/* Les formules de FIRE Team */
+/* Les formules de Team Manager eSport */
 .plans-feat { cursor: pointer; }
 .plans-feat .plans-img { object-position: top center; opacity: .7; mask-image: linear-gradient(#000 22%, transparent 68%); transition: transform .4s ease, opacity .3s; }
 .plans-feat:hover .plans-img { transform: scale(1.04); opacity: .85; }

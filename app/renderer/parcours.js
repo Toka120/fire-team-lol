@@ -1,4 +1,4 @@
-// FIRE — Parcours : l'arbre des compétences de macro. 5 thèmes × 4 niveaux (Facile → Pro).
+// Team Manager eSport — Parcours : l'arbre des compétences de macro. 5 thèmes × 4 niveaux (Facile → Pro).
 // Chaque étape : une courte leçon, puis des puzzles. Il faut en réussir au moins 3 sur 4 pour débloquer le niveau suivant du thème.
 // g = index de la bonne réponse.
 (function () {

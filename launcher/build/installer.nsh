@@ -11,3 +11,9 @@
 !macro customUnInit
   !insertmacro fireCloseLauncher
 !macroend
+
+; Le launcher s'appelle maintenant Team Manager eSport Launcher : on retire l'ancien raccourci « FIRE Launcher ».
+!macro customInstall
+  Delete "$DESKTOP\FIRE Launcher.lnk"
+  Delete "$SMPROGRAMS\FIRE Launcher.lnk"
+!macroend

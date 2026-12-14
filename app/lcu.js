@@ -1,4 +1,4 @@
-// FIRE LoL - draft en direct : lecture du client League of Legends ouvert sur ce PC (API locale du client)
+// Team Manager eSport - draft en direct : lecture du client League of Legends ouvert sur ce PC (API locale du client)
 // et de la partie en cours (API « Live Client Data » de Riot, port 2999). Rien ne sort du PC.
 // Les runes recommandées viennent du client lui-même (celles que Riot propose pour le champion et le poste).
 'use strict';
@@ -176,15 +176,15 @@ async function runes(key, pos) {
   });
   return { ok: true, pages };
 }
-// Écrit la page dans le client : on réutilise la page « FIRE » si elle existe, sinon on en crée une.
+// Écrit la page dans le client : on réutilise la page « TME · … » (ou l’ancienne « FIRE · … ») si elle existe, sinon on en crée une.
 // Si toutes les places sont prises, on ne touche à rien sans l'accord du joueur (replaceId).
 async function importPage(raw, label, replaceId) {
   if (!(await findClient())) return { ok: false, error: 'client League of Legends fermé' };
   if (!raw || !raw.primaryStyleId || !Array.isArray(raw.selectedPerkIds) || raw.selectedPerkIds.length < 6) return { ok: false, error: 'page de runes incomplète' };
-  const body = { name: ('FIRE · ' + String(label || '')).slice(0, 25), primaryStyleId: raw.primaryStyleId, subStyleId: raw.subStyleId, selectedPerkIds: raw.selectedPerkIds, current: true };
+  const body = { name: ('TME · ' + String(label || '')).slice(0, 25), primaryStyleId: raw.primaryStyleId, subStyleId: raw.subStyleId, selectedPerkIds: raw.selectedPerkIds, current: true };
   const list = await lcu('/lol-perks/v1/pages');
   const all = (list && Array.isArray(list.json)) ? list.json : [];
-  const mineP = all.find((p) => p.isEditable && /^FIRE/.test(p.name || '')) || (replaceId ? all.find((p) => p.id === replaceId && p.isEditable) : null);
+  const mineP = all.find((p) => p.isEditable && /^(FIRE|TME) · /.test(p.name || '')) || (replaceId ? all.find((p) => p.id === replaceId && p.isEditable) : null);
   if (mineP) {
     const r = await lcu(`/lol-perks/v1/pages/${mineP.id}`, { method: 'PUT', body: Object.assign({}, body, { id: mineP.id }) });
     if (r && r.status >= 200 && r.status < 300) return { ok: true, name: body.name };

@@ -1,4 +1,4 @@
-// FIRE LoL - salon vocal de l'équipe, avec caméra et partage d'écran.
+// Team Manager eSport - salon vocal de l'équipe, avec caméra et partage d'écran.
 // Voix et images passent directement d'un PC à l'autre (WebRTC, chiffré), sans serveur à nous.
 // Le serveur public PeerJS sert seulement à se trouver : chaque membre a une adresse dérivée du nom
 // du salon et de son pseudo.
@@ -101,7 +101,7 @@
       o.connect(g); g.connect(V.g.master); o.start(); o.stop(c.currentTime + 0.25);
     } catch (e) { /* pas de son */ }
   }
-  // Petit signal sonore quand on change un réglage au clavier (utile en pleine partie, sans regarder FIRE).
+  // Petit signal sonore quand on change un réglage au clavier (utile en pleine partie, sans regarder Team Manager eSport).
   function cue(on) {
     try {
       const c = audioCtx();
@@ -149,7 +149,7 @@
     if (!V.rawSrc || !V.g) return;
     try { V.rawSrc.disconnect(); } catch (e) { /* */ }
     if (AI.node) { try { AI.node.disconnect(); AI.node.port.postMessage('destroy'); } catch (e) { /* */ } AI.node = null; }
-    // Deux chemins : « sec » (micro brut) et « IA » (RNNoise). Normalement l'IA passe ; quand tu chuchotes, FIRE bascule
+    // Deux chemins : « sec » (micro brut) et « IA » (RNNoise). Normalement l'IA passe ; quand tu chuchotes, Team Manager eSport bascule
     // un instant sur le chemin sec, sinon RNNoise efface le chuchotement comme un bruit.
     const g = V.g, c = V.ctx;
     if (!g.dryG) {
@@ -218,7 +218,7 @@
   // Détection de la voix, toutes les 20 ms. Pour que le salon n'entende QUE toi :
   // - voisement : une voix a une hauteur (vibration des cordes vocales, 70-400 Hz) ; un clic de clavier, un coup sur
   //   le bureau ou sur le micro n'en ont pas, ils n'ouvrent donc jamais le micro ;
-  // - proximité : FIRE apprend le niveau de TA voix (près du micro). Une voix au fond de la pièce arrive 15 à 30 dB
+  // - proximité : Team Manager eSport apprend le niveau de TA voix (près du micro). Une voix au fond de la pièce arrive 15 à 30 dB
   //   plus bas : elle n'ouvre pas le micro ;
   // - ouverture : il faut 3 mesures de voix de suite (60 ms), le retard de 80 ms évite de manger le début du mot ;
   // - maintien : une fois ouvert, le micro reste ouvert tant que tu parles (même les consonnes et fins de mots
@@ -426,11 +426,11 @@
     moyenne: { up: 4000000, voice: 40000, music: 96000 }, petite: { up: 1800000, voice: 28000, music: 64000 } };
   const net = () => NET[V.cfg.net] || NET.auto;
   // Définition envoyée : choisie par celui qui partage (petit PC : 720p ou 480p = beaucoup moins de calcul).
-  // En Auto, FIRE part en 1080p et descend tout seul si le PC n'arrive plus à encoder.
+  // En Auto, Team Manager eSport part en 1080p et descend tout seul si le PC n'arrive plus à encoder.
   const RES = { auto: 1080, 1080: 1080, 720: 720, 480: 480 };
   const resMax = () => (V.cfg.screenRes === 'auto' || !V.cfg.screenRes ? (V.autoRes || 1080) : (RES[V.cfg.screenRes] || 1080));
   // Qualité par spectateur : chacun reçoit sa propre copie, on l'adapte donc à SA connexion.
-  // Le spectateur choisit (Haute, Moyenne 720p, Faible connexion 480p) ou laisse en Auto : FIRE mesure alors
+  // Le spectateur choisit (Haute, Moyenne 720p, Faible connexion 480p) ou laisse en Auto : Team Manager eSport mesure alors
   // la connexion vers lui (débit disponible, retard, pertes) et baisse ou remonte la qualité tout seul.
   // On baisse d'abord la définition et le débit, pas les images/s : le jeu reste fluide même sur une petite connexion.
   const QLV = [{ maxH: 4320, rate: Infinity, fps: Infinity }, { maxH: 720, rate: 3000000, fps: Infinity }, { maxH: 480, rate: 1100000, fps: 60 }, { maxH: 360, rate: 550000, fps: 30 }];
@@ -518,7 +518,7 @@
       if (cur <= 480) return;
       V.autoRes = cur > 720 ? 720 : 480;
       applyRes(); retune('screen');
-      V.note = `Ton PC avait du mal à envoyer ton écran : FIRE est passé en ${V.autoRes}p pour garder l’image fluide.`; emit();
+      V.note = `Ton PC avait du mal à envoyer ton écran : Team Manager eSport est passé en ${V.autoRes}p pour garder l’image fluide.`; emit();
     } else if (!V.cpuTold) {
       V.cpuTold = true;
       V.note = 'Ton PC a du mal à envoyer ton écran : choisis une définition plus petite (720p ou 480p) dans Réglages › Caméra et écran.'; emit();
@@ -636,7 +636,7 @@
       V.autoRes = 0; V.cpuBad = 0; V.cpuTold = false;
       const hMax = resMax();
       const video = { frameRate: { ideal: fps, max: fps }, width: { max: Math.round(hMax * 16 / 9) }, height: { max: hMax } };
-      // Le son du PC est capté SANS le son de FIRE (voix du salon, sons de l'app, streams regardés) : piste séparée,
+      // Le son du PC est capté SANS le son de Team Manager eSport (voix du salon, sons de l'app, streams regardés) : piste séparée,
       // comme Discord. Windows trop ancien : on retombe sur « tout le son du PC » et on le signale.
       const own = audio && fs.ownAudio ? await fs.ownAudio().catch(() => false) : false;
       const grab = async (restrict) => {
@@ -879,10 +879,10 @@
     } catch (e) { return { mics: [], outs: [], cams: [] }; }
   }
 
-  // ---------- Invitations : chaque FIRE ouvert garde une petite adresse « hall » pour recevoir une invitation ----------
+  // ---------- Invitations : chaque Team Manager eSport ouvert garde une petite adresse « hall » pour recevoir une invitation ----------
   const L = { peer: null, prefix: '', me: null, ids: [], onInvite: null, last: {}, timer: null, links: {}, here: {}, live: {}, status: {}, beat: null, liveBusy: false, stBusy: false,
     pend: {}, down: {}, fails: {}, failFn: {}, opts: null };
-  // Présence : qui est en vocal, vu depuis n'importe quel FIRE ouvert (même sans être dans le salon).
+  // Présence : qui est en vocal, vu depuis n'importe quel Team Manager eSport ouvert (même sans être dans le salon).
   // Chaque membre en appel prévient les autres toutes les 20 s ; sans nouvelle depuis 60 s, on le considère parti.
   function onHall(from, m) {
     if (!m) return;
@@ -893,7 +893,7 @@
     if ((m.t === 'ann' || m.t === 'annack' || m.t === 'annok' || m.t === 'bugrep' || m.t === 'forum' || m.t === 'clipfeed' || m.t === 'retard') && L.onAnn) { L.onAnn(from, m); return; }
     // Revue en direct (une partie revue ensemble, synchronisée) : jamais vers ni depuis les remplaçants.
     if (m.t === 'rv' && L.onRv && !(L.noChat && L.noChat.has(from))) { L.onRv(from, m); return; }
-    // Commande de modération (déplacer, rendre muet, déconnecter, exclure…) : FIRE vérifie qui l'envoie avant d'obéir.
+    // Commande de modération (déplacer, rendre muet, déconnecter, exclure…) : Team Manager eSport vérifie qui l'envoie avant d'obéir.
     if (m.t === 'mod' && m.a && L.onMod) { L.onMod(from, { a: String(m.a).slice(0, 12), room: String(m.room || '').slice(0, 20), on: !!m.on, min: Math.max(0, Math.min(10080, Number(m.min) || 0)) }); return; }
     if (m.t === 'status') { const st = cleanStatus(m.s); if (st) L.status[from] = { ...st, t: Date.now() + 150000 }; else delete L.status[from]; emit(); return; }
     if (m.t === 'live') { const g = cleanLive(m.g); if (g) L.live[from] = { g, t: Date.now() + 45000 }; else delete L.live[from]; emit(); return; }
@@ -905,9 +905,9 @@
     try { dc.close(); } catch (e) { /* */ }
     try { if (dc.peerConnection && dc.peerConnection.connectionState !== 'closed') dc.peerConnection.close(); } catch (e) { /* */ }
   }
-  // Lien « hall » vers un coéquipier. Un seul essai à la fois par personne ; si son FIRE est fermé, la tentative est
+  // Lien « hall » vers un coéquipier. Un seul essai à la fois par personne ; si son appli est fermée, la tentative est
   // fermée proprement et on attend avant de réessayer (20 s, puis 40 s, 80 s… jusqu'à 5 min). Sans ça, chaque message
-  // vers un FIRE fermé laissait une connexion WebRTC ouverte, jusqu'à « Cannot create so many PeerConnections ».
+  // vers un Team Manager eSport fermé laissait une connexion WebRTC ouverte, jusqu'à « Cannot create so many PeerConnections ».
   function link(slug) {
     const cur = L.links[slug];
     if (cur && cur.open) return Promise.resolve(cur);
@@ -979,7 +979,7 @@
     };
   }
   // Statut et petite carte de profil d'un coéquipier (Paramètres › Mon profil) : seulement des champs connus et courts.
-  // Boutique FIRE (gratuite) : effets de pseudo, décorations… seulement des valeurs connues.
+  // Boutique Team Manager eSport (gratuite) : effets de pseudo, décorations… seulement des valeurs connues.
   const LOOK = { fx: ['shine', 'neon', 'rainbow', 'feu', 'givre', 'glitch', 'pulse', 'or', 'spectre', 'sang', 'aurore', 'phenix'], font: ['cinzel', 'orbitron', 'bangers', 'fredoka', 'press', 'marker', 'bebas', 'mono'],
     deco: ['flammes', 'neon', 'arc', 'petales', 'givre', 'hextech', 'couronne', 'void', 'eclair', 'coeurs', 'ailes', 'cornes', 'halo', 'epines', 'prisme', 'phenix'], pfx: ['petales', 'neige', 'etincelles', 'braises', 'etoiles', 'confettis', 'bulles', 'coeurs', 'regards', 'sourire', 'chauves', 'ombres', 'brume', 'toiles'],
     plate: ['aube', 'ocean', 'foret', 'nuit', 'lave', 'neon', 'or', 'glace', 'sakura', 'matrix', 'galaxie', 'abime', 'hantee', 'sangp', 'inferno', 'prisme'],
@@ -1020,14 +1020,14 @@
       await Promise.all(others.map(async (x) => { const dc = await link(x); if (dc) { try { dc.send({ t: 'status', s: st }); } catch (e) { /* */ } } }));
     } finally { L.stBusy = false; }
   }
-  // Envoi d'une commande de modération à un membre (son FIRE l'applique s'il me reconnaît comme staff).
+  // Envoi d'une commande de modération à un membre (son appli l'applique s'il me reconnaît comme staff).
   async function modSend(to, cmd) {
     if (!L.peer || !to || to === L.me) return false;
     const dc = await link(to);
     if (!dc) return false;
     try { dc.send({ t: 'mod', ...cmd }); return true; } catch (e) { return false; }
   }
-  // Ma partie en direct envoyée à l'équipe (FIRE ouvert chez eux), toutes les 15 s pendant une game ; null à la fin.
+  // Ma partie en direct envoyée à l'équipe (Team Manager eSport ouvert chez eux), toutes les 15 s pendant une game ; null à la fin.
   async function liveSend(g) {
     if (L.liveBusy || !L.peer) return;
     L.liveBusy = true;
@@ -1052,7 +1052,7 @@
       p.on('connection', (dc) => {
         const from = L.ids.find((x) => lid(x) === dc.peer);
         if (!from || from === L.me) { kill(dc); return; }
-        // Il vient de se connecter : son FIRE est ouvert, on peut de nouveau lui écrire tout de suite.
+        // Il vient de se connecter : son appli est ouverte, on peut de nouveau lui écrire tout de suite.
         L.down[from] = 0; L.fails[from] = 0;
         const old = L.links[from];
         L.links[from] = dc;
@@ -1070,7 +1070,7 @@
     };
     start();
   }
-  // Envoie une invitation : renvoie 'ok', 'off' (FIRE fermé chez lui) ou 'wait' (déjà invité il y a moins de 30 s).
+  // Envoie une invitation : renvoie 'ok', 'off' (Team Manager eSport fermé chez lui) ou 'wait' (déjà invité il y a moins de 30 s).
   function invite(slug) {
     return new Promise((ok) => {
       if (!L.peer || L.peer.destroyed || !L.peer.open) return ok('off');
@@ -1082,7 +1082,7 @@
     });
   }
 
-  // Discussion écrite : le message part tout de suite vers chaque FIRE ouvert (l'historique est enregistré à part).
+  // Discussion écrite : le message part tout de suite vers chaque Team Manager eSport ouvert (l'historique est enregistré à part).
   async function chatSend(msg) {
     const others = L.ids.filter((x) => x !== L.me && !(L.noChat && L.noChat.has(x)));
     let n = 0;
@@ -1097,7 +1097,7 @@
     onRemp: (f) => { L.onRemp = f; },
     onAnn: (f) => { L.onAnn = f; },
     onRv: (f) => { L.onRv = f; },
-    // Envoi à toute l'équipe titulaire dont FIRE est ouvert (pas aux remplaçants).
+    // Envoi à toute l'équipe titulaire dont Team Manager eSport est ouvert (pas aux remplaçants).
     rvBroadcast: async (msg) => { const others = L.ids.filter((x) => x !== L.me && !(L.noChat && L.noChat.has(x))); await Promise.all(others.map(async (x) => { const dc = await link(x); if (dc) { try { dc.send(msg); } catch (e) { /* */ } } })); },
     hallSend: async (slug, msg) => { const dc = await link(slug); if (!dc) return false; try { dc.send(msg); return true; } catch (e) { return false; } },
     isOn: () => !!V.on,

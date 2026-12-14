@@ -1,6 +1,25 @@
 {
   "versions": [
     {
+      "v": "2.0.94",
+      "date": "2026-12-14",
+      "titre": "FIRE Team s’appelle maintenant Team Manager eSport",
+      "items": [
+        [
+          "new",
+          "L’appli change de nom : FIRE Team devient Team Manager eSport, et FIRE Launcher devient Team Manager eSport Launcher. Le nouveau nom apparaît partout : fenêtre, raccourci du bureau, menu Démarrer, notifications, textes de l’appli, version téléphone et site."
+        ],
+        [
+          "info",
+          "FIRE reste le nom de l’équipe : « FIRE » au-dessus de l’Accueil, et « Team Manager eSport · FIRE - MEJAÏ CLICK » dans le titre de la fenêtre pour MEJAÏ CLICK."
+        ],
+        [
+          "info",
+          "Rien ne bouge pour toi : tes données, réglages, codes et clips restent à leur place, et les mises à jour continuent normalement. L’ancien raccourci « FIRE Team » est remplacé par « Team Manager eSport »."
+        ]
+      ]
+    },
+    {
       "v": "2.0.93",
       "date": "2026-12-13",
       "titre": "Le dock en bas remplace la colonne",

@@ -1,5 +1,5 @@
-// FIRE Launcher — ce que le créateur peut personnaliser dans le launcher de toute l'équipe (mode admin).
-// Le même fichier est utilisé par FIRE Team (qui signe et publie) et par le launcher (qui vérifie et affiche) :
+// Team Manager eSport Launcher — ce que le créateur peut personnaliser dans le launcher de toute l'équipe (mode admin).
+// Le même fichier est utilisé par Team Manager eSport (qui signe et publie) et par le launcher (qui vérifie et affiche) :
 // tout ce qui n'est pas dans cette liste est ignoré, et chaque texte a une longueur maximale.
 const APPS = ['team', 'kiting', 'listen'];
 const str = (v, n) => String(v == null ? '' : v).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '').trim().slice(0, n);

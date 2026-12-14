@@ -1,12 +1,12 @@
-# 🔥 FIRE LoL
+# 🔥 Team Manager eSport
 
 L'application de l'équipe FIRE LoL : les stats de chaque joueur, relevées sur [dpm.lol](https://dpm.lol). Les stats se consultent uniquement dans l'application, avec le code d'équipe.
 
 Page de téléchargement : **https://toka120.github.io/fire-team-lol/**
 
-## L'application FIRE LoL (Windows)
+## L'application Team Manager eSport (Windows)
 
-**[⬇ Télécharger FIRE LoL](https://github.com/Toka120/fire-team-lol/releases/latest/download/FIRE-LoL-Setup.exe)** (installation + raccourci sur le Bureau), ou la **[version portable](https://github.com/Toka120/fire-team-lol/releases/latest/download/FIRE-LoL-Portable.exe)** (sans installation).
+**[⬇ Télécharger Team Manager eSport](https://github.com/Toka120/fire-team-lol/releases/latest/download/FIRE-LoL-Setup.exe)** (installation + raccourci sur le Bureau), ou la **[version portable](https://github.com/Toka120/fire-team-lol/releases/latest/download/FIRE-LoL-Portable.exe)** (sans installation).
 
 - Au premier lancement, l'écran **ENTRER LE CODE** demande le code d'équipe donné par le coach. Il n'est demandé qu'une fois par ordinateur.
 - À chaque ouverture, puis toutes les 10 minutes, l'application relit les stats de chaque joueur sur dpm.lol (classé Solo/Duo).
@@ -32,7 +32,7 @@ Tout est dans [`joueurs.json`](joueurs.json), relu par l'application à chaque l
 
 ## Ancien lanceur
 
-Le raccourci créé par l'ancien lanceur (`Installer FIRE LoL.bat`) ouvre maintenant la page de téléchargement. Pour le retirer, double-clique sur **Desinstaller FIRE LoL.bat**.
+Le raccourci créé par l'ancien lanceur (`Installer Team Manager eSport.bat`) ouvre maintenant la page de téléchargement. Pour le retirer, double-clique sur **Desinstaller Team Manager eSport.bat**.
 
 ## Contenu du dépôt
 
@@ -41,6 +41,6 @@ Le raccourci créé par l'ancien lanceur (`Installer FIRE LoL.bat`) ouvre mainte
 | `index.html` | La page de téléchargement (publiée avec GitHub Pages) |
 | `joueurs.json` | La configuration lue par l'application : joueurs, objectif, empreinte du code |
 | `app/` | Le code de l'application Windows |
-| `Installer FIRE LoL.bat` / `installer-windows.ps1` | Crée le raccourci sur le Bureau et dans le menu Démarrer |
-| `Desinstaller FIRE LoL.bat` / `desinstaller-windows.ps1` | Retire le raccourci |
+| `Installer Team Manager eSport.bat` / `installer-windows.ps1` | Crée le raccourci sur le Bureau et dans le menu Démarrer |
+| `Desinstaller Team Manager eSport.bat` / `desinstaller-windows.ps1` | Retire le raccourci |
 | `fire.ico`, `fire.png` | L'icône du lanceur |

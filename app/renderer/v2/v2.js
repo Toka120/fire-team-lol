@@ -1,4 +1,4 @@
-// FIRE V2 — la nouvelle interface (active par défaut ; l'ancienne reste disponible dans Paramètres).
+// Team Manager eSport V2 — la nouvelle interface (active par défaut ; l'ancienne reste disponible dans Paramètres).
 // Avec l'ancienne interface, ce fichier ne change rien. Avec : classe html.v2, barre latérale à gauche,
 // icônes Lucide (icons.json) à la place des emojis « système ». Les données restent intactes.
 (function () {
@@ -32,7 +32,7 @@
     return s;
   }
 
-  // Rubriques : identifiant FIRE -> libellé du dictionnaire (et donc son icône).
+  // Rubriques : identifiant Team Manager eSport -> libellé du dictionnaire (et donc son icône).
   const NAV = {
     accueil: 'Accueil', recompenses: 'Récompenses', stats: 'Stats des joueurs', pool: 'POOL', planning: 'Planning', draft: 'Draft', train: 'Micro', jeux: 'Détente',
     guides: 'Lanes et principes', coach: 'Parole du coach', worlds: 'E-sport', lolpatch: 'Patchs LoL', chat: 'Discussion', idees: 'Boîte à idées', vocal: 'Vocal', carnet: 'Carnet de bord', annonces: 'Annonces', boutique: 'Boutique', clips: 'Clips', reunion: 'Salle de réunion', outils: 'Outils', parties: 'Analyse de parties', parcours: 'Parcours', puzzle: 'Puzzle du jour', apprendre: 'Apprendre en jouant', puzdraft: 'Puzzles de draft', scrims: 'Scrims', stream: 'Stream', revue: 'Revue de parties',
@@ -406,7 +406,7 @@
     });
     // Cases d'indices du jeu Classique : vert / ambre / rouge (DECISIONS-V2 §7).
     once(root, '.card > p.muted', (el) => inlineIcons(el, { '🟩': 'Square', '🟧': 'Square', '🟥': 'Square' }));
-    // Pastille du thème FIRE : la couleur suffit, pas d'icône.
+    // Pastille du thème Team Manager eSport : la couleur suffit, pas d'icône.
     once(root, '.theme-sw', (el) => { const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); for (let t = w.nextNode(); t; t = w.nextNode()) if (t.textContent.trim()) { t.textContent = t.textContent.replace(LEAD_RUN, ''); break; } });
     once(root, '.vr-ico', (el) => { const n = ROOMS[el.textContent.trim()]; const ic = n && icon(n); if (ic) el.replaceChildren(ic); });
     once(root, '.vs-rh, .vc-live-pill', (el) => leadIcon(el, ROOMS));
@@ -494,7 +494,7 @@
     const brand = document.createElement('div');
     brand.className = 'v2-brand';
     const logo = document.createElement('img'); logo.src = '../assets/fire.png'; logo.alt = '';
-    const name = document.createElement('span'); name.textContent = 'FIRE Team';
+    const name = document.createElement('span'); name.textContent = 'Team Manager eSport';
     brand.append(logo, name);
     side.append(brand, document.getElementById('nav'));
     const main = document.createElement('div');

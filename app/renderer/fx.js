@@ -1,8 +1,8 @@
-// FIRE — fonds animés des thèmes : une toile derrière l'application, dessinée par FIRE (aucune vidéo téléchargée).
+// Team Manager eSport — fonds animés des thèmes : une toile derrière l'application, dessinée par Team Manager eSport (aucune vidéo téléchargée).
 // Sakura : pétales qui tombent en tournoyant. Freljord : neige. Abysses : bulles et rayons. Matrix : pluie de code.
 // Synthwave : grille qui défile et soleil. Bagarre : braises. Hextech : étincelles or et bleu. Arcane : particules chimiques.
 // Void : poussière aspirée par le Néant. Néon / RGB : orbes lumineux. Futuriste : balayage et données. Café : vapeur.
-// Léger : 30 images/s au plus, en pause quand FIRE est caché ou pendant une partie, coupé avec « Réduire les animations ».
+// Léger : 30 images/s au plus, en pause quand Team Manager eSport est caché ou pendant une partie, coupé avec « Réduire les animations ».
 (function () {
   'use strict';
   const FX = { on: false, theme: '', level: 1, cv: null, ctx: null, w: 0, h: 0, parts: [], t0: 0, last: 0, raf: 0, paused: false, scene: null, extra: {} };
@@ -477,7 +477,7 @@
       if (!FX.w) size(); else if (changed) restart();
       kick();
     },
-    // En pause (partie en cours, FIRE caché) : la toile garde sa dernière image, rien ne tourne.
+    // En pause (partie en cours, Team Manager eSport caché) : la toile garde sa dernière image, rien ne tourne.
     pause(on) { FX.userPause = !!on; FX.paused = FX.userPause || !!FX.hidden; if (!FX.paused) kick(); },
   };
 }());

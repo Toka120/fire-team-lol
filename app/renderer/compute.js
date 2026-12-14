@@ -1,4 +1,4 @@
-// FIRE LoL - calculs des stats à partir des games lues sur dpm.lol.
+// Team Manager eSport - calculs des stats à partir des games lues sur dpm.lol.
 (function (root) {
   const NAMES = {
     MonkeyKing: 'Wukong', JarvanIV: 'Jarvan IV', LeeSin: 'Lee Sin', MasterYi: 'Master Yi', MissFortune: 'Miss Fortune',
@@ -19,7 +19,7 @@
     support: { label: 'Support', ico: '💞', lane: 'Support', face: 'face au support adverse', sur: 'sur le support adverse', cs: null }
   };
 
-  // Repères indicatifs (choisis pour FIRE LoL, pas des règles officielles).
+  // Repères indicatifs (choisis pour Team Manager eSport, pas des règles officielles).
   function reperes(role) {
     return {
       wr: { v: 50, dir: 'up', min: 0, max: 100, d: 0, u: ' %' },

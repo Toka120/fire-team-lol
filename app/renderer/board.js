@@ -1,4 +1,4 @@
-// FIRE — tableau tactique du salon vocal.
+// Team Manager eSport — tableau tactique du salon vocal.
 // Une carte de la Faille (ou un écran partagé) sur laquelle tout le salon dessine en direct :
 // crayon, flèches, pions des deux équipes, wards, gomme. Tout passe par le canal de contrôle du vocal
 // (pair à pair, chiffré), rien n'est stocké en ligne. Les positions sont relatives (0 à 1) : chacun voit

@@ -1,4 +1,4 @@
-// FIRE — arbre des points forts (inspiré de DPM Lens) : 6 domaines notés sur 100 à partir des games du joueur.
+// Team Manager eSport — arbre des points forts (inspiré de DPM Lens) : 6 domaines notés sur 100 à partir des games du joueur.
 // Chaque note compare ses moyennes à un repère par rôle (niveau Émeraude environ) : 50 = au repère, 75 = nettement
 // au-dessus, 25 = nettement en dessous. Le domaine le plus faible est signalé « à travailler ».
 (function () {

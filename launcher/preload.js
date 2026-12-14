@@ -1,4 +1,4 @@
-// FIRE Launcher : ce que l'interface a le droit de demander au launcher.
+// Team Manager eSport Launcher : ce que l'interface a le droit de demander au launcher.
 const { contextBridge, ipcRenderer } = require('electron');
 const on = (ch) => (cb) => { const f = (e, m) => cb(m); ipcRenderer.on(ch, f); return () => ipcRenderer.removeListener(ch, f); };
 contextBridge.exposeInMainWorld('fl', {

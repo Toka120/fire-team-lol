@@ -1,4 +1,4 @@
-// FIRE LoL - interface : écran du code, accueil de l'équipe, page de chaque joueur.
+// Team Manager eSport - interface : écran du code, accueil de l'équipe, page de chaque joueur.
 (() => {
   const FC = window.FC;
   const { fr, sg, pl } = FC;
@@ -39,7 +39,7 @@
     ['galaxie', 'Galaxie', '#06041a', '#c49bff', '#ff9fe0', 'Une galaxie spirale qui tourne lentement', 1],
     ['fire', 'FIRE', '#0f0d0c', '#ff5e3a', '#ffb02e', 'Le thème d’origine', 0], ['bleu', 'Bleu', '#0a1430', '#508cff', '#8fb6ff', '', 0], ['rouge', 'Rouge', '#1f0709', '#f0283c', '#ff8a8a', '', 0],
     ['vert', 'Vert', '#061a0f', '#3cdc78', '#a6f0c2', '', 0], ['jaune', 'Jaune', '#1c1606', '#ffcd28', '#ffe58a', '', 0], ['noir', 'Noir', '#000000', '#8a8a8a', '#d0d0d0', '', 0], ['gris', 'Gris', '#1b1c1f', '#6b6f78', '#b5b9c2', '', 0]];
-  // Compagnons chibi : des petites mascottes originales de FIRE, dessinées en SVG.
+  // Compagnons chibi : des petites mascottes originales de Team Manager eSport, dessinées en SVG.
   const PET_EYES = '<ellipse cx="19" cy="27" rx="3.2" ry="4" fill="#1b1020"/><ellipse cx="31" cy="27" rx="3.2" ry="4" fill="#1b1020"/><circle cx="20.2" cy="25.6" r="1.2" fill="#fff"/><circle cx="32.2" cy="25.6" r="1.2" fill="#fff"/><ellipse cx="14.5" cy="32" rx="3" ry="1.8" fill="#ff7aa8" opacity=".55"/><ellipse cx="35.5" cy="32" rx="3" ry="1.8" fill="#ff7aa8" opacity=".55"/><path d="M22.5 33 q2.5 2.2 5 0" stroke="#1b1020" stroke-width="1.6" fill="none" stroke-linecap="round"/>';
   const PETS = {
     flammi: ['Flammi', '<defs><linearGradient id="pf1" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ff3b1f"/><stop offset=".6" stop-color="#ff9a1f"/><stop offset="1" stop-color="#ffe27a"/></linearGradient></defs><path d="M25 3 C30 12 41 15 40 30 C40 40 33 46 25 46 C17 46 10 40 10 30 C10 22 16 20 17 12 C21 17 23 12 25 3Z" fill="url(#pf1)"/>'],
@@ -51,7 +51,7 @@
     shroom: ['Champi', '<rect x="16" y="26" width="18" height="18" rx="7" fill="#fff1dc"/><path d="M5 27 C5 13 15 6 25 6 C35 6 45 13 45 27 Z" fill="#e8434f"/><circle cx="17" cy="15" r="3" fill="#fff"/><circle cx="31" cy="12" r="2.5" fill="#fff"/><circle cx="37" cy="21" r="2.2" fill="#fff"/>', 'low'],
     astro: ['Astro', '<path d="M25 3 L31 17 L46 18 L34 28 L38 44 L25 35 L12 44 L16 28 L4 18 L19 17Z" fill="#ffd23d" stroke="#ffb02e" stroke-width="1.5" stroke-linejoin="round"/>'],
     drako: ['Drako', '<path d="M12 14 L8 4 L18 11 M38 14 L42 4 L32 11" fill="#7c5cff"/><ellipse cx="25" cy="28" rx="17" ry="16" fill="#9d7bff"/><path d="M6 26 L1 20 L6 31 Z M44 26 L49 20 L44 31Z" fill="#c4b0ff"/><ellipse cx="25" cy="38" rx="8" ry="4" fill="#c4b0ff"/>'],
-    // Le renard-lanterne : compagnon original de FIRE, avec ses animations de sommeil et de joie.
+    // Le renard-lanterne : compagnon original de Team Manager eSport, avec ses animations de sommeil et de joie.
     renard: ['Renard-lanterne', null, 'img:../assets/pets/renard.webp', { sleep: '../assets/pets/renard-dodo.webp', joy: '../assets/pets/renard-joie.webp' }],
     briar: ['Briar (chibi)', null, 'img:../assets/pets/briar.webp'],
     orbes: ['Mage aux orbes (chibi)', null, 'img:../assets/pets/orbes.webp'],
@@ -60,7 +60,7 @@
     bulle: ['Bulle', '<circle cx="25" cy="26" r="19" fill="#7fe8ff" opacity=".85"/><circle cx="25" cy="26" r="19" fill="none" stroke="#fff" stroke-width="1.5" opacity=".7"/><ellipse cx="17" cy="15" rx="5" ry="3" fill="#fff" opacity=".7" transform="rotate(-30 17 15)"/>'],
   };
   // Boutique : effets de profil « sombres » dessinés en SVG (yeux, sourire, chauves-souris, ombres, toiles)
-  // et décorations d'avatar en SVG (ailes, cornes). Dessins originaux de FIRE.
+  // et décorations d'avatar en SVG (ailes, cornes). Dessins originaux de Team Manager eSport.
   const EYE_SVG = (c) => `<svg viewBox="0 0 70 22"><path d="M2 11 Q16 -1 30 11 Q16 23 2 11Z" fill="#050505" stroke="${c}" stroke-width="1.4"/><circle cx="16" cy="11" r="5.2" fill="${c}"/><ellipse cx="16" cy="11" rx="1.3" ry="4.4" fill="#000"/><path d="M40 11 Q54 -1 68 11 Q54 23 40 11Z" fill="#050505" stroke="${c}" stroke-width="1.4"/><circle cx="54" cy="11" r="5.2" fill="${c}"/><ellipse cx="54" cy="11" rx="1.3" ry="4.4" fill="#000"/></svg>`;
   const GRIN_SVG = '<svg viewBox="0 0 120 46"><path d="M4 8 Q60 62 116 8 Q60 34 4 8Z" fill="#0a0a0a" stroke="#d9ffe0" stroke-width="2"/><path d="M14 15 L17 25 M24 19 L26 31 M34 22 L35 35 M44 24 L45 38 M54 25 L55 40 M66 25 L65 40 M76 24 L75 38 M86 22 L85 35 M96 19 L94 31 M106 15 L103 25" stroke="#d9ffe0" stroke-width="2.2" stroke-linecap="round"/></svg>';
   const BAT_SVG = '<svg viewBox="0 0 60 26"><path d="M30 8 C27 4 25 6 24 9 C20 4 12 2 2 6 C8 8 10 12 9 16 C13 13 17 14 19 18 C21 14 25 14 27 17 L30 20 L33 17 C35 14 39 14 41 18 C43 14 47 13 51 16 C50 12 52 8 58 6 C48 2 40 4 36 9 C35 6 33 4 30 8Z" fill="#14060a" stroke="#ff4d5e" stroke-width=".7"/></svg>';
@@ -149,7 +149,7 @@
     if (b.type === 'skin' && /^[A-Za-z]+$/.test(b.c || '')) url = `https://ddragon.leagueoflegends.com/cdn/img/champion/splash/${b.c}_${Number(b.n) || 0}.jpg`;
     if (b.type === 'image') url = load('fire.uxbgimg', '') || '';
     if (b.type === 'admin') { try { url = shopAsset(b.a) || ''; } catch (e) { /* menu Admin pas encore chargé */ } }
-    // Ma vidéo : lue en boucle, sans le son, derrière FIRE (fichier copié sur ce PC).
+    // Ma vidéo : lue en boucle, sans le son, derrière Team Manager eSport (fichier copié sur ce PC).
     const vid = b.type === 'video' && load('fire.uxbgvid', '');
     let ve = document.getElementById('fire-bgv');
     if (vid) {
@@ -175,9 +175,9 @@
   function setUx(patch) { UX = { ...UX, ...patch }; save('fire.ux', UX); applyFonts(); applyUx(); applyFx(); statusPush(); }
   applyUx();
   setTimeout(applyFx, 0);
-  // ----- Mode jeu : pendant une partie (et quand FIRE n'est pas au premier plan), FIRE consomme le moins possible -----
+  // ----- Mode jeu : pendant une partie (et quand Team Manager eSport n'est pas au premier plan), Team Manager eSport consomme le moins possible -----
   // Plus aucune animation, plus de fond animé ni de compagnon, pas de rafraîchissement des stats (dpm.lol), et pendant
-  // une partie FIRE passe en priorité basse pour Windows (le jeu d'abord). Le vocal, le partage d'écran et les clips continuent.
+  // une partie Team Manager eSport passe en priorité basse pour Windows (le jeu d'abord). Le vocal, le partage d'écran et les clips continuent.
   const LITE = { on: false, game: false };
   window.FIRE_LITE = false;
   function liteApply() {
@@ -186,7 +186,7 @@
     const on = mode === 'off' ? false : game || (mode === 'auto' && !document.hasFocus());
     if (game !== LITE.game) { LITE.game = game; try { window.fire.perf && window.fire.perf.game(game); } catch (e) { /* */ } if (!game && LITE.refreshLater) { LITE.refreshLater = false; setTimeout(() => refreshContent(), 20000); } }
     if (window.FireFX) window.FireFX.pause(on);
-    // En partie, FIRE derrière le jeu : les vidéos du vocal (caméras, streams) s'arrêtent d'être affichées. Le son continue.
+    // En partie, Team Manager eSport derrière le jeu : les vidéos du vocal (caméras, streams) s'arrêtent d'être affichées. Le son continue.
     const still = game && on && !document.hasFocus();
     try { Object.values(VX.vids).forEach((el) => { if (still) { if (!el.paused) { el.pause(); el.dataset.lpause = '1'; } } else if (el.dataset.lpause) { delete el.dataset.lpause; if (el.srcObject && !el.dataset.mfrozen) el.play().catch(() => {}); } }); } catch (e) { /* vocal pas prêt */ }
     const v = document.getElementById('fire-bgv');
@@ -213,7 +213,7 @@
     if (o.kind && !['tous', 'windows'].includes(catMode(o.kind))) return Promise.resolve(false);
     const m = { ...o };
     delete m.kind;
-    if (streamerOn()) m.body = 'Ouvre FIRE pour voir le détail (mode streamer).';
+    if (streamerOn()) m.body = 'Ouvre Team Manager eSport pour voir le détail (mode streamer).';
     const snd = o.kind && catSon(o.kind) !== 'defaut' ? catSon(o.kind) : UX.nsound;
     if (snd === 'silence' || snd === 'fire') m.silent = true;
     if (snd === 'fire' && !o.silent) fireChime();
@@ -231,7 +231,7 @@
       setTimeout(() => c.close(), 1200);
     } catch (e) { /* pas de son */ }
   }
-  // Moments où l'affichage se fige plus d'une seconde : notés dans le journal de FIRE (Réparer FIRE les montre).
+  // Moments où l'affichage se fige plus d'une seconde : notés dans le journal de Team Manager eSport (Réparer Team Manager eSport les montre).
   try {
     new PerformanceObserver((l) => { for (const e of l.getEntries()) if (e.duration > 1000 && window.fire && window.fire.diag && window.fire.diag.freeze) window.fire.diag.freeze({ ms: Math.round(e.duration), at: Math.round(e.startTime), sec: (typeof S !== 'undefined' && S.section) || '' }).catch(() => {}); })
       .observe({ type: 'longtask', buffered: true });
@@ -451,7 +451,7 @@
     if (!ok) { if (load('fire.basique', false)) enterBasic(); else showLock(); }
     else { save('fire.basique', false); showApp(); }
   }
-  // Version Basique : FIRE sans code d'équipe. Une clé Premium Joueur (donnée par le créateur) en débloque une partie.
+  // Version Basique : Team Manager eSport sans code d'équipe. Une clé Premium Joueur (donnée par le créateur) en débloque une partie.
   async function enterBasic() {
     S.basic = true; S.planKey = null; S.planWho = '';
     try { const r = window.fire.plan ? await window.fire.plan.get() : null; if (r && r.plan) { S.planKey = r.plan; S.planWho = r.who || ''; } } catch (e) { /* */ }
@@ -481,7 +481,7 @@
     $('app').hidden = true;
     const up = updateNode();
     if (up) { $('lock-update').hidden = false; $('lock-update').replaceChildren(up); }
-    $('lock-version').textContent = `FIRE Team v${S.version}` + (S.cfg && S.cfg._source === 'copie locale' ? ' · hors ligne : configuration enregistrée utilisée' : '');
+    $('lock-version').textContent = `Team Manager eSport v${S.version}` + (S.cfg && S.cfg._source === 'copie locale' ? ' · hors ligne : configuration enregistrée utilisée' : '');
     const inp = $('code');
     setTimeout(() => inp.focus(), 50);
     const go = async () => {
@@ -519,7 +519,7 @@
     // Fenêtre détachée (boîte à idées) : seulement la rubrique, sans vocal, notifications ni minuteurs de l'app principale.
     if (DETACH) {
       document.body.classList.add('solo');
-      document.title = 'Boîte à idées · FIRE Team';
+      document.title = 'Boîte à idées · Team Manager eSport';
       window.fire.coach.state().then((c) => { S.coachState = c; if (!typing() && !foTyping()) render(); }).catch(() => {});
       S.section = 'idees';
       render();
@@ -541,7 +541,7 @@
       if (sec && sec !== 'stats' && START_PAGES.some(([k]) => k === sec)) go(sec); }
     setTimeout(() => { try { qolTools(); onbStart(); } catch (e) { console.error(e); } }, 400);
     render();
-    // Récompenses : la connexion du jour (et au passage de minuit si FIRE reste ouvert).
+    // Récompenses : la connexion du jour (et au passage de minuit si Team Manager eSport reste ouvert).
     setTimeout(() => { try { rwLogin(); } catch (e) { console.error(e); } try { rwRemoteLoad(); } catch (e) { /* */ } }, 4000);
     maintStart();
     setTimeout(() => { try { teamCoachsLoad(); } catch (e) { /* */ } }, 2500);
@@ -581,7 +581,7 @@
     // Clips : ménage des vieux clips non gardés, et clips partagés par l'équipe.
     setTimeout(clipsPurge, 30000); setInterval(clipsPurge, 6 * 3600 * 1000);
     setTimeout(() => cfLoad(true), 15000); setInterval(() => cfLoad(true), 10 * 60000);
-    // Nouvelle semaine (lundi 0h) : l'objectif repart à zéro tout de suite, même si FIRE est resté ouvert tout le week-end.
+    // Nouvelle semaine (lundi 0h) : l'objectif repart à zéro tout de suite, même si Team Manager eSport est resté ouvert tout le week-end.
     S.weekMon = mondayOf(todayYmd());
     setInterval(() => {
       const mon = mondayOf(todayYmd());
@@ -677,21 +677,21 @@
   // ---------- Mise à jour de l'application ----------
   let countdown = null;
   function stopCountdown() { clearInterval(countdown); countdown = null; }
-  // user : le joueur a cliqué « Redémarrer maintenant » (FIRE revient au premier plan). Sinon, relance automatique :
-  // pas pendant une partie de LoL, et FIRE revient réduit, sans passer devant une autre fenêtre.
+  // user : le joueur a cliqué « Redémarrer maintenant » (Team Manager eSport revient au premier plan). Sinon, relance automatique :
+  // pas pendant une partie de LoL, et Team Manager eSport revient réduit, sans passer devant une autre fenêtre.
   function installNow(user) { if (user === true) stopCountdown(); window.fire.update.install({ user: user === true }).then((ok) => { if (ok) stopCountdown(); }).catch(() => {}); }
   function startCountdown() {
     if (countdown) return;
     S.updLeft = 15;
     countdown = setInterval(() => {
-      // FIRE caché ou réduit (quelqu'un joue, par exemple) : on installe sans rien afficher,
+      // Team Manager eSport caché ou réduit (quelqu'un joue, par exemple) : on installe sans rien afficher,
       // et la nouvelle version revient cachée près de l'horloge.
       // Pas de redémarrage pendant un appel vocal : on attend la fin.
       const inCall = !!(window.FireVoice && window.FireVoice.state().on);
       if (inCall !== !!S.updVoice) { S.updVoice = inCall; renderUpdate(); }
       if (inCall) return;
       if (document.visibilityState !== 'visible') { window.fire.update.install({ quiet: true }).catch(() => {}); return; }
-      // Fenêtre visible mais pas au premier plan : on attend que le joueur revienne sur FIRE.
+      // Fenêtre visible mais pas au premier plan : on attend que le joueur revienne sur Team Manager eSport.
       if (!document.hasFocus()) { S.updAway = true; renderUpdate(); return; }
       S.updAway = false;
       if (typing() || (S.draft && S.draft.busy)) { renderUpdate(); return; } // on n'interrompt pas quelqu'un qui écrit
@@ -703,8 +703,8 @@
   // Réglages enregistrés sur cet ordinateur. Chaque alerte n'est envoyée qu'une fois.
   const NOTIF_DEF = { on: true, app: true, upd: true, plan: true, resa: true, coach: true, vocal: true, chat: true };
   const notifPrefs = () => ({ ...NOTIF_DEF, ...load('fire.notif', {}) });
-  // Chaque type de notification : partout, seulement Windows, seulement dans FIRE, ou rien ; et son propre son.
-  const NCAT = [['upd', '🔥', 'Mises à jour de FIRE'], ['plan', '📅', 'Planning, retards et rendez-vous'], ['resa', '🎓', 'Créneaux avec un coach'], ['coach', '📣', 'Coach et staff (fiches, notes, demandes)'],
+  // Chaque type de notification : partout, seulement Windows, seulement dans Team Manager eSport, ou rien ; et son propre son.
+  const NCAT = [['upd', '🔥', 'Mises à jour de Team Manager eSport'], ['plan', '📅', 'Planning, retards et rendez-vous'], ['resa', '🎓', 'Créneaux avec un coach'], ['coach', '📣', 'Coach et staff (fiches, notes, demandes)'],
     ['chat', '💬', 'Discussion'], ['dm', '🔒', 'Messages privés et annonces'], ['vocal', '🎙️', 'Salon vocal'], ['cadeaux', '🎁', 'Cadeaux et récompenses'], ['patch', '📜', 'Patch notes et nouveautés'], ['equipes', '🛡️', 'Nouvelles des autres équipes']];
   const catMode = (k) => { const p = notifPrefs(); const c = (p.cat || {})[k] || {}; return c.mode || (p[k] === false ? 'rien' : 'tous'); };
   const catSon = (k) => (((notifPrefs().cat || {})[k] || {}).son) || 'defaut';
@@ -714,7 +714,7 @@
     if (catFire(kind)) popup(title, body, section);
     if (catWin(kind) && window.fire.notify) deskNotify({ title, body, section, kind }).catch(() => {});
   }
-  // Pop-up dans FIRE : descend du haut de la fenêtre et reste jusqu'à ce qu'on clique sur la croix.
+  // Pop-up dans Team Manager eSport : descend du haut de la fenêtre et reste jusqu'à ce qu'on clique sur la croix.
   function popup(title, body, section) {
     if (section) ncPush(title, body, section);
     let zone = document.getElementById('popups');
@@ -730,7 +730,7 @@
     const u = S.upd || {};
     if (u.store) return;
     let v = null, body = '';
-    if (u.auto && u.state === 'ready' && u.version) { v = u.version; body = `La version ${v} est téléchargée. Ouvre FIRE et clique sur « Redémarrer et installer » dans Paramètres.`; }
+    if (u.auto && u.state === 'ready' && u.version) { v = u.version; body = `La version ${v} est téléchargée. Ouvre Team Manager eSport et clique sur « Redémarrer et installer » dans Paramètres.`; }
     else if (!u.auto) {
       let l = S.cfg && S.cfg.derniere_version;
       if (u.latest && (!l || newer(u.latest, l))) l = u.latest;
@@ -738,7 +738,7 @@
     }
     if (!v) return;
     const p = notifPrefs();
-    // Le pop-up revient à chaque ouverture de FIRE tant que la mise à jour n'est pas installée ; la notification Windows, une seule fois.
+    // Le pop-up revient à chaque ouverture de Team Manager eSport tant que la mise à jour n'est pas installée ; la notification Windows, une seule fois.
     if (S.popV !== v) { S.popV = v; if (catFire('upd')) popup('🔥 Mise à jour disponible', body, 'settings'); }
     if (load('fire.notif.v', '') === v) return;
     save('fire.notif.v', v);
@@ -804,9 +804,9 @@
     if (ko.length) notifyDesk('resa', '❌ Créneau refusé', `${vocalName(ko[0].c)} a refusé ton créneau du ${day(ko[0])}.` + more(ko), 'planning');
   }
   // ===== Rappels de rendez-vous : entraînements d'équipe et créneaux de coaching validés =====
-  // Discret : une pastille en haut de FIRE avec le prochain rendez-vous des 24 h (elle se colore à l'approche).
+  // Discret : une pastille en haut de Team Manager eSport avec le prochain rendez-vous des 24 h (elle se colore à l'approche).
   // Visible : X min avant (15 par défaut), une carte en bas à droite qui reste jusqu'à ce qu'on la ferme,
-  // un petit son doux, une notification Windows et l'icône de FIRE qui clignote dans la barre des tâches.
+  // un petit son doux, une notification Windows et l'icône de Team Manager eSport qui clignote dans la barre des tâches.
   const RDV_DEF = { team: true, coach: true, avant: 15, heure: false, son: true };
   const rdvPrefs = () => ({ ...RDV_DEF, ...load('fire.rdv', {}) });
   const RDV = { cards: new Map(), snooze: {}, timer: null };
@@ -915,7 +915,7 @@
     const p = notifPrefs();
     if (!p.on || !window.fire.notify) return;
     const inGame = UX.dnd && typeof LIVE !== 'undefined' && LIVE.mine;
-    // Un rendez-vous passe avant les heures calmes et le statut « Occupé » ; pas pendant une partie (la carte attend dans FIRE).
+    // Un rendez-vous passe avant les heures calmes et le statut « Occupé » ; pas pendant une partie (la carte attend dans Team Manager eSport).
     if (catMode('plan') === 'rien' || catMode('plan') === 'fire') return;
     deskNotify({ title, body: x.what, section: 'planning', silent: true, flash: true, force: !inGame }).catch(() => {});
   }
@@ -947,7 +947,7 @@
         save('fire.rdv.done', done);
       }
       rdvPaint();
-    } catch (e) { /* le rappel ne doit jamais casser FIRE */ }
+    } catch (e) { /* le rappel ne doit jamais casser Team Manager eSport */ }
   }
   function rdvStart() {
     if (RDV.timer) return;
@@ -975,9 +975,9 @@
       node = h('span', null, `⬇ Nouvelle version ${u.version || ''} : téléchargement en cours… ${u.percent || 0} %`);
     } else if (u.auto && u.state === 'ready') {
       const now = h('button', { class: 'linkbtn', onclick: () => installNow(true) }, 'Redémarrer maintenant');
-      // Plus de redémarrage automatique : des membres travaillent dans FIRE (vocal, draft, coaching…) et se faisaient déconnecter.
-      // La mise à jour s'installe quand ils ferment FIRE, ou tout de suite s'ils cliquent sur « Redémarrer maintenant ».
-      node = h('span', null, `✓ La version ${u.version} est prête : elle s'installera quand tu fermeras FIRE Team. `, now);
+      // Plus de redémarrage automatique : des membres travaillent dans Team Manager eSport (vocal, draft, coaching…) et se faisaient déconnecter.
+      // La mise à jour s'installe quand ils ferment Team Manager eSport, ou tout de suite s'ils cliquent sur « Redémarrer maintenant ».
+      node = h('span', null, `✓ La version ${u.version} est prête : elle s'installera quand tu fermeras Team Manager eSport. `, now);
     } else if (!u.auto) node = updateNode();
     box.hidden = !node;
     box.replaceChildren(...(node ? [node] : []));
@@ -1010,8 +1010,8 @@
   function ncatTable() {
     const p = notifPrefs();
     const setC = (k, patch) => { const cat = { ...(p.cat || {}) }; cat[k] = { mode: catMode(k), son: catSon(k), ...patch }; save('fire.notif', { ...notifPrefs(), cat }); renderSettings(); };
-    const MODES = [['tous', 'Partout'], ['windows', 'Windows'], ['fire', 'Dans FIRE'], ['rien', 'Rien']];
-    const SONS = [['defaut', '🔔 Habituel'], ['fire', '🔥 FIRE'], ['windows', '🪟 Windows'], ['silence', '🔇 Silence']];
+    const MODES = [['tous', 'Partout'], ['windows', 'Windows'], ['fire', 'Dans Team Manager eSport'], ['rien', 'Rien']];
+    const SONS = [['defaut', '🔔 Habituel'], ['fire', '🔥 Team Manager eSport'], ['windows', '🪟 Windows'], ['silence', '🔇 Silence']];
     return h('div', { class: 'ncat' }, NCAT.map(([k, ico, label]) => {
       const m = catMode(k);
       return h('div', { class: 'ncat-row' + (m === 'rien' ? ' off' : '') }, h('span', { class: 'ncat-l' }, h('span', null, ico), ' ', label),
@@ -1019,7 +1019,7 @@
         h('select', { class: 'inp ncat-son', disabled: m === 'rien' || m === 'fire' ? true : null, title: 'Son de la notification Windows', onchange: (e) => setC(k, { son: e.target.value }) },
           SONS.map(([v, l]) => h('option', { value: v, selected: catSon(k) === v ? true : null }, l))));
     }),
-    !p.on || !p.app ? h('p', { class: 'muted small' }, !p.on && !p.app ? '⚠ Les pop-ups et les notifications Windows sont coupés plus haut : rien ne s’affichera.' : !p.on ? 'Les notifications Windows sont coupées plus haut : « Windows » ne fera rien.' : 'Les pop-ups dans FIRE sont coupés plus haut : « Dans FIRE » ne fera rien.') : null);
+    !p.on || !p.app ? h('p', { class: 'muted small' }, !p.on && !p.app ? '⚠ Les pop-ups et les notifications Windows sont coupés plus haut : rien ne s’affichera.' : !p.on ? 'Les notifications Windows sont coupées plus haut : « Windows » ne fera rien.' : 'Les pop-ups dans Team Manager eSport sont coupés plus haut : « Dans Team Manager eSport » ne fera rien.') : null);
   }
   function notifCard() {
     const rp = rdvPrefs();
@@ -1032,13 +1032,13 @@
     const setBg = async (m) => { try { S.bg = await window.fire.background.set(m); } catch (e) { /* ignore */ } renderSettings(); };
     return h('div', { class: 'card settings-card' },
       h('h2', null, '🔔 Notifications'),
-      h('p', { class: 'muted small' }, 'Clique sur une notification pour ouvrir la bonne page de FIRE.'),
-      box(p.app, 'Pop-up en haut de FIRE (avec une croix pour le fermer)', (v) => set('app', v)),
+      h('p', { class: 'muted small' }, 'Clique sur une notification pour ouvrir la bonne page de Team Manager eSport.'),
+      box(p.app, 'Pop-up en haut de Team Manager eSport (avec une croix pour le fermer)', (v) => set('app', v)),
       box(p.on, 'Notification sur le bureau Windows (en bas de l’écran, même si tu es dans une autre application)', (v) => set('on', v)),
       h('p', { class: 'muted small nlab' }, 'Pour chaque type : où te prévenir, et avec quel son.'),
       ncatTable(),
       h('h3', { class: 'nh' }, '⏰ Rappels de rendez-vous'),
-      h('p', { class: 'muted small' }, 'Une pastille en haut de FIRE montre ton prochain rendez-vous. Avant le début, un rappel apparaît en bas à droite et reste jusqu’à ce que tu le fermes, avec un son doux, une notification Windows et l’icône de FIRE qui clignote dans la barre des tâches. Pas de notification Windows pendant une partie : le rappel t’attend dans FIRE.'),
+      h('p', { class: 'muted small' }, 'Une pastille en haut de Team Manager eSport montre ton prochain rendez-vous. Avant le début, un rappel apparaît en bas à droite et reste jusqu’à ce que tu le fermes, avec un son doux, une notification Windows et l’icône de Team Manager eSport qui clignote dans la barre des tâches. Pas de notification Windows pendant une partie : le rappel t’attend dans Team Manager eSport.'),
       h('div', { class: 'nsub' },
         box(rp.team, '🗓️ Entraînements d’équipe (sauf les jours où tu as répondu « Absent »)', (v) => setR('team', v)),
         box(rp.coach, '🎓 Mes créneaux de coaching individuel validés', (v) => setR('coach', v)),
@@ -1052,19 +1052,19 @@
         rdvChime();
       } }, '⏰ Voir un exemple de rappel')),
       h('div', { class: 'row' }, h('button', { class: 'btn-ghost', disabled: (p.on || p.app) ? null : true, onclick: () => {
-        if (p.app) popup('🔥 FIRE Team', 'Les notifications fonctionnent ✓', null);
-        if (p.on && window.fire.notify) deskNotify({ title: '🔥 FIRE Team', body: 'Les notifications fonctionnent ✓', section: 'settings', force: true });
+        if (p.app) popup('🔥 Team Manager eSport', 'Les notifications fonctionnent ✓', null);
+        if (p.on && window.fire.notify) deskNotify({ title: '🔥 Team Manager eSport', body: 'Les notifications fonctionnent ✓', section: 'settings', force: true });
       } }, '🔔 Envoyer une notification de test')),
       b.notif === false ? h('p', { class: 'bad small' }, '⚠ Ton ordinateur bloque les notifications. Active-les dans Windows : Paramètres › Système › Notifications.') : null,
       h('h3', { class: 'nh' }, 'Recevoir les notifications même fenêtre fermée'),
-      h('p', { class: 'muted small' }, 'FIRE vérifie le planning, les messages et les mises à jour toutes les 10 minutes, mais seulement quand il est ouvert.'),
+      h('p', { class: 'muted small' }, 'Team Manager eSport vérifie le planning, les messages et les mises à jour toutes les 10 minutes, mais seulement quand il est ouvert.'),
       window.fire.background ? [
-        box(b.bg, 'Quand je ferme la fenêtre, garder FIRE ouvert en arrière-plan (icône 🔥 près de l’horloge, clic droit › Quitter pour le fermer vraiment)', (v) => setBg({ bg: v })),
-        box(b.startup, 'Lancer FIRE en arrière-plan au démarrage de Windows', (v) => setBg({ startup: v, bg: v ? true : undefined }), !b.canStartup)
+        box(b.bg, 'Quand je ferme la fenêtre, garder Team Manager eSport ouvert en arrière-plan (icône 🔥 près de l’horloge, clic droit › Quitter pour le fermer vraiment)', (v) => setBg({ bg: v })),
+        box(b.startup, 'Lancer Team Manager eSport en arrière-plan au démarrage de Windows', (v) => setBg({ startup: v, bg: v ? true : undefined }), !b.canStartup)
       ] : null);
   }
 
-  // Ouverture de FIRE : la page affichée au démarrage et l'écran (moniteur) où la fenêtre apparaît.
+  // Ouverture de Team Manager eSport : la page affichée au démarrage et l'écran (moniteur) où la fenêtre apparaît.
   const START_PAGES = [['accueil', '🏠 Accueil'], ['stats', '📊 Stats des joueurs'], ['chat', '💬 Discussion'], ['pool', '🧙 POOL'], ['planning', '📅 Planning'], ['draft', '⚡ Draft'], ['jeux', '🎮 Détente'], ['train', '🎯 Micro'],
     ['vocal', '🎙️ Vocal'], ['guides', '📚 Lanes et principes'], ['coach', '📣 Parole du coach'], ['worlds', '🏆 E-sport'], ['lolpatch', '📜 Patchs LoL']];
   const SCR = { list: null, current: 'last', here: null, loading: false };
@@ -1078,8 +1078,8 @@
     const setScr = (id) => { SCR.current = id; window.fire.win.setDisplay(id).then(() => window.fire.win.displays()).then((r) => { SCR.here = r.here; renderSettings(); }).catch(() => {}); renderSettings(); };
     const screens = SCR.list || [];
     return h('div', { class: 'card settings-card' },
-      h('h2', null, '🚀 Ouverture de FIRE'),
-      h('p', { class: 'muted small' }, 'Choisis la page qui s’affiche quand tu ouvres FIRE, et l’écran où la fenêtre apparaît.'),
+      h('h2', null, '🚀 Ouverture de Team Manager eSport'),
+      h('p', { class: 'muted small' }, 'Choisis la page qui s’affiche quand tu ouvres Team Manager eSport, et l’écran où la fenêtre apparaît.'),
       h('h3', { class: 'th-gt' }, 'Page d’ouverture'),
       h('div', { class: 'row st-row' }, h('select', { class: 'inp st-sel', onchange: (e) => { save('fire.start', e.target.value); renderSettings(); } },
         h('option', { value: 'last', selected: st === 'last' ? true : null }, '↩️ La dernière page ouverte'),
@@ -1090,7 +1090,7 @@
           h('button', { class: 'scr' + (SCR.current === 'primary' ? ' on' : ''), onclick: () => setScr('primary') }, h('span', { class: 'scr-ico' }, '🖥️'), h('b', null, 'Écran principal'), h('small', { class: 'muted' }, 'Celui choisi comme principal dans Windows')),
           screens.map((d) => h('button', { class: 'scr' + (SCR.current === d.id ? ' on' : ''), onclick: () => setScr(d.id) },
             h('span', { class: 'scr-ico scr-n' }, String(d.n)), h('b', null, `Écran ${d.n}` + (d.primary ? ' (principal)' : '')),
-            h('small', { class: 'muted' }, `${d.w} × ${d.h}` + (d.label ? ` · ${d.label}` : '') + (SCR.here === d.id ? ' · FIRE est ici' : ''))))),
+            h('small', { class: 'muted' }, `${d.w} × ${d.h}` + (d.label ? ` · ${d.label}` : '') + (SCR.here === d.id ? ' · Team Manager eSport est ici' : ''))))),
         screens.length === 1 ? h('p', { class: 'muted small' }, 'Un seul écran est branché pour l’instant. Branche ton deuxième écran pour le choisir ici.') : null] : null);
   }
   // ----- Taille de l'interface : 80 à 150 %, curseur, boutons et Ctrl + molette / Ctrl + + / Ctrl + - / Ctrl + 0 -----
@@ -1111,7 +1111,7 @@
       h('button', { class: 'btn-ghost small-btn', title: 'Plus grand (Ctrl + +)', onclick: () => zoomSet(z + 10) }, 'A+'),
       h('b', { class: 'zoom-val' }, z + ' %'),
       z !== 100 ? h('button', { class: 'linkbtn small', onclick: () => zoomSet(100) }, '↺ 100 %') : null,
-      h('p', { class: 'muted small', style: 'flex-basis:100%;margin:4px 0 0' }, 'Partout dans FIRE : Ctrl + molette, Ctrl + + et Ctrl + −, Ctrl + 0 pour revenir à 100 %.'));
+      h('p', { class: 'muted small', style: 'flex-basis:100%;margin:4px 0 0' }, 'Partout dans Team Manager eSport : Ctrl + molette, Ctrl + + et Ctrl + −, Ctrl + 0 pour revenir à 100 %.'));
   }
   window.addEventListener('wheel', (e) => { if (!e.ctrlKey || e.defaultPrevented) return; e.preventDefault(); zoomSet(zoomNow() + (e.deltaY < 0 ? 5 : -5), true); }, { passive: false });
   window.addEventListener('keydown', (e) => {
@@ -1122,7 +1122,7 @@
   });
   // Petite bulle en bas de l'écran (taille, réglage annulable…), avec un bouton facultatif.
   let toastT = null;
-  // Les messages d'erreur s'affichent DANS FIRE, sans fenêtre Windows qui bloque tout le reste jusqu'au clic sur « OK ».
+  // Les messages d'erreur s'affichent DANS Team Manager eSport, sans fenêtre Windows qui bloque tout le reste jusqu'au clic sur « OK ».
   function uiAlert(msg) {
     const txt = String(msg == null ? '' : msg).trim(); if (!txt) return;
     let zone = document.getElementById('ui-alerts');
@@ -1150,7 +1150,7 @@
   function fontCard() {
     const f = fontPrefs();
     const set = (k, v) => { save('fire.font', { ...f, [k]: v }); applyFonts(); renderSettings(); };
-    const sample = (name, isTitle) => name === '' ? 'Thème' : name === '=ui' ? 'Texte' : isTitle ? 'Team FIRE' : 'Aa Bb 123';
+    const sample = (name, isTitle) => name === '' ? 'Thème' : name === '=ui' ? 'Texte' : isTitle ? 'Team Manager eSport' : 'Aa Bb 123';
     const grid = (list, k, isTitle) => h('div', { class: 'fnt-grid' }, list.map(([id, label]) => h('button', { class: 'fnt' + (isTitle ? ' t' : ''), 'aria-pressed': String((f[k] || '') === id), onclick: () => set(k, id) },
       h('span', { class: 'fnt-s', style: id && id !== '=ui' ? `font-family:'${id}', sans-serif` : '' }, sample(id, isTitle)), h('small', { class: 'muted' }, label))));
     return h('div', { class: 'card settings-card' },
@@ -1168,9 +1168,9 @@
   const SET_GROUPS = [
     ['Paramètres utilisateur', [['compte', '🪪', 'Mon compte'], ['profil', '👤', 'Profil'], ['confid', '🔒', 'Confidentialité'], ['appareils', '💻', 'Mes appareils']]],
     ['Application', [['rapide', '⚡', 'Préréglages'], ['apparence', '🎨', 'Apparence'], ['texte', '🔤', 'Polices et taille'], ['access', '♿', 'Accessibilité'], ['voix', '🎙️', 'Voix et vidéo'],
-      ['notifs', '🔔', 'Notifications'], ['menu', '🧭', 'Menu'], ['raccourcis', '⌨️', 'Raccourcis clavier'], ['streamer', '📺', 'Mode streamer'], ['ouverture', '🚀', 'Ouverture de FIRE'],
+      ['notifs', '🔔', 'Notifications'], ['menu', '🧭', 'Menu'], ['raccourcis', '⌨️', 'Raccourcis clavier'], ['streamer', '📺', 'Mode streamer'], ['ouverture', '🚀', 'Ouverture de Team Manager eSport'],
       ['stockage', '💾', 'Stockage'], ['modifs', '📝', 'Réglages modifiés'], ['avance', '⚙️', 'Avancé']]],
-    ['FIRE Team', [['nouveautes', '🆕', 'Nouveautés'], ['maj', '🔄', 'Mises à jour'], ['reparer', '🩺', 'Réparer FIRE'], ['bug', '🐞', 'Signaler un bug'], ['apropos', 'ℹ️', 'À propos']]],
+    ['Team Manager eSport', [['nouveautes', '🆕', 'Nouveautés'], ['maj', '🔄', 'Mises à jour'], ['reparer', '🩺', 'Réparer Team Manager eSport'], ['bug', '🐞', 'Signaler un bug'], ['apropos', 'ℹ️', 'À propos']]],
   ];
   const SET_TABS = SET_GROUPS.flatMap(([, items]) => items);
   const SET_SUB = { apparence: [['theme', 'Thème'], ['couleurs', 'Couleur et fond'], ['affichage', 'Affichage']], notifs: [['alertes', 'Alertes'], ['dnd', 'Ne pas déranger'], ['son', 'Son']], profil: [['statut', 'Statut'], ['carte', 'Carte de profil']] };
@@ -1210,7 +1210,7 @@
         skins.map((k) => h('option', { value: String(k.num), selected: Number(cur.n) === k.num ? true : null }, k.name || ch.name))) : null,
       ch ? h('img', { class: 'skin-prev', src: `https://ddragon.leagueoflegends.com/cdn/img/champion/splash/${ch.id}_${Number(cur.n) || 0}.jpg`, alt: '', onerror: (e) => { e.target.style.visibility = 'hidden'; } }) : null);
   }
-  // ❤️ Mes 3 champions et skins favoris : on tape « Malzahar séducteur » et FIRE trouve le skin (images officielles de Riot, Data Dragon).
+  // ❤️ Mes 3 champions et skins favoris : on tape « Malzahar séducteur » et Team Manager eSport trouve le skin (images officielles de Riot, Data Dragon).
   const FAV = { q: '' };
   const favArt = (f, kind) => `https://ddragon.leagueoflegends.com/cdn/img/champion/${kind || 'loading'}/${f.c}_${f.n}.jpg`;
   function favName(f) {
@@ -1276,7 +1276,7 @@
     const me = vocalMe();
     return [
       S.basic ? uxCard('👤 Ton pseudo', `Affiché sur ton profil et dans la boutique${S.moi ? ' : ' + S.moi : ''}.`, h('div', { class: 'row' }, h('button', { class: 'btn-ghost small-btn', onclick: askWho }, '✏️ Changer mon pseudo')))
-        : uxCard('👤 Qui es-tu ?', 'Choisis ton pseudo : FIRE te reconnaît (tierlist dans POOL, discussion, vocal).', h('div', { class: 'row' }, meSelect())),
+        : uxCard('👤 Qui es-tu ?', 'Choisis ton pseudo : Team Manager eSport te reconnaît (tierlist dans POOL, discussion, vocal).', h('div', { class: 'row' }, meSelect())),
       uxCard('🟢 Statut', 'Ce que l’équipe voit à côté de ton nom. « Occupé » coupe aussi tes notifications. « En game » s’affiche tout seul pendant une partie.',
         uxSeg(['online', 'busy', 'away', 'invisible'].map((k) => [k, ST_LABEL[k].join(' ')]), UX.status, (v) => { setUx({ status: v }); actLog('statut', 'Statut : ' + ST_LABEL[v][1]); renderSettings(); }),
         LIVE.mine ? h('p', { class: 'good small' }, '🎮 Tu es en game : l’équipe le voit.') : null),
@@ -1288,7 +1288,7 @@
               h('input', { type: 'file', accept: 'image/png,image/jpeg,image/webp,image/gif', hidden: true, onchange: async (e) => { const f = e.target.files && e.target.files[0]; if (!f) return; const d = await photoShrink(f); if (!d) { vocalToast('Image illisible, essaie un autre fichier.'); return; } setUx({ photo: d }); ST_CACHE.at = 0; actLog('profil', 'Nouvelle photo de profil'); renderSettings(); renderNav(); } })),
             UX.photo ? h('button', { class: 'btn-ghost', onclick: () => { setUx({ photo: '' }); ST_CACHE.at = 0; renderSettings(); renderNav(); } }, 'Retirer') : null),
           h('small', { class: UX.photo ? 'good' : 'muted' }, UX.photo ? `✓ Photo enregistrée (${Math.round(UX.photo.length * 0.75 / 1024)} Ko) : elle remplace tes initiales partout (rond en haut à droite, discussion, vocal, carte de profil).` : 'Elle remplace tes initiales partout : discussion, vocal, carte de profil. Elle est recadrée en carré au centre et réduite.')),
-        h('label', { class: 'fld' }, h('span', null, 'Ton nom dans FIRE (discussion, vocal, profil)'),
+        h('label', { class: 'fld' }, h('span', null, 'Ton nom dans Team Manager eSport (discussion, vocal, profil)'),
           h('div', { class: 'row' },
             h('input', { class: 'inp ux-nom', maxlength: 20, value: UX.nom || '', placeholder: me ? baseName(me) : 'Ton nom', onchange: (e) => {
               const v = e.target.value.replace(/\s+/g, ' ').trim().slice(0, 20);
@@ -1330,7 +1330,7 @@
       h('button', { class: 'promo-go', onclick: () => close(true) }, '🛍️ Aller à la boutique'),
       h('button', { class: 'promo-later', onclick: () => close(false) }, 'Plus tard'),
       h('button', { class: 'promo-later', onclick: () => { vid.currentTime = 0; vid.play().catch(() => {}); ov.classList.remove('ended'); } }, '↺ Revoir'));
-    const ov = h('div', { id: 'promo', class: 'promo promo-video', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'La Boutique FIRE' },
+    const ov = h('div', { id: 'promo', class: 'promo promo-video', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'La Boutique Team Manager eSport' },
       vid, h('button', { class: 'promo-skip', onclick: () => close(false) }, 'Passer ✕'), mute, endBox, h('div', { class: 'promo-bar' }, bar));
     vid.addEventListener('timeupdate', () => { if (vid.duration) bar.style.width = (vid.currentTime / vid.duration * 100).toFixed(1) + '%'; });
     vid.addEventListener('ended', () => ov.classList.add('ended'));
@@ -1369,7 +1369,7 @@
     const dLab = h('small', { class: 'promo-lab' });
     const DPL = [['regards', 'Cauchemar', 'ailes'], ['sourire', 'Le Sourire', 'halo'], ['chauves', 'Lune de sang', 'cornes'], ['toiles', 'Manoir', 'epines']];
     const scenes = [
-      h('div', { class: 'promo-sc s1' }, h('div', { class: 'promo-kick' }, '✨ Nouveau dans FIRE'), h('h1', { class: 'promo-title' }, 'La Boutique FIRE'),
+      h('div', { class: 'promo-sc s1' }, h('div', { class: 'promo-kick' }, '✨ Nouveau dans Team Manager eSport'), h('h1', { class: 'promo-title' }, 'La Boutique Team Manager eSport'),
         h('p', { class: 'promo-sub' }, 'Personnalise ton profil comme jamais.'), h('div', { class: 'promo-free' }, '100 % gratuit')),
       h('div', { class: 'promo-sc s2' }, h('div', { class: 'promo-kick' }, 'Ton pseudo'), h('div', { class: 'promo-big' }, nm), nmLab, h('p', { class: 'promo-sub' }, 'Effets, dégradés et polices : tout le monde les voit dans la discussion et le vocal.')),
       h('div', { class: 'promo-sc s3' }, h('div', { class: 'promo-kick' }, 'Ton avatar'), h('div', { class: 'promo-big' }, av), avLab, h('p', { class: 'promo-sub' }, 'Des décorations animées autour de ton avatar.')),
@@ -1387,7 +1387,7 @@
     ];
     const dots = h('div', { class: 'promo-dots' }, scenes.map((_, k) => h('button', { class: 'promo-dot', 'aria-label': 'Partie ' + (k + 1), onclick: () => show(k) })));
     const stage = h('div', { class: 'promo-stage' }, ...scenes);
-    const ov = h('div', { id: 'promo', class: 'promo', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'La Boutique FIRE' },
+    const ov = h('div', { id: 'promo', class: 'promo', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'La Boutique Team Manager eSport' },
       h('div', { class: 'promo-bg' }, h('i', { class: 'promo-orb a' }), h('i', { class: 'promo-orb b' }), h('i', { class: 'promo-orb c' }), h('div', { class: 'pfx pfx-etoiles' })),
       h('button', { class: 'promo-skip', onclick: () => close(false) }, 'Passer ✕'),
       stage, dots, h('div', { class: 'promo-bar' }, h('i')));
@@ -1409,7 +1409,7 @@
     show(0);
   }
   window.FIRE_PROMO = () => promoShop(true); // pour revoir la présentation
-  // Au lancement : une fois que FIRE est prêt, devant toi, et sans annonce ni partie en cours.
+  // Au lancement : une fois que Team Manager eSport est prêt, devant toi, et sans annonce ni partie en cours.
   function promoLater() {
     if (load('fire.promo.boutique3', false)) return;
     const tryShow = () => {
@@ -1420,7 +1420,7 @@
     };
     setTimeout(tryShow, 6000);
   }
-  // ----- Boutique FIRE : tout est gratuit, on équipe et on déséquipe en un clic -----
+  // ----- Boutique Team Manager eSport : tout est gratuit, on équipe et on déséquipe en un clic -----
   const SHOP = {
     fx: [['', 'Aucun', 'Le pseudo simple'], ['spectre', 'Spectre', 'Une lueur pâle qui vacille'], ['sang', 'Sang', 'Rouge sombre qui coule'], ['shine', 'Brillance', 'Un reflet qui passe'], ['neon', 'Néon', 'Il brille dans le noir'], ['rainbow', 'Arc-en-ciel', 'Toutes les couleurs, en mouvement'], ['feu', 'En feu', 'Des flammes qui dansent'], ['givre', 'Givre', 'Glacé et scintillant'], ['glitch', 'Glitch', 'Un bug… voulu'], ['pulse', 'Pulsation', 'Il bat comme un cœur'], ['or', 'Or massif', 'Doré et brillant']],
     font: [['', 'Normale'], ['cinzel', 'Cinzel'], ['orbitron', 'Orbitron'], ['bangers', 'Bangers'], ['fredoka', 'Fredoka'], ['press', 'Rétro 8-bit'], ['marker', 'Feutre'], ['bebas', 'Bebas'], ['mono', 'Code']],
@@ -1468,7 +1468,7 @@
   const setLook = (k, v) => { if (!shopAllowed(k, v) && !shopBuy(k, v)) return; try { rwEventOnce('look'); } catch (e) { /* */ } const L = { ...looks() }; if (v == null || v === '') delete L[k]; else L[k] = v; setUx({ look: Object.keys(L).length ? L : null }); shopRedraw(); petSync(); if (k !== 'pet') petReact('look'); };
   function shopCards() {
     const me = vocalMe();
-    if (!me) return [uxCard('🛍️ Boutique FIRE', 'Choisis d’abord qui tu es pour personnaliser ton profil.', h('button', { class: 'btn-fire small-btn', onclick: askWho }, 'Qui es-tu ?'))];
+    if (!me) return [uxCard('🛍️ Boutique Team Manager eSport', 'Choisis d’abord qui tu es pour personnaliser ton profil.', h('button', { class: 'btn-fire small-btn', onclick: askWho }, 'Qui es-tu ?'))];
     const L = looks();
     const same = (a, b) => JSON.stringify(a || null) === JSON.stringify(b || null);
     // Essayer : survoler (ou sélectionner au clavier) un objet l'affiche tout de suite sur l'aperçu, sans l'équiper.
@@ -1495,7 +1495,7 @@
     const sec = (title, sub, list) => uxCard(title, sub, h('div', { class: 'shop-grid' }, list));
     return [
       preview,
-      uxCard('🛍️ Boutique FIRE', 'Comme la boutique de Discord : ce qui est compris dans ta formule est à toi, le reste se débloque avec tes Braises 🔥 (Rare, Épique, Légendaire, Mythique). Survole un objet pour l’essayer sur l’aperçu, clique pour l’équiper. Tes coéquipiers voient ce que tu portes dans la discussion, le vocal et sur ta carte de profil.',
+      uxCard('🛍️ Boutique Team Manager eSport', 'Comme la boutique de Discord : ce qui est compris dans ta formule est à toi, le reste se débloque avec tes Braises 🔥 (Rare, Épique, Légendaire, Mythique). Survole un objet pour l’essayer sur l’aperçu, clique pour l’équiper. Tes coéquipiers voient ce que tu portes dans la discussion, le vocal et sur ta carte de profil.',
         h('div', { class: 'row' }, h('button', { class: 'linkbtn small', onclick: () => { setUx({ look: null }); shopRedraw(); } }, '↺ Tout déséquiper'), h('button', { class: 'linkbtn small', onclick: () => { setClose(true); promoShop(true); } }, '▶ Revoir la présentation'))),
       (() => {
         const [pid, pl, pd, PP, pprice] = SHOP_EXCL_PACK;
@@ -1517,14 +1517,14 @@
       sec('🎨 Dégradé de pseudo', 'Deux couleurs pour ton pseudo (sinon, ta couleur de Profil).', shopList('grad').map(([v, l]) => item('grad', v, l, '', name(L.fx, L.font, v)))),
       sec('🔤 Police du pseudo', null, SHOP.font.map(([v, l]) => item('font', v, l, '', name(L.fx, v, L.grad)))),
       sec('💫 Décoration d’avatar', 'Autour de ton avatar dans le vocal et sur ta carte.', shopList('deco').map(([v, l]) => item('deco', v, l, '', h('span', { class: 'vc-av shop-av' + (v ? ' dk dk-' + v : '') }, ini(me), decoExtra(v))))),
-      sec('🐾 Compagnon chibi', 'Il vit en bas à droite de ton FIRE : il bouge, réagit à ce qui se passe (messages, games, puzzles…) et quand tu cliques dessus. Il n’apparaît que chez toi.', shopList('pet').map(([v, l]) => item('pet', v, l, '', v ? petEl(v, 'shop-pet') : h('span', { class: 'muted' }, '—')))),
+      sec('🐾 Compagnon chibi', 'Il vit en bas à droite de ton appli : il bouge, réagit à ce qui se passe (messages, games, puzzles…) et quand tu cliques dessus. Il n’apparaît que chez toi.', shopList('pet').map(([v, l]) => item('pet', v, l, '', v ? petEl(v, 'shop-pet') : h('span', { class: 'muted' }, '—')))),
       sec('🌠 Effet de profil', 'Une animation sur ta carte de profil.', shopList('pfx').map(([v, l]) => item('pfx', v, l, '', h('div', { class: 'shop-pfx' }, v ? pfxEl(v) : null)))),
       sec('🏷️ Plaque de nom', 'Le fond derrière ton pseudo dans la liste des membres.', shopList('plate').map(([v, l]) => item('plate', v, l, '', h('div', { class: 'cp-cv shop-plate' + (v ? ' plate pl-' + v : '') }, h('span', { class: 'chat-cv-l' }, vocalName(me)))))),
       sec('🃏 Thème de carte de profil', null, shopList('card').map(([v, l]) => item('card', v, l, '', h('div', { class: 'shop-card' + (v ? ' pf-themed' : ''), style: v ? `--pc1:${v[0]};--pc2:${v[1]}` : '' })))),
       shopList('bubble').length > 1 ? sec('💬 Effet de messages', 'Le fond de tes messages dans la discussion, chez tout le monde.', shopList('bubble').map(([v, l]) => item('bubble', v, l, '', h('div', { class: 'chat-m' + (v ? ' bub-' + v : '') }, h('div', { class: 'chat-tx' }, 'GG !'))))) : null,
       shopItems('banner').length ? sec('🖼️ Bannière de profil', 'En haut de ta carte de profil.', [h('button', { class: 'shop-it' + (!(UX.banner && UX.banner.a) ? ' on' : ''), onclick: () => { if (UX.banner && UX.banner.a) setUx({ banner: null }); shopRedraw(); } }, h('div', { class: 'shop-prev' }, h('span', { class: 'muted' }, '—')), h('b', null, 'Aucune'), h('span', { class: 'shop-tag' }, 'Gratuit'))]
         .concat(shopItems('banner').map((x) => { const on = !!(UX.banner && UX.banner.a === x.id); return h('button', { class: 'shop-it' + (on ? ' on' : ''), onclick: () => { if (!shopAllowed('banner', x.id) && !shopBuy('banner', x.id)) return; setUx({ banner: { a: x.id } }); shopRedraw(); } }, h('div', { class: 'shop-prev shop-ban', style: banStyle({ a: x.id }) }), h('b', null, x.name + ' ✨'), h('span', { class: 'shop-tag' }, on ? '✓ Équipé' : 'Gratuit · Équiper')); }))) : null,
-      shopItems('appbg').length ? sec('🌄 Fond d’app', 'Derrière tout FIRE, chez toi seulement (flou et assombrissement dans Paramètres › Apparence).', [h('button', { class: 'shop-it' + ((UX.bg || {}).type !== 'admin' ? ' on' : ''), onclick: () => { if ((UX.bg || {}).type === 'admin') setUx({ bg: { ...(UX.bg || {}), type: 'none' } }); shopRedraw(); } }, h('div', { class: 'shop-prev' }, h('span', { class: 'muted' }, '—')), h('b', null, 'Aucun'), h('span', { class: 'shop-tag' }, 'Gratuit'))]
+      shopItems('appbg').length ? sec('🌄 Fond d’app', 'Derrière tout Team Manager eSport, chez toi seulement (flou et assombrissement dans Paramètres › Apparence).', [h('button', { class: 'shop-it' + ((UX.bg || {}).type !== 'admin' ? ' on' : ''), onclick: () => { if ((UX.bg || {}).type === 'admin') setUx({ bg: { ...(UX.bg || {}), type: 'none' } }); shopRedraw(); } }, h('div', { class: 'shop-prev' }, h('span', { class: 'muted' }, '—')), h('b', null, 'Aucun'), h('span', { class: 'shop-tag' }, 'Gratuit'))]
         .concat(shopItems('appbg').map((x) => { const on = (UX.bg || {}).type === 'admin' && UX.bg.a === x.id; return h('button', { class: 'shop-it' + (on ? ' on' : ''), onclick: () => { if (!shopAllowed('appbg', x.id) && !shopBuy('appbg', x.id)) return; setUx({ bg: { blur: 6, dim: 60, ...(UX.bg || {}), type: 'admin', a: x.id } }); shopRedraw(); } }, h('div', { class: 'shop-prev shop-ban', style: (() => { const u = shopAsset(x.id); return u ? `background-image:url("${u}");background-size:cover;background-position:center` : ''; })() }), h('b', null, x.name + ' ✨'), h('span', { class: 'shop-tag' }, on ? '✓ Équipé' : 'Gratuit · Équiper')); }))) : null,
     ].filter(Boolean);
   }
@@ -1540,7 +1540,7 @@
     const card = (w) => h('i', { class: 'bgp-card', style: `width:${w}%` }, h('i', { class: 'bgp-l' }), h('i', { class: 'bgp-l s' }), h('i', { class: 'bgp-btn' }));
     return h('div', { class: 'bgp', style: `--bgp-blur:${(Number(b.blur) || 0) * 0.5}px;--bgp-dim:${(Number(b.dim) || 0) / 100}` },
       h('div', { class: 'bgp-img', style: url ? `background-image:url("${url}")` : '' }), h('div', { class: 'bgp-dimmer' }),
-      h('div', { class: 'bgp-ui' }, h('div', { class: 'bgp-side' }, h('b', null, '🔥 FIRE'), ...[0, 1, 2, 3, 4].map((i) => h('i', { class: 'bgp-nav' + (i === 1 ? ' on' : '') }))),
+      h('div', { class: 'bgp-ui' }, h('div', { class: 'bgp-side' }, h('b', null, '🔥 Team Manager eSport'), ...[0, 1, 2, 3, 4].map((i) => h('i', { class: 'bgp-nav' + (i === 1 ? ' on' : '') }))),
         h('div', { class: 'bgp-main' }, h('i', { class: 'bgp-hero' }), h('div', { class: 'bgp-row' }, card(48), card(48)), h('div', { class: 'bgp-row' }, card(31), card(31), card(31)))),
       h('span', { class: 'bgp-tag' }, 'Aperçu'));
   }
@@ -1571,7 +1571,7 @@
       };
       img.src = URL.createObjectURL(f);
     } });
-    // Ma vidéo (MP4 ou WebM, un « live wallpaper » par exemple) : copiée dans le dossier de FIRE sur ce PC.
+    // Ma vidéo (MP4 ou WebM, un « live wallpaper » par exemple) : copiée dans le dossier de Team Manager eSport sur ce PC.
     const vupload = h('input', { type: 'file', accept: 'video/mp4,video/webm,video/quicktime,.m4v', hidden: true, onchange: async (e) => {
       const f = e.target.files && e.target.files[0];
       if (!f || !window.fire.bgVideo) return;
@@ -1586,7 +1586,7 @@
     const PRESET = ['#f5a524', '#ff5e3a', '#ff2bd6', '#9d5cff', '#579dff', '#00e5ff', '#2ee6c5', '#39c58a', '#ffd23d', '#ff4d6d'];
     const FXS = { pantins: 'pantins qui se balancent sous le projecteur', hantee: 'des yeux qui s’ouvrent dans la brume', tenebres: 'braises rouges dans le noir', abime: 'poussière violette et vignettage', aurore: 'aurore boréale qui ondule', nuit: 'étoiles filantes et lune', orage: 'pluie et éclairs', lucioles: 'lucioles dans la forêt', galaxie: 'galaxie qui tourne', sakura: 'pétales de cerisier qui tombent', givre: 'neige', ocean: 'bulles et rayons de lumière', matrix: 'pluie de code', synthwave: 'grille qui défile et soleil rétro', bagarre: 'braises', hextech: 'étincelles hextech', arcane: 'particules chimiques', violet: 'poussière aspirée par le Néant', neon: 'orbes lumineux', rgb: 'orbes arc-en-ciel', futur: 'balayage et flux de données', cafe: 'vapeur et poussière dorée' };
     const thNow = load('fire.theme', 'fire');
-    const fxCard = uxCard('✨ Animations du fond', FXS[thNow] ? `Avec ton thème : ${FXS[thNow]}. Elles se mettent en pause pendant tes parties et quand FIRE est caché.` : 'Choisis un thème « ambiance » (Sakura, Freljord, Matrix…) pour avoir un fond animé.',
+    const fxCard = uxCard('✨ Animations du fond', FXS[thNow] ? `Avec ton thème : ${FXS[thNow]}. Elles se mettent en pause pendant tes parties et quand Team Manager eSport est caché.` : 'Choisis un thème « ambiance » (Sakura, Freljord, Matrix…) pour avoir un fond animé.',
       uxSeg([['off', 'Aucune'], ['leger', 'Légères'], ['normal', 'Normales'], ['fort', 'Beaucoup']], UX.fx || 'normal', (v) => { setUx({ fx: v }); renderSettings(); }),
       UX.calm ? h('p', { class: 'muted small' }, '« Réduire les animations » est activé (Accessibilité) : le fond reste immobile.') : null);
     return [
@@ -1616,7 +1616,7 @@
     ];
   }
   function accessCards() {
-    return [uxCard('♿ Accessibilité', 'Pour un FIRE plus confortable à lire.',
+    return [uxCard('♿ Accessibilité', 'Pour un Team Manager eSport plus confortable à lire.',
       uxBox(UX.calm, 'Réduire les animations', 'Coupe les défilements de skins, l’arc-en-ciel RGB et les effets de mouvement.', (v) => { setUx({ calm: v }); renderSettings(); }),
       uxBox(UX.contrast, 'Contraste élevé', 'Textes secondaires et bordures plus marqués.', (v) => { setUx({ contrast: v }); renderSettings(); }),
       uxBox(UX.dys, 'Police pour la dyslexie (OpenDyslexic)', 'Des lettres plus faciles à distinguer. Passe avant la police choisie.', (v) => { setUx({ dys: v }); renderSettings(); }),
@@ -1626,30 +1626,30 @@
   }
   function notifExtraCards() {
     const q = UX.quiet;
-    return [uxCard('🌙 Ne pas déranger', 'Les notifications Windows ne s’affichent pas dans ces moments-là (elles restent dans FIRE).',
-      uxBox(UX.dnd, 'Pendant une partie de LoL', 'FIRE voit que tu es en game et se tait jusqu’à la fin.', (v) => { setUx({ dnd: v }); renderSettings(); }),
+    return [uxCard('🌙 Ne pas déranger', 'Les notifications Windows ne s’affichent pas dans ces moments-là (elles restent dans Team Manager eSport).',
+      uxBox(UX.dnd, 'Pendant une partie de LoL', 'Team Manager eSport voit que tu es en game et se tait jusqu’à la fin.', (v) => { setUx({ dnd: v }); renderSettings(); }),
       uxBox(q.on, 'Heures calmes', 'Aucune notification Windows sur ce créneau.', (v) => { setUx({ quiet: { ...q, on: v } }); renderSettings(); }),
       q.on ? h('div', { class: 'row' }, 'De ', h('input', { type: 'time', class: 'inp ux-time', value: q.from, onchange: (e) => setUx({ quiet: { ...UX.quiet, from: e.target.value } }) }),
         ' à ', h('input', { type: 'time', class: 'inp ux-time', value: q.to, onchange: (e) => setUx({ quiet: { ...UX.quiet, to: e.target.value } }) })) : null,
       notifMuted() ? h('p', { class: 'muted small' }, '🔕 En ce moment, les notifications Windows sont coupées.') : null),
       uxCard('🔊 Son des notifications', null,
-        uxSeg([['windows', '🔔 Son de Windows'], ['fire', '🔥 Son FIRE'], ['silence', '🔇 Silence']], UX.nsound, (v) => { setUx({ nsound: v }); if (v === 'fire') fireChime(); renderSettings(); }))];
+        uxSeg([['windows', '🔔 Son de Windows'], ['fire', '🔥 Son appli'], ['silence', '🔇 Silence']], UX.nsound, (v) => { setUx({ nsound: v }); if (v === 'fire') fireChime(); renderSettings(); }))];
   }
   function vocalCards() {
     let cfg = {};
     try { cfg = FV().state().cfg || {}; } catch (e) { /* */ }
     return [uxCard('🎙️ Voix', 'Micro, casque, filtres, caméra, partage d’écran et clips sont dans les réglages du vocal.',
       uxBox(cfg.sounds !== false, 'Sons d’arrivée et de départ', 'Un petit son quand quelqu’un rejoint ou quitte le salon.', (v) => { try { FV().setCfg({ sounds: v }); } catch (e) { /* */ } setTimeout(renderSettings, 50); }),
-      uxBox(cfg.duck !== false, 'Baisser le son des streams quand quelqu’un parle', 'Dans FIRE : le son d’un partage d’écran baisse pendant que l’équipe parle.', (v) => { try { FV().setCfg({ duck: v }); } catch (e) { /* */ } setTimeout(renderSettings, 50); }),
+      uxBox(cfg.duck !== false, 'Baisser le son des streams quand quelqu’un parle', 'Dans Team Manager eSport : le son d’un partage d’écran baisse pendant que l’équipe parle.', (v) => { try { FV().setCfg({ duck: v }); } catch (e) { /* */ } setTimeout(renderSettings, 50); }),
       h('div', { class: 'row' }, h('button', { class: 'btn-fire small-btn', onclick: () => { go('vocal'); VX.drawer = true; renderVocal(); } }, '⚙️ Réglages voix et vidéo'))),
       uxCard('🔉 Baisser le son des autres applications', 'Windows sait baisser la musique, YouTube ou le jeu pendant un appel vocal. Choisis « Réduire de 80 % » dans l’onglet Communications qui s’ouvre.',
         window.fire.win && window.fire.win.soundComms ? h('div', { class: 'row' }, h('button', { class: 'btn-ghost', onclick: () => window.fire.win.soundComms() }, '🔉 Ouvrir le réglage de Windows')) : null,
-        h('p', { class: 'muted small' }, 'FIRE ne peut pas changer lui-même le volume des autres programmes : c’est Windows qui s’en charge.'))];
+        h('p', { class: 'muted small' }, 'Team Manager eSport ne peut pas changer lui-même le volume des autres programmes : c’est Windows qui s’en charge.'))];
   }
   function shortcutCards() {
     const navs = [...document.querySelectorAll('.navbtn')].slice(0, 9).map((b) => (b.querySelector('.v2-lab') || b).textContent.replace(/\d+$/, '').trim());
     const k = (keys, what) => h('div', { class: 'kb-row' }, h('span', { class: 'kb-keys' }, keys.split('+').map((x) => h('kbd', null, x))), h('span', null, what));
-    return [uxCard('⌨️ Raccourcis de FIRE', 'Ils marchent quand la fenêtre de FIRE est active.',
+    return [uxCard('⌨️ Raccourcis de Team Manager eSport', 'Ils marchent quand la fenêtre de Team Manager eSport est active.',
       k('Ctrl+K', 'Recherche rapide : une page, un joueur, un jeu, un réglage, un message privé…'),
       navs.map((n, i) => k(`Ctrl+${i + 1}`, n)),
       k('Échap', 'Fermer une fenêtre (recherche, profil, diaporama…)'),
@@ -1664,7 +1664,7 @@
       h('p', { class: 'small ' + (streamerOn() ? 'good' : 'muted') }, streamerOn() ? '📺 Mode streamer actif en ce moment.' : UX.streamer === 'auto' ? 'Aucun logiciel de stream ouvert pour l’instant.' : 'Mode streamer désactivé.')),
       uxCard('💬 Messages privés', 'Qui peut t’écrire en privé dans la discussion.',
         uxSeg([['all', 'Toute l’équipe'], ['coach', 'Seulement les coachs'], ['none', 'Personne']], UX.dm, (v) => { setUx({ dm: v }); renderSettings(); })),
-      uxCard('📒 Ce que voit le staff', 'Pour aider l’équipe, ton FIRE note tes actions dans l’application : pages ouvertes, messages dans les salons, vocal, planning, POOL, quiz, clips. Le créateur, les coachs, le chef d’équipe et les modérateurs les voient dans leur carnet de bord. Le contenu de tes messages privés n’est jamais noté.'),
+      uxCard('📒 Ce que voit le staff', 'Pour aider l’équipe, ton appli note tes actions dans l’application : pages ouvertes, messages dans les salons, vocal, planning, POOL, quiz, clips. Le créateur, les coachs, le chef d’équipe et les modérateurs les voient dans leur carnet de bord. Le contenu de tes messages privés n’est jamais noté.'),
       uxCard('🎮 Ma partie en direct', null,
         uxBox(!UX.hideLive, 'Montrer ma partie en direct à l’équipe', 'Champion, score et temps de jeu dans « Stats des joueurs ». Décoche pour jouer discrètement.', (v) => { setUx({ hideLive: !v }); if (!v) { try { FV().liveSend(null); } catch (e) { /* */ } } renderSettings(); }))];
   }
@@ -1673,7 +1673,7 @@
   function exportPrefs() {
     const out = {};
     for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith('fire.') && !EXPORT_SKIP.test(k)) out[k] = localStorage.getItem(k); }
-    const blob = new Blob([JSON.stringify({ app: 'FIRE LoL', v: S.version, at: new Date().toISOString(), prefs: out }, null, 1)], { type: 'application/json' });
+    const blob = new Blob([JSON.stringify({ app: 'Team Manager eSport', v: S.version, at: new Date().toISOString(), prefs: out }, null, 1)], { type: 'application/json' });
     const a = h('a', { href: URL.createObjectURL(blob), download: `FIRE-reglages-${todayYmd()}.json` });
     document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
     ADV.msg = '💾 Réglages exportés (dossier Téléchargements).'; renderSettings();
@@ -1683,12 +1683,12 @@
     r.onload = () => {
       try {
         const j = JSON.parse(r.result);
-        if (!j || !['FIRE LoL', 'FIRE Team'].includes(j.app) || !j.prefs) throw new Error('fichier');
+        if (!j || !['Team Manager eSport', 'FIRE LoL', 'FIRE Team'].includes(j.app) || !j.prefs) throw new Error('fichier');
         const keys = Object.keys(j.prefs).filter((k) => k.startsWith('fire.') && !EXPORT_SKIP.test(k));
-        if (!confirm(`Remplacer tes réglages par ceux de ce fichier (${keys.length} réglages) ? FIRE va se recharger.`)) return;
+        if (!confirm(`Remplacer tes réglages par ceux de ce fichier (${keys.length} réglages) ? Team Manager eSport va se recharger.`)) return;
         keys.forEach((k) => localStorage.setItem(k, String(j.prefs[k])));
         location.reload();
-      } catch (e) { ADV.msg = '⚠ Ce fichier n’est pas une sauvegarde de réglages FIRE.'; renderSettings(); }
+      } catch (e) { ADV.msg = '⚠ Ce fichier n’est pas une sauvegarde de réglages Team Manager eSport.'; renderSettings(); }
     };
     r.readAsText(file);
   }
@@ -1702,12 +1702,12 @@
         h('div', { class: 'row' }, h('button', { class: 'btn-fire small-btn', onclick: exportPrefs }, '💾 Exporter mes réglages'), h('button', { class: 'btn-ghost', onclick: () => imp.click() }, '📂 Importer un fichier'), imp),
         ADV.msg ? h('p', { class: 'small' }, ADV.msg) : null),
       A ? uxCard('🖥️ Performances', null,
-        h('label', { class: 'vs-row' }, h('span', null, h('b', null, '🎮 Mode jeu'), h('small', { class: 'muted' }, ' Pendant une partie : aucune animation, pas de chargement des stats, et FIRE passe après le jeu pour Windows. Le vocal, le partage d’écran et les clips continuent.')),
+        h('label', { class: 'vs-row' }, h('span', null, h('b', null, '🎮 Mode jeu'), h('small', { class: 'muted' }, ' Pendant une partie : aucune animation, pas de chargement des stats, et Team Manager eSport passe après le jeu pour Windows. Le vocal, le partage d’écran et les clips continuent.')),
           h('select', { class: 'inp', style: 'max-width:300px', onchange: (e) => { setUx({ lite: e.target.value }); liteApply(); renderSettings(); } },
-            [['auto', 'En partie, et quand FIRE n’est pas au premier plan (conseillé)'], ['game', 'Seulement pendant une partie'], ['off', 'Jamais']].map(([v, l]) => h('option', { value: v, selected: (UX.lite || 'auto') === v }, l)))),
-        uxBox(ADV.gpu && ADV.gpu.off === false, 'Accélération matérielle', 'Utilise la carte graphique pour l’affichage. Désactive-la si FIRE rame ou scintille pendant une partie. Il faut redémarrer FIRE.',
+            [['auto', 'En partie, et quand Team Manager eSport n’est pas au premier plan (conseillé)'], ['game', 'Seulement pendant une partie'], ['off', 'Jamais']].map(([v, l]) => h('option', { value: v, selected: (UX.lite || 'auto') === v }, l)))),
+        uxBox(ADV.gpu && ADV.gpu.off === false, 'Accélération matérielle', 'Utilise la carte graphique pour l’affichage. Désactive-la si Team Manager eSport rame ou scintille pendant une partie. Il faut redémarrer Team Manager eSport.',
           (v) => A.setGpu(!v).then(() => { ADV.gpu = { ...ADV.gpu, off: !v, changed: true }; renderSettings(); })),
-        ADV.gpu && ADV.gpu.changed ? h('div', { class: 'row' }, h('button', { class: 'btn-fire small-btn', onclick: () => A.restart() }, '🔄 Redémarrer FIRE maintenant')) : null,
+        ADV.gpu && ADV.gpu.changed ? h('div', { class: 'row' }, h('button', { class: 'btn-fire small-btn', onclick: () => A.restart() }, '🔄 Redémarrer Team Manager eSport maintenant')) : null,
         h('div', { class: 'row' }, h('span', { class: 'muted small' }, `Cache : ${ADV.cache == null ? '…' : mb(ADV.cache)}`),
           h('button', { class: 'btn-ghost', onclick: () => A.clearCache().then((r) => { ADV.cache = 0; ADV.msg = `🧹 Cache vidé (${mb(r && r.freed)} libérés). Tes réglages et messages sont gardés.`; renderSettings(); }) }, '🧹 Vider le cache')),
         ADV.msg && /Cache/.test(ADV.msg) ? h('p', { class: 'small' }, ADV.msg) : null) : null,
@@ -1718,7 +1718,7 @@
 
   // =====================================================================================================
   // Paramètres : annuler un réglage, préréglages, réglages modifiés, sur tous mes PC, appareils, menu,
-  // stockage, mises à jour, ouverture avec LoL, réparer FIRE.
+  // stockage, mises à jour, ouverture avec LoL, réparer Team Manager eSport.
   // =====================================================================================================
   // Les réglages de confort (pas les données : stats, messages, codes…).
   const PREF_DEF = {
@@ -1733,7 +1733,7 @@
     'ux.accent': '🖌️ Couleur d’accent', 'ux.bg': '🖼️ Fond d’écran', 'ux.compact': '📏 Affichage compact', 'ux.h12': '🕐 Heure sur 12 h', 'ux.calm': '♿ Réduire les animations', 'ux.contrast': '♿ Contraste élevé',
     'ux.dys': '♿ Police pour la dyslexie', 'ux.sat': '🎨 Saturation des couleurs', 'ux.dnd': '🌙 Ne pas déranger pendant une partie', 'ux.quiet': '🌙 Heures calmes', 'ux.nsound': '🔊 Son des notifications',
     'ux.dm': '💬 Qui peut m’écrire en privé', 'ux.hideLive': '🎮 Cacher ma partie en direct', 'ux.streamer': '📺 Mode streamer', 'ux.fx': '✨ Animations du fond', 'ux.lite': '🖥️ Mode léger',
-    'notif.on': '🔔 Notifications Windows', 'notif.app': '🔔 Pop-ups dans FIRE', 'notif.cat': '🔔 Notifications par type',
+    'notif.on': '🔔 Notifications Windows', 'notif.app': '🔔 Pop-ups dans Team Manager eSport', 'notif.cat': '🔔 Notifications par type',
     'fire.start': '🚀 Page d’ouverture', 'fire.simple': '🧸 Mode simple', 'fire.nav.simple': '🧭 Rubriques peu utilisées rangées dans « Plus »', 'fire.nav.fav': '★ Rubriques épinglées', 'fire.nav.dock': '⬇️ Menu en dock en bas', 'fire.nav.my': '🧭 Ordre et rubriques masquées du menu',
     'fire.lex.off': '📖 Mots expliqués (lexique)', 'fire.clips': '🎬 Réglages des clips', 'fire.rdv': '⏰ Rappels de rendez-vous', 'fire.vocal.toasts': '🎙️ Bulles du vocal', 'fire.vocal.follow': '🎙️ Suivre l’écran partagé',
     'fire.vocal.auto': '🎙️ Rejoindre le vocal tout seul', 'fire.vocal.pip': '🎙️ Mini-fenêtre du vocal', 'fire.vocal.selfcam': '🎙️ Voir ma caméra', 'fire.vocal.novideo': '🎙️ Vidéo coupée à l’arrivée',
@@ -1770,10 +1770,10 @@
 
   // ----- Préréglages en un clic -----
   const PRESETS = [
-    ['match', '🎮', 'Soir de match', 'Aucune notification pendant tes parties, sons coupés, FIRE léger en partie et fond sans animation.', { ux: { dnd: true, nsound: 'silence', lite: 'auto', fx: 'off' } }],
+    ['match', '🎮', 'Soir de match', 'Aucune notification pendant tes parties, sons coupés, Team Manager eSport léger en partie et fond sans animation.', { ux: { dnd: true, nsound: 'silence', lite: 'auto', fx: 'off' } }],
     ['stream', '📺', 'Stream', 'Mode streamer toujours actif, messages privés limités aux coachs, ta partie en direct cachée.', { ux: { streamer: 'on', dm: 'coach', hideLive: true } }],
-    ['modeste', '🐢', 'PC modeste', 'Animations réduites, fond sans animation ni image, FIRE léger dès qu’il n’est pas au premier plan.', { ux: { calm: true, fx: 'off', lite: 'auto', bg: { type: 'none' } } }],
-    ['confort', '🛋️', 'Confort', 'Interface un peu plus grande (110 %), animations légères, son FIRE pour les notifications.', { ux: { fx: 'leger', nsound: 'fire', calm: false }, font: { zoom: 110 } }],
+    ['modeste', '🐢', 'PC modeste', 'Animations réduites, fond sans animation ni image, Team Manager eSport léger dès qu’il n’est pas au premier plan.', { ux: { calm: true, fx: 'off', lite: 'auto', bg: { type: 'none' } } }],
+    ['confort', '🛋️', 'Confort', 'Interface un peu plus grande (110 %), animations légères, son appli pour les notifications.', { ux: { fx: 'leger', nsound: 'fire', calm: false }, font: { zoom: 110 } }],
   ];
   function presetApply(id) {
     const P = PRESETS.find((x) => x[0] === id);
@@ -1828,7 +1828,7 @@
   }
   function modifsCard() {
     const L = prefDiffs();
-    return uxCard('📝 Mes réglages modifiés', 'Tout ce que tu as changé par rapport aux réglages d’origine de FIRE, sur ce PC. Ton profil (bio, bannière, statut…) n’est pas touché.',
+    return uxCard('📝 Mes réglages modifiés', 'Tout ce que tu as changé par rapport aux réglages d’origine de Team Manager eSport, sur ce PC. Ton profil (bio, bannière, statut…) n’est pas touché.',
       L.length ? h('div', { class: 'mod-list' }, L.map((d) => h('div', { class: 'mod-row' }, h('span', { class: 'mod-l' }, d.label), h('span', { class: 'muted small mod-v' }, d.val),
         h('button', { class: 'linkbtn small', onclick: () => prefReset(d) }, '↺ Remettre')))) : h('p', { class: 'muted' }, '✨ Tout est réglé comme à l’origine.'),
       L.length ? h('div', { class: 'row' }, h('button', { class: 'btn-ghost small-btn', onclick: () => {
@@ -1911,8 +1911,8 @@
   function syncCard() {
     if (!window.fire.prefsSync) return null;
     const at = load('fire.sync.at', 0);
-    return uxCard('☁️ Mes réglages sur tous mes PC', 'Tes réglages (thème, notifications, menu, vocal…) sont gardés, chiffrés, avec les fichiers de l’équipe. Sur un nouveau PC, FIRE te propose de les récupérer. La taille de l’interface reste propre à chaque écran.',
-      uxBox(syncOn(), 'Garder mes réglages en sauvegarde', syncMe() ? (at ? 'Dernière sauvegarde ' + ago(at) : 'Pas encore de sauvegarde') : 'Choisis d’abord qui tu es dans FIRE (Mon compte).', (v) => { save('fire.sync', { on: v }); if (v) syncPush(true); renderSettings(); }, !syncMe()),
+    return uxCard('☁️ Mes réglages sur tous mes PC', 'Tes réglages (thème, notifications, menu, vocal…) sont gardés, chiffrés, avec les fichiers de l’équipe. Sur un nouveau PC, Team Manager eSport te propose de les récupérer. La taille de l’interface reste propre à chaque écran.',
+      uxBox(syncOn(), 'Garder mes réglages en sauvegarde', syncMe() ? (at ? 'Dernière sauvegarde ' + ago(at) : 'Pas encore de sauvegarde') : 'Choisis d’abord qui tu es dans Team Manager eSport (Mon compte).', (v) => { save('fire.sync', { on: v }); if (v) syncPush(true); renderSettings(); }, !syncMe()),
       syncMe() ? h('div', { class: 'row' }, h('button', { class: 'btn-ghost small-btn', disabled: SYNC.busy ? true : null, onclick: () => syncPush(true) }, '⬆ Sauvegarder maintenant'),
         h('button', { class: 'btn-ghost small-btn', onclick: () => { if (confirm('Remplacer les réglages de ce PC par ta dernière sauvegarde ?')) syncPull(true); } }, '⬇ Récupérer ma sauvegarde')) : null,
       SYNC.msg ? h('p', { class: 'small' }, SYNC.msg) : null);
@@ -1937,12 +1937,12 @@
     return r;
   }
   function devicesCard() {
-    if (!window.fire.device) return uxCard('💻 Mes appareils', null, h('p', { class: 'muted' }, 'Disponible dans FIRE sur PC.'));
-    if (!syncMe()) return uxCard('💻 Mes appareils', null, h('p', { class: 'muted' }, 'Choisis d’abord qui tu es dans FIRE (Mon compte) : la liste de tes appareils est rangée à ton nom.'));
+    if (!window.fire.device) return uxCard('💻 Mes appareils', null, h('p', { class: 'muted' }, 'Disponible dans Team Manager eSport sur PC.'));
+    if (!syncMe()) return uxCard('💻 Mes appareils', null, h('p', { class: 'muted' }, 'Choisis d’abord qui tu es dans Team Manager eSport (Mon compte) : la liste de tes appareils est rangée à ton nom.'));
     if (DEVS.list === null && !DEVS.busy) { DEVS.busy = 'load'; devSync().finally(() => { DEVS.busy = ''; if (S.section === 'settings') renderSettings(); }); }
     const act = async (key, op, msg) => { DEVS.busy = key; DEVS.msg = ''; renderSettings(); const r = await devSync(op); DEVS.busy = ''; if (r && r.ok) DEVS.msg = msg; renderSettings(); };
     const L = DEVS.list || [];
-    return uxCard('💻 Mes appareils', 'Les PC où FIRE est ouvert à ton nom. Déconnecte un PC prêté ou perdu : il oublie les codes de l’équipe dès qu’il s’allume avec internet.',
+    return uxCard('💻 Mes appareils', 'Les PC où Team Manager eSport est ouvert à ton nom. Déconnecte un PC prêté ou perdu : il oublie les codes de l’équipe dès qu’il s’allume avec internet.',
       DEVS.list === null ? h('p', { class: 'muted' }, 'Chargement…') : L.map((d) => {
         const me = DEVS.dev && d.id === DEVS.dev.id, out = DEVS.revoques.includes(d.id);
         return h('div', { class: 'dev-row' + (out ? ' off' : '') }, h('span', { class: 'dev-ico' }, '💻'),
@@ -1950,7 +1950,7 @@
             ? h('input', { class: 'inp', maxlength: 40, value: d.nom, autofocus: true, onkeydown: (e) => { if (e.key === 'Enter') e.target.blur(); if (e.key === 'Escape') { DEVS.edit = ''; renderSettings(); } },
               onchange: (e) => { DEVS.edit = ''; act(d.id, { renomme: { id: d.id, nom: e.target.value.trim() } }, '✅ Renommé.'); } })
             : h('b', null, d.nom, me ? h('span', { class: 'rs-badge' }, 'ce PC') : null, d.admin ? h('span', { class: 'rs-badge ro' }, 'créateur') : null),
-            h('span', { class: 'muted small' }, [d.sys, d.version ? 'FIRE ' + d.version : '', out ? 'déconnexion en attente' : me ? 'en ce moment' : 'vu ' + ago(d.vu)].filter(Boolean).join(' · '))),
+            h('span', { class: 'muted small' }, [d.sys, d.version ? 'Team Manager eSport ' + d.version : '', out ? 'déconnexion en attente' : me ? 'en ce moment' : 'vu ' + ago(d.vu)].filter(Boolean).join(' · '))),
           h('div', { class: 'rs-acts' },
             h('button', { class: 'linkbtn small', disabled: DEVS.busy ? true : null, onclick: () => { DEVS.edit = d.id; renderSettings(); } }, '✏️ Renommer'),
             !me && !d.admin && !out ? h('button', { class: 'linkbtn small bad', disabled: DEVS.busy ? true : null, onclick: () => { if (confirm(`Déconnecter « ${d.nom} » ? Il oubliera les codes de l’équipe dès qu’il s’allumera avec internet.`)) act(d.id, { deconnecte: d.id }, `🔒 « ${d.nom} » sera déconnecté.`); } }, '🔒 Déconnecter') : null,
@@ -2009,18 +2009,18 @@
       (my.order || []).length || (my.hide || []).length ? h('div', { class: 'row' }, h('button', { class: 'btn-ghost small-btn', onclick: () => { save('fire.nav.my', {}); renderNav(); renderSettings(); } }, '↺ Menu d’origine')) : null);
   }
 
-  // ----- Stockage : ce que FIRE occupe, dossier des clips, ménage -----
+  // ----- Stockage : ce que Team Manager eSport occupe, dossier des clips, ménage -----
   const STO = { d: null, busy: false, msg: '' };
   const fmtB = (b) => (b == null ? '…' : b >= 1e9 ? (b / 1e9).toFixed(1).replace('.', ',') + ' Go' : b >= 1e6 ? Math.round(b / 1e6) + ' Mo' : Math.max(0, Math.round(b / 1e3)) + ' Ko');
   function stoLoad() { if (!window.fire.storage) return; STO.busy = true; window.fire.storage.info().then((d) => { STO.d = d; STO.busy = false; if (S.section === 'settings') renderSettings(); }).catch(() => { STO.busy = false; }); }
   function storageCards() {
-    if (!window.fire.storage) return [uxCard('💾 Stockage', null, h('p', { class: 'muted' }, 'Disponible dans FIRE sur PC.'))];
+    if (!window.fire.storage) return [uxCard('💾 Stockage', null, h('p', { class: 'muted' }, 'Disponible dans Team Manager eSport sur PC.'))];
     if (!STO.d && !STO.busy) stoLoad();
     const d = STO.d || {};
-    const parts = [['🎬 Clips', d.clips, '#ff6b3d'], ['🎞️ Revues de parties', d.parties, '#a78bfa'], ['🗂️ Cache (images, pages)', d.cache, '#38bdf8'], ['🎙️ Voix et sons', d.voix, '#4ade80'], ['📦 Autres données de FIRE', d.autres, '#94a3b8']];
+    const parts = [['🎬 Clips', d.clips, '#ff6b3d'], ['🎞️ Revues de parties', d.parties, '#a78bfa'], ['🗂️ Cache (images, pages)', d.cache, '#38bdf8'], ['🎙️ Voix et sons', d.voix, '#4ade80'], ['📦 Autres données de Team Manager eSport', d.autres, '#94a3b8']];
     const tot = parts.reduce((a, [, b]) => a + (b || 0), 0) || 1;
     const c = clipCfg();
-    return [uxCard('💾 Ce que FIRE occupe', d.free != null ? `Il reste ${fmtB(d.free)} libres sur ce disque.` : null,
+    return [uxCard('💾 Ce que Team Manager eSport occupe', d.free != null ? `Il reste ${fmtB(d.free)} libres sur ce disque.` : null,
       h('div', { class: 'sto-bar' }, parts.map(([l, b, col]) => h('i', { style: `width:${Math.max(0.5, (b || 0) / tot * 100)}%;background:${col}`, title: l + ' : ' + fmtB(b) }))),
       h('div', { class: 'sto-list' }, parts.map(([l, b, col]) => h('div', { class: 'srow' }, h('span', null, h('i', { class: 'sto-dot', style: 'background:' + col }), ' ', l), h('span', { class: 'sval' }, fmtB(b))))),
       h('div', { class: 'row' },
@@ -2032,22 +2032,22 @@
       h('div', { class: 'row' },
         h('button', { class: 'btn-ghost small-btn', onclick: () => window.fire.storage.open('clips') }, '📂 Ouvrir le dossier'),
         h('button', { class: 'btn-ghost small-btn', onclick: async () => { const r = await window.fire.storage.clipdir(false).catch(() => null); if (r && r.ok) { STO.msg = '✅ Les prochains clips iront dans ' + r.dir + '. Les anciens restent où ils sont.'; STO.d = null; stoLoad(); } else if (r && r.error) STO.msg = '⚠ ' + r.error; renderSettings(); } }, '📁 Changer de dossier'),
-        d.clipsCustom ? h('button', { class: 'linkbtn small', onclick: async () => { await window.fire.storage.clipdir(true).catch(() => null); STO.msg = 'Dossier des clips remis par défaut (Vidéos › FIRE Clips).'; STO.d = null; stoLoad(); } }, '↺ Dossier par défaut') : null),
+        d.clipsCustom ? h('button', { class: 'linkbtn small', onclick: async () => { await window.fire.storage.clipdir(true).catch(() => null); STO.msg = 'Dossier des clips remis par défaut (Vidéos › Team Manager eSport Clips).'; STO.d = null; stoLoad(); } }, '↺ Dossier par défaut') : null),
       h('label', { class: 'adm-f' }, h('b', null, 'Ménage automatique'),
         h('select', { class: 'inp', style: 'max-width:320px', onchange: (e) => { save('fire.clips', { ...clipCfg(), keepDays: Number(e.target.value) }); clipsPurge(); renderSettings(); } },
           [[3, 'Supprimer après 3 jours'], [7, 'Supprimer après 7 jours'], [14, 'Supprimer après 14 jours'], [30, 'Supprimer après 30 jours'], [0, 'Ne jamais supprimer']].map(([n, t]) => h('option', { value: n, selected: (c.keepDays ?? 14) === n ? true : null }, t)))),
       h('p', { class: 'muted small' }, (c.keepDays ?? 14) ? `Les clips que tu n’as pas gardés (⭐ dans Clips) partent tout seuls au bout de ${c.keepDays ?? 14} jours. Les clips gardés ne sont jamais supprimés.` : 'Tes clips restent jusqu’à ce que tu les supprimes.'))];
   }
 
-  // ----- Ouverture de FIRE quand League of Legends démarre -----
+  // ----- Ouverture de Team Manager eSport quand League of Legends démarre -----
   const LOLA = { p: null };
   function lolAutoCard() {
     if (!window.fire.lolauto) return null;
     if (!LOLA.p) { window.fire.lolauto.get().then((p) => { LOLA.p = p; if (S.section === 'settings') renderSettings(); }).catch(() => {}); return null; }
     const set = async (patch) => { LOLA.p = await window.fire.lolauto.set({ ...LOLA.p, ...patch }).catch(() => LOLA.p); renderSettings(); };
-    return uxCard('🎮 Quand League of Legends démarre', 'FIRE regarde seulement si LoL est en sélection des champions ou en partie, avec les API locales officielles de Riot (les mêmes que pour la page Draft). Rien ne sort de ton PC.',
-      uxBox(LOLA.p.open, 'Ouvrir FIRE sur « Draft » pendant la sélection des champions', 'FIRE passe devant, même s’il était rangé près de l’horloge.', (v) => set({ open: v })),
-      uxBox(LOLA.p.hide, 'Ranger FIRE près de l’horloge pendant la partie', 'Le vocal continue. Clique sur l’icône FIRE (près de l’horloge) pour le rouvrir.', (v) => set({ hide: v })));
+    return uxCard('🎮 Quand League of Legends démarre', 'Team Manager eSport regarde seulement si LoL est en sélection des champions ou en partie, avec les API locales officielles de Riot (les mêmes que pour la page Draft). Rien ne sort de ton PC.',
+      uxBox(LOLA.p.open, 'Ouvrir Team Manager eSport sur « Draft » pendant la sélection des champions', 'Team Manager eSport passe devant, même s’il était rangé près de l’horloge.', (v) => set({ open: v })),
+      uxBox(LOLA.p.hide, 'Ranger Team Manager eSport près de l’horloge pendant la partie', 'Le vocal continue. Clique sur l’icône Team Manager eSport (près de l’horloge) pour le rouvrir.', (v) => set({ hide: v })));
   }
 
   // ----- Mises à jour : quand installer, bêta, retour à une version précédente -----
@@ -2061,22 +2061,22 @@
     // Seules les versions qui savent mettre les mises à jour en pause (2.0.52 et après) : les plus anciennes se remettraient à jour toutes seules.
     const older = (UPP.vers || []).filter((x) => newer(S.version, x.v) && !newer('2.0.52', x.v)).slice(0, 6);
     return [uxCard('⏱️ Quand installer les mises à jour', 'Jamais pendant une partie de LoL ni pendant un appel vocal, quel que soit ton choix.',
-      uxSeg([['fermeture', '🚪 Quand je ferme FIRE (conseillé)'], ['vite', '⚡ Dès que FIRE est en arrière-plan'], ['nuit', '🌙 La nuit, entre 3 h et 6 h']], UPP.p.when, (v) => set({ when: v })),
+      uxSeg([['fermeture', '🚪 Quand je ferme Team Manager eSport (conseillé)'], ['vite', '⚡ Dès que Team Manager eSport est en arrière-plan'], ['nuit', '🌙 La nuit, entre 3 h et 6 h']], UPP.p.when, (v) => set({ when: v })),
       uxBox(UPP.p.beta, '🧪 Recevoir les versions bêta', 'Les nouveautés avant tout le monde, parfois avec des bugs. Pour les testeurs et les devs.', (v) => set({ beta: v }))),
-    uxCard('⏪ Revenir à une version précédente', 'Si une mise à jour te pose problème : FIRE télécharge l’installeur officiel de la version choisie, vérifie qu’il est intact, puis se réinstalle. Les mises à jour automatiques se mettent alors en pause.',
+    uxCard('⏪ Revenir à une version précédente', 'Si une mise à jour te pose problème : Team Manager eSport télécharge l’installeur officiel de la version choisie, vérifie qu’il est intact, puis se réinstalle. Les mises à jour automatiques se mettent alors en pause.',
       UPP.p.hold ? h('div', { class: 'row upd-hold' }, h('span', null, `⏸ Mises à jour en pause : tu es revenu à la ${UPP.p.hold}.`), h('button', { class: 'btn-fire small-btn', onclick: () => set({ resume: true }) }, '▶ Reprendre les mises à jour')) : null,
       older.length ? h('div', { class: 'row' },
         h('select', { class: 'inp', style: 'max-width:260px', onchange: (e) => { UPP.pick = e.target.value; } }, h('option', { value: '' }, 'Choisis une version…'), older.map((x) => h('option', { value: x.v, selected: UPP.pick === x.v ? true : null }, `${x.v} (${new Date(x.at).toLocaleDateString('fr-FR')})${x.beta ? ' · bêta' : ''}`))),
         h('button', { class: 'btn-ghost small-btn', disabled: UPP.busy || !UPP.pick ? null : null, onclick: async () => {
           if (!UPP.pick) { UPP.msg = 'Choisis d’abord une version.'; renderSettings(); return; }
-          if (!confirm(`Revenir à la version ${UPP.pick} ? FIRE va se fermer pour s’installer (tes réglages, messages et codes restent).`)) return;
+          if (!confirm(`Revenir à la version ${UPP.pick} ? Team Manager eSport va se fermer pour s’installer (tes réglages, messages et codes restent).`)) return;
           UPP.busy = true; UPP.msg = '⬇ Téléchargement de la version ' + UPP.pick + '…'; renderSettings();
           const r = await window.fire.updprefs.rollback(UPP.pick).catch((e) => ({ ok: false, error: String(e) }));
           UPP.busy = false; UPP.msg = r && r.ok ? '✅ Installation de la version ' + UPP.pick + '…' : '⚠ ' + ((r && r.error) || 'impossible'); renderSettings();
         } }, UPP.busy ? 'Téléchargement…' : '⏪ Revenir à cette version')) : h('p', { class: 'muted small' }, UPP.vers && UPP.vers.length ? 'Rien pour l’instant : ce retour en arrière marche avec les versions à partir de la 2.0.52 (celle-ci). Dès la prochaine mise à jour, tu pourras revenir à celle-ci.' : 'Chargement des versions…'),
       UPP.msg ? h('p', { class: 'small' }, UPP.msg) : null)];
   }
-  // Installation « dès que FIRE est en arrière-plan » ou « la nuit » : vérifié chaque minute.
+  // Installation « dès que Team Manager eSport est en arrière-plan » ou « la nuit » : vérifié chaque minute.
   setInterval(() => {
     const u = S.upd || {};
     if (!(u.auto && u.state === 'ready') || !UPP.p) return;
@@ -2087,14 +2087,14 @@
   }, 60000);
   setTimeout(() => { if (window.fire.updprefs) window.fire.updprefs.get().then((p) => { UPP.p = p; }).catch(() => {}); }, 5000);
 
-  // ----- Réparer FIRE : diagnostic en français, réparations en un clic -----
+  // ----- Réparer Team Manager eSport : diagnostic en français, réparations en un clic -----
   const REP = { r: null, busy: false, msg: '', fixing: '' };
   async function repairRun() {
     REP.busy = true; REP.msg = ''; renderSettings();
     const r = await (window.fire.diag ? window.fire.diag.run().catch(() => null) : null) || { items: [], version: S.version };
     const items = r.items.slice();
     // Côté app : qui suis-je, micro, stockage du navigateur.
-    items.push({ id: 'moi', ok: !!S.moi || SUB(), txt: S.moi ? 'Tu es reconnu dans FIRE : ' + vocalName(S.moi) : 'FIRE ne sait pas encore qui tu es : certaines pages restent vides.', fix: S.moi || SUB() ? '' : 'moi' });
+    items.push({ id: 'moi', ok: !!S.moi || SUB(), txt: S.moi ? 'Tu es reconnu dans Team Manager eSport : ' + vocalName(S.moi) : 'Team Manager eSport ne sait pas encore qui tu es : certaines pages restent vides.', fix: S.moi || SUB() ? '' : 'moi' });
     try { const devs = await navigator.mediaDevices.enumerateDevices(); const mic = devs.filter((d) => d.kind === 'audioinput').length; items.push({ id: 'mic', ok: mic > 0, txt: mic ? `Micro détecté (${mic})` : 'Aucun micro détecté : le vocal ne pourra pas t’entendre.', fix: mic ? '' : 'mic' }); } catch (e) { /* */ }
     try { localStorage.setItem('fire.diag.t', '1'); localStorage.removeItem('fire.diag.t'); items.push({ id: 'ls', ok: true, txt: 'Réglages de ce PC : enregistrement OK', fix: '' }); } catch (e) { items.push({ id: 'ls', ok: false, txt: 'Les réglages ne s’enregistrent plus (disque plein ?).', fix: 'storage' }); }
     REP.r = { ...r, items }; REP.busy = false; renderSettings();
@@ -2113,8 +2113,8 @@
   function repairCard() {
     const R = REP.r;
     const bad = R ? R.items.filter((x) => x.ok === false) : [];
-    const report = () => R ? `Diagnostic FIRE ${R.version} (${new Date(R.at || Date.now()).toLocaleString('fr-FR')})\n` + R.items.map((x) => (x.ok ? '✅ ' : '⚠ ') + x.txt).join('\n') : '';
-    return uxCard('🩺 Réparer FIRE', 'FIRE vérifie ta connexion, l’équipe, dpm.lol, ton micro, l’espace disque et la version, puis te dit quoi faire en une phrase.',
+    const report = () => R ? `Diagnostic Team Manager eSport ${R.version} (${new Date(R.at || Date.now()).toLocaleString('fr-FR')})\n` + R.items.map((x) => (x.ok ? '✅ ' : '⚠ ') + x.txt).join('\n') : '';
+    return uxCard('🩺 Réparer Team Manager eSport', 'Team Manager eSport vérifie ta connexion, l’équipe, dpm.lol, ton micro, l’espace disque et la version, puis te dit quoi faire en une phrase.',
       h('div', { class: 'row' }, h('button', { class: 'btn-fire small-btn', disabled: REP.busy ? true : null, onclick: repairRun }, REP.busy ? 'Vérification…' : R ? '⟳ Vérifier à nouveau' : '🩺 Lancer la vérification'),
         bad.some((x) => ['cache', 'reload'].includes(x.fix)) ? h('button', { class: 'btn-ghost small-btn', disabled: REP.busy ? true : null, onclick: async () => {
           REP.busy = true; renderSettings();
@@ -2187,10 +2187,10 @@
     // Interface : la V2 est active pour tout le monde ; l'ancienne reste disponible en cas de souci.
     C.v2 = window.FIREV2 ? h('div', { class: 'card settings-card' },
         h('h2', null, '✨ Interface'),
-        h('p', { class: 'muted small' }, 'FIRE utilise la nouvelle interface : barre latérale, couleurs or, polices et icônes. Si quelque chose ne va pas, tu peux revenir à l’ancienne sur ce PC. FIRE se recharge quand tu changes ce réglage.'),
+        h('p', { class: 'muted small' }, 'Team Manager eSport utilise la nouvelle interface : barre latérale, couleurs or, polices et icônes. Si quelque chose ne va pas, tu peux revenir à l’ancienne sur ce PC. Team Manager eSport se recharge quand tu changes ce réglage.'),
         h('label', { class: 'v2-optin' }, h('input', { type: 'checkbox', checked: window.FIREV2.on ? true : null, onchange: (e) => window.FIREV2.set(e.target.checked) }),
           h('span', null, h('b', null, 'Nouvelle interface (V2)'), h('br'), h('span', { class: 'muted small' }, 'Décoche pour retrouver l’ancienne interface.')))) : null;
-    C.bug = h('div', { class: 'card settings-card' }, h('h2', null, '🐞 Signaler un bug'), h('p', { class: 'muted small' }, 'Un souci dans FIRE ? Décris-le avec des captures d’écran : le coach reçoit ton rapport.'),
+    C.bug = h('div', { class: 'card settings-card' }, h('h2', null, '🐞 Signaler un bug'), h('p', { class: 'muted small' }, 'Un souci dans Team Manager eSport ? Décris-le avec des captures d’écran : le coach reçoit ton rapport.'),
         h('div', { class: 'row' }, h('button', { class: 'btn-fire small-btn', onclick: openBug }, '🐞 Signaler un bug')));
     C.content = h('div', { class: 'card settings-card' },
         h('h2', null, '📊 Stats et contenu'),
@@ -2210,10 +2210,10 @@
         coachAccess(), chefAccess());
     C.about = h('div', { class: 'card settings-card' },
         h('h2', null, 'ℹ️ À propos'),
-        h('p', { class: 'small' }, 'FIRE Team · ', h('a', { href: 'https://toka120.github.io/fire-team-lol/', target: '_blank' }, 'page de téléchargement'), ' · ',
+        h('p', { class: 'small' }, 'Team Manager eSport · ', h('a', { href: 'https://toka120.github.io/fire-team-lol/', target: '_blank' }, 'page de téléchargement'), ' · ',
           h('a', { href: 'https://github.com/Toka120/fire-team-lol/releases', target: '_blank' }, 'toutes les versions'), ' · ',
           h('a', { href: 'https://toka120.github.io/fire-team-lol/confidentialite.html', target: '_blank' }, 'confidentialité')),
-        h('p', { class: 'muted small' }, "FIRE Team n'est pas approuvé par Riot Games et ne reflète pas les opinions de Riot Games ni de quiconque officiellement impliqué dans la production ou la gestion des propriétés de Riot Games. Riot Games et toutes les propriétés associées sont des marques commerciales ou des marques déposées de Riot Games, Inc."));
+        h('p', { class: 'muted small' }, "Team Manager eSport n'est pas approuvé par Riot Games et ne reflète pas les opinions de Riot Games ni de quiconque officiellement impliqué dans la production ou la gestion des propriétés de Riot Games. Riot Games et toutes les propriétés associées sont des marques commerciales ou des marques déposées de Riot Games, Inc."));
     // Comme Discord : plein écran, groupes et sous-menus à gauche, la page à droite, « Échap » pour fermer.
     const tab = SET_TABS.some(([k]) => k === S.setTab) ? S.setTab : 'compte';
     const [pWho, pStatus, pCard] = profilCards();
@@ -2277,8 +2277,8 @@
     if (samePage) newC.scrollTop = Math.min(keep.c, Math.max(0, newC.scrollHeight - newC.clientHeight));
   }
 
-  // ----- Navigateur intégré : les liens (op.gg, YouTube, mid.gg, dpm.lol, LoLalytics…) s'ouvrent dans FIRE -----
-  // La page web s'affiche à la place du contenu, sous une barre FIRE (retour, avancer, recharger, « ← Retour à FIRE »).
+  // ----- Navigateur intégré : les liens (op.gg, YouTube, mid.gg, dpm.lol, LoLalytics…) s'ouvrent dans Team Manager eSport -----
+  // La page web s'affiche à la place du contenu, sous une barre Team Manager eSport (retour, avancer, recharger, « ← Retour à Team Manager eSport »).
   const WEB = { open: false, url: '', title: '', loading: false, back: false, fwd: false, error: '', from: null, ro: null };
   const webZoom = () => (window.fire && window.fire.zoom ? (Number(fontPrefs().zoom) || 100) / 100 : 1);
   function webRect() {
@@ -2317,7 +2317,7 @@
     const nav = (a) => window.fire.web.nav(a);
     const inMeet = WEB.from === 'reunion' || WEB.from === 'outils';
     const bar = h('div', { class: 'web-bar' },
-      h('button', { class: 'btn-fire small-btn web-home', onclick: () => webClose() }, WEB.from === 'reunion' ? '← Salle de réunion' : WEB.from === 'outils' ? '← Outils' : '← Retour à FIRE'),
+      h('button', { class: 'btn-fire small-btn web-home', onclick: () => webClose() }, WEB.from === 'reunion' ? '← Salle de réunion' : WEB.from === 'outils' ? '← Outils' : '← Retour à Team Manager eSport'),
       h('button', { class: 'web-b', title: 'Page précédente', disabled: WEB.back ? null : true, onclick: () => nav('back') }, '‹'),
       h('button', { class: 'web-b', title: 'Page suivante', disabled: WEB.fwd ? null : true, onclick: () => nav('fwd') }, '›'),
       h('button', { class: 'web-b', title: WEB.loading ? 'Arrêter' : 'Recharger', onclick: () => nav(WEB.loading ? 'stop' : 'reload') }, WEB.loading ? '✕' : '⟳'),
@@ -2327,7 +2327,7 @@
     if (WEB.from === 'stream') {
       const tab = (url, lab) => h('button', { class: 'tool-tab' + (WEB.url === url ? ' on' : ''), onclick: () => { WEB.url = url; window.fire.web.load(url, webRect()); renderWeb(); } }, lab);
       const nbar = h('div', { class: 'web-bar native' },
-        h('button', { class: 'btn-ghost web-home', onclick: () => webClose() }, '← FIRE'),
+        h('button', { class: 'btn-ghost web-home', onclick: () => webClose() }, '← Team Manager eSport'),
         h('b', { class: 'tw-name' }, '🟣 ' + TWITCH.name, TWITCH.live ? h('span', { class: 'tw-live' }, 'EN DIRECT' + (TWITCH.uptime ? ' · ' + TWITCH.uptime : '')) : h('small', { class: 'muted' }, ' · hors ligne')),
         h('div', { class: 'tool-tabs' }, tab(TWITCH.url, '📺 Stream'), tab(TWITCH.chat, '💬 Chat seul')),
         h('button', { class: 'web-b', title: 'Actualiser', onclick: () => nav(WEB.loading ? 'stop' : 'reload') }, WEB.loading ? h('i', { class: 'web-spin' }) : '⟳'));
@@ -2340,7 +2340,7 @@
       return;
     }
     // Salle de réunion : on passe d'un outil à l'autre sans revenir en arrière.
-    // Outils : pas de barre de navigateur, l'outil s'affiche comme une page de FIRE (onglets des outils + retour).
+    // Outils : pas de barre de navigateur, l'outil s'affiche comme une page de Team Manager eSport (onglets des outils + retour).
     if (inMeet) {
       const list = WEB.from === 'outils' ? ALL_TOOLS() : MEET_TOOLS;
       const cur = list.find((t) => t.url && webHost(WEB.url) === webHost(t.url)) || {};
@@ -2357,7 +2357,7 @@
       else if (WEB.ro) { WEB.ro.disconnect(); WEB.ro.observe(document.getElementById('web-slot')); }
     });
   }
-  // Les fenêtres de FIRE (paramètres, recherche, profil…) passent par-dessus la page : on la cache le temps qu'elles sont ouvertes.
+  // Les fenêtres de Team Manager eSport (paramètres, recherche, profil…) passent par-dessus la page : on la cache le temps qu'elles sont ouvertes.
   function webCovered() {
     if (!WEB.open || !window.fire.web) return;
     const cover = !!document.querySelector('#set-ovl, .qs, .prof-pop, .who, .popup-modal, .modal, .vs-modal, .lightbox');
@@ -2429,7 +2429,7 @@
     const size = h('input', { type: 'range', min: Math.round(H * 0.12), max: Math.round(H * 0.5), value: Math.round(st.s), oninput: (e) => { const ns = Number(e.target.value); st.x = Math.min(W - ns, st.x + (st.s - ns)); st.y = Math.min(H - ns, st.y + (st.s - ns)); st.s = ns; place(); } });
     const ovl = h('div', { class: 'popup-modal mm-modal' }, h('div', { class: 'card mm-card' },
       h('h3', null, '🗺️ Place le cadre sur ta mini-carte'),
-      h('p', { class: 'muted small' }, 'Fais glisser le carré pour qu’il entoure exactement la mini-carte, et règle sa taille avec le curseur. FIRE ne lira que ce carré, une fois par seconde, pendant tes games.'),
+      h('p', { class: 'muted small' }, 'Fais glisser le carré pour qu’il entoure exactement la mini-carte, et règle sa taille avec le curseur. Team Manager eSport ne lira que ce carré, une fois par seconde, pendant tes games.'),
       wrap, h('div', { class: 'row' }, h('small', null, 'Taille'), size,
         screens.length > 1 ? h('select', { class: 'inp', onchange: async (e) => { save('fire.mm', { ...mmCfg(), src: e.target.value }); ovl.remove(); mmCalibrate(0); } }, screens.map((x) => h('option', { value: x.id, selected: x.id === src ? true : null }, x.name))) : null),
       h('div', { class: 'row' },
@@ -2444,7 +2444,7 @@
     return h('div', { class: 'card mm-set' },
       h('div', { class: 'row' }, h('b', null, '🗺️ Voir les champions bouger'),
         h('label', { class: 'vs-sw mm-sw' }, h('span', null, h('small', null, c.on ? 'Activé' : 'Désactivé')), h('input', { type: 'checkbox', class: 'vs-tog', checked: c.on ? true : null, onchange: (e) => { save('fire.mm', { ...mmCfg(), on: e.target.checked }); renderRevue(); } }))),
-      h('p', { class: 'muted small' }, 'Pendant tes games, FIRE lit ta mini-carte à l’écran une fois par seconde et y repère les 10 champions, pour les montrer sur la carte de la Revue. Il ne voit que ce que tu vois (brouillard de guerre). Rien n’est lu dans le jeu.'),
+      h('p', { class: 'muted small' }, 'Pendant tes games, Team Manager eSport lit ta mini-carte à l’écran une fois par seconde et y repère les 10 champions, pour les montrer sur la carte de la Revue. Il ne voit que ce que tu vois (brouillard de guerre). Rien n’est lu dans le jeu.'),
       h('div', { class: 'row' },
         h('span', { class: c.rect ? 'good small' : 'bad small' }, c.rect ? '✓ Cadre de la mini-carte réglé' : '⚠ À régler une fois'),
         h('button', { class: 'btn-ghost', onclick: () => { vocalToast('Retourne dans le jeu : capture dans 5 secondes…', true); mmCalibrate(5000); } }, '⏱ Régler (capture dans 5 s)'),
@@ -2618,7 +2618,7 @@
     if (!ia) {
       kids.push(h('p', { class: 'muted small' }, canRun
         ? `Claude revoit la partie comme en revue VOD : déroulé, combats, positions${g.vod || g.shots ? ' et images de la vidéo aux moments clés' : ''}. Il pointe les erreurs et les bonnes décisions, minute par minute, avec quoi faire à la place.`
-        : rvAutoOk(g) ? 'L’analyse se fait toute seule : FIRE partage la partie avec l’équipe à la fin de la game (avec des images de ta vidéo si elle est filmée), puis le PC d’un coach l’analyse dès que FIRE y est ouvert. Elle s’affichera ici.' : 'L’analyse automatique est faite pour les parties sur la Faille de l’invocateur de plus de 10 minutes.'));
+        : rvAutoOk(g) ? 'L’analyse se fait toute seule : Team Manager eSport partage la partie avec l’équipe à la fin de la game (avec des images de ta vidéo si elle est filmée), puis le PC d’un coach l’analyse dès que Team Manager eSport y est ouvert. Elle s’affichera ici.' : 'L’analyse automatique est faite pour les parties sur la Faille de l’invocateur de plus de 10 minutes.'));
     } else {
       kids.push(h('p', { class: 'rv-iares' }, ia.resume));
       if ((ia.points_forts || []).length) kids.push(h('div', { class: 'rv-iapf' }, h('b', null, '✅ Points forts'), h('ul', null, ia.points_forts.map((x) => h('li', null, x)))));
@@ -2782,10 +2782,10 @@
     return h('div', { class: 'card mm-set' },
       h('div', { class: 'row' }, h('b', null, '🎥 Filmer mes games en entier'),
         h('label', { class: 'vs-sw mm-sw' }, h('span', null, h('small', null, c.on ? 'Activé' : 'Désactivé')), h('input', { type: 'checkbox', class: 'vs-tog', checked: c.on ? true : null, onchange: (e) => { save('fire.vod', { ...vodCfg(), on: e.target.checked }); renderRevue(); } }))),
-      h('p', { class: 'muted small' }, 'Pendant tes games, FIRE filme ton écran (avec le son du jeu et du vocal) et range la vidéo dans Vidéos › FIRE Clips › Parties. Dans la Revue, la vidéo suit la timeline : clique sur un combat ou un événement pour y aller. Une partie de 30 min pèse 1 à 2 Go ; FIRE garde les 12 dernières.'));
+      h('p', { class: 'muted small' }, 'Pendant tes games, Team Manager eSport filme ton écran (avec le son du jeu et du vocal) et range la vidéo dans Vidéos › Team Manager eSport Clips › Parties. Dans la Revue, la vidéo suit la timeline : clique sur un combat ou un événement pour y aller. Une partie de 30 min pèse 1 à 2 Go ; Team Manager eSport garde les 12 dernières.'));
   }
 
-  // ===== Revue de parties : chaque game jouée est enregistrée par FIRE (API locale officielle de Riot) et se revoit ici =====
+  // ===== Revue de parties : chaque game jouée est enregistrée par Team Manager eSport (API locale officielle de Riot) et se revoit ici =====
   // Carte avec tours, inhibiteurs et objectifs dans le temps, tableau à chaque instant, timeline des kills et objectifs,
   // clips de la partie, dessins et notes horodatées. Une partie peut être partagée avec l'équipe pour la revoir ensemble.
   const RV = { tab: 'mine', list: null, team: null, g: null, src: 'local', t: 0, play: false, speed: 8, timer: null, col: '#ff6b3d', strokes: [], cur: null, show: null, filter: 'tout', err: '' };
@@ -2867,7 +2867,7 @@
     // Avec la vidéo jusqu'à ×4 : c'est elle qui avance, avec le son.
     if (v && !v.error && (RV.speed || 1) <= 4) { v.playbackRate = RV.speed || 1; v.play().catch(() => {}); return; }
     // Plus vite (×8, ×16) : un PC ne décode pas 240 images par seconde, la vidéo se figeait et la partie se
-    // désynchronisait. FIRE fait avancer le temps lui-même et montre l'image de la vidéo à chaque pas.
+    // désynchronisait. Team Manager eSport fait avancer le temps lui-même et montre l'image de la vidéo à chaque pas.
     RV.play = true;
     if (v && !v.error) { RV.scrub = true; if (!v.paused) v.pause(); }
     RV.timer = setInterval(() => {
@@ -2904,7 +2904,7 @@
     const list = RV.tab === 'team' ? (RV.team || []) : (RV.list || []);
     view.replaceChildren(...[
       h('header', { class: 'sec-hero' }, h('div', { class: 'sec-ico' }, '🎞️'), h('div', null, h('h1', { class: 'title' }, 'Revue de parties'),
-        h('p', { class: 'muted' }, 'Chaque game Solo/Duo, Flex ou Clash que tu joues est enregistrée par FIRE. Revois-la : la carte avec les tours et les objectifs, le tableau à chaque instant, les kills, tes clips, et ajoute des dessins et des notes. Partage-la pour la revoir en équipe.'))),
+        h('p', { class: 'muted' }, 'Chaque game Solo/Duo, Flex ou Clash que tu joues est enregistrée par Team Manager eSport. Revois-la : la carte avec les tours et les objectifs, le tableau à chaque instant, les kills, tes clips, et ajoute des dessins et des notes. Partage-la pour la revoir en équipe.'))),
       h('div', { class: 'row pt-modes' },
         MOBILE ? null : h('button', { class: 'plan-tab', 'aria-pressed': String(RV.tab !== 'team'), onclick: () => { RV.tab = 'mine'; rvLoadList(); renderRevue(); } }, `🎮 Mes parties (${(RV.list || []).length})`),
         SUB() ? null : h('button', { class: 'plan-tab', 'aria-pressed': String(RV.tab === 'team'), onclick: () => { RV.tab = 'team'; rvLoadTeam(); renderRevue(); } }, `👥 Revues de l’équipe (${(RV.team || []).length})`)),
@@ -2912,7 +2912,7 @@
       RV.tab !== 'team' ? mmCard() : null,
       RV.tab !== 'team' ? vodCard() : null,
       list.length ? h('div', { class: 'rv-list' }, list.map((x) => card(x, RV.tab === 'team' ? 'team' : 'local')))
-        : h('div', { class: 'card' }, h('p', { class: 'muted' }, RV.tab === 'team' ? 'Aucune revue partagée pour l’instant. Ouvre une de tes parties et clique sur « Partager avec l’équipe ».' : 'Aucune partie enregistrée pour l’instant. Joue une game avec FIRE ouvert : elle apparaîtra ici à la fin de la partie.'))].filter(Boolean));
+        : h('div', { class: 'card' }, h('p', { class: 'muted' }, RV.tab === 'team' ? 'Aucune revue partagée pour l’instant. Ouvre une de tes parties et clique sur « Partager avec l’équipe ».' : 'Aucune partie enregistrée pour l’instant. Joue une game avec Team Manager eSport ouvert : elle apparaîtra ici à la fin de la partie.'))].filter(Boolean));
   }
   function renderRevueGame(view) {
     const g = RV.g; const { me, when } = rvTitle(g);
@@ -2938,7 +2938,7 @@
       ? h('div', { class: 'card rvl-bar follow' }, h('span', null, '📡'), h('div', null, h('b', null, `Tu suis la revue de ${rvlName(RVL.host)}`), h('small', { class: 'muted' }, 'Le temps, la lecture et les dessins suivent les siens. Tes dessins sur la carte apparaissent chez tout le monde. Parlez-en dans le vocal.')), h('button', { class: 'btn-ghost', onclick: () => rvlLeave() }, 'Quitter'))
       : RVL.hosting && RVL.id === String(g.id)
         ? h('div', { class: 'card rvl-bar host' }, h('span', { class: 'rvl-dot' }), h('div', null, h('b', null, 'Revue en direct'), h('small', { class: 'muted rvl-n' }, '')), h('small', { class: 'muted' }, 'Tu mènes : ce que tu fais (temps, lecture, dessins) s’affiche chez ceux qui suivent.'), h('button', { class: 'btn-ghost', onclick: rvlStop }, '⏹ Arrêter'))
-        : RV.src === 'team' && !SUB() && FV().rvBroadcast ? h('div', { class: 'row rvl-start' }, h('button', { class: 'btn-fire small-btn', onclick: rvlStart }, '📡 Revoir en direct avec l’équipe'), h('small', { class: 'muted' }, 'Tous ceux qui ont FIRE ouvert reçoivent une invitation ; ils suivent ta lecture et voient tes dessins en direct.')) : null;
+        : RV.src === 'team' && !SUB() && FV().rvBroadcast ? h('div', { class: 'row rvl-start' }, h('button', { class: 'btn-fire small-btn', onclick: rvlStart }, '📡 Revoir en direct avec l’équipe'), h('small', { class: 'muted' }, 'Tous ceux qui ont Team Manager eSport ouvert reçoivent une invitation ; ils suivent ta lecture et voient tes dessins en direct.')) : null;
     const map = h('div', { class: 'rv-map' }, h('img', { class: 'rv-mapimg', alt: '', src: `https://ddragon.leagueoflegends.com/cdn/${(S.champList && S.champList.version) || '14.1.1'}/img/map/map11.png` }),
       h('div', { class: 'rv-ov' }), h('canvas', { class: 'rv-draw', width: 600, height: 600 }));
     const tools = h('div', { class: 'row rv-tools' }, ['#ff6b3d', '#3dd8ff', '#ffe14d', '#3ddc84', '#ffffff'].map((c) => h('button', { class: 'rv-col' + (RV.col === c ? ' on' : ''), style: `background:${c}`, title: 'Couleur du crayon', onclick: (e) => { RV.col = c; e.target.parentElement.querySelectorAll('.rv-col').forEach((x) => x.classList.toggle('on', x === e.target)); } })),
@@ -2967,7 +2967,7 @@
       video.addEventListener('timeupdate', () => { if (RV.g !== g || video.paused) return; RV.t = Math.min(g.duration || 0, (g.vod.gt0 || 0) + video.currentTime); rvPaint(); });
       video.addEventListener('play', () => { if (RV.scrub) { clearInterval(RV.timer); RV.timer = null; RV.scrub = false; } video.playbackRate = Math.min(4, RV.speed || 1); RV.play = true; rvPaintTl(); });
       video.addEventListener('pause', () => { if (RV.scrub) return; RV.play = false; rvPaintTl(); });
-      video.addEventListener('error', () => { const n = document.querySelector('.rv-vnote'); if (n) n.textContent = 'Vidéo introuvable (déplacée ou supprimée de Vidéos › FIRE Clips › Parties).'; });
+      video.addEventListener('error', () => { const n = document.querySelector('.rv-vnote'); if (n) n.textContent = 'Vidéo introuvable (déplacée ou supprimée de Vidéos › Team Manager eSport Clips › Parties).'; });
     }
     const fights = h('div', { class: 'rv-fights' });
     view.replaceChildren(...[head, live,
@@ -3128,7 +3128,7 @@
 
 
 
-  // ===== Stream Twitch de Toks : la chaîne s'ouvre dans FIRE (avec le bloqueur de pubs), badge « EN DIRECT » dans le menu =====
+  // ===== Stream Twitch de Toks : la chaîne s'ouvre dans Team Manager eSport (avec le bloqueur de pubs), badge « EN DIRECT » dans le menu =====
   const TWITCH = { name: 'Toks42o', ch: 'toks42o', url: 'https://www.twitch.tv/toks42o', chat: 'https://www.twitch.tv/popout/toks42o/chat?popout=', live: false, uptime: '', was: null };
   function renderStream() {
     if (window.FIRE_MOBILE) {
@@ -3267,8 +3267,8 @@
   }
 
   // ===== Puzzle du jour : une situation de partie, plusieurs bonnes réponses selon le style, au moins une mauvaise =====
-  // Les puzzles livrés avec FIRE, plus ceux créés par l'IA (banque partagée de l'équipe). Quand un joueur a presque tout fait,
-  // FIRE demande tout seul un nouveau lot, un niveau plus dur à chaque fois jusqu'au niveau 5 (Pro), puis toujours au niveau 5.
+  // Les puzzles livrés avec Team Manager eSport, plus ceux créés par l'IA (banque partagée de l'équipe). Quand un joueur a presque tout fait,
+  // Team Manager eSport demande tout seul un nouveau lot, un niveau plus dur à chaque fois jusqu'au niveau 5 (Pro), puis toujours au niveau 5.
   // Vocabulaire de LoL (back, wave, lane, push, drake…) pour les situations créées par l'IA avant la règle « pas de traduction ».
   const LOLW = [["un retour à la base", "un back"], ["(?:re)?tourner à la base|rentrer à la base|revenir à la base", "back"], ["retour à la base", "back"], ["en rentrant", "au back"], ["(?:R|r)entre à la base", "back"], ["Rentrer|Rentres|Rentre|Rentrée?s?", "Back"], ["rentrer|rentres|rentrent|rentre|rentrée?s?", "back"], ["Vagues", "Waves"], ["vagues", "waves"], ["Vague", "Wave"], ["vague", "wave"], ["voie du haut", "toplane"], ["voie du bas", "botlane"], ["voie du milieu", "midlane"], ["Voies", "Lanes"], ["voies", "lanes"], ["Voie", "Lane"], ["voie", "lane"], ["l[’']âme du dragon", "la soul"], ["l[’']âme des dragons", "la soul"], ["l[’']âme", "la soul"], ["âme", "soul"], ["Dragons", "Drakes"], ["dragons", "drakes"], ["Dragon", "Drake"], ["dragon", "drake"], ["Pousser", "Push"], ["pousser", "push"], ["Pousse", "Push"], ["poussent|pousses|pousse", "push"], ["Poussée?s?", "Push"], ["poussée?s?", "push"], ["poussant", "en push"], ["la plongée", "le dive"], ["une plongée", "un dive"], ["leur plongée", "leur dive"], ["plongées?", "dive"], ["plonger|plongent|plonges|plonge", "dive"], ["Carapateurs?", "Scuttle"], ["carapateurs?", "scuttle"], ["Hérauts?", "Herald"], ["héraut", "herald"], ["balises? de contrôle", "pink ward"], ["balise rouge", "trinket rouge"], ["Balises", "Wards"], ["balises", "wards"], ["Balise", "Ward"], ["balise", "ward"], ["(son|leur|le|ton|mon|du|au) Rouge", "$1 red"], ["commencé Rouge", "commencé red"], ["(son|leur|le|ton|mon|du|au) Bleu", "$1 blue"], ["commencé Bleu", "commencé blue"], ["Ultimes", "Ults"], ["ultimes", "ults"], ["Ultime", "Ult"], ["ultime", "ult"], ["buissons?", "bush"], ["Buissons?", "Bush"], ["Objets", "Items"], ["objets", "items"], ["Objet", "Item"], ["objet", "item"], ["Combats", "Fights"], ["combats", "fights"], ["Combat", "Fight"], ["combat", "fight"], ["une escarmouche", "un skirmish"], ["escarmouches?", "skirmish"], ["temps de recharge", "cooldown"], ["réapparaît", "respawn"], ["réapparaissent", "respawn"], ["réapparaître", "respawn"], ["inhibiteurs", "inhibs"], ["inhibiteur", "inhib"], ["Inhibiteurs", "Inhibs"], ["Inhibiteur", "Inhib"], ["contrôle de foule", "CC"]].map(([a, b]) => [new RegExp('(?<![\\p{L}\\p{N}_-])' + a + '(?![\\p{L}\\p{N}_-])', 'gu'), b]);
   const lolWords = (t) => typeof t === 'string' ? LOLW.reduce((x, [a, b]) => x.replace(a, b), t).replace(/\b([Bb])ack à la base\b/g, '$1ack') : t;
@@ -3293,7 +3293,7 @@
     const left = gpAll().filter((p) => !seen[p.id]);
     return left.length ? Math.min(...left.map((p) => p.d || 1)) : 0;
   }
-  // Plus que 3 puzzles inédits pour moi : FIRE demande un nouveau lot, un niveau au-dessus du plus dur existant (max 5).
+  // Plus que 3 puzzles inédits pour moi : Team Manager eSport demande un nouveau lot, un niveau au-dessus du plus dur existant (max 5).
   function gpCheckSupply() {
     if (!window.fire.gpuz || SUB() || GP.bank == null) return;
     const seen = gpSave().seen || {};
@@ -3315,7 +3315,7 @@
   }
   setTimeout(() => { gpLoadBank(true); gpAutoGen(); }, 45000);
   setInterval(() => { gpLoadBank(); gpAutoGen(); }, 5 * 60000);
-  // Même puzzle du jour pour toute l'équipe (tiré de la date, parmi les puzzles livrés avec FIRE).
+  // Même puzzle du jour pour toute l'équipe (tiré de la date, parmi les puzzles livrés avec Team Manager eSport).
   function gpDaily() {
     const L = gpData().P; if (!L.length) return null;
     let x = 0; for (const c of gpToday()) x = (x * 31 + c.charCodeAt(0)) >>> 0;
@@ -3424,7 +3424,7 @@
     const nextLv = Math.min(5, left ? maxD : maxD + 1);
     view.replaceChildren(...[hero,
       !left || GP.done ? h('div', { class: 'card gp-out' }, h('h3', null, left ? '🎯 Plus de puzzle inédit dans ce filtre' : '🎉 Tu as fait tous les puzzles !'),
-        h('p', { class: 'muted' }, SUB() ? 'De nouveaux puzzles arrivent avec les mises à jour de FIRE. En attendant, révise ceux que tu as ratés.'
+        h('p', { class: 'muted' }, SUB() ? 'De nouveaux puzzles arrivent avec les mises à jour de Team Manager eSport. En attendant, révise ceux que tu as ratés.'
           : `De nouvelles situations inédites de niveau ${GP_LV[nextLv]} (${nextLv}/5) sont en préparation : l’IA les crée sur le PC d’un coach et elles arrivent ici toutes seules. Au niveau 5, de nouveaux lots continuent d’arriver.`),
         h('div', { class: 'row' }, h('button', { class: 'btn-fire small-btn', onclick: () => { GP.done = false; gpNext(true); } }, '🔁 Réviser d’anciens puzzles (ratés d’abord)'),
           left ? h('button', { class: 'btn-ghost', onclick: () => { GP.done = false; GP.th = 'all'; GP.role = 'all'; renderGamePuzzle(); } }, 'Voir tous les thèmes et rôles') : null)) : null,
@@ -3510,17 +3510,17 @@
         h('button', { class: 'btn-fire small-btn', onclick: () => { PC.i++; PC.ans = null; render(); } }, PC.i + 1 >= n.q.length ? 'Voir le résultat ▶' : 'Puzzle suivant ▶')) : null);
   }
 
-  // ===== Outils : tous les sites utiles, rangés par thème, ouverts dans FIRE =====
+  // ===== Outils : tous les sites utiles, rangés par thème, ouverts dans Team Manager eSport =====
   const TOOL_CATS = [
     ['🎞️ Revoir ses parties', [
-      { k: 'n-revue', ico: '🎞️', name: 'Revue de parties', native: 'revue', desc: 'Intégré à FIRE (à la place de Replays.lol) : chaque game filmée, revue sur la carte avec les combats, et analysée par l’IA toute seule.' },
-      { k: 'n-scrims', ico: '🤝', name: 'Scrims', native: 'scrims', desc: 'Intégré à FIRE (à la place d’Invade) : bilan des scrims par adversaire et par côté, notes de chaque game ; et dans la Revue, revue en direct avec toute l’équipe.' }]],
+      { k: 'n-revue', ico: '🎞️', name: 'Revue de parties', native: 'revue', desc: 'Intégré à Team Manager eSport (à la place de Replays.lol) : chaque game filmée, revue sur la carte avec les combats, et analysée par l’IA toute seule.' },
+      { k: 'n-scrims', ico: '🤝', name: 'Scrims', native: 'scrims', desc: 'Intégré à Team Manager eSport (à la place d’Invade) : bilan des scrims par adversaire et par côté, notes de chaque game ; et dans la Revue, revue en direct avec toute l’équipe.' }]],
     ['🗺️ Carte et stratégie', [
       { k: 'riftkit', ico: '🗺️', name: 'RiftKit', url: 'https://kdx.gg/riftkit', desc: 'Carte de la Faille : champions, objectifs, timeline, graphiques d’or et de dégâts, annotations.' },
       { k: 'll', ico: '🧭', name: 'Level Legendary · Map Planner', url: 'https://levellegendary.com/tools/lol-map/', desc: 'La Faille en 3D avec les vraies portées des sorts et des tours, wards et zones de freeze.' },
       { k: 'mobapat', ico: '🧩', name: 'MOBA Trainer · Carte des patterns', url: 'https://www.mobatrainer.com/patterns', desc: '51 patterns de macro, chacun avec une vidéo et des puzzles de décision.' }]],
     ['📊 Stats et builds', [
-      { k: 'dpm', ico: '📈', name: 'dpm.lol', url: 'https://dpm.lol/', desc: 'Profils, historique et stats détaillées des joueurs (la source des stats de FIRE).' },
+      { k: 'dpm', ico: '📈', name: 'dpm.lol', url: 'https://dpm.lol/', desc: 'Profils, historique et stats détaillées des joueurs (la source des stats de Team Manager eSport).' },
       { k: 'lolalytics', ico: '📊', name: 'LoLalytics', url: 'https://lolalytics.com/lol/tierlist/', desc: 'Tier list, builds, runes et matchups de chaque champion, à chaque elo.' },
       { k: 'midgg', ico: '🎥', name: 'mid.gg', url: 'https://mid.gg/', desc: 'Parties de pros avec build, runes et chronologie.' }]],
     ['👤 Compte', [
@@ -3538,7 +3538,7 @@
         h('button', { class: 'btn-ghost', onclick: () => go('draft') }, '⚡ Draft, matchups et tier list')),
       ...TOOL_CATS.flatMap(([title, list]) => [h('h2', { class: 'hub-sec' }, h('span', null, title)),
         h('div', { class: 'meet-grid' }, list.filter((t) => !(t.native && SUB() && !SUB_OK.has(t.native))).map((t) => h('button', { class: 'card meet-card' + (t.native ? ' native' : ''), onclick: () => (t.native ? go(t.native) : webOpen(t.url)) },
-          h('span', { class: 'meet-ico' }, t.ico), h('b', null, t.name), h('small', { class: 'muted' }, t.desc), h('span', { class: 'meet-go' }, t.native ? 'Ouvrir dans FIRE →' : 'Ouvrir →'))))]));
+          h('span', { class: 'meet-ico' }, t.ico), h('b', null, t.name), h('small', { class: 'muted' }, t.desc), h('span', { class: 'meet-go' }, t.native ? 'Ouvrir dans Team Manager eSport →' : 'Ouvrir →'))))]));
   }
 
   // ===== Analyse de parties (titulaires) : les 20 dernières games d'un joueur, chacune décortiquée =====
@@ -3706,12 +3706,12 @@
         h('div', { class: 'pt-kvs' }, kv('Disparu', p.enemyMissingPings || 0), kv('En route', p.onMyWayPings || 0), kv('Pousser', p.pushPings || 0), kv('Besoin de vision', p.needVisionPings || 0), kv('Vision ennemie', p.enemyVisionPings || 0), kv('Aidez-moi', p.assistMePings || 0)),
         h('p', { class: 'muted small' }, 'Comparé à sa moyenne des 20 games : note ', fr(avg((x) => x.p.dpmScore), 1), cmp(p.dpmScore, avg((x) => x.p.dpmScore), true), ' · morts ', fr(avg((x) => x.p.deaths), 1), cmp(p.deaths, avg((x) => x.p.deaths), false), ' · vision ', fr(avg((x) => x.p.visionScorePerMinute), 2), cmp(vpm, avg((x) => x.p.visionScorePerMinute), true))));
   }
-  // ===== Salle de réunion des coachs : les outils pour enseigner, ouverts dans FIRE =====
+  // ===== Salle de réunion des coachs : les outils pour enseigner, ouverts dans Team Manager eSport =====
   const MEET_TOOLS = [
     { k: 'riftkit', ico: '🗺️', name: 'RiftKit', url: 'https://kdx.gg/riftkit', desc: 'Carte de la Faille : charge un match ou monte une situation avec les champions, les objectifs, le tableau des scores, la timeline, les graphiques d’or et de dégâts, et des annotations.' },
     { k: 'll', ico: '🧭', name: 'Level Legendary · Map Planner', url: 'https://levellegendary.com/tools/lol-map/', desc: 'La Faille en 3D : place les 10 champions, dessine les actions, pose wards et camps, et vérifie les vraies portées des sorts et des tours et les zones de freeze, à n’importe quel niveau et build.' },
-    { k: 'n-revue', ico: '🎞️', name: 'Revue de parties', native: 'revue', desc: 'Intégrée à FIRE : ouvre une revue de l’équipe et lance « Revoir en direct » : tout le monde suit ta lecture et voit tes dessins sur la carte, avec l’analyse IA de la partie.' },
-    { k: 'n-scrims', ico: '🤝', name: 'Scrims', native: 'scrims', desc: 'Intégré à FIRE : bilan des scrims par adversaire et par côté, notes, et chaque game à revoir.' },
+    { k: 'n-revue', ico: '🎞️', name: 'Revue de parties', native: 'revue', desc: 'Intégrée à Team Manager eSport : ouvre une revue de l’équipe et lance « Revoir en direct » : tout le monde suit ta lecture et voit tes dessins sur la carte, avec l’analyse IA de la partie.' },
+    { k: 'n-scrims', ico: '🤝', name: 'Scrims', native: 'scrims', desc: 'Intégré à Team Manager eSport : bilan des scrims par adversaire et par côté, notes, et chaque game à revoir.' },
     { k: 'lolvalue', ico: '💎', name: 'LoLValue', url: 'https://lolvalue.com/', desc: 'Temps passé sur LoL, valeur du compte et des skins d’un joueur.' },
   ];
   const meetOk = () => !SUB() && !!(S.coachState && (S.coachState.coach || S.coachState.admin));
@@ -3729,11 +3729,11 @@
           h('button', { class: 'btn-ghost', onclick: () => go('coach') }, '📣 Parole du coach'),
           h('button', { class: 'btn-ghost', onclick: () => go('pool') }, '🧙 POOL'),
           h('button', { class: 'btn-ghost', onclick: () => go('draft') }, '⚡ Draft')),
-        h('p', { class: 'muted small' }, 'Astuce : dans le vocal, le tableau tactique de FIRE permet aussi à tout le salon de dessiner sur la carte en même temps.')));
+        h('p', { class: 'muted small' }, 'Astuce : dans le vocal, le tableau tactique de Team Manager eSport permet aussi à tout le salon de dessiner sur la carte en même temps.')));
   }
 
-  // ===== Carnet de bord (staff) : ce que fait chaque membre dans FIRE, notes du staff, modération, rôles =====
-  // Chaque FIRE note ses actions (pages ouvertes, messages, vocal, planning, POOL, quiz, clips…) et les envoie toutes les
+  // ===== Carnet de bord (staff) : ce que fait chaque membre dans Team Manager eSport, notes du staff, modération, rôles =====
+  // Chaque Team Manager eSport note ses actions (pages ouvertes, messages, vocal, planning, POOL, quiz, clips…) et les envoie toutes les
   // 3 minutes dans le fichier d'activité du joueur (chiffré avec le code d'équipe). Le contenu des messages privés n'est jamais noté.
   const PAGE_NAMES = { equipes: 'Équipes', annonces: 'Annonces', boutique: 'Boutique', accueil: 'Accueil', apprendre: 'Apprendre en jouant', puzdraft: 'Puzzles de draft', puzzle: 'Puzzle du jour', stats: 'Stats des joueurs', pool: 'POOL', planning: 'Planning', draft: 'Draft', train: 'Micro', jeux: 'Détente', guides: 'Lanes et principes',
     coach: 'Parole du coach', worlds: 'E-sport', lolpatch: 'Patchs LoL', vocal: 'Vocal', chat: 'Discussion', patch: 'Patch notes', settings: 'Paramètres', carnet: 'Carnet de bord', clips: 'Clips', reunion: 'Salle de réunion', outils: 'Outils', parties: 'Analyse de parties', parcours: 'Parcours', puzzle: 'Puzzle du jour', apprendre: 'Apprendre en jouant', puzdraft: 'Puzzles de draft', scrims: 'Scrims', stream: 'Stream Twitch', revue: 'Revue de parties', web: 'navigateur' };
@@ -3760,7 +3760,7 @@
   }
   function actInit() {
     if (ACT.timer || !window.fire.staff) return;
-    actLog('app', `Ouvre FIRE (v${S.version})`);
+    actLog('app', `Ouvre Team Manager eSport (v${S.version})`);
     setTimeout(actFlush, 20000);
     ACT.timer = setInterval(actFlush, 3 * 60 * 1000);
     document.addEventListener('visibilitychange', () => { if (document.hidden) actFlush(); });
@@ -3775,7 +3775,7 @@
   const isModo = (slug) => (STF.modos || []).includes(slug || vocalMe());
   const isStaff = () => !!(S.coachState.coach || S.coachState.chef || S.coachState.admin || isModo());
   const roleBadge = (slug) => {
-    if (slug === vocalMe() && S.coachState.admin) return h('span', { class: 'role-b admin', title: isCreator() ? 'Créateur de FIRE' : 'Admin de FIRE' }, '👑');
+    if (slug === vocalMe() && S.coachState.admin) return h('span', { class: 'role-b admin', title: isCreator() ? 'Créateur de Team Manager eSport' : 'Admin de Team Manager eSport' }, '👑');
     if (coachOf(slug)) return h('span', { class: 'role-b coach', title: 'Coach' }, 'COACH');
     if (isModo(slug)) return h('span', { class: 'role-b modo', title: 'Modérateur' }, 'MODO');
     return null;
@@ -3796,7 +3796,7 @@
   }
   const dayFrT = (t) => new Date(t).toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' });
   const ago = (t) => { if (!t) return 'jamais'; const m = Math.round((Date.now() - t) / 60000); return m < 2 ? 'à l’instant' : m < 60 ? `il y a ${m} min` : m < 1440 ? `il y a ${Math.round(m / 60)} h` : `il y a ${Math.round(m / 1440)} j`; };
-  // Temps passé dans FIRE sur une période : écarts de moins de 10 min entre deux actions.
+  // Temps passé dans Team Manager eSport sur une période : écarts de moins de 10 min entre deux actions.
   function timeIn(evts, since) { let ms = 0, prev = null; for (const e of evts) { if (e.t < since) { prev = e.t; continue; } if (prev && e.t - prev < 600000) ms += e.t - prev; prev = e.t; } return ms; }
   const dur = (ms) => { const m = Math.round(ms / 60000); return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')}`; };
 
@@ -3839,7 +3839,7 @@
   // Message dans la discussion d'équipe, au nom du capitaine (après confirmation).
   async function capChat(text) {
     const me = vocalMe();
-    if (!me) { CAPO.msg = '⚠ Choisis d’abord qui tu es dans FIRE.'; renderCapitaine(); return false; }
+    if (!me) { CAPO.msg = '⚠ Choisis d’abord qui tu es dans Team Manager eSport.'; renderCapitaine(); return false; }
     const msg = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 8), from: me, text: text.slice(0, 500), at: Date.now() };
     try { chatMerge([msg], true); } catch (e) { /* */ }
     try { if (FV() && FV().chatSend) FV().chatSend(msg); } catch (e) { /* hall pas prêt */ }
@@ -4134,11 +4134,11 @@
         onkeydown: (e) => { if (e.key === 'Enter' && CAPO.newObj.trim()) capSet({ objectif: { texte: CAPO.newObj.trim() } }, '✅ Objectif ajouté.').then((ok) => { if (ok) { CAPO.newObj = ''; renderCapitaine(); } }); } }),
         h('button', { class: 'btn-ghost small-btn', disabled: !CAPO.newObj.trim() || CAPO.busy ? true : null, onclick: () => capSet({ objectif: { texte: CAPO.newObj.trim() } }, '✅ Objectif ajouté.').then((ok) => { if (ok) { CAPO.newObj = ''; renderCapitaine(); } }) }, '➕ Ajouter')));
   }
-  // Assiduité sur 4 semaines : réponses au planning et dernière ouverture de FIRE.
-  // 📊 Assiduité : ce que chaque joueur DIT (planning) et ce qu'il FAIT (vocal pendant la séance, activité dans FIRE),
+  // Assiduité sur 4 semaines : réponses au planning et dernière ouverture de Team Manager eSport.
+  // 📊 Assiduité : ce que chaque joueur DIT (planning) et ce qu'il FAIT (vocal pendant la séance, activité dans Team Manager eSport),
   // séance par séance. Un score simple : 1 point par séance où il est venu, moins s'il est en retard, prévient tard ou ne répond pas.
   const ASSI = { per: 28, open: '', sort: 'score' };
-  // La présence dans le vocal de FIRE ne compte que si l'équipe s'en sert (réglage de l'espace, coupé par défaut :
+  // La présence dans le vocal de Team Manager eSport ne compte que si l'équipe s'en sert (réglage de l'espace, coupé par défaut :
   // beaucoup d'équipes parlent sur Discord), et seulement pour une séance où quelqu'un de l'équipe y était.
   const assiVocalOn = () => !!((CAPO.cap || {}).reglages || {}).vocal;
   function assiVocalDays(days) {
@@ -4221,8 +4221,8 @@
         h('span', null, `✅ ${s.c.present} présent · 🕐 ${s.c.retard} retard · ❔ ${s.c.incertain} incertain · ❌ ${s.c.absent} absent · ⏳ ${s.c.none} sans réponse`),
         h('span', null, `❌ Absences prévenues la veille ou avant : ${s.prevenu} · le jour même : ${s.absTard}`),
         s.delai != null ? h('span', null, `⏱️ Répond en général ${s.delai >= 48 ? Math.round(s.delai / 24) + ' jours' : s.delai >= 1 ? Math.round(s.delai) + ' h' : 'moins d’une heure'} avant la séance` + (s.tard ? ` · ${s.tard} réponse${s.tard > 1 ? 's' : ''} à moins de 2 h` : '')) : null,
-        voc ? h('span', null, `🎙️ Vocal de FIRE vérifié sur ${s.vocalKnown}/${days.length} séance${days.length > 1 ? 's' : ''}` + (s.lapins ? ` · 👻 ${s.lapins} fois « présent » sans venir` : '')) : null,
-        h('span', null, `📅 Actif dans FIRE ${s.actifs} jour${s.actifs > 1 ? 's' : ''} sur ${ASSI.per}` + (s.vu ? ` · dernière fois ${ago(s.vu)}` : '')),
+        voc ? h('span', null, `🎙️ Vocal de Team Manager eSport vérifié sur ${s.vocalKnown}/${days.length} séance${days.length > 1 ? 's' : ''}` + (s.lapins ? ` · 👻 ${s.lapins} fois « présent » sans venir` : '')) : null,
+        h('span', null, `📅 Actif dans Team Manager eSport ${s.actifs} jour${s.actifs > 1 ? 's' : ''} sur ${ASSI.per}` + (s.vu ? ` · dernière fois ${ago(s.vu)}` : '')),
         s.titu || s.mvp ? h('span', null, `🧩 Titulaire dans ${s.titu} compo${s.titu > 1 ? 's' : ''} validée${s.titu > 1 ? 's' : ''}` + (s.mvp ? ` · ⭐ ${s.mvp} fois joueur de la séance` : '')) : null),
       p.slug !== vocalMe() ? h('div', { class: 'row' },
         h('button', { class: 'btn-ghost small-btn', onclick: () => { go('chat'); setTimeout(() => chatConv(p.slug), 50); } }, '💬 Lui écrire'),
@@ -4238,7 +4238,7 @@
           best ? kpi('🏅', 'Le plus assidu', shortName(best.p.pseudo), `${best.s.score} %` + (best.s.serie > 1 ? ` · 🔥 ${best.s.serie} d’affilée` : ''), 'st-ok') : null,
           relance.length ? h('div', { class: 'assi-kpi st-bad' }, h('small', null, '📣 À relancer'), h('b', null, relance.map((r) => shortName(r.p.pseudo)).join(', '))) : null),
         h('div', { class: 'assi-tbl' },
-          h('div', { class: 'assi-tr assi-head' + (voc ? '' : ' novoc') }, th('nom', 'Joueur'), th('score', 'Score', 'Assiduité sur la période'), h('span', { title: 'Réponses au planning' }, 'Répond'), h('span', { title: voc ? 'Venu (vérifié dans le vocal de FIRE quand c’est possible)' : 'Séances où il a dit « présent » ou « en retard »' }, voc ? 'Venu' : 'Présent'), voc ? th('lapins', '👻', 'A dit présent mais n’est pas venu dans le vocal') : null, h('span', { title: 'Séances d’affilée où il est venu' }, '🔥'), h('span', { title: 'Évolution entre le début et la fin de la période' }, 'Tendance'), th('actif', 'Actif FIRE', 'Jours où il a ouvert FIRE')),
+          h('div', { class: 'assi-tr assi-head' + (voc ? '' : ' novoc') }, th('nom', 'Joueur'), th('score', 'Score', 'Assiduité sur la période'), h('span', { title: 'Réponses au planning' }, 'Répond'), h('span', { title: voc ? 'Venu (vérifié dans le vocal de Team Manager eSport quand c’est possible)' : 'Séances où il a dit « présent » ou « en retard »' }, voc ? 'Venu' : 'Présent'), voc ? th('lapins', '👻', 'A dit présent mais n’est pas venu dans le vocal') : null, h('span', { title: 'Séances d’affilée où il est venu' }, '🔥'), h('span', { title: 'Évolution entre le début et la fin de la période' }, 'Tendance'), th('actif', 'Actif Team Manager eSport', 'Jours où il a ouvert Team Manager eSport')),
           rows.map(({ p, s }) => [h('button', { class: 'assi-tr' + (voc ? '' : ' novoc') + (ASSI.open === p.slug ? ' open' : '') + (s.score !== null && s.score < 50 ? ' low' : ''), onclick: () => { ASSI.open = ASSI.open === p.slug ? '' : p.slug; renderCapitaine(); } },
             h('span', { class: 'cap-who' }, roleOf(p).ico, ' ', shortName(p.pseudo), isSub(p) ? h('small', { class: 'muted' }, ' remp.') : null),
             h('span', { class: 'assi-score' }, s.score === null ? '—' : [h('i', { class: col(s.score), style: `width:${s.score}%` }), h('b', { class: col(s.score) }, s.score + ' %')]),
@@ -4250,7 +4250,7 @@
             h('span', { class: 'muted small' }, CAPO.act ? `${s.actifs} j · ${s.vu ? ago(s.vu) : 'jamais'}` : '…')),
           ASSI.open === p.slug ? detail(p, s) : null])),
         h('div', { class: 'assi-legend small muted' }, Object.values(ASSI_K).filter((k, i, a) => a.findIndex((y) => y[2] === k[2]) === i).map((k) => h('span', null, h('i', { class: 'assi-dot-s ' + k[2] }), ' ', k[1]))),
-        h('p', { class: 'muted small' }, 'Score : 1 point par séance où il est présent, ¾ s’il est en retard, ½ s’il a prévenu de son absence la veille, ¼ le jour même, 0 sans réponse.' + (voc ? ' « Venu » est vérifié avec le vocal de FIRE : 0 s’il a dit « présent » sans y venir.' : ' Basé sur les réponses au planning (la vérification par le vocal de FIRE est coupée dans ⚙️ Réglages : utile seulement si l’équipe parle dans le vocal de FIRE).') + ' Clique sur un joueur pour le détail.')]);
+        h('p', { class: 'muted small' }, 'Score : 1 point par séance où il est présent, ¾ s’il est en retard, ½ s’il a prévenu de son absence la veille, ¼ le jour même, 0 sans réponse.' + (voc ? ' « Venu » est vérifié avec le vocal de Team Manager eSport : 0 s’il a dit « présent » sans y venir.' : ' Basé sur les réponses au planning (la vérification par le vocal de Team Manager eSport est coupée dans ⚙️ Réglages : utile seulement si l’équipe parle dans le vocal de Team Manager eSport).') + ' Clique sur un joueur pour le détail.')]);
   }
   // =====================================================================================================
   // 👑 Espace capitaine & coach, en onglets : tableau de bord, séances, joueurs, stats, bibliothèque, notes privées, réglages.
@@ -4342,7 +4342,7 @@
       const m = AV_MOTIFS[AVX.motif];
       if (!confirm(`Donner un avertissement à ${shortName(p.pseudo)} ?\n\n${m[0]} ${m[1]}${AVX.texte.trim() ? '\n« ' + AVX.texte.trim() + ' »' : ''}\n\nIl le verra en haut de son Accueil.`)) return;
       const ok = await capSet({ avert: { slug: sl, motif: AVX.motif, texte: AVX.texte.trim() } }, `⚠️ Avertissement envoyé à ${shortName(p.pseudo)}.`);
-      if (ok && AVX.dm) await capDm(sl, `⚠️ Avertissement (${m[1]})${AVX.texte.trim() ? ' : ' + AVX.texte.trim() : ''}. Tu le retrouves en haut de ton Accueil dans FIRE.`).catch(() => {});
+      if (ok && AVX.dm) await capDm(sl, `⚠️ Avertissement (${m[1]})${AVX.texte.trim() ? ' : ' + AVX.texte.trim() : ''}. Tu le retrouves en haut de ton Accueil dans Team Manager eSport.`).catch(() => {});
       if (ok) { AVX.texte = ''; renderCapitaine(); }
     };
     return h('div', { class: 'av-staff' }, h('h3', { class: 'pl-h3' }, `⚠️ Avertissements${list.length ? ` (${list.length} actif${list.length > 1 ? 's' : ''})` : ''}`),
@@ -4386,12 +4386,12 @@
     const row = (label, code, sub) => h('div', { class: 'inv-row' }, h('div', null, h('b', null, label), h('small', { class: 'muted' }, sub)),
       h('code', { class: 'inv-code' }, INV.show ? code : code.replace(/[A-Z0-9]/g, '•')), h('button', { class: 'chip', onclick: () => { INV.show = !INV.show; renderCapitaine(); } }, INV.show ? '🙈' : '👁'),
       h('button', { class: 'btn-fire small-btn', onclick: () => copy(code, 'Code') }, '📋 Copier'));
-    const msgTxt = (code) => `Rejoins ${team} sur FIRE 🔥\n1. Télécharge FIRE : ${site}\n2. Ouvre-le, clique sur « 🔑 CODE » en haut et entre : ${code}\n3. Choisis ton pseudo LoL, et c’est bon !`;
+    const msgTxt = (code) => `Rejoins ${team} sur Team Manager eSport 🔥\n1. Télécharge Team Manager eSport : ${site}\n2. Ouvre-le, clique sur « 🔑 CODE » en haut et entre : ${code}\n3. Choisis ton pseudo LoL, et c’est bon !`;
     const missing = !C.equipe || (R.hasRemp && !C.remplacant);
     return h('div', { class: 'card cap-card inv' }, head,
       C.equipe ? [row('Code d’équipe', C.equipe, 'Pour un nouveau joueur de ' + team), h('button', { class: 'btn-ghost small-btn', onclick: () => copy(msgTxt(C.equipe), 'Message d’invitation') }, '✉️ Copier un message d’invitation tout prêt')] : null,
       C.remplacant ? row('Code remplaçant', C.remplacant, 'Accès limité : planning et stats') : null,
-      missing ? h('div', { class: 'inv-set' }, h('p', { class: 'muted small' }, C.equipe ? 'Ajoute aussi le code remplaçant (une seule fois) :' : 'Entre une seule fois le code à partager. FIRE vérifie que c’est le bon, puis le garde chiffré pour le staff :'),
+      missing ? h('div', { class: 'inv-set' }, h('p', { class: 'muted small' }, C.equipe ? 'Ajoute aussi le code remplaçant (une seule fois) :' : 'Entre une seule fois le code à partager. Team Manager eSport vérifie que c’est le bon, puis le garde chiffré pour le staff :'),
         !C.equipe ? h('input', { class: 'inp', placeholder: 'Code d’équipe', value: INV.eq, oninput: (e) => { INV.eq = e.target.value; } }) : null,
         R.hasRemp && !C.remplacant ? h('input', { class: 'inp', placeholder: 'Code remplaçant', value: INV.rp, oninput: (e) => { INV.rp = e.target.value; } }) : null,
         h('button', { class: 'btn-ghost small-btn', onclick: async () => { const r = await window.fire.staffPriv.codesSet({ equipe: INV.eq, remplacant: INV.rp }).catch((e) => ({ ok: false, error: String(e) })); if (r && r.ok) { INV.r = { ...INV.r, codes: r.codes }; INV.eq = INV.rp = ''; INV.msg = '✓ Enregistré pour le staff.'; } else INV.msg = '⚠ ' + ((r && r.error) || 'refusé'); renderCapitaine(); } }, '💾 Enregistrer')) : null,
@@ -4490,7 +4490,7 @@
   function capPrivate() {
     capPrivLoad();
     const P = CAPX.priv;
-    if (!window.fire.staffPriv) return h('div', { class: 'card' }, h('p', { class: 'muted' }, 'Mets FIRE à jour pour les notes privées.'));
+    if (!window.fire.staffPriv) return h('div', { class: 'card' }, h('p', { class: 'muted' }, 'Mets Team Manager eSport à jour pour les notes privées.'));
     if (!P) return h('div', { class: 'card' }, h('p', { class: 'muted' }, 'Ouverture des notes…'));
     if (P.locked) {
       let code = '';
@@ -4637,7 +4637,7 @@
     const sw = (k, label, sub) => h('label', { class: 'cap-sw' }, h('input', { type: 'checkbox', checked: (k === 'vocal' ? R[k] === true : R[k] !== false) ? true : null, onchange: (e) => capSet({ reglages: { [k]: e.target.checked } }, e.target.checked ? '✓ Activé pour toute l’équipe.' : 'Coupé pour toute l’équipe.') }), h('span', null, h('b', null, label), h('small', { class: 'muted' }, sub)));
     return h('div', { class: 'card cap-card' }, h('div', { class: 'cap-h' }, h('h2', null, '⚙️ Réglages de l’espace')),
       sw('rappels', '⏰ Rappels automatiques', 'Sur le PC de chaque joueur : 24 h avant s’il n’a pas répondu au planning, et 1 h avant la séance avec l’objectif du coach. Chacun peut couper ces notifications dans Paramètres › Notifications (Planning).'),
-      sw('vocal', '🎙️ Vérifier la présence avec le vocal de FIRE', 'À cocher seulement si l’équipe parle dans le vocal de FIRE pendant les séances. Un joueur qui dit « présent » sans venir dans le vocal compte alors comme 👻 lapin. Laisse décoché si vous êtes sur Discord.'),
+      sw('vocal', '🎙️ Vérifier la présence avec le vocal de Team Manager eSport', 'À cocher seulement si l’équipe parle dans le vocal de Team Manager eSport pendant les séances. Un joueur qui dit « présent » sans venir dans le vocal compte alors comme 👻 lapin. Laisse décoché si vous êtes sur Discord.'),
       sw('bilan', '📰 Bilan de la semaine automatique', 'Le dimanche vers 20 h, dans la discussion de l’équipe : séances, exercices, résultats, assiduité, avis.'),
       h('p', { class: 'muted small' }, capHasCoach() ? '🎓 Le coach prépare les séances et écrit les débriefs. Le capitaine propose les compos.' : '👑 Ton équipe n’a pas de coach : le capitaine prépare les séances, valide les compos et écrit les débriefs.'));
   }
@@ -4829,7 +4829,7 @@
     const tabBar = h('div', { class: 'row plan-tabs' }, tabs.map(([k, l]) => h('button', { class: 'plan-tab', 'aria-pressed': String(STF.tab === k), onclick: () => { STF.tab = k; renderCarnet(); } }, l)),
       h('button', { class: 'btn-ghost', onclick: () => { STF.act = null; staffFetch(); renderCarnet(); } }, STF.loading ? 'Chargement…' : '⟳ Actualiser'));
     const hero = h('header', { class: 'sec-hero' }, h('div', { class: 'sec-ico' }, '📒'), h('div', null, h('h1', { class: 'title' }, 'Carnet de bord'),
-      h('p', { class: 'muted' }, 'Ce que fait chaque membre dans FIRE, les notes du staff et la modération. Mis à jour toutes les 3 minutes par le FIRE de chacun.')));
+      h('p', { class: 'muted' }, 'Ce que fait chaque membre dans Team Manager eSport, les notes du staff et la modération. Mis à jour toutes les 3 minutes par l’appli de chacun.')));
     const A = STF.act || {};
     let body;
     const allEvts = () => Object.entries(A).flatMap(([sl, x]) => (x.evts || []).map((e) => ({ ...e, who: sl }))).sort((a, b) => b.t - a.t);
@@ -4839,7 +4839,7 @@
       const canDecide = S.coachState.coach || S.coachState.chef || S.coachState.admin;
       const list = NM.list.slice().sort((a, b) => (a.statut === 'attente' ? -1 : 1) - (b.statut === 'attente' ? -1 : 1) || b.at - a.at);
       body = h('div', null,
-        h('p', { class: 'muted small' }, 'Les nouveaux qui ont rejoint FIRE avec le code d’équipe. Vérifie leur profil dpm.lol, choisis leur poste, puis accepte : toute l’équipe les voit dans les 2 minutes.'),
+        h('p', { class: 'muted small' }, 'Les nouveaux qui ont rejoint Team Manager eSport avec le code d’équipe. Vérifie leur profil dpm.lol, choisis leur poste, puis accepte : toute l’équipe les voit dans les 2 minutes.'),
         list.length ? list.map((m) => {
           const sel = { role: m.role };
           return h('div', { class: 'card nm-req' + (m.statut !== 'attente' ? ' done' : '') },
@@ -4891,7 +4891,7 @@
             h('span', null, h('small', { class: 'muted' }, '7 jours'), h('b', null, dur(timeIn(ev, week)))),
             h('span', null, h('small', { class: 'muted' }, 'Messages (7 j)'), h('b', null, String(nMsg)))),
           topPages.length ? h('p', { class: 'muted small' }, 'Pages les plus ouvertes : ' + topPages.join(', ')) : null,
-          last ? h('p', { class: 'small stf-last' }, (ACT_KIND[last.k] || ['•'])[0] + ' ' + last.d, h('small', { class: 'muted' }, ' · ' + ago(last.t))) : h('p', { class: 'muted small' }, 'Aucune activité reçue (FIRE pas encore mis à jour, ou pas ouvert).'),
+          last ? h('p', { class: 'small stf-last' }, (ACT_KIND[last.k] || ['•'])[0] + ' ' + last.d, h('small', { class: 'muted' }, ' · ' + ago(last.t))) : h('p', { class: 'muted small' }, 'Aucune activité reçue (Team Manager eSport pas encore mis à jour, ou pas ouvert).'),
           h('button', { class: 'btn-ghost', onclick: () => { STF.who = sl; STF.tab = 'journal'; renderCarnet(); } }, 'Voir tout son journal →'));
       }));
     } else if (STF.tab === 'journal') {
@@ -4958,19 +4958,19 @@
   function adminCard() {
     if (!window.fire.staff) return null;
     if (S.coachState.dev) return uxCard(S.coachState.dev === 'admin' ? '👑 Code admin' : '🧪 Code dev', null,
-      h('p', { class: 'good' }, S.coachState.dev === 'admin' ? `👑 Code admin${S.coachState.devWho ? ' de ' + S.coachState.devWho : ''} : droits de staff, menu Admin, annonces, cadeaux et page publique.` : `🧪 Code dev${S.coachState.devWho ? ' de ' + S.coachState.devWho : ''} : tu vois tout FIRE et le menu Admin, sans rien publier.`),
+      h('p', { class: 'good' }, S.coachState.dev === 'admin' ? `👑 Code admin${S.coachState.devWho ? ' de ' + S.coachState.devWho : ''} : droits de staff, menu Admin, annonces, cadeaux et page publique.` : `🧪 Code dev${S.coachState.devWho ? ' de ' + S.coachState.devWho : ''} : tu vois tout Team Manager eSport et le menu Admin, sans rien publier.`),
       h('button', { class: 'btn-ghost small-btn', onclick: async () => { if (!confirm('Retirer le code dev / admin de ce PC ?')) return; await window.fire.dev.clear().catch(() => {}); location.reload(); } }, 'Retirer le code de ce PC'));
-    if (S.coachState.admin) return uxCard('👑 Créateur', null, h('p', { class: 'good' }, '👑 Tu es le créateur de FIRE sur ce PC : tous les droits (coach, chef d’équipe, modération, carnet de bord).'));
+    if (S.coachState.admin) return uxCard('👑 Créateur', null, h('p', { class: 'good' }, '👑 Tu es le créateur de Team Manager eSport sur ce PC : tous les droits (coach, chef d’équipe, modération, carnet de bord).'));
     const a = STF.admin;
-    return uxCard('👑 Rôle de créateur', 'Tous les droits, seulement sur TON ordinateur. FIRE crée une clé gardée par Windows sur ce PC : elle ne marche sur aucun autre.',
+    return uxCard('👑 Rôle de créateur', 'Tous les droits, seulement sur TON ordinateur. Team Manager eSport crée une clé gardée par Windows sur ce PC : elle ne marche sur aucun autre.',
       a ? [h('p', { class: 'small' }, 'Empreinte de ce PC : ', h('b', null, a.empreinte)),
         h('textarea', { class: 'inp adm-key', rows: 3, readonly: true }, a.pub),
         h('div', { class: 'row' }, h('button', { class: 'btn-fire small-btn', onclick: () => { navigator.clipboard.writeText(a.pub).then(() => { STF.copied = true; renderSettings(); }).catch(() => {}); } }, STF.copied ? '✓ Copiée' : '📋 Copier la clé')),
-        h('p', { class: 'muted small' }, 'Envoie cette clé (elle n’est pas secrète) à celui qui gère FIRE : elle sera ajoutée à la liste des créateurs, et ce PC aura tous les droits à la prochaine mise à jour.')]
+        h('p', { class: 'muted small' }, 'Envoie cette clé (elle n’est pas secrète) à celui qui gère Team Manager eSport : elle sera ajoutée à la liste des créateurs, et ce PC aura tous les droits à la prochaine mise à jour.')]
         : h('div', { class: 'row' }, h('button', { class: 'btn-ghost', onclick: async () => { try { STF.admin = await window.fire.staff.adminSetup(); } catch (e) { /* */ } renderSettings(); } }, '👑 Préparer ce PC pour le rôle de créateur')));
   }
 
-  // Fenêtre plein écran des paramètres, par-dessus FIRE (comme Discord).
+  // Fenêtre plein écran des paramètres, par-dessus Team Manager eSport (comme Discord).
   function setOverlay() {
     let el = document.getElementById('set-ovl');
     if (!el) {
@@ -4993,7 +4993,7 @@
     if (/^(INPUT|TEXTAREA|SELECT)$/.test((e.target && e.target.tagName) || '') && e.target.value) return;
     e.preventDefault(); setClose();
   });
-  // Nouveautés : les dernières versions de FIRE, en bref, avec un lien vers toutes les notes.
+  // Nouveautés : les dernières versions de Team Manager eSport, en bref, avec un lien vers toutes les notes.
   function newsCard() {
     const list = Array.isArray(S.patch) ? S.patch : [];
     return h('div', { class: 'card settings-card' }, h('h2', null, '🆕 Les dernières nouveautés'),
@@ -5067,7 +5067,7 @@
   }
 
   // Au lancement : si les stats ont moins de 30 minutes, pas besoin de tout relire sur dpm.lol (c'est le plus lourd).
-  // Sinon, on attend 20 secondes que FIRE soit bien affiché avant de commencer.
+  // Sinon, on attend 20 secondes que Team Manager eSport soit bien affiché avant de commencer.
   // ⚠ Jeton GitHub de l'équipe : s'il est expiré ou supprimé, plus rien ne s'enregistre. On le dit clairement,
   // au staff (avec le bouton pour le remplacer) et aux joueurs (pour qu'ils préviennent).
   const TOK = { r: null, hide: 0 };
@@ -5377,14 +5377,14 @@
     }).catch(() => {});
   }
   // ===== Vue d'une autre équipe (créateur, coach de plusieurs équipes) =====
-  // Un seul choix, en haut de FIRE, partagé par Planning, Stats des joueurs et POOL. Les autres rubriques restent
+  // Un seul choix, en haut de Team Manager eSport, partagé par Planning, Stats des joueurs et POOL. Les autres rubriques restent
   // celles de ton équipe : un bandeau le dit, avec les liens vers ce qu'on peut voir de l'autre équipe.
   const LENS_SEC = { planning: ['🗓️', 'Planning'], stats: ['📊', 'Stats'], pool: ['🧙', 'POOL'] };
   const myTeamName = () => (S.cfg && S.cfg.equipe) || 'Alpha';
-  // Nom affiché de l'équipe : « FIRE » pour l'équipe Alpha, le nom de l'équipe sinon (ex. MEJAÏ CLICK).
+  // Nom affiché de l'équipe : « Team Manager eSport » pour l'équipe Alpha, le nom de l'équipe sinon (ex. MEJAÏ CLICK).
   function teamLbl() { if (S.statsOtherView && S.statsOther && S.statsOther.name) return S.statsOther.name; return (S.cfg && S.cfg.team_id && (S.cfg.team_name || S.cfg.equipe)) || 'FIRE'; }
-  // FIRE est la structure ; chaque équipe garde son nom (Alpha = « FIRE Team », les autres « FIRE · leur nom »).
-  const teamKick = () => (teamLbl() === 'FIRE' ? 'FIRE Team' : 'FIRE · ' + teamLbl());
+  // Team Manager eSport est la structure ; chaque équipe garde son nom (Alpha = « Team Manager eSport », les autres « FIRE · leur nom »).
+  const teamKick = () => (teamLbl() === 'FIRE' ? 'FIRE' : 'FIRE · ' + teamLbl());
   const lensName = (id) => (id ? ((S.planTeams || []).find((t) => t.id === id) || {}).name || id : myTeamName());
   function lensSet(id, quiet) {
     id = id || '';
@@ -5394,7 +5394,7 @@
     lensBar();
     if (!quiet) { render(); window.scrollTo(0, 0); }
   }
-  // Le sélecteur en haut de FIRE (à côté de CODE) : visible dès qu'on peut voir plus d'une équipe.
+  // Le sélecteur en haut de Team Manager eSport (à côté de CODE) : visible dès qu'on peut voir plus d'une équipe.
   function lensBar() {
     const old = $('lens-bar');
     const ok = multiTeamOk() && (S.planTeams || []).length;
@@ -5431,7 +5431,7 @@
       h('div', { class: 'tc-go' }, Object.entries(LENS_SEC).map(([k, v]) => h('button', { class: 'chip-btn', onclick: () => go2(id, k) }, v.join(' ')))));
     const mine = S.players.filter((p) => p.slug).length;
     return h('section', { class: 'card teams-card' },
-      h('div', { class: 'tc-head' }, h('h2', null, '🛡️ Tes équipes'), h('small', { class: 'muted' }, 'Un clic ouvre la rubrique de l’équipe. Le choix reste en haut de FIRE (👁️), à côté de CODE.')),
+      h('div', { class: 'tc-head' }, h('h2', null, '🛡️ Tes équipes'), h('small', { class: 'muted' }, 'Un clic ouvre la rubrique de l’équipe. Le choix reste en haut de Team Manager eSport (👁️), à côté de CODE.')),
       row('', '🔥', myTeamName(), mine, ' · ton équipe'),
       ts.map((t) => { const ms = (t.membres || []).filter((m) => m.statut === 'ok'), att = (t.membres || []).filter((m) => m.statut === 'attente').length;
         return row(t.id, '🛡️', t.name, ms.length, (att ? ` · ⏳ ${att} demande${att > 1 ? 's' : ''} en attente` : '') + ' · lecture seule'); }));
@@ -5507,7 +5507,7 @@
       SUB() ? null : teamCards(),
       SUB() || basicView() ? null : (() => { try { return teamProgressCard(); } catch (e) { return null; } })(),
       h('div', { class: 'more-row hub-more' }, h('button', { class: 'btn-ghost more-btn', onclick: () => { S.hubMore = !S.hubMore; render(); } }, S.hubMore ? '➖ Moins de détails' : '➕ Plus de détails')),
-      // Les titulaires (Team FIRE) d'abord, les remplaçants dans leur propre catégorie en dessous.
+      // Les titulaires (Team Team Manager eSport) d'abord, les remplaçants dans leur propre catégorie en dessous.
       ...(SUB() ? subHub(start) : hubSections(start))
     ].filter(Boolean));
   }
@@ -5521,7 +5521,7 @@
     ['Social', '💬', 'Parler, jouer et regarder ensemble', ['chat', 'idees', 'vocal', 'clips', 'stream', 'boutique']],
     ['FIRE', '⚙️', 'Nouveautés et réglages', ['patch', 'settings']]];
   const ACC_DESC = {
-    lexique: 'Les mots de LoL et de FIRE expliqués simplement, de A à Z.',
+    lexique: 'Les mots de LoL et de Team Manager eSport expliqués simplement, de A à Z.',
     notes: 'Ton bloc-notes perso : objectifs, matchups, conseils du coach, idées. Gardé sur ton PC.',
     seances: 'Avant, pendant et après chaque séance : objectif, exercices et débrief du coach.',
     boutique: 'Effets de profil, pseudos animés et packs, tout gratuit.',
@@ -5529,11 +5529,11 @@
     scrims: 'Vos scrims : adversaires, résultats, notes.', draft: 'Tier list, matchups, one-tricks et la draft en direct.', train: 'Esquive, skillshots, last hit : ta mécanique.',
     jeux: 'Devine le champion, quiz, League of Listen…', parcours: 'La carte des compétences de macro, étape par étape.', apprendre: 'Lis la wave, le jungler, les trades : des situations de vraies parties.',
     puzzle: 'Une situation par jour, plusieurs bonnes réponses selon ton style.', puzdraft: 'Trouve le meilleur duo contre la compo adverse.', guides: 'Les principes de chaque lane.',
-    idees: 'Propose des idées pour l’équipe ou pour FIRE, vote et commente.',
+    idees: 'Propose des idées pour l’équipe ou pour Team Manager eSport, vote et commente.',
     coach: 'Les fiches et messages des coachs.', worlds: 'Les compétitions pro, les résultats, les équipes.', lolpatch: 'Les notes de patch officielles, en français.',
     revue: 'Chaque game revue sur la carte, en vidéo, avec l’analyse IA.', parties: 'Les 20 dernières games d’un joueur, décortiquées.', outils: 'Les meilleurs sites pour progresser.',
     reunion: 'Les outils des coachs pour enseigner.', carnet: 'Le suivi et les notes du staff.', annonces: 'Un message à toute l’équipe, avec qui l’a lu.', chat: 'La discussion de l’équipe et les messages privés.', vocal: 'Les salons vocaux, le partage d’écran.',
-    clips: 'Tes meilleurs moments, enregistrés tout seuls.', stream: 'Le live Twitch de Toks42o.', patch: 'Les nouveautés de FIRE.', settings: 'Ton compte, l’apparence, la voix, les notifications.',
+    clips: 'Tes meilleurs moments, enregistrés tout seuls.', stream: 'Le live Twitch de Toks42o.', patch: 'Les nouveautés de Team Manager eSport.', settings: 'Ton compte, l’apparence, la voix, les notifications.',
   };
   function accBadges() {
     const by = Object.fromEntries((S.navItems || []).map((x) => [x[0], x]));
@@ -5604,7 +5604,7 @@
         const k = /compagnon|chibi/i.test(txt) ? { ico: '🐾', lab: 'Nouveau compagnon', go: 'boutique' }
           : /boutique/i.test(txt) ? { ico: '🛍️', lab: 'Nouveau dans la boutique', go: 'boutique' }
             : /défi|exercice|puzzle|quiz|parcours|entraînement/i.test(txt) ? { ico: '🧩', lab: 'Nouvel exercice', go: 'patch' }
-              : { ico: '🆕', lab: 'Nouveau dans FIRE', go: 'patch' };
+              : { ico: '🆕', lab: 'Nouveau dans Team Manager eSport', go: 'patch' };
         out.push({ ...k, txt: t1c, full: String(txt || ''), v: v.v, date: v.date });
       }
     }
@@ -5650,7 +5650,7 @@
     tickWake();
     return TICK.el;
   }
-  // Le défilement ne tourne que si le bandeau est affiché et que FIRE est regardé (sinon : aucune image calculée).
+  // Le défilement ne tourne que si le bandeau est affiché et que Team Manager eSport est regardé (sinon : aucune image calculée).
   function tickWake() {
     if (TICK.raf || !TICK.el || !TICK.el.isConnected || window.FIRE_LITE || document.hidden) return;
     TICK.last = 0;
@@ -5745,7 +5745,7 @@
     if (by.boutique && !hid.has('boutique') && meV) {
       const Lk = looks();
       const prev = h('div', { class: 'acc-shop-prev' + (Lk.card ? ' pf-themed' : ''), style: Lk.card ? `--pc1:${Lk.card[0]};--pc2:${Lk.card[1]}` : '' }, Lk.pfx ? pfxEl(Lk.pfx) : null, avatarEl(meV, 'acc-shop-av'), nameEl(meV));
-      ws.push(tile('boutique', '🛍️', 'Boutique FIRE', shopNew() ? h('b', null, 'Nouveaux packs sombres 👁️') : h('b', null, 'Ton style'), prev, shopNew() ? 'hot acc-shop' : 'acc-shop'));
+      ws.push(tile('boutique', '🛍️', 'Boutique Team Manager eSport', shopNew() ? h('b', null, 'Nouveaux packs sombres 👁️') : h('b', null, 'Ton style'), prev, shopNew() ? 'hot acc-shop' : 'acc-shop'));
     }
     // Raccourcis : tes rubriques les plus utilisées (ou celles du début)
     const v = accVisits();
@@ -5757,7 +5757,7 @@
       h('div', { class: 'row acc-edit-h' }, h('h2', null, '✏️ Personnaliser mon accueil'), h('span', { class: 'spacer' }), h('button', { class: 'btn-fire small-btn', onclick: () => { ACCE.edit = false; renderAccueil(); } }, 'Terminé')),
       h('p', { class: 'muted small' }, 'Blocs affichés :'),
       h('div', { class: 'sal-chips' }, ACC_W.map(([k, ico, l]) => { const on = !hid.has(k); return h('button', { class: 'chip' + (on ? ' on' : ''), 'aria-pressed': String(on), onclick: () => accSave({ hide: on ? [...hid, k] : [...hid].filter((x) => x !== k) }) }, (on ? '✓ ' : '') + ico + ' ' + l); })),
-      h('p', { class: 'muted small' }, pinned ? `Rubriques épinglées (${top.length}) : clique pour épingler ou retirer, dans l’ordre où tu les veux.` : 'Rubriques épinglées : pour l’instant FIRE montre celles que tu ouvres le plus. Clique pour choisir les tiennes.'),
+      h('p', { class: 'muted small' }, pinned ? `Rubriques épinglées (${top.length}) : clique pour épingler ou retirer, dans l’ordre où tu les veux.` : 'Rubriques épinglées : pour l’instant Team Manager eSport montre celles que tu ouvres le plus. Clique pour choisir les tiennes.'),
       h('div', { class: 'sal-chips' }, items.filter(([id]) => id !== 'accueil' && id !== 'settings').map((it) => { const id = it[0]; const i = pinned ? A.pins.indexOf(id) : -1;
         return h('button', { class: 'chip' + (i >= 0 ? ' on' : ''), 'aria-pressed': String(i >= 0), onclick: () => accPin(id, i < 0) }, i >= 0 ? `📌${i + 1} ` : '', it[1] + ' ' + it[2]); })),
       h('div', { class: 'row' }, pinned ? h('button', { class: 'linkbtn small', onclick: () => accSave({ pins: null }) }, '↺ Revenir aux rubriques les plus utilisées') : null,
@@ -5823,7 +5823,7 @@
       coachBtn);
   }
 
-  // ----- Parties en direct : la mienne (API locale de Riot) et celles des coéquipiers (envoyées par leur FIRE) -----
+  // ----- Parties en direct : la mienne (API locale de Riot) et celles des coéquipiers (envoyées par leur appli) -----
   const LIVE = { mine: null, lastSend: 0, sig: '', gone: 0 };
   function liveAll() {
     const out = {};
@@ -5879,7 +5879,7 @@
   const GMODES = { CLASSIC: 'Faille (normale ou classée)', ARAM: 'ARAM', KIWI: 'ARAM : Mayhem', CHERRY: 'Arena', URF: 'URF', ARURF: 'ARURF', PRACTICETOOL: 'Outil d’entraînement', ONEFORALL: 'Un pour tous', NEXUSBLITZ: 'Nexus Blitz', ULTBOOK: 'Grimoire ultime', TUTORIAL: 'Tutoriel', STRAWBERRY: 'Swarm', SWIFTPLAY: 'Partie rapide' };
   const gameModeLabel = (g) => (g.queue && g.queue.custom && 'Partie personnalisée') || (g.queue && g.queue.id != null && QUEUES[g.queue.id]) || (g.queue && g.queue.name) || GMODES[g.mode] || g.mode || 'Partie';
   const gameModeKind = (g) => { const id = g.queue && g.queue.id; return id === 420 || id === 440 ? 'ranked' : (g.mode === 'ARAM' || g.mode === 'KIWI' || id === 450 || id === 2400) ? 'aram' : g.mode === 'CLASSIC' ? 'normal' : 'fun'; };
-  // ----- Vue spectateur FIRE : comme le tableau (Tab) en jeu, avec objets, sorts, objectifs et le fil de la partie -----
+  // ----- Vue spectateur Team Manager eSport : comme le tableau (Tab) en jeu, avec objets, sorts, objectifs et le fil de la partie -----
   const SP_DRAG = { Fire: ['#ff6a3d', 'Infernal'], Earth: ['#b98a4a', 'Montagne'], Water: ['#3dc8d8', 'Océan'], Air: ['#cfe3ff', 'Nuages'], Hextech: ['#3d8bff', 'Hextech'], Chemtech: ['#9be03d', 'Chemtech'], Elder: ['#e8d9ff', 'Ancestral'] };
   // Tous les noms Riot des joueurs de FIRE (compte actuel, anciens comptes, comptes Flex), en minuscules, avec et sans le #tag.
   function namesOf(p) { const l = [p.pseudo].concat((p.comptes || []).map((c) => c.pseudo), (p.comptes_flex || []).map((c) => c.pseudo)).filter(Boolean).map((x) => String(x).toLowerCase()); return l.concat(l.map((x) => x.split('#')[0])); }
@@ -5930,7 +5930,7 @@
     const me = vocalMe();
     const SPX = (LIVE.spx = LIVE.spx || {});
     const actions = h('div', { class: 'row sp-act' },
-      // Qui regarder : les joueurs de FIRE vraiment présents dans la partie (par leur nom en jeu), jamais le pseudo FIRE de celui qui envoie.
+      // Qui regarder : les joueurs de FIRE vraiment présents dans la partie (par leur nom en jeu), jamais le pseudo Team Manager eSport de celui qui envoie.
       specTargets(g).map((tg) => { const nm = tg.n.split('#')[0]; const key = 'n:' + tg.n.toLowerCase();
         return h('button', { class: 'btn-fire small-btn', disabled: SPX[key] === '…' ? true : null, title: 'Ouvre le mode spectateur de League of Legends (le client LoL doit être ouvert). Riot impose 3 minutes de délai.', onclick: async () => {
           SPX[key] = '…'; liveRefresh(true);
@@ -5959,7 +5959,7 @@
       const ex = games.find((x) => x.key === key);
       if (ex) { ex.slugs.push(slug); if (g.at > ex.g.at) ex.g = g; } else games.push({ key, g, slugs: [slug] });
     }
-    // En game d'après leur statut, mais leur FIRE n'a pas (encore) envoyé le détail : on les montre quand même.
+    // En game d'après leur statut, mais leur appli n'a pas (encore) envoyé le détail : on les montre quand même.
     const shown = new Set(Object.keys(all));
     const bare = S.players.filter((p) => p.slug && !p.pending && !shown.has(p.slug) && p.slug !== vocalMe() && statusOf(p.slug).game);
     if (!games.length && !bare.length) return null;
@@ -5973,10 +5973,10 @@
     const n = games.reduce((t, x) => t + x.slugs.length, 0) + bare.length;
     return h('section', { class: 'live-sec' },
       h('h2', { class: 'hub-sec' }, h('span', { class: 'lv-dot' }), h('span', null, 'En game maintenant'),
-        h('small', { class: 'muted' }, `${n} joueur${n > 1 ? 's' : ''} de FIRE${games.length > 1 ? ` · ${games.length} parties` : ''}`)),
+        h('small', { class: 'muted' }, `${n} joueur${n > 1 ? 's' : ''} de Team Manager eSport${games.length > 1 ? ` · ${games.length} parties` : ''}`)),
       games.map(({ key, g, slugs }) => {
         const open = LIVE.open[key] != null ? LIVE.open[key] : games.length === 1;
-        // Partie figée : le temps de jeu n'avance plus (pause, chargement, ou le FIRE du joueur ne suit plus).
+        // Partie figée : le temps de jeu n'avance plus (pause, chargement, ou l’appli du joueur ne suit plus).
         const ss = (LIVE.seen = LIVE.seen || {})[key] || {}; if (ss.time !== g.time) LIVE.seen[key] = { time: g.time, at: Date.now() };
         const still = Math.round((Date.now() - LIVE.seen[key].at) / 1000);
         const mine = g.players.filter(isOurs);
@@ -5988,13 +5988,13 @@
             h('span', { class: 'lv-ours' }, (mine.length ? mine : g.players.filter((p) => p.n === g.me)).map((p) => h('span', { class: 'lv-o' }, champIcon(p.c, 22), h('b', null, p.n.split('#')[0]), h('small', { class: 'muted' }, ` ${p.k}/${p.d}/${p.a}`))),
               !mine.length ? h('b', null, names.join(', ')) : null),
             h('span', { class: 'muted lv-time' }, mmss(g.time)),
-            still > 25 ? h('span', { class: 'lv-stale', title: 'Le temps de jeu n’avance plus : partie en pause, écran de chargement, ou le FIRE du joueur ne suit plus.' }, `⏸ figée depuis ${still < 90 ? still + ' s' : Math.round(still / 60) + ' min'}`) : null,
+            still > 25 ? h('span', { class: 'lv-stale', title: 'Le temps de jeu n’avance plus : partie en pause, écran de chargement, ou l’appli du joueur ne suit plus.' }, `⏸ figée depuis ${still < 90 ? still + ' s' : Math.round(still / 60) + ' min'}`) : null,
             h('span', { class: 'lv-chev' }, open ? 'Masquer ▴' : 'Détails ▾')),
           open ? specView(g, slugs) : null);
       }),
       bare.length ? h('div', { class: 'card lv-card lv-bare' }, h('div', { class: 'lv-head' }, h('span', { class: 'lv-live' }, 'EN GAME'),
         h('b', null, bare.map((p) => String(p.pseudo || '').split('#')[0]).join(', ')),
-        h('span', { class: 'muted small' }, 'Le détail de la partie arrive dès que leur FIRE l’envoie (FIRE ouvert chez eux, « Montrer ma partie » activé).')),
+        h('span', { class: 'muted small' }, 'Le détail de la partie arrive dès que leur appli l’envoie (Team Manager eSport ouvert chez eux, « Montrer ma partie » activé).')),
         h('div', { class: 'row sp-act' }, bare.map((p) => { const key = 'b:' + p.slug; const SPX = (LIVE.spx = LIVE.spx || {}); const nm = String(p.pseudo || '').split('#')[0];
           return h('button', { class: 'btn-fire small-btn', disabled: SPX[key] === '…' ? true : null, onclick: async () => {
             SPX[key] = '…'; liveRefresh(true);
@@ -6097,7 +6097,7 @@
   }
   const shortName = (p) => String(p || '').split('#')[0];
   // Flex en duo avec un joueur qui ne peut pas jouer en Solo/Duo avec l'équipe (écart de rang : « duo_flex » dans joueurs.json).
-  // Quand ils ne sont que 2 joueurs FIRE dans la Flex, et dans la même équipe, la game compte comme une game de la semaine
+  // Quand ils ne sont que 2 joueurs Team Manager eSport dans la Flex, et dans la même équipe, la game compte comme une game de la semaine
   // pour les deux (m.dx). Si elle n'est que dans les games Flex à part de ce joueur, on l'ajoute à ses games (m.dxi).
   function markDuoFlex() {
     const players = S.players.filter((p) => p.slug);
@@ -6112,7 +6112,7 @@
     if (!dfx.size) return 0;
     let n = 0;
     for (const [id, g] of Object.entries(by)) {
-      // Les joueurs FIRE de son côté (même résultat) : lui + un seul coéquipier = un duo.
+      // Les joueurs Team Manager eSport de son côté (même résultat) : lui + un seul coéquipier = un duo.
       const lead = Object.keys(g.w).find((x) => dfx.has(x));
       if (!lead) continue;
       const slugs = Object.keys(g.w).filter((x) => g.w[x] === g.w[lead]);
@@ -6325,7 +6325,7 @@
           h('tbody', null, A.byMember.map((m) => h('tr', null, h('td', null, shortName(m.pseudo)), h('td', null, String(m.n)), h('td', { class: m.wr >= 50 ? 'ok-t' : 'bad-t' }, `${m.wr} %`),
             h('td', null, fr(m.kda, 2)), h('td', null, fr(m.deaths, 1)), h('td', null, `${Math.round(m.kp)} %`), h('td', null, sg(Math.round(m.g15)))))))));
       if (A.subs && A.subs.length) page.append(h('div', { class: 'card' }, h('h2', null, '🧩 Les joueurs qui complètent l’équipe'),
-        h('p', { class: 'muted small' }, 'Joueurs hors FIRE vus au moins 2 fois dans votre équipe (souvent le 5e en 5c5).'),
+        h('p', { class: 'muted small' }, 'Joueurs hors Team Manager eSport vus au moins 2 fois dans votre équipe (souvent le 5e en 5c5).'),
         h('div', { class: 'twrs' }, A.subs.map((x) => teamBar(`${x.name ? shortName(x.name) : 'Joueur inconnu'} · ${x.champs.map(FC.champName).join(', ')}`, x)))));
       if (A.champs.length) page.append(h('div', { class: 'card' }, h('h2', null, '⭐ Champions joués en équipe (2 games ou plus)'),
         h('div', { class: 'twrs' }, A.champs.slice(0, 14).map((x) => teamBar(`${x.who} · ${FC.champName(x.c)}`, x)))));
@@ -6454,7 +6454,7 @@
     st.hist = [{ t: Date.now(), n, txt }, ...(st.hist || [])].slice(0, 12);
     rwPushSoon();
   }
-  // Mon compte pour les défis sur les games : le titulaire de ce FIRE, ou le compte de « Mes stats » en Classique.
+  // Mon compte pour les défis sur les games : le titulaire de ce Team Manager eSport, ou le compte de « Mes stats » en Classique.
   function rwMe() {
     if (!basicView() && S.moi) { const p = S.players.find((x) => x.slug === S.moi); if (p) return p; }
     const me = load('fire.solo', null);
@@ -6663,7 +6663,7 @@
       const prog = !x.game && (x.n || 1) > 1 ? ` (${Math.min(day.ev[x.ev] || 0, x.n)}/${x.n})` : '';
       return h('div', { class: 'rw-defi' + (got ? ' got' : done ? ' done' : '') },
         h('span', { class: 'rw-dico' }, x.ico), h('div', { class: 'rw-dt' }, h('b', null, x.t + prog),
-          h('small', { class: 'muted' }, got ? 'Récupéré ✓' : done ? 'Réussi !' : x.game ? (me ? (r ? (x.role ? `Défi ${RW_ROLES[x.role][0]} : compté sur tes games jouées ${x.role === 'support' || x.role === 'jungle' ? 'en' : 'en'} ${RW_ROLES[x.role][0]}` : 'Pour tous les postes · vérifié sur tes games classées d’aujourd’hui') : 'Tes games ne sont pas encore lues') : 'Indique ton compte dans Mes stats') : x.sec ? 'Dans la rubrique ' + ((S.navItems || []).find((y) => y[0] === x.sec) || [0, 0, x.sec])[2] : 'Dans FIRE')),
+          h('small', { class: 'muted' }, got ? 'Récupéré ✓' : done ? 'Réussi !' : x.game ? (me ? (r ? (x.role ? `Défi ${RW_ROLES[x.role][0]} : compté sur tes games jouées ${x.role === 'support' || x.role === 'jungle' ? 'en' : 'en'} ${RW_ROLES[x.role][0]}` : 'Pour tous les postes · vérifié sur tes games classées d’aujourd’hui') : 'Tes games ne sont pas encore lues') : 'Indique ton compte dans Mes stats') : x.sec ? 'Dans la rubrique ' + ((S.navItems || []).find((y) => y[0] === x.sec) || [0, 0, x.sec])[2] : 'Dans Team Manager eSport')),
         h('span', { class: 'rw-gain' }, '+' + x.gain + ' 🔥'),
         got ? null : done ? h('button', { class: 'btn-fire small-btn', onclick: () => rwClaim(k) }, 'Récupérer')
           : x.game && !me ? h('button', { class: 'btn-ghost small-btn', onclick: () => go('stats') }, 'Mes stats') : x.sec ? h('button', { class: 'btn-ghost small-btn', onclick: () => go(x.sec) }, 'Y aller') : null);
@@ -6672,7 +6672,7 @@
     const defis = h('div', { class: 'card rw-defis' }, h('div', { class: 'row' }, h('h2', null, '🎯 Défis du jour'), h('span', { class: 'spacer' }),
       nClaim > 1 ? h('button', { class: 'btn-fire small-btn rw-all', onclick: rwClaimAll }, `🎁 Tout récupérer (${nClaim})`) : null,
       me && day.picks.some((k) => RW_DEFIS[k].game) ? h('button', { class: 'btn-ghost small-btn', disabled: RWB.games ? true : null, onclick: rwRefreshGames }, RWB.games ? 'Lecture…' : '⟳ Vérifier mes games') : null),
-      h('p', { class: 'muted small' }, 'Six nouveaux défis chaque jour à minuit : trois sur tes games classées (vérifiés tout seuls avec tes stats) et trois dans FIRE.'),
+      h('p', { class: 'muted small' }, 'Six nouveaux défis chaque jour à minuit : trois sur tes games classées (vérifiés tout seuls avec tes stats) et trois dans Team Manager eSport.'),
       day.picks.map(defi));
     // Défi de la semaine
     const wd = Math.min(st.wkD || 0, RW_WEEK.need);
@@ -6768,8 +6768,8 @@
     const notSeen = fresh.filter((g) => !(load('fire.gift.seen', {}) || {})[g.id]);
     if (notSeen.length) {
       save('fire.gift.seen', { ...(load('fire.gift.seen', {}) || {}), ...Object.fromEntries(notSeen.map((g) => [g.id, Date.now()])) });
-      // Comme une annonce : la fenêtre du cadeau s'ouvre au milieu de FIRE, et une notification de bureau si FIRE est en arrière-plan.
-      if (!document.hasFocus()) deskNotify({ title: '🎁 Tu as reçu un cadeau !', body: notSeen[0].msg || 'Le créateur de FIRE t’a envoyé un cadeau. Ouvre FIRE pour le découvrir.', section: 'recompenses', force: true, kind: 'cadeaux' }).catch(() => {});
+      // Comme une annonce : la fenêtre du cadeau s'ouvre au milieu de Team Manager eSport, et une notification de bureau si Team Manager eSport est en arrière-plan.
+      if (!document.hasFocus()) deskNotify({ title: '🎁 Tu as reçu un cadeau !', body: notSeen[0].msg || 'Le créateur de Team Manager eSport t’a envoyé un cadeau. Ouvre Team Manager eSport pour le découvrir.', section: 'recompenses', force: true, kind: 'cadeaux' }).catch(() => {});
       giftQueue(notSeen);
     }
     const ev = rwEvents().filter((e) => !(st.evGot || {})[e.id]);
@@ -6794,7 +6794,7 @@
     const kind = { fx: 'Effet de pseudo', font: 'Police', grad: 'Dégradé', deco: 'Décoration', plate: 'Plaque', card: 'Carte', pfx: 'Effet de profil', pet: 'Compagnon', bubble: 'Effet de messages' }[k] || k;
     return kind + ' « ' + (l ? l[1] : String(v)) + ' »';
   }
-  // ----- Maintenance : réglée dans le studio du FIRE Launcher, FIRE se bloque chez tout le monde (sauf le créateur) -----
+  // ----- Maintenance : réglée dans le studio du Team Manager eSport Launcher, Team Manager eSport se bloque chez tout le monde (sauf le créateur) -----
   const MNT = { on: false, msg: '', timer: null };
   async function maintCheck() {
     if (!window.fire.maint) return;
@@ -6807,7 +6807,7 @@
     let strip = document.getElementById('maint-strip');
     if (on && admin) {
       if (!strip) { strip = h('div', { id: 'maint-strip', class: 'maint-strip' }); document.body.append(strip); }
-      strip.textContent = '🛠️ Maintenance active : toute l’équipe voit l’écran de maintenance. Toi, tu continues. (À couper dans le studio du FIRE Launcher)';
+      strip.textContent = '🛠️ Maintenance active : toute l’équipe voit l’écran de maintenance. Toi, tu continues. (À couper dans le studio du Team Manager eSport Launcher)';
     } else if (strip) strip.remove();
   }
   function maintShow(msg) {
@@ -6815,27 +6815,27 @@
     let el = document.getElementById('maint-screen');
     if (!MNT.on) {
       MNT.on = true;
-      // On quitte le vocal et on ferme les fenêtres ouvertes : FIRE est « fermé » pendant la maintenance.
+      // On quitte le vocal et on ferme les fenêtres ouvertes : Team Manager eSport est « fermé » pendant la maintenance.
       try { const v = FV() && FV().state && FV().state(); if (v && v.on) FV().leave(); } catch (e) { /* */ }
       for (const id of ['gift-modal', 'code-modal']) { const x = document.getElementById(id); if (x) x.remove(); }
-      if (!document.hasFocus()) deskNotify({ title: '🛠️ FIRE Team en maintenance', body: MNT.msg || 'FIRE revient très vite.', force: true }).catch(() => {});
+      if (!document.hasFocus()) deskNotify({ title: '🛠️ Team Manager eSport en maintenance', body: MNT.msg || 'Team Manager eSport revient très vite.', force: true }).catch(() => {});
     }
-    if (!el) { el = h('div', { id: 'maint-screen', class: 'maint-screen', role: 'alertdialog', 'aria-modal': 'true', 'aria-label': 'FIRE Team en maintenance' }); document.body.append(el); }
+    if (!el) { el = h('div', { id: 'maint-screen', class: 'maint-screen', role: 'alertdialog', 'aria-modal': 'true', 'aria-label': 'Team Manager eSport en maintenance' }); document.body.append(el); }
     el.replaceChildren(h('div', { class: 'maint-card' },
       h('div', { class: 'maint-ico' }, '🛠️'),
-      h('h1', null, 'FIRE Team est en maintenance'),
-      h('p', { class: 'maint-msg' }, MNT.msg || 'Une mise à jour est en cours. FIRE revient très vite.'),
-      h('p', { class: 'muted small' }, 'FIRE se débloque tout seul dès que c’est fini : pas besoin de le relancer.'),
+      h('h1', null, 'Team Manager eSport est en maintenance'),
+      h('p', { class: 'maint-msg' }, MNT.msg || 'Une mise à jour est en cours. Team Manager eSport revient très vite.'),
+      h('p', { class: 'muted small' }, 'Team Manager eSport se débloque tout seul dès que c’est fini : pas besoin de le relancer.'),
       h('div', { class: 'maint-dots' }, h('i'), h('i'), h('i')),
       h('div', { class: 'row maint-btns' },
         h('button', { class: 'btn-ghost', onclick: () => maintCheck() }, '⟳ Revérifier'),
-        window.fire.quit ? h('button', { class: 'btn-fire', onclick: () => window.fire.quit() }, 'Fermer FIRE') : null)));
+        window.fire.quit ? h('button', { class: 'btn-fire', onclick: () => window.fire.quit() }, 'Fermer Team Manager eSport') : null)));
   }
   function maintHide() {
     if (!MNT.on) return;
     MNT.on = false;
     const el = document.getElementById('maint-screen'); if (el) el.remove();
-    popup('✅ Maintenance terminée', 'FIRE Team est de retour. Bon jeu !', null);
+    popup('✅ Maintenance terminée', 'Team Manager eSport est de retour. Bon jeu !', null);
   }
   function maintStart() {
     if (MNT.timer) return;
@@ -6843,7 +6843,7 @@
     MNT.timer = setInterval(maintCheck, 45000);
   }
   // ----- Bouton « CODE » : un seul endroit pour tous les codes (équipe, remplaçant, coach, chef) et les clés Premium -----
-  // Coach des deux équipes (code COACHX) : un bouton en haut passe FIRE d'Alpha à Bravo et inversement, en mode coach complet.
+  // Coach des deux équipes (code COACHX) : un bouton en haut passe Team Manager eSport d'Alpha à Bravo et inversement, en mode coach complet.
   async function multiBtn() {
     if (!window.fire.multi || !$('code-btn')) return;
     const r = await window.fire.multi.state().catch(() => null);
@@ -6851,7 +6851,7 @@
     if (!r || !r.multi || r.teams.length < 2) return;
     const others = r.teams.filter((t) => t.id !== (r.current || ''));
     const cur = r.teams.find((t) => t.id === (r.current || ''));
-    const btn = h('button', { id: 'multi-btn', class: 'btn-ghost code-btn multi-btn', title: `Tu es coach de ${cur ? cur.name : 'ton équipe'}. Clique pour passer coach de ${others.map((t) => t.name).join(' / ')} : tu pourras tout modifier (planning, pools, membres). FIRE se relance en 2 secondes.` },
+    const btn = h('button', { id: 'multi-btn', class: 'btn-ghost code-btn multi-btn', title: `Tu es coach de ${cur ? cur.name : 'ton équipe'}. Clique pour passer coach de ${others.map((t) => t.name).join(' / ')} : tu pourras tout modifier (planning, pools, membres). Team Manager eSport se relance en 2 secondes.` },
       '⇄ Coach de ' + others.map((t) => t.name).join(' / '));
     btn.onclick = async () => {
       const t = others.length === 1 ? others[0] : others.find((x) => confirm(`Passer dans ${x.name} ?`));
@@ -6887,14 +6887,14 @@
         // 1b. Code dev / admin donné par le créateur
         if (/^FIREDEV1\./i.test(v.replace(/\s+/g, ''))) {
           const r = window.fire.dev ? await window.fire.dev.set(v).catch(() => null) : null;
-          if (r && r.ok) { say(r.niveau === 'admin' ? `👑 Code admin accepté${r.who ? ' (' + r.who + ')' : ''} : FIRE redémarre…` : `🧪 Code dev accepté${r.who ? ' (' + r.who + ')' : ''} : FIRE redémarre…`, 'ok'); setTimeout(() => location.reload(), 1300); return; }
+          if (r && r.ok) { say(r.niveau === 'admin' ? `👑 Code admin accepté${r.who ? ' (' + r.who + ')' : ''} : Team Manager eSport redémarre…` : `🧪 Code dev accepté${r.who ? ' (' + r.who + ')' : ''} : Team Manager eSport redémarre…`, 'ok'); setTimeout(() => location.reload(), 1300); return; }
           say('⚠ ' + ((r && r.error) || 'code refusé'), 'bad'); return;
         }
         // 2. Code d'équipe, de remplaçant ou de coach (il peut aussi faire passer ce PC sur une autre équipe, comme Bravo)
         const u = await window.fire.unlock(v).catch(() => null);
         if (u && u.ok && u.multi) {
           save('fire.basique', false);
-          say('🎓 Code coach des deux équipes accepté : FIRE redémarre. Le bouton ⇄ en haut passe d’Alpha à Bravo.', 'ok');
+          say('🎓 Code coach des deux équipes accepté : Team Manager eSport redémarre. Le bouton ⇄ en haut passe d’Alpha à Bravo.', 'ok');
           setTimeout(() => location.reload(), 1600); return;
         }
         if (u && u.ok && u.extraTeam) {
@@ -6904,7 +6904,7 @@
         }
         if (u && u.ok) {
           save('fire.basique', false);
-          say(u.coach ? '🎓 Code coach accepté : FIRE redémarre en mode coach…' : u.remplacant ? '🔁 Code remplaçant accepté : FIRE redémarre…' : '✅ Code d’équipe accepté : FIRE redémarre…', 'ok');
+          say(u.coach ? '🎓 Code coach accepté : Team Manager eSport redémarre en mode coach…' : u.remplacant ? '🔁 Code remplaçant accepté : Team Manager eSport redémarre…' : '✅ Code d’équipe accepté : Team Manager eSport redémarre…', 'ok');
           setTimeout(() => location.reload(), 1200); return;
         }
         // 3. Code chef d'équipe
@@ -6914,7 +6914,7 @@
           say('👑 Mode chef d’équipe activé : tu peux accepter les membres, choisir les rôles et gérer le planning.', 'ok');
           setTimeout(close, 2200); return;
         }
-        say(S.basic ? '⚠ Code inconnu. Pour le code chef, entre d’abord le code de ton équipe.' : '⚠ Code inconnu. Vérifie-le avec ton chef ou le créateur de FIRE.', 'bad');
+        say(S.basic ? '⚠ Code inconnu. Pour le code chef, entre d’abord le code de ton équipe.' : '⚠ Code inconnu. Vérifie-le avec ton chef ou le créateur de Team Manager eSport.', 'bad');
         inp.select();
       } finally { btn.disabled = false; }
     };
@@ -6924,7 +6924,7 @@
       h('div', { class: 'code-card' },
         h('button', { class: 'code-x', 'aria-label': 'Fermer', onclick: close }, '✕'),
         h('h2', null, '🔑 Entrer un code'),
-        h('p', { class: 'muted small' }, 'Code d’équipe, de remplaçant, de coach, de chef d’équipe, ou clé Premium : FIRE reconnaît tout seul ce que c’est.'),
+        h('p', { class: 'muted small' }, 'Code d’équipe, de remplaçant, de coach, de chef d’équipe, ou clé Premium : Team Manager eSport reconnaît tout seul ce que c’est.'),
         h('div', { class: 'row' }, inp, btn), msg,
         h('ul', { class: 'muted small code-help' },
           h('li', null, '👥 Code d’équipe (Alpha, Bravo…) ou de remplaçant : ouvre l’espace de ton équipe.'),
@@ -6935,7 +6935,7 @@
     document.body.append(el);
     setTimeout(() => inp.focus(), 30);
   }
-  // ----- Petite fenêtre de saisie de FIRE : remplace prompt(), qui n'existe pas dans l'appli (Electron le refuse). -----
+  // ----- Petite fenêtre de saisie de Team Manager eSport : remplace prompt(), qui n'existe pas dans l'appli (Electron le refuse). -----
   // Renvoie le texte tapé, ou null si on annule (comme prompt()).
   function askText(question, def, o) {
     o = o || {};
@@ -6963,7 +6963,7 @@
       setTimeout(() => { inp.focus(); try { inp.select(); } catch (e) { /* */ } }, 30);
     });
   }
-  // ----- Ouverture d'un cadeau : une fenêtre au milieu de FIRE, la boîte qui s'ouvre, puis ce qu'il y a dedans -----
+  // ----- Ouverture d'un cadeau : une fenêtre au milieu de Team Manager eSport, la boîte qui s'ouvre, puis ce qu'il y a dedans -----
   const GIFTQ = { list: [], open: false };
   function giftQueue(list) {
     const st = rwSt();
@@ -6985,7 +6985,7 @@
     const stage = h('div', { class: 'gift-stage' }, box);
     const btns = h('div', { class: 'gift-btns' });
     const title = h('h2', { class: 'gift-t' }, '🎁 Tu as reçu un cadeau !');
-    const sub = h('p', { class: 'gift-sub' }, g.all ? 'Le créateur de FIRE fait un cadeau à tout le monde.' : 'Le créateur de FIRE t’a envoyé quelque chose.');
+    const sub = h('p', { class: 'gift-sub' }, g.all ? 'Le créateur de Team Manager eSport fait un cadeau à tout le monde.' : 'Le créateur de Team Manager eSport t’a envoyé quelque chose.');
     const openIt = () => {
       btns.replaceChildren();
       box.classList.add('shake');
@@ -7072,7 +7072,7 @@
     const gifts = ((RWR.data && RWR.data.gifts) || []).filter((g) => !(st.gifts || {})[g.id]);
     if (gifts.length) out.push(h('div', { class: 'card rw-gifts' }, h('h2', null, '🎁 Cadeaux pour toi'),
       gifts.map((g) => h('div', { class: 'rw-defi done' }, h('span', { class: 'rw-dico' }, g.item ? '🎀' : '🔥'),
-        h('div', { class: 'rw-dt' }, h('b', null, [g.n ? g.n + ' Braises' : '', g.item ? lookLabel(g.item.k, g.item.v) : ''].filter(Boolean).join(' + ')), h('small', { class: 'muted' }, g.msg || (g.all ? 'Offert à tout le monde par le créateur de FIRE' : 'Offert par le créateur de FIRE'))),
+        h('div', { class: 'rw-dt' }, h('b', null, [g.n ? g.n + ' Braises' : '', g.item ? lookLabel(g.item.k, g.item.v) : ''].filter(Boolean).join(' + ')), h('small', { class: 'muted' }, g.msg || (g.all ? 'Offert à tout le monde par le créateur de Team Manager eSport' : 'Offert par le créateur de Team Manager eSport'))),
         h('button', { class: 'btn-fire small-btn', onclick: () => giftModal(g) }, '🎁 Ouvrir')))));
     const evs = rwEvents();
     if (evs.length) out.push(h('div', { class: 'card rw-events' }, h('h2', null, '🎉 Événements'),
@@ -7127,7 +7127,7 @@
       const label = all ? 'Tout le monde' : RWA.to.map((sl) => (roster.find((x) => x.slug === sl) || {}).pseudo || sl).concat(free).join(', ');
       save('fire.rw.names', { ...names, [id]: label });
       if (!confirm(n < 0 ? `Retirer ${-n} Braises à ${label} ? (son solde ne descend jamais sous 0)` : `Offrir ${[n ? n + ' Braises' : '', item ? lookLabel(item.k, item.v) : ''].filter(Boolean).join(' + ')} à ${label} ?`)) return;
-      rwAdminSave({ gifts: [...(A.gifts || []), { id, to: who, n, item, msg: RWA.gmsg.trim(), at: Date.now() }], events: A.events || [] }, n < 0 ? '✅ Retrait envoyé : il s’appliquera à leur prochaine ouverture de FIRE.' : '✅ Cadeau envoyé : il apparaîtra dans « Récompenses » à leur prochaine ouverture de FIRE.');
+      rwAdminSave({ gifts: [...(A.gifts || []), { id, to: who, n, item, msg: RWA.gmsg.trim(), at: Date.now() }], events: A.events || [] }, n < 0 ? '✅ Retrait envoyé : il s’appliquera à leur prochaine ouverture de Team Manager eSport.' : '✅ Cadeau envoyé : il apparaîtra dans « Récompenses » à leur prochaine ouverture de Team Manager eSport.');
       RWA.to = []; RWA.free = ''; RWA.gmsg = '';
     };
     const E = RWA.ev;
@@ -7151,7 +7151,7 @@
         h('div', { class: 'adm-who' }, chip('*', '🌍 Tout le monde'), RWA.to.includes('*') ? null : roster.map((p) => chip(p.slug, shortName(p.pseudo || p.slug)))),
         RWA.to.includes('*') ? null : h('input', { class: 'inp', placeholder: 'Autres joueurs : Pseudo#TAG, pseudo… (séparés par des virgules)', value: RWA.free, oninput: (e) => { RWA.free = e.target.value; } }),
         h('div', { class: 'row' }, h('label', { class: 'adm-f' }, h('b', null, '🔥 Braises'), h('input', { class: 'inp', type: 'number', min: 0, max: 10000, step: 10, value: RWA.n, oninput: (e) => { RWA.n = e.target.value; } })),
-          RWA.take ? h('p', { class: 'muted small', style: 'flex:1' }, 'Le retrait s’applique tout seul à sa prochaine ouverture de FIRE, avec ton message. Son solde ne descend jamais sous 0.') : h('label', { class: 'adm-f', style: 'flex:1' }, h('b', null, '🎀 Objet de la boutique (facultatif)'), sel)),
+          RWA.take ? h('p', { class: 'muted small', style: 'flex:1' }, 'Le retrait s’applique tout seul à sa prochaine ouverture de Team Manager eSport, avec ton message. Son solde ne descend jamais sous 0.') : h('label', { class: 'adm-f', style: 'flex:1' }, h('b', null, '🎀 Objet de la boutique (facultatif)'), sel)),
         h('input', { class: 'inp', placeholder: 'Message (facultatif) : ex. « Bravo pour le tournoi ! »', maxlength: 160, value: RWA.gmsg, oninput: (e) => { RWA.gmsg = e.target.value; } }),
         h('div', { class: 'row' }, h('button', { class: 'btn-fire small-btn', disabled: RWA.busy ? true : null, onclick: give }, RWA.take ? '➖ Retirer' : '🎁 Offrir'))),
       (A.gifts || []).length ? h('div', { class: 'card adm-grp' }, h('b', null, 'Cadeaux envoyés'),
@@ -7661,7 +7661,7 @@
       ['⭐ Maîtrisés', `Les champions qu'il maîtrise (deuxième ligne de sa tierlist)${(p.maitrise_ids || []).length ? ' : ' + p.maitrise_ids.map(FC.champName).join(' · ') : ''}. Un champion peut être à la fois obligatoire et maîtrisé.`],
       ['❔ Autres', 'Les champions joués qui ne sont ni obligatoires ni maîtrisés.']
     ];
-    page.append(h('p', { class: 'muted small' }, 'Les mots de FIRE Team, expliqués simplement. Les repères sont indicatifs (choisis pour FIRE Team), pas des règles officielles.'),
+    page.append(h('p', { class: 'muted small' }, 'Les mots de Team Manager eSport, expliqués simplement. Les repères sont indicatifs (choisis pour Team Manager eSport), pas des règles officielles.'),
       h('dl', { class: 'lex' }, items.map(([t, d]) => h('div', null, h('dt', null, t), h('dd', null, d)))));
   }
 
@@ -7889,7 +7889,7 @@
     if (!last || last === S.version || !S.patch) return;
     const mine = S.patch.filter((x) => x.v && newer(x.v, last) && !newer(x.v, S.version));
     if (!mine.length) return;
-    popup(`🆕 FIRE est passé en v${S.version}`, mine.slice(0, 3).map((x) => x.titre).join(' · ') + (mine.length > 3 ? '…' : ''), 'patch');
+    popup(`🆕 Team Manager eSport est passé en v${S.version}`, mine.slice(0, 3).map((x) => x.titre).join(' · ') + (mine.length > 3 ? '…' : ''), 'patch');
   }
   // ----- Signaler un bug : texte + jusqu'à 3 captures (fichier ou Ctrl+V), envoyé chiffré au coach -----
   S.bug = { open: false, texte: '', images: [], busy: false, msg: '', ok: false };
@@ -7966,10 +7966,10 @@
         b.images.map((src, i) => h('div', { class: 'bug-thumb' }, h('img', { src, alt: '', onclick: () => zoom(src, 'Capture ' + (i + 1)) }),
           h('button', { class: 'bug-x', title: 'Retirer', onclick: () => { b.images.splice(i, 1); render(); } }, '✕'))),
         b.images.length < 3 ? h('button', { class: 'bug-add', onclick: () => file.click(), disabled: b.busy ? true : null }, '＋', h('span', null, 'Ajouter une image')) : null, file),
-      h('p', { class: 'muted small' }, 'Jusqu’à 3 images. Tu peux aussi coller une capture avec Ctrl+V (Win+Maj+S pour en faire une). Ta version de FIRE est ajoutée automatiquement.'),
-      h('label', { class: 'bug-anon bug-tech', title: 'Version de Windows, mémoire, écran, fin du journal de FIRE et ses dernières erreurs. Ton dossier perso et ton nom de session Windows sont masqués.' },
+      h('p', { class: 'muted small' }, 'Jusqu’à 3 images. Tu peux aussi coller une capture avec Ctrl+V (Win+Maj+S pour en faire une). Ta version de Team Manager eSport est ajoutée automatiquement.'),
+      h('label', { class: 'bug-anon bug-tech', title: 'Version de Windows, mémoire, écran, fin du journal de Team Manager eSport et ses dernières erreurs. Ton dossier perso et ton nom de session Windows sont masqués.' },
         h('input', { type: 'checkbox', checked: b.noTech ? null : true, onchange: (e) => { b.noTech = !e.target.checked; } }),
-        ' 🧾 Joindre les infos techniques (Windows, mémoire, journal de FIRE) : ça aide beaucoup à trouver la cause'),
+        ' 🧾 Joindre les infos techniques (Windows, mémoire, journal de Team Manager eSport) : ça aide beaucoup à trouver la cause'),
       (() => { const w = bugWho(); return h('div', { class: 'bug-who' },
         h('span', { class: 'muted small' }, 'Envoyé par :'),
         b.anon ? h('b', null, '🕶️ Anonyme') : vocalMe() ? h('b', null, '👤 ' + w.name) : h('input', { class: 'inp bug-nom', maxlength: 40, placeholder: 'Ton pseudo', value: S.bug.nom || load('fire.bug.nom', ''), oninput: (e) => { S.bug.nom = e.target.value; save('fire.bug.nom', e.target.value.trim().slice(0, 40)); } }),
@@ -8010,7 +8010,7 @@
   }
   // ----- Réponses aux rapports : le coach écrit, la personne reçoit une notification -----
   const BR = { open: null, txt: {}, busy: false, err: '', sent: {}, list: null, timer: null };
-  const BR_DEF = 'Merci pour ton rapport 🙏 Le problème est réglé : mets FIRE à jour (Paramètres › Mises à jour) si ce n’est pas déjà fait.';
+  const BR_DEF = 'Merci pour ton rapport 🙏 Le problème est réglé : mets Team Manager eSport à jour (Paramètres › Mises à jour) si ce n’est pas déjà fait.';
   const bugSlug = (x) => x.slug || ((S.players.find((p) => p.pseudo === x.qui) || (S.coachs || []).find((c) => c.pseudo === x.qui) || {}).slug) || '';
   function bugReplyBox(x) {
     const slug = bugSlug(x);
@@ -8019,7 +8019,7 @@
     const ta = h('textarea', { class: 'inp', rows: 3, maxlength: 2000, oninput: (e) => { BR.txt[x.id] = e.target.value; } });
     ta.value = BR.txt[x.id] || '';
     return h('div', { class: 'bug-reply' },
-      h('div', { class: 'small muted' }, `Réponse à ${x.qui} : il reçoit une notification dans FIRE.`), ta,
+      h('div', { class: 'small muted' }, `Réponse à ${x.qui} : il reçoit une notification dans Team Manager eSport.`), ta,
       BR.err ? h('p', { class: 'bad small' }, BR.err) : null,
       h('div', { class: 'row' },
         h('button', { class: 'btn-fire small-btn', disabled: BR.busy ? true : null, onclick: () => bugSend(x, slug, 'regle') }, BR.busy ? 'Envoi…' : '✅ Envoyer : c’est réglé'),
@@ -8076,7 +8076,7 @@
   const techErr = (m) => { const t = String(m || '').slice(0, 300); if (!t || /ResizeObserver|Script error\.?$/.test(t)) return; TECH.errs.push(new Date().toLocaleTimeString('fr-FR') + ' · ' + (S.section || '?') + ' · ' + t); TECH.errs = TECH.errs.slice(-20); };
   window.addEventListener('error', (e) => techErr((e.message || 'erreur') + (e.filename ? ` (${String(e.filename).split('/').pop()}:${e.lineno})` : '')));
   window.addEventListener('unhandledrejection', (e) => techErr('promesse : ' + String((e.reason && (e.reason.message || e.reason)) || 'rejet')));
-  // Après un plantage ou un gel, FIRE propose une fois de le signaler (avec le journal technique déjà prêt).
+  // Après un plantage ou un gel, Team Manager eSport propose une fois de le signaler (avec le journal technique déjà prêt).
   async function crashOffer() {
     if (!window.fire.bugs || !window.fire.bugs.crash) return;
     let c = null; try { c = await window.fire.bugs.crash(); } catch (e) { return; }
@@ -8086,9 +8086,9 @@
     if (!zone) { zone = h('div', { id: 'popups', 'aria-live': 'polite' }); document.body.append(zone); }
     const close = () => { el.classList.add('out'); setTimeout(() => el.remove(), 300); };
     const el = h('div', { class: 'popup crash-pop', role: 'alert' },
-      h('div', { class: 'popup-body' }, h('b', null, '😬 FIRE a eu un problème'),
+      h('div', { class: 'popup-body' }, h('b', null, '😬 Team Manager eSport a eu un problème'),
         h('p', null, `${c.reason}, ${new Date(c.at).toLocaleString('fr-FR', { weekday: 'long', hour: '2-digit', minute: '2-digit' })}. Tu veux le signaler ? Le journal technique est joint tout seul.`),
-        h('div', { class: 'row' }, h('button', { class: 'btn-fire small-btn', onclick: () => { close(); S.bug.texte = `FIRE a eu un problème (${c.reason}).\nCe que je faisais à ce moment-là : `; openBug(); } }, '🐞 Signaler'),
+        h('div', { class: 'row' }, h('button', { class: 'btn-fire small-btn', onclick: () => { close(); S.bug.texte = `Team Manager eSport a eu un problème (${c.reason}).\nCe que je faisais à ce moment-là : `; openBug(); } }, '🐞 Signaler'),
           h('button', { class: 'btn-ghost small-btn', onclick: close }, 'Non merci'))),
       h('button', { class: 'popup-x', title: 'Fermer', 'aria-label': 'Fermer', onclick: close }, '✕'));
     zone.append(el);
@@ -8145,7 +8145,7 @@
   const LP = { list: null, err: '', cur: null, art: {}, loading: false, at: 0 };
   const lolUnseen = () => !!(LP.list && LP.list[0] && load('fire.lolpatch.vu', '') !== LP.list[0].url);
   async function loadLolPatch(force) {
-    // FIRE reste ouvert des jours : la liste est relue toutes les 30 min (avant, une seule fois par lancement).
+    // Team Manager eSport reste ouvert des jours : la liste est relue toutes les 30 min (avant, une seule fois par lancement).
     if (LP.loading || (LP.list && !force && Date.now() - LP.at < 30 * 60000)) return;
     LP.loading = true;
     const first = LP.list && LP.list[0] && LP.list[0].url;
@@ -8218,7 +8218,7 @@
   const vocalName = (slug) => (load('fire.nicks', {})[slug]) || chosenName(slug) || baseName(slug);
   const vocalIds = () => S.players.map((p) => p.slug).filter(Boolean).concat((S.coachs || []).map((c) => c.slug), 'coach');
   const ini = (slug) => vocalName(slug).slice(0, 2).toUpperCase();
-  // Qui est en vocal : les gens connectés avec moi si je suis dans le salon, sinon ce que les autres FIRE annoncent.
+  // Qui est en vocal : les gens connectés avec moi si je suis dans le salon, sinon ce que les autres Team Manager eSport annoncent.
   function vocalPeople() {
     const v = window.FireVoice && FV().state();
     if (!v) return [];
@@ -8259,10 +8259,10 @@
     { id: 'coaching', ico: '🎓', name: 'Coaching perso', sub: '2 places · en tête-à-tête', max: 2, type: 'vocal' }
   ];
   const roomOf = (id) => ROOMS.find((r) => r.id === id) || ROOMS[0];
-  // Le salon de l'équipe garde son adresse d'avant : les versions précédentes de FIRE s'y retrouvent.
+  // Le salon de l'équipe garde son adresse d'avant : les versions précédentes de Team Manager eSport s'y retrouvent.
   const teamSfx = () => (S.cfg && S.cfg.team_id ? '-' + S.cfg.team_id : '');
   const roomCode = (id) => (id === 'equipe' ? 'FIRE-salon-equipe' : 'FIRE-salon-' + id) + teamSfx();
-  // Qui est dans chaque salon, d'après ce que les autres FIRE annoncent (et moi si je suis dedans).
+  // Qui est dans chaque salon, d'après ce que les autres Team Manager eSport annoncent (et moi si je suis dedans).
   function roomPeople(id) {
     const v = FV().state();
     const out = Object.entries(v.rooms || {}).filter(([, r]) => r === id).map(([x]) => x);
@@ -8304,7 +8304,7 @@
     return el;
   }
   // ===== Effet miroir =====
-  // Quand on partage tout son écran (ou la fenêtre de FIRE) et qu'on affiche son propre partage en grand,
+  // Quand on partage tout son écran (ou la fenêtre de Team Manager eSport) et qu'on affiche son propre partage en grand,
   // l'image se filme elle-même à l'infini : curseurs en cascade, image floue qui vire au vert, et c'est ce que
   // voient les spectateurs. Dans ce cas l'aperçu de son propre écran est figé (les autres voient le direct).
   const MIR = { src: null, ok: false };
@@ -8324,7 +8324,7 @@
         if (!note) {
           box.append(h('div', { class: 'vt-mirror', onclick: (e) => e.stopPropagation(), ondblclick: (e) => e.stopPropagation() },
             h('b', null, '🪞 Aperçu figé'),
-            h('span', null, 'Tu partages ' + (MIR.src && /fire/i.test(MIR.src.name) ? 'la fenêtre de FIRE' : 'ton écran') + ' : l’afficher en grand ici filmerait l’image à l’infini (effet miroir). Tes coéquipiers voient ton écran en direct, normalement.'),
+            h('span', null, 'Tu partages ' + (MIR.src && /fire|team manager esport/i.test(MIR.src.name) ? 'la fenêtre de Team Manager eSport' : 'ton écran') + ' : l’afficher en grand ici filmerait l’image à l’infini (effet miroir). Tes coéquipiers voient ton écran en direct, normalement.'),
             h('button', { class: 'vm-btn', onclick: (e) => { e.stopPropagation(); MIR.ok = true; mirrorGuard(); } }, 'Afficher en direct quand même')));
         }
       } else {
@@ -8485,7 +8485,7 @@
         h('div', { class: 'row vc-pick-head' }, h('b', null, '🖥️ Que veux-tu montrer ?'), h('button', { class: 'btn-ghost', onclick: close }, '✕ Annuler')),
         h('label', { class: 'vs-sw vc-pick-snd' }, h('span', null, h('b', null, '🔊 Partager aussi le son de mon PC'), h('small', null, VX.picker && VX.picker.own === false
           ? '⚠ Ton Windows est trop ancien pour séparer les pistes : les voix du salon passeront aussi dans le son partagé. Mets Windows à jour (Windows 10 22H2 ou Windows 11) pour les retirer.'
-          : 'Le son du jeu, d’une vidéo… sans l’appel : les voix du salon et les sons de FIRE ne sont pas envoyés, comme sur Discord.')),
+          : 'Le son du jeu, d’une vidéo… sans l’appel : les voix du salon et les sons de Team Manager eSport ne sont pas envoyés, comme sur Discord.')),
           h('input', { type: 'checkbox', class: 'vs-tog', checked: load('fire.vocal.sharesound', false) ? true : null, onchange: (e) => save('fire.vocal.sharesound', e.target.checked) })),
         h('label', { class: 'vs-sw vc-pick-snd' }, h('span', null, h('b', null, '🎯 Suivre l’application (comme OBS)'), h('small', null, 'Pour une fenêtre : si une autre fenêtre du même programme passe devant (le jeu qui se lance depuis le client LoL, un autre personnage sur Dofus…), le partage passe dessus tout seul.')),
           h('input', { type: 'checkbox', class: 'vs-tog', checked: load('fire.vocal.follow', true) ? true : null, onchange: (e) => save('fire.vocal.follow', e.target.checked) })),
@@ -8675,7 +8675,7 @@
       const l = FV().level(), open = FV().gateOpen() && !FV().state().mute;
       document.querySelectorAll('.vc-meter-fill').forEach((f) => { f.style.width = Math.min(100, l / 1.28) + '%'; f.classList.toggle('open', open); });
     }, 80);
-    // Hall des invitations : FIRE reste joignable pour qu'un coéquipier puisse t'inviter dans le salon.
+    // Hall des invitations : Team Manager eSport reste joignable pour qu'un coéquipier puisse t'inviter dans le salon.
     const onInvite = (from, room) => {
       if (FV().state().on) return;
       const r = roomOf(room);
@@ -8754,7 +8754,7 @@
       const there = (v && v.rooms && v.rooms[slug]) || (inCall ? v.room : null);
       const sub = (key, label, kids) => [h('button', { class: 'cx-item cx-subh' + (open === key ? ' on' : ''), onclick: () => { open = open === key ? '' : key; paint(); } }, h('span', null, label), h('span', { class: 'cx-arrow' }, open === key ? '▾' : '›')),
         open === key ? h('div', { class: 'cx-sub' }, kids) : null];
-      const mod = (label, cmd, done, cls) => cxItem(label, async () => { vctxClose(); const ok = await modDo(slug, cmd, done); vocalToast(ok ? done : `${vocalName(slug)} n’a pas FIRE ouvert : commande pas reçue.`, ok); }, null, 'cx-red' + (cls ? ' ' + cls : ''));
+      const mod = (label, cmd, done, cls) => cxItem(label, async () => { vctxClose(); const ok = await modDo(slug, cmd, done); vocalToast(ok ? done : `${vocalName(slug)} n’a pas Team Manager eSport ouvert : commande pas reçue.`, ok); }, null, 'cx-red' + (cls ? ' ' + cls : ''));
       return [
         h('div', { class: 'cx-head' }, vocalName(slug), roleBadge(slug)),
         cxItem('Profil', () => { vctxClose(); openProfile(slug); }),
@@ -8769,7 +8769,7 @@
         staff && !isCreatorSlug(slug) ? [cxSep(),
           ...sub('roles', 'Rôles', [cxCheck('Modérateur', isModo(slug), async () => { const set = new Set(STF.modos || []); if (set.has(slug)) set.delete(slug); else set.add(slug);
             const r = await window.fire.staff.rolesSave([...set], me).catch(() => null); if (r && r.ok) { STF.modos = r.modos; save('fire.modos', r.modos); renderNav(); } else vocalToast('Seuls un coach et le créateur choisissent les modérateurs.', false); paint(); })]),
-          ...sub('move', 'Déplacer vers', ROOMS.filter((r) => r.id !== there).map((r) => cxItem(`${r.ico} ${r.name}`, async () => { vctxClose(); const ok = await modDo(slug, { a: 'move', room: r.id }, `${vocalName(slug)} déplacé vers ${r.name}`); vocalToast(ok ? `${vocalName(slug)} déplacé vers ${r.name}` : 'Commande pas reçue (FIRE fermé ?)', ok); }))),
+          ...sub('move', 'Déplacer vers', ROOMS.filter((r) => r.id !== there).map((r) => cxItem(`${r.ico} ${r.name}`, async () => { vctxClose(); const ok = await modDo(slug, { a: 'move', room: r.id }, `${vocalName(slug)} déplacé vers ${r.name}`); vocalToast(ok ? `${vocalName(slug)} déplacé vers ${r.name}` : 'Commande pas reçue (Team Manager eSport fermé ?)', ok); }))),
           cxSep(),
           h('div', { class: 'cx-head cx-modh' }, '🛡️ Modération'),
           mod(MODS.has(slug, 'mute') ? 'Rendre la parole' : 'Rendre muet sur le serveur', { a: 'mute', on: !MODS.has(slug, 'mute') }, MODS.has(slug, 'mute') ? `${vocalName(slug)} peut de nouveau parler` : `${vocalName(slug)} est rendu muet`),
@@ -8782,7 +8782,7 @@
       ];
     });
   }
-  // ----- Modération du vocal et de la discussion : commandes envoyées au FIRE du membre -----
+  // ----- Modération du vocal et de la discussion : commandes envoyées au Team Manager eSport du membre -----
   // Ce que j'ai appliqué aux autres (pour afficher « Rendre la parole » au lieu de « Rendre muet »), gardé sur ce PC.
   const MODS = { st: load('fire.modsent', {}), has(slug, k) { const x = this.st[slug] || {}; return k === 'timeout' ? (x.until || 0) > Date.now() : !!x[k]; } };
   async function modDo(slug, cmd, label) {
@@ -8822,7 +8822,7 @@
     actLog('modo', `Reçu de ${who} : ${c.a}`);
     render();
   }
-  // En vocal, fermer la fenêtre ne coupe pas l'appel : FIRE se range près de l'horloge (comme Discord).
+  // En vocal, fermer la fenêtre ne coupe pas l'appel : Team Manager eSport se range près de l'horloge (comme Discord).
   function voiceTrayInit() {
     const w = window.fire.win;
     if (!w || !w.inVoice) return;
@@ -8984,7 +8984,7 @@
     }
   }
 
-  // ===== Bibliothèque de clips (Vidéos › FIRE Clips) et clips automatiques =====
+  // ===== Bibliothèque de clips (Vidéos › Team Manager eSport Clips) et clips automatiques =====
   // Clips auto : lus dans l'API locale officielle de Riot pendant la partie (rien dans la mémoire du jeu).
   // Comptent : tes kills et assists, les objectifs où tu participes (dragons, Nashor, Héraut, larves, Atakhan),
   // et une tour ou un inhibiteur seulement s'il y a eu un kill ou une assist de ta part juste avant (30 s).
@@ -8999,7 +8999,7 @@
     if (noClipGame(g)) return;
     const key = (g.players || []).map((p) => p.n).sort().join('|');
     const evs = g.events || [];
-    if (AC.game !== key) { AC.game = key; AC.seen = new Set(evs.map((e) => e.id)); AC.lastKA = -999; return; } // ce qui s'est passé avant l'ouverture de FIRE n'est pas filmé
+    if (AC.game !== key) { AC.game = key; AC.seen = new Set(evs.map((e) => e.id)); AC.lastKA = -999; return; } // ce qui s'est passé avant l'ouverture de Team Manager eSport n'est pas filmé
     const c = clipCfg();
     for (const e of evs) {
       if (AC.seen.has(e.id)) continue;
@@ -9276,7 +9276,7 @@
   async function clipTrim(sel) {
     if (CLT.busy) return;
     const mime = ['video/mp4;codecs=avc1.640028,mp4a.40.2', 'video/mp4;codecs=avc1,mp4a', 'video/mp4'].find((m) => window.MediaRecorder && MediaRecorder.isTypeSupported(m));
-    if (!mime) { CLT.err = 'ton FIRE ne sait pas enregistrer en MP4 sur ce PC'; renderClipsPage(); return; }
+    if (!mime) { CLT.err = 'ton appli ne sait pas enregistrer en MP4 sur ce PC'; renderClipsPage(); return; }
     const a = CLT.a, b = CLT.b;
     CLT.busy = true; CLT.pct = 0; CLT.err = ''; renderClipsPage();
     const pv = document.querySelector('.clb-player video'); if (pv) pv.pause();
@@ -9372,20 +9372,20 @@
     const mb = (b) => (b / 1048576).toFixed(1).replace('.', ',') + ' Mo';
     const when = (t) => new Date(t).toLocaleString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
     const hero = h('header', { class: 'sec-hero' }, h('div', { class: 'sec-ico' }, '🎬'), h('div', null, h('h1', { class: 'title' }, 'Clips'),
-      h('p', { class: 'muted' }, 'Tes meilleurs moments, enregistrés par FIRE pendant tes games. Rangés dans Vidéos › FIRE Clips, sur ton PC. Partage les meilleurs avec l’équipe.')));
+      h('p', { class: 'muted' }, 'Tes meilleurs moments, enregistrés par Team Manager eSport pendant tes games. Rangés dans Vidéos › Team Manager eSport Clips, sur ton PC. Partage les meilleurs avec l’équipe.')));
     const nNew = cfUnseen();
     const tabs = h('div', { class: 'row plan-tabs clb-tabs' },
       h('button', { class: 'plan-tab', 'aria-pressed': String(CLB.tab !== 'team'), onclick: () => { CLB.tab = 'mine'; renderClipsPage(); } }, '🎬 Mes clips'),
       h('button', { class: 'plan-tab', 'aria-pressed': String(CLB.tab === 'team'), onclick: () => { CLB.tab = 'team'; cfLoad(true); renderClipsPage(); } }, '🌐 Clips de l’équipe', nNew ? h('span', { class: 'plan-tab-n' }, String(nNew)) : null));
     if (CLB.tab === 'team') { renderTeamClips(view, hero, tabs); return; }
     const cfg = h('div', { class: 'card clb-cfg' },
-      h('label', { class: 'vs-sw' }, h('span', null, h('b', null, 'Enregistrement continu'), h('small', null, `FIRE garde en mémoire les ${c.seconds} dernières secondes de ton écran, du son du jeu et du vocal. Rien n’est écrit tant qu’il n’y a pas de clip.`)),
+      h('label', { class: 'vs-sw' }, h('span', null, h('b', null, 'Enregistrement continu'), h('small', null, `Team Manager eSport garde en mémoire les ${c.seconds} dernières secondes de ton écran, du son du jeu et du vocal. Rien n’est écrit tant qu’il n’y a pas de clip.`)),
         h('input', { type: 'checkbox', class: 'vs-tog', checked: c.on ? true : null, onchange: (e) => upd({ on: e.target.checked }) })),
       h('label', { class: 'vs-sw' }, h('span', null, h('b', null, 'Ma voix dans les clips'), h('small', null, 'Ton micro est enregistré avec le son du jeu, même quand tu n’es pas en vocal (en vocal : ta voix telle que le salon l’entend). Les voix de tes coéquipiers y sont aussi quand tu es en appel.')),
         h('input', { type: 'checkbox', class: 'vs-tog', checked: c.voice !== false ? true : null, onchange: (e) => { save('fire.clips', { ...clipCfg(), voice: e.target.checked }); clipMicApply(); renderClipsPage(); } })),
       c.voice !== false ? h('label', { class: 'vs-sw' }, h('span', null, h('b', null, 'Réduction de bruit du micro'), h('small', null, 'Efface le clavier, la souris et le ventilateur de ta voix dans les clips, avec la même IA que le vocal. Le micro se referme tout seul quand tu ne parles pas. En vocal, ta voix est déjà nettoyée par les réglages du vocal.')),
         h('input', { type: 'checkbox', class: 'vs-tog', checked: c.denoise !== false ? true : null, onchange: (e) => { save('fire.clips', { ...clipCfg(), denoise: e.target.checked }); clipOwnMicStop(); clipMicApply(); renderClipsPage(); } })) : null,
-      h('label', { class: 'vs-sw' }, h('span', null, h('b', null, 'Mes clips à la fin de la partie'), h('small', null, 'Quand ta game se termine, FIRE passe devant et ouvre une page avec les clips de la partie : revois-les, garde, coupe ou partage les meilleurs.')),
+      h('label', { class: 'vs-sw' }, h('span', null, h('b', null, 'Mes clips à la fin de la partie'), h('small', null, 'Quand ta game se termine, Team Manager eSport passe devant et ouvre une page avec les clips de la partie : revois-les, garde, coupe ou partage les meilleurs.')),
         h('input', { type: 'checkbox', class: 'vs-tog', checked: c.recap !== false ? true : null, onchange: (e) => upd({ recap: e.target.checked }) })),
       h('label', { class: 'vs-sw' }, h('span', null, h('b', null, 'Clips automatiques'), h('small', null, 'Un clip à chaque kill ou assist, à chaque objectif où tu participes (dragon, Nashor, Héraut, larves, Atakhan) et à chaque tour ou inhibiteur pris juste après un kill ou une assist. Pas les camps de la jungle, ni les vagues, ni un TP ou un ignite sans kill. Un combat entier = un seul clip.')),
         h('input', { type: 'checkbox', class: 'vs-tog', checked: c.auto !== false ? true : null, onchange: (e) => upd({ auto: e.target.checked }) })),
@@ -9452,7 +9452,7 @@
         x.meta && x.meta.keep ? h('span', { class: 'clb-keep', title: 'Gardé' }, '⭐') : (c.keepDays ?? 14) ? h('span', { class: 'clb-left', title: 'Supprimé tout seul s’il n’est pas gardé' }, '⏳ ' + clipLeft(x, c)) : null,
         x.meta && x.meta.champ ? h('span', { class: 'clb-champ-ico' }, champIcon(x.meta.champ, 26)) : null),
       h('b', null, clipTitle(x)), h('small', { class: 'muted' }, [when(x.t), x.meta && x.meta.mode].filter(Boolean).join(' · ')))))
-      : h('div', { class: 'card' }, h('p', { class: 'muted' }, CL.list.length ? 'Aucun clip avec ce filtre.' : c.on ? `Aucun clip pour l’instant. Lance une game : ${c.auto !== false ? 'tes kills, assists et objectifs seront filmés tout seuls, et ' : ''}${keyTxt(vkeys().clip)} garde les ${c.seconds} dernières secondes.` : 'Active l’enregistrement continu ci-dessus pour que FIRE filme tes meilleurs moments.'));
+      : h('div', { class: 'card' }, h('p', { class: 'muted' }, CL.list.length ? 'Aucun clip avec ce filtre.' : c.on ? `Aucun clip pour l’instant. Lance une game : ${c.auto !== false ? 'tes kills, assists et objectifs seront filmés tout seuls, et ' : ''}${keyTxt(vkeys().clip)} garde les ${c.seconds} dernières secondes.` : 'Active l’enregistrement continu ci-dessus pour que Team Manager eSport filme tes meilleurs moments.'));
     // Les clips supprimés entre-temps ne restent pas sélectionnés
     for (const p of [...CLM.pick]) if (!CL.list.some((x) => x.path === p)) CLM.pick.delete(p);
     view.replaceChildren(...[hero, tabs, cfg, player, filters, search, CLM.on ? clmBar(list) : null, grid,
@@ -9495,7 +9495,7 @@
     const me = vocalMe();
     const inCall = new Set([me].concat(v.members.filter((m) => m.ok).map((m) => m.slug)));
     const others = vocalIds().filter((x) => !inCall.has(x) && (x !== 'coach' || true));
-    const stTxt = { ok: '✓ invité', off: 'FIRE fermé', wait: 'déjà invité', go: '…' };
+    const stTxt = { ok: '✓ invité', off: 'Team Manager eSport fermé', wait: 'déjà invité', go: '…' };
     const doInvite = async (x) => { VX.inv[x] = 'go'; renderVocal(); VX.inv[x] = await FV().invite(x); renderVocal(); };
     const chk = (label, on, fn) => h('button', { class: 'vm-item', onclick: () => { fn(!on); renderVocal(); } }, h('span', null, label), h('span', { class: 'vm-box' + (on ? ' on' : '') }, on ? vi('check') : null));
     const layout = load('fire.vocal.layout', 'grid');
@@ -9507,7 +9507,7 @@
           others.map((x) => h('div', { class: 'vm-inv' }, miniAv(x), h('span', { class: 'vm-n' }, vocalName(x)),
             VX.inv[x] ? h('span', { class: 'vm-st ' + VX.inv[x] }, stTxt[VX.inv[x]]) : h('button', { class: 'vm-btn', onclick: () => doInvite(x) }, 'Inviter'))),
           others.length > 1 ? h('button', { class: 'vm-item', onclick: () => others.filter((x) => !VX.inv[x]).forEach(doInvite) }, h('span', null, 'Inviter tout le monde')) : null,
-          h('p', { class: 'vm-note' }, 'Ils reçoivent une notification Windows, si FIRE est ouvert chez eux.'))
+          h('p', { class: 'vm-note' }, 'Ils reçoivent une notification Windows, si Team Manager eSport est ouvert chez eux.'))
         : h('div', null,
           h('button', { class: 'vm-item', onclick: () => { VX.invOpen = true; renderVocal(); } }, h('span', { class: 'vm-ico' }, vi('invite'), 'Inviter dans le salon vocal'), h('span', { class: 'muted' }, '›')),
           h('div', { class: 'vm-sep' }),
@@ -9538,7 +9538,7 @@
         [['1080p30', '1080p · 30 images/s (recommandé)'], ['1080p60', '1080p · 60 images/s'], ['720p30', '720p · 30 images/s (PC modeste)']].map(([k, t]) => h('option', { value: k, selected: c.quality === k ? true : null }, t)))),
       (VX.clipSrcs || []).length > 1 ? field('Écran filmé', h('select', { class: 'inp', onchange: (e) => upd({ src: e.target.value }) },
         h('option', { value: '' }, 'Écran principal'), VX.clipSrcs.map((x) => h('option', { value: x.id, selected: c.src === x.id ? true : null }, x.name)))) : null,
-      h('p', { class: 'vs-hint' }, st.err ? 'Problème : ' + st.err + '.' : st.on ? `En cours : ${st.w}×${st.h}, encodé par la carte graphique. Les clips vont dans Vidéos › FIRE Clips.` : 'Les clips vont dans Vidéos › FIRE Clips.'),
+      h('p', { class: 'vs-hint' }, st.err ? 'Problème : ' + st.err + '.' : st.on ? `En cours : ${st.w}×${st.h}, encodé par la carte graphique. Les clips vont dans Vidéos › Team Manager eSport Clips.` : 'Les clips vont dans Vidéos › Team Manager eSport Clips.'),
       h('button', { class: 'vs-btn', onclick: openClips }, 'Voir mes clips'));
   }
   function vocalSettings(v) {
@@ -9575,12 +9575,12 @@
         c.vad === 'manual' ? field('Seuil', range('gate', 0, 60, 1, (x) => `${x - 60} dB`)) : null,
         h('p', { class: 'vs-hint' }, c.vad === 'manual' ? 'La barre doit dépasser le trait orange quand tu parles, et rester dessous quand tu tapes au clavier.'
           : c.vad === 'off' ? 'Tout ce que capte ton micro est envoyé, même entre tes phrases.'
-            : 'FIRE n’ouvre ton micro que quand il reconnaît TA voix : il apprend ton niveau en quelques phrases, et ignore les voix au fond de la pièce, le clavier, la souris et les coups sur le micro ou le bureau. Une fois ouvert, il reste ouvert tant que tu parles.'),
+            : 'Team Manager eSport n’ouvre ton micro que quand il reconnaît TA voix : il apprend ton niveau en quelques phrases, et ignore les voix au fond de la pièce, le clavier, la souris et les coups sur le micro ou le bureau. Une fois ouvert, il reste ouvert tant que tu parles.'),
         sw('ai', 'Suppression du bruit par IA', v.ai ? 'Active : efface clavier, souris, ventilateur pendant que tu parles.' : 'Efface clavier, souris, ventilateur pendant que tu parles (RNNoise).'),
         h('button', { class: 'vs-btn' + (v.monitor ? ' on' : ''), onclick: () => FV().setMonitor(!v.monitor) }, v.monitor ? '⏹ Arrêter le test' : '🎧 Tester mon micro (tu t’entends)'),
         v.on ? h('p', { class: 'vs-hint' }, v.monitor ? '🔇 Pendant le test, ton micro et ton casque sont coupés pour le salon. Ils reviennent comme avant à la fin du test.' : 'En plein appel, le test coupe ton micro et ton casque pour le salon, le temps du test.') : null),
       h('section', { class: 'vs-sec' }, h('h3', null, vi('vol'), 'Profil d’entrée audio'),
-        profRow('iso', 'Isolement de la voix', 'Rien que ta voix : FIRE retire le bruit, le clavier, l’écho et les voix au fond de la pièce (recommandé).'),
+        profRow('iso', 'Isolement de la voix', 'Rien que ta voix : Team Manager eSport retire le bruit, le clavier, l’écho et les voix au fond de la pièce (recommandé).'),
         profRow('studio', 'Studio', 'Son pur : micro ouvert sans aucun traitement (micro de qualité, pièce calme).'),
         profRow('custom', 'Personnalisé', 'Mode avancé : tu règles chaque filtre toi-même.')),
       prof !== 'custom' ? null : h('section', { class: 'vs-sec' }, h('h3', null, vi('vol'), 'Traitement de la voix'),
@@ -9622,7 +9622,7 @@
         h('p', { class: 'vs-hint' }, 'Pour un jeu, mieux vaut 60 images/s en 720p que 15 images/s en 1080p : c’est fluide et ça demande moins à ton PC. Ça change tout de suite, même en plein partage.'),
         h('p', { class: 'vs-hint' }, '120 images/s : il faut que l’écran que tu partages soit réglé à 120 Hz ou plus dans Windows (un écran 60 Hz donne au plus 60 images/s), et le spectateur ne voit au-delà de 60 que si son écran à lui va aussi plus vite. ',
           VX.hz ? h('b', null, `Tes écrans : ${VX.hz.map((d) => d.hz + ' Hz').join(', ')}.`) : null),
-        h('label', { class: 'vs-sw' }, h('span', null, h('b', null, 'Rejoindre au lancement de FIRE'), h('small', null, 'Tu arrives directement dans le salon.')),
+        h('label', { class: 'vs-sw' }, h('span', null, h('b', null, 'Rejoindre au lancement de Team Manager eSport'), h('small', null, 'Tu arrives directement dans le salon.')),
           h('input', { type: 'checkbox', class: 'vs-tog', checked: load('fire.vocal.auto', false) ? true : null, onchange: (e) => { save('fire.vocal.auto', e.target.checked); done(e); } }))),
       ],
       clips: [clipSettings()],
@@ -9647,7 +9647,7 @@
   function renderVocal() {
     const view = $('view');
     vocalBar();
-    if (!window.FireVoice || !window.Peer) { view.replaceChildren(h('div', { class: 'card' }, h('p', { class: 'bad' }, '⚠ Le module vocal n’est pas chargé. Réinstalle la dernière version de FIRE.'))); return; }
+    if (!window.FireVoice || !window.Peer) { view.replaceChildren(h('div', { class: 'card' }, h('p', { class: 'bad' }, '⚠ Le module vocal n’est pas chargé. Réinstalle la dernière version de Team Manager eSport.'))); return; }
     const v = FV().state();
     const me = vocalMe();
     // Fréquence des écrans (une fois) : expliquée dans les réglages du partage d'écran.
@@ -9669,7 +9669,7 @@
       view.replaceChildren(...[h('div', { class: 'vc-lobby' },
         f ? h('div', { class: 'vc-lobby-bg', style: `background-image:url('https://ddragon.leagueoflegends.com/cdn/img/champion/splash/${f.champ}_${f.skin}.jpg')` }) : null,
         h('div', { class: 'vc-lobby-in' },
-          h('div', { class: 'vc-live-pill' }, h('span', { class: 'dot' }), 'Salons vocaux FIRE'),
+          h('div', { class: 'vc-live-pill' }, h('span', { class: 'dot' }), 'Salons vocaux Team Manager eSport'),
           h('h1', null, 'Salon vocal'),
           h('p', { class: 'muted' }, 'Choisis ton salon : toute l’équipe, un duo, ou un coaching en tête-à-tête. Voix, caméra et écran passent directement d’un PC à l’autre, chiffrés.'),
           h('div', { class: 'vc-rooms' }, ROOMS.filter(roomOk).map((r) => {
@@ -9927,7 +9927,7 @@
     const nameOf = (id) => (list.find((c) => c.id === id) || {}).name || id;
     const hero = h('header', { class: 'sec-hero' }, h('div', { class: 'sec-ico' }, '⚔️'),
       h('div', null, h('h1', { class: 'title' }, 'Matchups'),
-        h('p', { class: 'muted' }, 'Choisis ton champion et ton adversaire : FIRE t’ouvre des vidéos gratuites de ce matchup (YouTube, VOD de pros) et ses statistiques.')));
+        h('p', { class: 'muted' }, 'Choisis ton champion et ton adversaire : Team Manager eSport t’ouvre des vidéos gratuites de ce matchup (YouTube, VOD de pros) et ses statistiques.')));
     const slot = (k, label) => h('button', { class: 'mu-slot' + (MU.side === k ? ' on' : ''), onclick: () => { MU.side = k; renderMatchups(); } },
       MU[k] ? champIcon(MU[k], 56) : h('span', { class: 'mu-q' }, '?'), h('span', null, h('small', { class: 'muted' }, label), h('b', null, MU[k] ? nameOf(MU[k]) : 'Choisir')));
     const q = norm(MU.q);
@@ -9950,7 +9950,7 @@
       const yt = (extra) => 'https://www.youtube.com/results?search_query=' + encodeURIComponent(`${A} vs ${B} ${laneTxt} ${extra}`.replace(/\s+/g, ' ').trim());
       const ll = `https://lolalytics.com/lol/${lolSlug(MU.a)}/vs/${lolSlug(MU.b)}/build/${MU.lane ? '?lane=' + MU.lane : ''}`;
       const link = (href, t, sub, cls) => h('a', { class: 'mu-link ' + (cls || ''), href, target: '_blank', rel: 'noopener' }, h('b', null, t), h('small', { class: 'muted' }, sub));
-      // L'essentiel du matchup directement dans FIRE (LoLalytics, Émeraude+) ; le détail est replié.
+      // L'essentiel du matchup directement dans Team Manager eSport (LoLalytics, Émeraude+) ; le détail est replié.
       const elo = MU.elo || load('fire.mu.elo', 'emerald_plus');
       const key = `${MU.a}|${MU.b}|${MU.lane}|${elo}`;
       if (!MU.data) MU.data = {};
@@ -9996,7 +9996,7 @@
           link('https://www.youtube.com/results?search_query=' + encodeURIComponent(`guide ${A} ${laneTxt} français`.replace(/\s+/g, ' ').trim()), '▶ Guide du champion ' + A, 'YouTube · une vidéo qui explique ' + A + ' : sorts, combos, build, plan de jeu', 'yt'),
           link(`https://mid.gg/champion/${encodeURIComponent(MU.a)}`, '▶ VOD de pros sur ' + A, 'mid.gg · parties pro avec build, runes et chronologie (choisis le matchup sur la page)'),
           h('button', { class: 'mu-link', onclick: () => window.fire.lcu.stats(ll) }, h('b', null, '📊 Stats et runes du matchup'), h('small', { class: 'muted' }, 'LoLalytics · taux de victoire, runes et objets contre ' + B))),
-        h('p', { class: 'muted small' }, 'Les vidéos s’ouvrent dans FIRE, gratuitement. Rien n’est téléchargé.'));
+        h('p', { class: 'muted small' }, 'Les vidéos s’ouvrent dans Team Manager eSport, gratuitement. Rien n’est téléchargé.'));
     }
     view.replaceChildren(...[hero, draftTabs(), pick, res].filter(Boolean));
   }
@@ -10083,7 +10083,7 @@
       const b = (c && c.build) || {};
       const build = c ? buildBox(b, D && D.dd) : null;
       // Tout s'ouvre sur onetricks.gg (pas d'op.gg ni de dpm.lol ici). Leurs pages de joueurs ont un identifiant interne
-      // que FIRE n'a pas : un clic sur un joueur ouvre le classement du champion sur onetricks.gg, où il apparaît.
+      // que Team Manager eSport n'a pas : un clic sur un joueur ouvre le classement du champion sur onetricks.gg, où il apparaît.
       const otg = (kind) => `https://www.onetricks.gg/champions/${kind}/${encodeURIComponent(OT.champ)}`;
       const col = (reg, label) => {
         const ps = (c && c[reg]) || [];
@@ -10161,7 +10161,7 @@
         TL_LANES.map(([k, l]) => h('button', { class: 'chip' + (lane === k ? ' on' : ''), 'aria-pressed': String(lane === k), onclick: () => scSet({ lane: k, role: '' }) }, l))) : null);
     if (!C.champ) {
       return h('div', { class: 'card tl-syn sc' }, h('h3', null, '🤝 Synergies et counters'), head,
-        h('p', { class: 'muted small' }, 'Choisis un champion : FIRE affiche les meilleurs alliés de chaque rôle avec lui (synergies) et les champions qui le battent le plus (counters).'));
+        h('p', { class: 'muted small' }, 'Choisis un champion : Team Manager eSport affiche les meilleurs alliés de chaque rôle avec lui (synergies) et les champions qui le battent le plus (counters).'));
     }
     const modes = h('div', { class: 'sal-chips sc-mode' },
       h('button', { class: 'chip' + (C.mode !== 'ct' ? ' on' : ''), 'aria-pressed': String(C.mode !== 'ct'), onclick: () => scSet({ mode: 'syn', role: '' }) }, '🤝 Synergies'),
@@ -10429,11 +10429,11 @@
     if (!S.champList) loadChampions();
     const d = DR.d;
     const hero = h('header', { class: 'sec-hero' }, h('div', { class: 'sec-ico' }, '⚡'), h('div', null, h('h1', { class: 'title' }, 'Draft en direct'),
-      h('p', { class: 'muted' }, 'FIRE suit ta sélection des champions dans le client LoL : ton matchup, les runes conseillées et leur import en un clic.')));
+      h('p', { class: 'muted' }, 'Team Manager eSport suit ta sélection des champions dans le client LoL : ton matchup, les runes conseillées et leur import en un clic.')));
     const wait = (t, sub) => view.replaceChildren(hero, h('div', { class: 'card empty-state dr-wait' }, h('b', null, t), sub ? h('p', { class: 'muted small' }, sub) : null));
     if (!window.fire.lcu) return wait('Fonction indisponible dans cette version.');
     if (!d) return wait('Recherche du client League of Legends…');
-    if (!d.client) return wait('Client League of Legends non détecté.', 'Ouvre League of Legends sur ce PC : FIRE le repère tout seul, rien à configurer.');
+    if (!d.client) return wait('Client League of Legends non détecté.', 'Ouvre League of Legends sur ce PC : Team Manager eSport le repère tout seul, rien à configurer.');
     if (!live(d)) return wait('Client détecté ✓ · en attente d’une draft', 'Lance une partie (classée, normale, flex…) : dès la sélection des champions, tout s’affiche ici en direct.');
     const inGame = d.phase === 'InProgress';
     if (!inGame) setTimeout(() => { try { rwEventOnce('draft'); } catch (e) { /* */ } }, 0);
@@ -10505,7 +10505,7 @@
     if (!S.trOpen) {
       view.replaceChildren(hero, h('div', { class: 'tr-modes' }, TRAIN.map((m) => h('button', { class: 'tr-mode', onclick: () => { save('fire.train.mode', m[0]); S.trOpen = true; renderTrain(); window.scrollTo(0, 0); } },
         h('span', { class: 'tr-ico' }, m[2]), h('span', null, h('b', null, m[3]), h('span', { class: 'muted small' }, m[5]))))),
-        h('p', { class: 'muted small' }, 'Jeux fan-made créés par swompy (loldodgegame.com), intégrés dans FIRE : tes scores et réglages restent ceux du site.'));
+        h('p', { class: 'muted small' }, 'Jeux fan-made créés par swompy (loldodgegame.com), intégrés dans Team Manager eSport : tes scores et réglages restent ceux du site.'));
       return;
     }
     // Les rendus automatiques (stats, messages) ne doivent pas relancer une partie en cours.
@@ -10567,7 +10567,7 @@
     const list = S.patch || [];
     view.replaceChildren(...[
       h('header', { class: 'sec-hero' }, h('div', { class: 'sec-ico' }, '🆕'), h('div', null, h('h1', { class: 'title' }, 'Patch notes'),
-        h('p', { class: 'muted' }, `Tout ce qui change dans FIRE : les versions de l'app et chaque mise à jour du contenu (diapos, quiz, guides…). Tu as la v${S.version}.`))),
+        h('p', { class: 'muted' }, `Tout ce qui change dans Team Manager eSport : les versions de l'app et chaque mise à jour du contenu (diapos, quiz, guides…). Tu as la v${S.version}.`))),
       bugRepCard(),
       bugCard(),
       S.coachState.coach ? bugInbox() : null,
@@ -10608,7 +10608,7 @@
     $('nav').replaceChildren(...shownNav.map(([id, ico, label, badge, cls]) => b(id, ico + ' ' + label, badge, cls)));
   }
 
-  // ----- FIRE Launcher : proposé en un clic (jamais installé sans demander) -----
+  // ----- Team Manager eSport Launcher : proposé en un clic (jamais installé sans demander) -----
   const FLS = { st: null, prog: null, asked: false };
   function flRefresh() {
     if (!window.fire.flauncher || FLS.asked) return;
@@ -10626,8 +10626,8 @@
     FLS.prog = { state: 'download', pct: 0 }; flRedraw();
     const r = await window.fire.flauncher.install().catch((e) => ({ ok: false, error: String(e) }));
     FLS.prog = null;
-    if (r && r.ok) { FLS.st = { ...(FLS.st || {}), installed: true }; popup('🚀 FIRE Launcher installé', r.already ? 'Il était déjà installé : il vient de s’ouvrir.' : 'Il vient de s’ouvrir, et son raccourci est sur ton bureau. Lance FIRE Team, FIRE Kiting et FIRE Listen depuis là.', null); }
-    else popup('⚠ FIRE Launcher', 'Installation impossible : ' + ((r && r.error) || 'erreur inconnue') + '. Tu peux aussi le télécharger depuis la page de l’équipe.', null);
+    if (r && r.ok) { FLS.st = { ...(FLS.st || {}), installed: true }; popup('🚀 Team Manager eSport Launcher installé', r.already ? 'Il était déjà installé : il vient de s’ouvrir.' : 'Il vient de s’ouvrir, et son raccourci est sur ton bureau. Lance Team Manager eSport, FIRE Kiting et FIRE Listen depuis là.', null); }
+    else popup('⚠ Team Manager eSport Launcher', 'Installation impossible : ' + ((r && r.error) || 'erreur inconnue') + '. Tu peux aussi le télécharger depuis la page de l’équipe.', null);
     flRedraw();
   }
   const flProgTxt = () => (FLS.prog.state === 'install' ? 'Installation…' : `Téléchargement… ${FLS.prog.pct != null ? FLS.prog.pct + ' %' : ''}`);
@@ -10637,7 +10637,7 @@
     if (FLS.st.installed || !FLS.st.win) return null;
     if (!FLS.prog && Number(load('fire.flauncher.later', 0)) > Date.now()) return null;
     return h('div', { class: 'news fl-ban' }, h('span', { class: 'news-ico' }, '🚀'),
-      h('span', { class: 'news-txt' }, h('b', null, 'Nouveau : FIRE Launcher. '), 'FIRE Team, FIRE Kiting (kiting et esquive de sorts) et FIRE Listen (sons du jeu) au même endroit, mis à jour d’un coup.'),
+      h('span', { class: 'news-txt' }, h('b', null, 'Nouveau : Team Manager eSport Launcher. '), 'Team Manager eSport, FIRE Kiting (kiting et esquive de sorts) et FIRE Listen (sons du jeu) au même endroit, mis à jour d’un coup.'),
       FLS.prog ? h('span', { class: 'fl-prog' }, flProgTxt())
         : [h('button', { class: 'btn-fire small-btn', onclick: flInstall }, 'Installer'),
           h('button', { class: 'linkbtn small', onclick: () => { save('fire.flauncher.later', Date.now() + 7 * 864e5); renderAccueil(); } }, 'Plus tard')]);
@@ -10646,10 +10646,10 @@
     if (MOBILE || !window.fire.flauncher) return null;
     if (!FLS.st) { flRefresh(); return null; }
     if (!FLS.st.win) return null;
-    return h('div', { class: 'row fl-row' }, h('span', { class: 'muted small' }, '🚀 FIRE Launcher : FIRE Team, FIRE Kiting et FIRE Listen au même endroit.'),
+    return h('div', { class: 'row fl-row' }, h('span', { class: 'muted small' }, '🚀 Team Manager eSport Launcher : Team Manager eSport, FIRE Kiting et FIRE Listen au même endroit.'),
       FLS.prog ? h('span', { class: 'small' }, flProgTxt())
-        : FLS.st.installed ? h('button', { class: 'btn-ghost small-btn', onclick: () => window.fire.flauncher.open() }, 'Ouvrir FIRE Launcher')
-          : h('button', { class: 'btn-fire small-btn', onclick: flInstall }, 'Installer FIRE Launcher'));
+        : FLS.st.installed ? h('button', { class: 'btn-ghost small-btn', onclick: () => window.fire.flauncher.open() }, 'Ouvrir Team Manager eSport Launcher')
+          : h('button', { class: 'btn-fire small-btn', onclick: flInstall }, 'Installer Team Manager eSport Launcher'));
   }
 
   function pendingBanner() {
@@ -10803,7 +10803,7 @@
   const myRole = () => { const me = S.players.find((p) => p.slug === S.moi); return me ? me.role_id : null; };
   const openTheme = (id) => { S.theme = id; const t = (S.guides || []).find((x) => x.id === id); if (t) markTheme(t); render(); window.scrollTo(0, 0); };
 
-  // Les autres équipes que FIRE (MEJAÏ CLICK…) n'ont pas les thèmes et diaporamas d'Alpha : leur page « Lanes et principes »
+  // Les autres équipes que Team Manager eSport (MEJAÏ CLICK…) n'ont pas les thèmes et diaporamas d'Alpha : leur page « Lanes et principes »
   // ne montre que ce que LEUR coach et LEUR capitaine y ajoutent (fiches rangées par lane).
   const TEAM_LANES = [['lane:top', '🛡️', 'Top lane', 'top', 'La lane la plus isolée : wave, matchup, Téléportation.'], ['lane:jungle', '🌲', 'Jungle', 'jungle', 'Le rythme de la game : chemin, ganks, objectifs.'],
     ['lane:mid', '✨', 'Mid lane', 'mid', 'Au centre de la carte : prio, roams, vision.'], ['lane:adc', '🏹', 'ADC', 'adc', 'Farmer, rester en vie, faire les dégâts.'],
@@ -11185,7 +11185,7 @@
     deb: { titre: 'Les bases', sub: 'Sur tes 3 prochaines games', items: ['Je joue mes 3 games sans tilt : pas de flame dans le chat', 'Je place au moins une ward par back', 'Je regarde la minimap au moins toutes les 5 secondes', 'Je back avec de l’or pour un composant, pas avec 200 golds'] },
     int: { titre: 'La régularité', sub: 'Sur 5 games', items: ['Moins de 6 morts par game sur 5 games', 'Une pink ward achetée à chaque back après 10 min', 'Je ping les sorts importants de mon adversaire (flash, R)', 'Je participe à au moins 2 drakes ou Herald par game'] },
     conf: { titre: 'Le tempo', sub: 'Sur 5 games', items: ['Je connais les timers des drakes et du Nashor sans regarder', 'Je back sur les bons timings : wave crash, objectif à venir', 'Plus de 50 % de participation aux kills sur 5 games', 'Je joue 3 games en duo vocal et je call les objectifs'] },
-    pro: { titre: 'Le mental de pro', sub: 'Sur 10 games', items: ['Je fais la revue d’une de mes games dans FIRE et je note 3 erreurs', 'Je respecte mon plan de game même en étant derrière', 'Je finis 10 games sans tilt, quel que soit le résultat', 'J’applique un conseil du coach sur 5 games d’affilée'] },
+    pro: { titre: 'Le mental de pro', sub: 'Sur 10 games', items: ['Je fais la revue d’une de mes games dans Team Manager eSport et je note 3 erreurs', 'Je respecte mon plan de game même en étant derrière', 'Je finis 10 games sans tilt, quel que soit le résultat', 'J’applique un conseil du coach sur 5 games d’affilée'] },
   };
   const DF_LANE = {
     top: { deb: ['Le top tranquille', ['Je last hit sans auto-attaquer la wave', 'Je garde ma TP pour revenir en lane ou pour un fight', 'Je recule quand le jungler adverse n’est pas visible', '50 CS à 10 min sur une game']],
@@ -12002,7 +12002,7 @@
       h('div', { class: 'w-ana' },
         h('div', { class: 'card w-a good' }, h('h3', null, `✅ Ce qu'a bien fait ${A.Wn.team}`), A.good.map((x) => h('p', null, x))),
         h('div', { class: 'card w-a bad' }, h('h3', null, `⚠️ Ce qui a manqué à ${A.L.team}`), A.bad.length ? A.bad.map((x) => h('p', null, x)) : h('p', { class: 'muted' }, 'Rien de flagrant dans les chiffres : la game s\'est jouée sur les détails, à voir en VOD.')),
-        h('div', { class: 'card w-a learn' }, h('h3', null, '🎓 À retenir pour FIRE'), A.learn.map((x) => h('p', null, x)))));
+        h('div', { class: 'card w-a learn' }, h('h3', null, '🎓 À retenir pour Team Manager eSport'), A.learn.map((x) => h('p', null, x)))));
   }
 
   // ----- Détente : devine le champion (comme Loldle, en illimité) et lore des champions -----
@@ -12045,7 +12045,7 @@
     return t;
   }
 
-  // Sons des champions : lus par FIRE (cache sur le PC, CommunityDragon, ou le client LoL si CommunityDragon est en panne).
+  // Sons des champions : lus par Team Manager eSport (cache sur le PC, CommunityDragon, ou le client LoL si CommunityDragon est en panne).
   const VO_URL = {};
   async function voUrl(kind, key) {
     const k = kind + '-' + key;
@@ -12496,12 +12496,12 @@
       const pickSrc = (v) => { save('fire.listen.src', v); render(); };
       nodes.push(h('div', { class: 'chips ll-src' },
         h('button', { class: 'chip', 'aria-pressed': String(src === 'site'), onclick: () => pickSrc('site') }, '🎧 League of Listen : sons de chaque sort (Q W E R)'),
-        h('button', { class: 'chip', 'aria-pressed': String(src !== 'site'), onclick: () => pickSrc('fire') }, '🔊 Version FIRE : bruitages de sélection')));
+        h('button', { class: 'chip', 'aria-pressed': String(src !== 'site'), onclick: () => pickSrc('fire') }, '🔊 Version Team Manager eSport : bruitages de sélection')));
       if (src === 'site') {
         const fr = h('iframe', { class: 'll-iframe', src: 'https://lynge.tv/listen/', title: 'League of Listen', allow: 'autoplay; fullscreen' });
         nodes.push(h('div', { class: 'card ll-site' }, fr,
           h('p', { class: 'muted small ll-credit' }, 'Clique dans le jeu puis appuie sur Q, W, E ou R (ou clique sur un sort) pour écouter. Jeu fan-made par ',
-            h('a', { href: 'https://lynge.tv/listen/', target: '_blank' }, 'lynge.tv'), ', traduit en français par FIRE.')));
+            h('a', { href: 'https://lynge.tv/listen/', target: '_blank' }, 'lynge.tv'), ', traduit en français par Team Manager eSport.')));
         view.replaceChildren(...nodes);
         // Le jeu prend toute la hauteur restante de la fenêtre : un seul défilement, celui du jeu.
         const fit = () => { if (!fr.isConnected) { window.removeEventListener('resize', fit); return; } const top = fr.getBoundingClientRect().top + window.scrollY; fr.style.height = Math.max(420, window.innerHeight - top - 46) + 'px'; };
@@ -12604,7 +12604,7 @@
           J.audio.play().then(() => { b.textContent = '🔊 Réécouter sa voix'; }).catch(() => { r.noVo = true; render(); });
         } }, '🔊 Écouter sa voix'),
         h('span', { class: 'muted small' }, 'La voix du champion dit cette phrase.')) : null,
-      r.noVo && !r.fromBio && (wrong >= 3 || r.done) ? h('p', { class: 'muted small' }, '🔇 Voix indisponible pour l’instant (le serveur des sons est en panne) : ouvre le client LoL et FIRE la lira depuis le jeu.') : null,
+      r.noVo && !r.fromBio && (wrong >= 3 || r.done) ? h('p', { class: 'muted small' }, '🔇 Voix indisponible pour l’instant (le serveur des sons est en panne) : ouvre le client LoL et Team Manager eSport la lira depuis le jeu.') : null,
       // Plus d'indice écrit (titre, région) : la voix débloquée après 3 essais suffit. Le titre s'affiche une fois trouvé.
       r.done ? h('p', { class: 'muted small' }, `« ${t.title} » · ${t.region || 'région inconnue'}`) : null);
     if (mode === 'splash') {
@@ -12967,7 +12967,7 @@
     } finally { PLQ.busy = false; }
   }
 
-  // Créateur (FIRE en équipe Alpha) : il peut regarder le planning des autres équipes, sans rien y changer.
+  // Créateur (Team Manager eSport en équipe Alpha) : il peut regarder le planning des autres équipes, sans rien y changer.
   const planTeamsOk = () => multiTeamOk() && !!window.fire.teams.planning;
   function planTeamBar() { if (planTeamsOk()) teamsMineLoad(); return null; }
   async function planOtherLoad(id) {
@@ -13285,7 +13285,7 @@
   }
 
   // Chaque lundi, la semaine des POOL passe toute seule à la suivante : elle reprend les tierlists et l'objectif
-  // de la semaine d'avant. Tout le monde la voit tout de suite ; le FIRE du coach l'enregistre pour de bon.
+  // de la semaine d'avant. Tout le monde la voit tout de suite ; l’appli du coach l'enregistre pour de bon.
   function poolsRoll(list) {
     const real = (list || []).filter((w) => !w.auto);
     const mon = mondayOf(todayYmd());
@@ -13377,14 +13377,14 @@
 
   // Au premier lancement : on demande une seule fois qui utilise l'app, pour ouvrir directement sa tierlist.
   // ----- Discussion de l'équipe : panneau en bas à gauche, sur toutes les pages, ouvert ou replié -----
-  // Les messages arrivent tout de suite par les FIRE ouverts (voice.js) et l'historique est relu toutes les 2 minutes.
+  // Les messages arrivent tout de suite par les Team Manager eSport ouverts (voice.js) et l'historique est relu toutes les 2 minutes.
   // conv : 'team' (toute l'équipe) ou le slug d'un membre (messages privés entre vous deux). seenBy : dernier message lu par conversation.
   const CH = { open: load('fire.chat.open', false), msgs: [], seen: load('fire.chat.seen', 0), seenBy: load('fire.chat.seenBy', {}), conv: 'team', err: '', sending: false, el: null, list: null, inp: null, told: new Set(), ready: false, headKey: '' };
   // Messages privés refusés (Paramètres › Confidentialité) : ceux des expéditeurs non autorisés ne s'affichent pas.
   const dmAllowedFrom = (from) => UX.dm === 'all' || (UX.dm === 'coach' && !!coachOf(from));
   // Salons de l'équipe (comme Discord) : #général (« team »), #stratégie, #games, #détente ; puis les messages privés.
   // Chaque salon : [id, emoji, nom, description, { type, prive, acces, fixed }].
-  const IDEES_CH = ['ch:idees', '💡', 'boîte-à-idées', 'Propose une idée pour l’équipe ou pour FIRE, et vote pour les meilleures', { type: 'idees', fixed: true }];
+  const IDEES_CH = ['ch:idees', '💡', 'boîte-à-idées', 'Propose une idée pour l’équipe ou pour Team Manager eSport, et vote pour les meilleures', { type: 'idees', fixed: true }];
   const CHANNELS = [['team', '💬', 'général', 'Toute l’équipe, tous les sujets', { type: 'texte', fixed: true }], ['ch:strat', '🧠', 'stratégie', 'Compos, drafts, plans de jeu, ce qu’on retient des games', { type: 'texte' }],
     ['ch:games', '🎮', 'games', 'On lance une game ? Résultats, clips, invitations', { type: 'texte' }], ['ch:detente', '😄', 'détente', 'Memes, musique, tout et n’importe quoi', { type: 'texte' }], IDEES_CH];
   // Salon privé : seulement les rôles ou membres choisis (le staff et ceux qui gèrent les salons voient tout).
@@ -13624,7 +13624,7 @@
     IDP.scroller = view;
     view.replaceChildren(
       h('header', { class: 'sec-hero' }, h('div', { class: 'sec-ico' }, '💡'), h('div', null, h('h1', { class: 'title' }, 'Boîte à idées'),
-        h('p', { class: 'muted' }, 'Propose une idée pour l’équipe ou pour FIRE, vote ▲▼ et commente. Le staff donne une suite à chaque idée.')),
+        h('p', { class: 'muted' }, 'Propose une idée pour l’équipe ou pour Team Manager eSport, vote ▲▼ et commente. Le staff donne une suite à chaque idée.')),
         DETACH ? null : h('button', { class: 'btn-ghost small-btn idp-detach', title: 'Ouvrir la boîte à idées dans sa propre fenêtre', onclick: () => window.fire.solo ? window.fire.solo.open('idees') : null }, '⧉ Détacher')),
       IDP.root);
     forumLoad('ch:idees');
@@ -13812,7 +13812,7 @@
     for (const m of list || []) if (m && m.id && m.text && !by.has(m.id) && !(CH.deleted && CH.deleted.has(m.id))) { by.set(m.id, m); fresh.push(m); }
     if (!fresh.length) return;
     CH.msgs = [...by.values()].sort((a, b) => a.at - b.at).slice(-300);
-    // Notification Windows pour les messages des autres, si FIRE n'est pas au premier plan (une seule fois par message).
+    // Notification Windows pour les messages des autres, si Team Manager eSport n'est pas au premier plan (une seule fois par message).
     if (CH.ready) {
       const others = fresh.filter((m) => m.from !== vocalMe() && chatVisible(m, vocalMe()) && m.at > Date.now() - 15 * 60000 && !CH.told.has(m.id));
       others.forEach((m) => CH.told.add(m.id));
@@ -13868,7 +13868,7 @@
     CH.sending = true;
     const r = await window.fire.chat.send(msg).catch((e) => ({ ok: false, error: String(e) }));
     CH.sending = false;
-    if (r && r.ok) { CH.err = ''; chatMerge(r.msgs); } else CH.err = 'Message pas enregistré (' + ((r && r.error) || 'erreur') + ') : seuls ceux qui ont FIRE ouvert l’ont reçu.';
+    if (r && r.ok) { CH.err = ''; chatMerge(r.msgs); } else CH.err = 'Message pas enregistré (' + ((r && r.error) || 'erreur') + ') : seuls ceux qui ont Team Manager eSport ouvert l’ont reçu.';
     chatPaint();
   }
   // La zone de saisie active : celle de la page « Discussion » si elle est ouverte, sinon celle du panneau.
@@ -13880,7 +13880,7 @@
     if (d.toDateString() === y.toDateString()) return 'Hier';
     return cap(d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }));
   }
-  // Boutique FIRE (gratuite, comme la boutique d'Orbes de Discord) : pseudo, décoration d'avatar, effet de profil, plaque de nom.
+  // Boutique Team Manager eSport (gratuite, comme la boutique d'Orbes de Discord) : pseudo, décoration d'avatar, effet de profil, plaque de nom.
   const LOOK_FONT = { cinzel: "'Cinzel', Georgia, serif", orbitron: "'Orbitron', sans-serif", bangers: "'Bangers', cursive", fredoka: "'Fredoka', sans-serif", press: "'Press Start 2P', monospace", marker: "'Permanent Marker', cursive", bebas: "'Bebas Neue', sans-serif", mono: "'JetBrains Mono', monospace" };
   function nameEl(slug, text) {
     const x = statusOf(slug), L = x.look || {};
@@ -13901,7 +13901,7 @@
   }
   // ===== Compagnon : la mascotte choisie dans la boutique vit en bas à droite de l'app =====
   // Il respire, cligne des yeux, regarde la souris, s'endort quand tu ne fais rien, et réagit aux clics
-  // et à ce qui se passe dans FIRE (nouveau message, début et fin de game, puzzle, clip, nouvel objet).
+  // et à ce qui se passe dans Team Manager eSport (nouveau message, début et fin de game, puzzle, clip, nouvel objet).
   const PET = { el: null, id: '', bub: null, bubT: 0, act: 0, last: Date.now(), asleep: false, clicks: [], seen: { chat: 0, live: false, clips: 0 }, tick: 0 };
   const PET_TALK = {
     click: ['Coucou !', 'Hehe 😊', 'On lance une game ?', 'Tu veux un puzzle ?', 'Je suis là !', 'GG à toi !', 'On farm ? 🌾', 'Allez l’équipe ! 🔥', 'Pense à ward 👁️', 'Back quand ta wave crash 😉'],
@@ -14013,7 +14013,7 @@
     inp.value = AI.busy ? '' : draft;
     const IDEAS = ['Comment mieux gérer ma wave ?', 'Donne-moi un exercice de 10 min pour mon poste', 'Je tilt, des conseils ?', 'Où je trouve le planning ?'];
     const list = h('div', { class: 'ai-list' },
-      !AI.msgs.length && AI.on ? h('div', { class: 'ai-hello' }, h('p', null, `Coucou ! Je suis ${name} 👋 Pose-moi une question sur LoL ou sur FIRE.`), h('div', { class: 'ai-ideas' }, IDEAS.map((q) => h('button', { class: 'chip', onclick: () => aiSend(q) }, q)))) : null,
+      !AI.msgs.length && AI.on ? h('div', { class: 'ai-hello' }, h('p', null, `Coucou ! Je suis ${name} 👋 Pose-moi une question sur LoL ou sur Team Manager eSport.`), h('div', { class: 'ai-ideas' }, IDEAS.map((q) => h('button', { class: 'chip', onclick: () => aiSend(q) }, q)))) : null,
       AI.msgs.map(aiBubble),
       AI.busy ? (AI.live ? h('div', { class: 'ai-m bot ai-live' }, richText(AI.live.replace(/\[\[[^\]]*\]?\]?\s*$/, '').trim(), '', true)) : h('div', { class: 'ai-m bot ai-typing ai-live' }, h('i'), h('i'), h('i'))) : null,
       AI.err ? h('div', { class: 'ai-err' }, h('p', { class: 'bad small' }, '⚠ ' + AI.err), h('button', { class: 'btn-ghost small-btn', onclick: () => { const last = AI.msgs[AI.msgs.length - 1]; if (!last || last.role !== 'user') return; AI.msgs = AI.msgs.slice(0, -1); aiSend(last.content); } }, '↻ Réessayer')) : null);
@@ -14078,7 +14078,7 @@
   }
   function petStart() {
     // Briar est le compagnon de toute l'équipe : chacun l'a au premier lancement s'il n'en avait pas encore,
-    // une seule fois (si on l'enlève ou qu'on en choisit un autre dans la Boutique, FIRE ne la remet pas).
+    // une seule fois (si on l'enlève ou qu'on en choisit un autre dans la Boutique, Team Manager eSport ne la remet pas).
     if (!UX.petPicked) { const L = looks(); setUx({ petPicked: true, look: L.pet ? L : { ...L, pet: 'renard' } }); }
     petSync();
     let raf = 0;
@@ -14089,7 +14089,7 @@
       if (LITE.on) return;
       petSync();
       if (!PET.el) return;
-      // Ce qui se passe dans FIRE
+      // Ce qui se passe dans Team Manager eSport
       const un = chatUnread(), lv = !!LIVE.mine, nc = cfUnseen();
       if (un > PET.seen.chat) petReact('chat');
       if (lv && !PET.seen.live) petReact('start');
@@ -14178,7 +14178,7 @@
       last = m;
     }
     if (!rows.length) rows.push(h('p', { class: 'muted small chat-empty' }, !CH.ready ? 'Chargement…' : isChan(CH.conv) ? `Aucun message dans ${convName(CH.conv)} pour l’instant. Lance la discussion 👋`
-      : `Aucun message privé avec ${vocalName(CH.conv)}. Seuls vous deux les voyez dans FIRE.`));
+      : `Aucun message privé avec ${vocalName(CH.conv)}. Seuls vous deux les voyez dans Team Manager eSport.`));
     if (!isChan(CH.conv)) rows.unshift(h('div', { class: 'chat-day chat-priv' }, `🔒 Conversation privée avec ${vocalName(CH.conv)}`));
     return rows;
   }
@@ -14307,7 +14307,7 @@
     try { renderNav(); } catch (e) { /* */ }
   }
 
-  // ----- Statut et carte de profil (Paramètres › Mon profil), envoyés aux FIRE ouverts de l'équipe -----
+  // ----- Statut et carte de profil (Paramètres › Mon profil), envoyés aux Team Manager eSport ouverts de l'équipe -----
   // En ligne · Occupé (pas de notifications) · Absent · Invisible ; « En game » s'ajoute tout seul pendant une partie.
   const ST_LABEL = { online: ['🟢', 'En ligne'], busy: ['⛔', 'Occupé'], away: ['🌙', 'Absent'], invisible: ['⚫', 'Invisible'], offline: ['⚪', 'Hors ligne'] };
   function statusPush() {
@@ -14338,7 +14338,7 @@
     } catch (e) { /* */ }
   }
   const stDot = (slug) => { const x = statusOf(slug); const k = x.game ? 'game' : x.st || 'offline'; return h('i', { class: 'st-dot st-' + k, title: x.game ? 'En game' : (ST_LABEL[x.st] || ST_LABEL.offline)[1] }); };
-  // Ses stats LoL pour la carte de profil (dpm.lol, déjà chargées par FIRE) : champions du split en classé solo,
+  // Ses stats LoL pour la carte de profil (dpm.lol, déjà chargées par Team Manager eSport) : champions du split en classé solo,
   // temps de jeu sur son champion le plus joué, meilleur KDA (5 games ou plus) et meilleur taux de victoire (20 games ou plus).
   function profileLol(slug) {
     const d = S.data[slug];
@@ -14523,7 +14523,7 @@
     add('🎤', 'Tester mon micro et mon casque', 'Action · vocal', () => micWizard());
     add('📖', 'Lexique (KDA, CS/min, Flex…)', 'Action · aide', () => lexOpen());
     add('🧸', simpleOn() ? 'Mode simple : désactiver' : 'Mode simple : activer (l’essentiel, en plus grand)', 'Action · affichage', () => simpleSet(!simpleOn()));
-    add('🚀', 'Démarrer FIRE avec Windows', 'Action · réglage', async () => { try { const b2 = await window.fire.background.set({ startup: true, bg: true }); popup(b2 && b2.startup ? '🚀 C’est fait' : '🚀 Pas possible ici', b2 && b2.startup ? 'FIRE démarrera avec Windows (en arrière-plan) : les rappels arrivent toujours.' : 'Cette version de FIRE ne peut pas démarrer avec Windows.', null); } catch (e) { /* */ } });
+    add('🚀', 'Démarrer Team Manager eSport avec Windows', 'Action · réglage', async () => { try { const b2 = await window.fire.background.set({ startup: true, bg: true }); popup(b2 && b2.startup ? '🚀 C’est fait' : '🚀 Pas possible ici', b2 && b2.startup ? 'Team Manager eSport démarrera avec Windows (en arrière-plan) : les rappels arrivent toujours.' : 'Cette version de Team Manager eSport ne peut pas démarrer avec Windows.', null); } catch (e) { /* */ } });
     if (window.FIREV2 && window.FIREV2.dock) add('🧭', window.FIREV2.dockOn() ? 'Menu en colonne à gauche' : 'Menu en dock en bas', 'Action · menu', () => window.FIREV2.dock(!window.FIREV2.dockOn()));
     add('📋', load('fire.nav.simple', true) ? 'Menu complet (tout afficher)' : 'Menu simplifié (ranger les rubriques jamais ouvertes)', 'Action · menu', () => { save('fire.nav.simple', !load('fire.nav.simple', true)); renderNav(); });
     add('🔄', 'Chercher une mise à jour', 'Action', () => { S.setTab = 'maj'; go('settings'); checkUpdate(); });
@@ -14594,7 +14594,7 @@
   });
 
   // ===== Annonces du créateur =====
-  // Toks écrit un message : il apparaît au milieu de tous les FIRE (tout de suite pour ceux qui sont ouverts, à
+  // Toks écrit un message : il apparaît au milieu de toutes les applis (tout de suite pour ceux qui sont ouverts, à
   // l'ouverture pour les autres), bloque l'écran 5 s, puis « Accepter et continuer ». Il voit qui l'a lu.
   const ANN = { cur: null, priv: [], hist: [], file: null, lus: null, busy: false, shown: null, draft: '', err: '', confirm: null, timer: null, mode: 'all', to: [], also: [], teams: null };
   const annForMe = (a) => !!(a && Array.isArray(a.to) && S.moi && a.to.includes(S.moi));
@@ -14621,9 +14621,9 @@
     ANN.shown = a.id;
     annModal(a, false);
     const p = notifPrefs();
-    if (p.on && window.fire.notify) deskNotify({ title: (a.to ? '🔒 Message privé de ' : '📢 Annonce de ') + vocalName(a.by), body: 'Ouvre FIRE pour la lire.', section: 'accueil', force: true, kind: 'dm' }).catch(() => {});
+    if (p.on && window.fire.notify) deskNotify({ title: (a.to ? '🔒 Message privé de ' : '📢 Annonce de ') + vocalName(a.by), body: 'Ouvre Team Manager eSport pour la lire.', section: 'accueil', force: true, kind: 'dm' }).catch(() => {});
   }
-  // La fenêtre bloquante : les 5 s ne comptent que quand FIRE est vraiment devant toi (pas pendant une partie).
+  // La fenêtre bloquante : les 5 s ne comptent que quand Team Manager eSport est vraiment devant toi (pas pendant une partie).
   function annModal(a, demo) {
     const old = $('ann-modal');
     if (old) old.remove();
@@ -14750,7 +14750,7 @@
       const sent = r.sent || null;
       if (sent) {
         save('fire.ann.ok', annOk().concat(sent.id).slice(-50)); ANN.draft = ''; annBroadcast(r.file, sent.to);
-        S.flash = sent.to ? `🔒 Annonce privée envoyée à ${annNames(sent.to)} : personne d’autre ne la voit.` : '📢 Annonce envoyée : elle s’affiche sur tous les FIRE ouverts, et à l’ouverture pour les autres.';
+        S.flash = sent.to ? `🔒 Annonce privée envoyée à ${annNames(sent.to)} : personne d’autre ne la voit.` : '📢 Annonce envoyée : elle s’affiche sur toutes les applis ouverts, et à l’ouverture pour les autres.';
         if (sent.to) { ANN.mode = 'all'; ANN.to = []; }
         actLog('annonce', sent.to ? 'Annonce privée publiée' : 'Annonce publiée');
       } else S.flash = 'Annonce retirée : ceux qui ne l’ont pas encore vue ne la verront pas.';
@@ -14765,7 +14765,7 @@
     if (shopNew()) { save('fire.shop.vu', 2); setTimeout(() => { try { renderNav(); } catch (e) { /* */ } }, 0); }
     const view = $('view');
     const hero = h('header', { class: 'acc-hero shop-hero' },
-      h('div', { class: 'acc-hero-txt' }, h('small', { class: 'acc-kick' }, teamKick() + ' · à débloquer avec tes Braises'), h('h1', null, '🛍️ Boutique FIRE'),
+      h('div', { class: 'acc-hero-txt' }, h('small', { class: 'acc-kick' }, teamKick() + ' · à débloquer avec tes Braises'), h('h1', null, '🛍️ Boutique Team Manager eSport'),
         h('p', { class: 'muted' }, 'Effets de profil, décorations d’avatar, pseudos animés, packs complets… Survole pour essayer, clique pour équiper.'),
         h('button', { class: 'chip rw-chip', onclick: () => go('recompenses') }, `🔥 ${rwSt().b || 0} Braises · en gagner plus →`)));
     view.replaceChildren(hero, h('div', { class: 'shop-page' }, ...shopCards()));
@@ -14773,7 +14773,7 @@
   function renderAnnonces() {
     const view = $('view');
     const hero = h('header', { class: 'sec-hero' }, h('div', { class: 'sec-ico' }, '📢'), h('div', null, h('h1', { class: 'title' }, 'Annonces'),
-      h('p', { class: 'muted' }, 'Ton message s’affiche en plein milieu des FIRE : tout de suite pour ceux qui sont ouverts, à l’ouverture pour les autres. Il bloque l’écran 5 secondes, puis chacun clique « Accepter et continuer ». Envoie-le à toute l’équipe, ou en privé aux seuls membres que tu choisis. Tu vois ici qui l’a lu.')));
+      h('p', { class: 'muted' }, 'Ton message s’affiche en plein milieu des Team Manager eSport : tout de suite pour ceux qui sont ouverts, à l’ouverture pour les autres. Il bloque l’écran 5 secondes, puis chacun clique « Accepter et continuer ». Envoie-le à toute l’équipe, ou en privé aux seuls membres que tu choisis. Tu vois ici qui l’a lu.')));
     if (!annMine()) { view.replaceChildren(hero, h('div', { class: 'card' }, h('p', { class: 'muted' }, 'Les annonces sont réservées au créateur, sur son PC.'))); return; }
     if (ANN.lus === null && !ANN.loading) { ANN.loading = true; annLoadLus().finally(() => { ANN.loading = false; }); if (!ANN.cur) annCheck(); }
     const ta = h('textarea', { class: 'inp ann-in', rows: '6', maxlength: '2000', placeholder: 'Écris ton annonce… (ex. : Séance obligatoire ce soir 20h, vocal « Équipe ».)', oninput: (e) => { ANN.draft = e.target.value; cnt.textContent = `${ANN.draft.length} / 2000`; pub.disabled = !ANN.draft.trim() || ANN.busy ? true : null; prev.disabled = !ANN.draft.trim() ? true : null; } });
@@ -14804,7 +14804,7 @@
     if (alsoBox) dest.append(alsoBox);
     const write = h('div', { class: 'card ann-write' }, h('h2', null, 'Nouvelle annonce'), dest, ta,
       h('div', { class: 'row ann-actions' }, cnt, h('span', { class: 'spacer' }), prev, pub),
-      ANN.confirm === 'pub' ? h('div', { class: 'ann-confirm' }, h('b', null, priv ? `Seul${ANN.to.length > 1 ? 's' : ''} ${annNames(ANN.to)} ${ANN.to.length > 1 ? 'vont' : 'va'} voir ce message et rester bloqué${ANN.to.length > 1 ? 's' : ''} 5 secondes. Envoyer ?` : 'Tous les FIRE vont afficher ce message et rester bloqués 5 secondes. Publier ?'),
+      ANN.confirm === 'pub' ? h('div', { class: 'ann-confirm' }, h('b', null, priv ? `Seul${ANN.to.length > 1 ? 's' : ''} ${annNames(ANN.to)} ${ANN.to.length > 1 ? 'vont' : 'va'} voir ce message et rester bloqué${ANN.to.length > 1 ? 's' : ''} 5 secondes. Envoyer ?` : 'Tous les Team Manager eSport vont afficher ce message et rester bloqués 5 secondes. Publier ?'),
         h('div', { class: 'row' }, h('button', { class: 'btn-fire small-btn', onclick: () => annPublish(false) }, priv ? 'Oui, envoyer' : 'Oui, publier'), h('button', { class: 'btn-ghost small-btn', onclick: () => { ANN.confirm = null; render(); } }, 'Annuler'))) : null,
       ANN.err ? h('p', { class: 'bad small' }, ANN.err) : null,
       ANN.cur && !priv ? h('p', { class: 'muted small' }, 'Une nouvelle annonce d’équipe remplace celle en cours.') : null);
@@ -14876,7 +14876,7 @@
     setInterval(() => { statusPush(); profilesKeep(); chatPaint(); }, 60000);
     // Les cartes reçues sont gardées au plus toutes les 10 s (le vocal prévient très souvent : on ne relit pas tout à chaque fois).
     try { let t = 0; FV().onChange(() => { if (Date.now() - t > 10000) { t = Date.now(); profilesKeep(); } }); } catch (e) { /* */ }
-    // Mode streamer automatique : FIRE regarde si OBS ou Streamlabs est ouvert.
+    // Mode streamer automatique : Team Manager eSport regarde si OBS ou Streamlabs est ouvert.
     if (window.fire.streamer) {
       window.fire.streamer.on((v) => { STREAM.detected = v; applyUx(); chatPaint(); if (S.section === 'settings' && !typing()) renderSettings(); });
       if (UX.streamer === 'auto') window.fire.streamer.watch(true).then((v) => { STREAM.detected = !!v; applyUx(); }).catch(() => {});
@@ -14890,14 +14890,14 @@
   const roleIdOf = (role) => ({ top: 'top', jungle: 'jungle', mid: 'mid', adc: 'adc', support: 'support' })[String(role || '').split(' ')[0].toLowerCase()] || 'mid';
 
   // ===== Remplaçants : code à part, accès limité =====
-  // Avec le code remplaçant, FIRE n'a pas la clé de l'équipe : fiches du coach, pools, discussion et planning complet
+  // Avec le code remplaçant, Team Manager eSport n'a pas la clé de l'équipe : fiches du coach, pools, discussion et planning complet
   // restent chiffrés et illisibles. Les titulaires leur envoient de PC à PC un petit paquet chiffré pour eux :
   // les séances du planning d'équipe (sans les dispos des coachs ni les réponses de chacun).
   const SUB = () => !!(S.coachState && S.coachState.remplacant);
   // Version téléphone : pas ce qui lit le jeu, le client LoL ou l'écran du PC.
-  // ===================== Menu Admin (créateur) : personnaliser FIRE pour toute l'équipe =====================
+  // ===================== Menu Admin (créateur) : personnaliser Team Manager eSport pour toute l'équipe =====================
   // Tout est dans un fichier signé par la clé du créateur (coach.js › appCfg) : menu, catégories, pages, textes,
-  // apparence, CSS. Chaque FIRE l'applique au lancement puis toutes les 10 minutes.
+  // apparence, CSS. Chaque Team Manager eSport l'applique au lancement puis toutes les 10 minutes.
   const ADMIN_FONTS = [['', 'Celle de l’app (Inter)'], ['Poppins', 'Poppins'], ['Montserrat', 'Montserrat'], ['Outfit', 'Outfit'], ['Nunito', 'Nunito'], ['Lexend', 'Lexend'], ['Space Grotesk', 'Space Grotesk'], ['Rajdhani', 'Rajdhani'], ['Russo One', 'Russo One'], ['Orbitron', 'Orbitron'], ['Audiowide', 'Audiowide'], ['Cinzel', 'Cinzel'], ['Bebas Neue', 'Bebas Neue'], ['Fredoka', 'Fredoka'], ['Bangers', 'Bangers'], ['Permanent Marker', 'Permanent Marker'], ['Comic Neue', 'Comic Neue'], ['Press Start 2P', 'Press Start 2P (rétro)'], ['JetBrains Mono', 'JetBrains Mono']];
   const fontKey = (n) => String(n || '').toLowerCase().replace(/[^a-z0-9]/g, '');
   const fontOf = (k) => (ADMIN_FONTS.find(([n]) => fontKey(n) === k) || [''])[0];
@@ -14923,10 +14923,13 @@
   function brandApply() {
     const c = APPCFG || {};
     const tn = S.cfg && S.cfg.team_id ? (S.cfg.team_name || S.cfg.equipe || '') : '';
-    const brand = c.brand || (tn ? 'FIRE - ' + tn : '');
-    document.querySelectorAll('.v2-brand span, .brand-sm span, #lock .brand').forEach((e) => { if (!e.dataset.orig) e.dataset.orig = e.textContent; e.textContent = brand || e.dataset.orig; e.classList.toggle('brand-long', e.textContent.length > 12); });
-    document.title = brand || 'FIRE Team';
-    try { if (window.fire.appLabel) window.fire.appLabel(brand || 'FIRE Team'); } catch (e) { /* */ }
+    // L'appli s'appelle Team Manager eSport (2.0.94) ; un ancien nom réglé par l'admin (« Team Manager eSport »…) ne compte plus.
+    const own = c.brand && !/^FIRE( Team| LoL)?$/i.test(String(c.brand).trim()) ? c.brand : '';
+    const app = own || 'Team Manager eSport';
+    const brand = tn ? app + ' · FIRE - ' + tn : app;
+    document.querySelectorAll('.v2-brand span, .brand-sm span, #lock .brand, .dock-brand span').forEach((e) => { e.textContent = app; e.classList.toggle('brand-long', app.length > 12); });
+    document.title = brand;
+    try { if (window.fire.appLabel) window.fire.appLabel(brand); } catch (e) { /* */ }
   }
   function appCfgApply() {
     const c = acfg();
@@ -14995,7 +14998,7 @@
     return [...m.values()];
   }
   // ----- Bannissements (publiés par le créateur) -----
-  // Le membre banni : son FIRE se verrouille (même s'il change de pseudo sur ce PC), il quitte le vocal.
+  // Le membre banni : son appli se verrouille (même s'il change de pseudo sur ce PC), il quitte le vocal.
   // Chez les autres : il disparaît des listes de joueurs et ses messages ne s'affichent plus.
   function banList() { try { return acfg().bans || []; } catch (e) { return []; } }
   function isBanned(slug) { return !!slug && !isCreatorSlug(slug) && banList().some((b) => b.slug === slug); }
@@ -15014,8 +15017,8 @@
     save('fire.banned', { slug: b.slug, at: b.at });
     try { if (FV().state().on) FV().leave(); } catch (e) { /* */ }
     if (!ov) {
-      ov = h('div', { id: 'ban-ovl' }, h('div', { class: 'card ban-in' }, h('div', { class: 'ban-ico' }, '🚫'), h('h1', null, 'Tu as été banni de FIRE'),
-        h('p', { class: 'muted' }, b.why ? 'Raison : ' + b.why : 'Le créateur de FIRE a retiré ton accès.'),
+      ov = h('div', { id: 'ban-ovl' }, h('div', { class: 'card ban-in' }, h('div', { class: 'ban-ico' }, '🚫'), h('h1', null, 'Tu as été banni de Team Manager eSport'),
+        h('p', { class: 'muted' }, b.why ? 'Raison : ' + b.why : 'Le créateur de Team Manager eSport a retiré ton accès.'),
         h('p', { class: 'muted small' }, 'Si tu penses que c’est une erreur, contacte le créateur ou un coach de l’équipe.')));
       document.body.append(ov);
     }
@@ -15105,7 +15108,7 @@
     pages: ['📄', 'Pages perso', 'Tes propres pages : règlement, stratégie, liens, vidéos.', 'pub', 'equipe', 'page reglement lien video image'],
     home: ['🏠', 'Phrases d’accueil', 'Les petites phrases sous « Salut … » sur l’accueil.', 'pub', 'equipe', 'accueil phrase message salut'],
     texts: ['✍️', 'Textes des rubriques', 'Le petit texte en haut de chaque rubrique.', 'pub', 'equipe', 'texte description sous-titre'],
-    css: ['🧪', 'CSS avancé', 'Pour les experts : changer le style de FIRE en CSS.', 'pub', 'equipe', 'css style expert'],
+    css: ['🧪', 'CSS avancé', 'Pour les experts : changer le style de Team Manager eSport en CSS.', 'pub', 'equipe', 'css style expert'],
     teams: ['🛡️', 'Équipes et effectif', 'Postes, titulaires, remplaçants, ajouter, retirer, passer d’une équipe à l’autre.', 'now', 'equipe', 'equipe effectif roster bravo alpha activer membre accepter refuser remplacant titulaire poste deplacer transferer ajouter pool'],
     staff: ['🎖️', 'Staff', 'Admins, devs, capitaines, coachs et modérateurs : ajouter, changer de rôle, retirer.', 'now', 'toi', 'staff admin dev coach capitaine chef moderateur modo role droits'],
     team: ['🚫', 'Bannir un membre', 'Bannir ou débannir quelqu’un, avec la raison.', 'pub', 'equipe', 'bannir ban exclure membre joueur debannir'],
@@ -15118,7 +15121,7 @@
     pub: ['🌐', 'Page publique', 'Ce que voient les fans de chaque équipe dans « Équipes ».', 'now', 'public', 'public visiteur fan page actu match clip'],
     discord: ['💬', 'Discord', 'Patch notes, annonces et événements sur votre serveur.', 'now', 'toi', 'discord webhook serveur patch annonce'],
     bugs: ['🐞', 'Rapports de bug', 'Les bugs signalés dans toutes tes équipes : qui s’en occupe, répondre, régler.', 'now', 'toi', 'bug rapport plantage erreur probleme crash'],
-    versions: ['🔄', 'Qui est à jour', 'La version de FIRE de chaque membre, et qui doit encore mettre à jour.', 'now', 'toi', 'version mise a jour maj retard update'],
+    versions: ['🔄', 'Qui est à jour', 'La version de Team Manager eSport de chaque membre, et qui doit encore mettre à jour.', 'now', 'toi', 'version mise a jour maj retard update'],
     journal: ['📜', 'Journal des actions', 'Qui a publié quoi et quand, avec un retour en arrière.', 'now', 'toi', 'journal historique annuler retour qui publie'],
   };
   // Réservé au créateur : les autres admins et devs voient la carte, mais verrouillée.
@@ -15133,15 +15136,15 @@
     css: ['Écris tes règles CSS (pas de JavaScript).', 'Clique « 👁️ Essayer sur mon PC ». Si ça casse : « ↶ Annuler mes changements ».', 'Publie quand c’est bon.'],
     teams: ['Glisse un joueur entre ⭐ Titulaires et 🪑 Remplaçants, ou dans une autre équipe (ou « ⇄ Autre équipe… »).', 'Change son poste avec la liste, son pool avec 🎯, ajoute quelqu’un avec son Riot ID, accepte les demandes ⏳.', 'Ça s’applique tout de suite, sans publier. « Retirés » permet de remettre quelqu’un.'],
     staff: ['« ➕ Ajouter quelqu’un au staff » : choisis le rôle, l’équipe et son nom.', 'Copie le code créé et envoie-le-lui en privé : il le tape avec 🔑 CODE.', '« ⇄ Changer de rôle… » lui fait un nouveau code et retire l’ancien. « 🚫 Retirer » coupe ses droits.'],
-    team: ['Clique « 🚫 Bannir » à côté du membre et indique la raison.', 'Publie : son FIRE se verrouille et il quitte le vocal.', 'Pour annuler : « ↺ Débannir », puis publie.'],
+    team: ['Clique « 🚫 Bannir » à côté du membre et indique la raison.', 'Publie : son appli se verrouille et il quitte le vocal.', 'Pour annuler : « ↺ Débannir », puis publie.'],
     switch: ['Active ou coupe chaque option avec son interrupteur.', 'Anti-capture : coche les membres qui ont le droit de capturer.', 'Publie.'],
     codes: ['Choisis le type de code, l’équipe et pour qui.', '« Créer le code », puis « 📋 Copier » et envoie-le en message privé.', 'Pour couper un accès : « 🚫 Retirer » à côté du code.'],
     apps: ['Indique pour qui est la clé (et les apps pour Kiting ou Listen).', 'Crée-la, copie-la, envoie-la en message privé.', 'Pour couper : « 🚫 Retirer » dans « Clés données ».'],
-    rw: ['Choisis à qui (ou « Tout le monde »), les Braises et/ou un objet.', '« 🎁 Offrir » : le cadeau arrive à leur prochaine ouverture de FIRE.', 'Événement : nom, type, gain, dates, puis « 🎉 Publier l’événement ».'],
+    rw: ['Choisis à qui (ou « Tout le monde »), les Braises et/ou un objet.', '« 🎁 Offrir » : le cadeau arrive à leur prochaine ouverture de Team Manager eSport.', 'Événement : nom, type, gain, dates, puis « 🎉 Publier l’événement ».'],
     shop: ['Choisis le type d’article (compagnon, cadre, carte…).', 'Donne-lui un nom et choisis l’image (1,5 Mo au maximum).', 'Publie : l’article arrive dans la Boutique de tout le monde.'],
     pub: ['Choisis l’équipe en haut.', 'Remplis le nom, la description, les matchs, les actus et les clips.', '« 📤 Publier la page publique » : les fans la voient tout de suite.'],
     bugs: ['Ouvre « À traiter » : les nouveaux rapports sont en haut, avec l’équipe, la version et les infos techniques.', '« 🔧 Je m’en occupe » : les autres admins et coachs voient que c’est pris.', '« ✉️ Répondre / régler » : la personne reçoit une notification, le rapport passe dans « Réglés ».'],
-    versions: ['Regarde les membres « ⚠ À mettre à jour » : ils sont en haut de chaque équipe.', '« Vu il y a… » dit quand leur FIRE a été ouvert pour la dernière fois.', 'S’il reste bloqué, dis-lui d’aller dans Paramètres › Mises à jour.'],
+    versions: ['Regarde les membres « ⚠ À mettre à jour » : ils sont en haut de chaque équipe.', '« Vu il y a… » dit quand leur appli a été ouverte pour la dernière fois.', 'S’il reste bloqué, dis-lui d’aller dans Paramètres › Mises à jour.'],
     journal: ['Chaque publication s’ajoute toute seule, avec qui l’a faite.', 'Filtre par type en haut (personnalisation, annonces, codes…).', '« ↶ Revenir à avant » remet la personnalisation comme juste avant ce changement.'],
     discord: ['Dans ton salon Discord, crée un webhook et copie son lien.', 'Colle-le ici et clique « 🔌 Brancher » : un message de test arrive.', 'Choisis ce qui est publié avec les interrupteurs.'],
   };
@@ -15150,7 +15153,7 @@
     ['👥', 'Équipes et membres', 'Qui entre, qui sort, qui fait quoi', 'teal', ['teams', 'staff', 'team']],
     ['🔐', 'Accès et sécurité', 'Captures d’écran, codes et clés', 'red', ['switch', 'codes', 'apps']],
     ['🎁', 'Récompenses et boutique', 'Braises, cadeaux et objets', 'gold', ['rw', 'shop']],
-    ['📣', 'Communication', 'Ce qui sort de FIRE', 'blue', ['annonces', 'pub', 'discord']],
+    ['📣', 'Communication', 'Ce qui sort de Team Manager eSport', 'blue', ['annonces', 'pub', 'discord']],
     ['🩺', 'Suivi et entretien', 'Bugs, mises à jour et historique', 'green', ['bugs', 'versions', 'journal']],
   ];
   const admFamOf = (k) => ADM_FAM.find((f) => f[4].includes(k)) || ADM_FAM[0];
@@ -15217,7 +15220,7 @@
       return h('section', { class: 'adm-fam fam-' + f[3], 'data-grp': 1 },
         h('div', { class: 'adm-fam-h' }, h('span', { class: 'adm-fam-ico' }, f[0]), h('div', null, h('b', null, f[1]), h('small', null, f[2]))),
         h('div', { class: 'adm-cards' }, list.map(({ k, x, locked, q }) => h('button', { class: 'adm-card' + (locked ? ' adm-off' : ''), 'data-q': q, style: '--i:' + items.findIndex((it) => it.k === k), disabled: locked ? true : null,
-          title: locked ? 'Réservé au créateur de FIRE' : x[6] ? 'Ouvre la rubrique « ' + x[1] + ' »' : '', onclick: locked ? null : () => admGo(k) },
+          title: locked ? 'Réservé au créateur de Team Manager eSport' : x[6] ? 'Ouvre la rubrique « ' + x[1] + ' »' : '', onclick: locked ? null : () => admGo(k) },
           h('span', { class: 'adm-card-ico' }, locked ? '🔒' : x[0]),
           h('span', { class: 'adm-card-txt' }, h('b', null, x[1]), h('small', null, x[2]), admChips(k, locked)),
           h('span', { class: 'adm-card-go' }, locked ? '' : x[6] ? '↗' : '›')))));
@@ -15232,7 +15235,7 @@
     const now = new Date();
     const wdg = (ico, big, l, cls, go) => h(go ? 'button' : 'div', { class: 'adm-wdg ' + (cls || ''), onclick: go || null }, h('span', { class: 'adm-wdg-ico' }, ico), h('b', null, big), h('small', null, l));
     return h('div', { class: 'adm-tablet' }, h('div', { class: 'adm-tscreen' },
-      h('div', { class: 'adm-tbar' }, h('b', null, now.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })), h('span', null, '🔥 FIRE Admin'), h('span', null, '📶 🔋')),
+      h('div', { class: 'adm-tbar' }, h('b', null, now.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })), h('span', null, '🔥 Team Manager eSport Admin'), h('span', null, '📶 🔋')),
       h('div', { class: 'adm-wdgs' },
         wdg(R[0], R[1], R[2], 'me'),
         wdg('📝', String(nDirty), nDirty > 1 ? 'modifications à publier' : 'modification à publier', nDirty ? 'warn' : 'ok'),
@@ -15275,7 +15278,7 @@
       const inner = h('div', { class: 'adm-wi-in' },
         h('div', { class: 'adm-wi-top' }, h('span', { class: 'adm-card-ico big' }, it.locked ? '🔒' : it.x[0]),
           h('div', null, h('small', { class: 'adm-crumb' }, it.fam[1]), h('h2', null, it.x[1]), h('p', null, it.x[2]), admChips(it.k, it.locked))),
-        it.locked ? h('p', { class: 'muted small' }, '👑 Réservé au créateur de FIRE.') : admSteps(it.k),
+        it.locked ? h('p', { class: 'muted small' }, '👑 Réservé au créateur de Team Manager eSport.') : admSteps(it.k),
         h('div', { class: 'row adm-wi-go' }, it.locked ? null : h('button', { class: 'btn-fire', onclick: () => admGo(it.k) }, it.x[6] ? '↗ Ouvrir la rubrique' : 'Ouvrir ›'), counter));
       info.replaceChildren(inner);
     };
@@ -15324,7 +15327,7 @@
   function admSideList(items) {
     return h('nav', { class: 'adm-side' }, ADM_FAM.map((f) => { const list = items.filter((it) => it.fam === f); if (!list.length) return null;
       return h('div', { class: 'adm-side-g fam-' + f[3], 'data-grp': 1 }, h('small', { class: 'adm-side-h' }, f[1]),
-        h('div', { class: 'adm-side-box' }, list.map(({ k, x, locked, q }) => h('button', { class: 'adm-row' + (ADM.tab === k ? ' on' : '') + (locked ? ' adm-off' : ''), 'data-q': q, disabled: locked ? true : null, title: locked ? 'Réservé au créateur de FIRE' : x[2], onclick: locked ? null : () => admGo(k) },
+        h('div', { class: 'adm-side-box' }, list.map(({ k, x, locked, q }) => h('button', { class: 'adm-row' + (ADM.tab === k ? ' on' : '') + (locked ? ' adm-off' : ''), 'data-q': q, disabled: locked ? true : null, title: locked ? 'Réservé au créateur de Team Manager eSport' : x[2], onclick: locked ? null : () => admGo(k) },
           h('span', { class: 'adm-row-ico' }, locked ? '🔒' : x[0]), h('span', { class: 'adm-row-t' }, x[1]), h('span', { class: 'adm-row-go' }, locked ? '' : x[6] ? '↗' : '›'))))); }),
       h('p', { class: 'adm-none muted small', hidden: true }, 'Rien ne correspond.'));
   }
@@ -15342,7 +15345,7 @@
     return [
       h('header', { class: 'adm-hero' + (L === 'cartes' ? '' : ' slim') },
         h('div', { class: 'adm-hero-top' }, h('span', { class: 'adm-hero-ico' }, '🛠️'), h('div', { class: 'adm-hero-t' }, h('h1', null, 'Centre de contrôle'),
-          h('p', null, L === 'roue' ? 'Fais tourner la roue, la carte du milieu t’explique tout.' : L === 'tablette' ? 'Touche une app pour l’ouvrir.' : 'Tout ce que tu peux changer dans FIRE, rangé par thème. Clique sur une carte pour l’ouvrir.')), admLayoutSw()),
+          h('p', null, L === 'roue' ? 'Fais tourner la roue, la carte du milieu t’explique tout.' : L === 'tablette' ? 'Touche une app pour l’ouvrir.' : 'Tout ce que tu peux changer dans Team Manager eSport, rangé par thème. Clique sur une carte pour l’ouvrir.')), admLayoutSw()),
         h('label', { class: 'adm-search-w' }, h('span', null, '🔎'), search),
         L === 'tablette' ? null : admStats(R, nDirty, codesOn),
         admLegend()),
@@ -15371,7 +15374,7 @@
     ADM.busy = true; ADM.msg = 'Publication…'; renderAdmin();
     const r = await window.fire.appcfg.post(cfg, vocalMe() || '').catch((e) => ({ ok: false, error: String(e) }));
     ADM.busy = false;
-    if (r && r.ok) { APPCFG = r.cfg; save('fire.appcfg', APPCFG); ADM.preview = null; ADM.draft = null; admOpen(); ADM.msg = '✅ Publié : toute l’équipe le reçoit dans les 10 minutes (ou en relançant FIRE).'; appCfgApply(); render(); }
+    if (r && r.ok) { APPCFG = r.cfg; save('fire.appcfg', APPCFG); ADM.preview = null; ADM.draft = null; admOpen(); ADM.msg = '✅ Publié : toute l’équipe le reçoit dans les 10 minutes (ou en relançant Team Manager eSport).'; appCfgApply(); render(); }
     else { ADM.msg = '⚠ ' + ((r && r.error) || 'publication impossible'); renderAdmin(); }
   }
   // ----- Admin › Clés des apps : clés du menu admin de FIRE Kiting et FIRE Listen -----
@@ -15408,7 +15411,7 @@
         if (AK.self === undefined) { AK.self = null; runSelf(false); }
         const st = AK.self;
         return h('div', { class: 'card adm-grp' }, h('b', null, '🖥️ Ce PC : mode admin'),
-          h('p', { class: 'muted small' }, st == null ? 'Vérification…' : st.ok ? '✅ Ta clé de créateur est posée dans FIRE Kiting et FIRE Listen sur ce PC : le bouton 🔧 Admin de chaque app s’ouvre directement, rien à coller. Le FIRE Launcher de ce PC passe aussi en mode admin.' : '⚠ ' + (st.error || 'impossible de poser ta clé')),
+          h('p', { class: 'muted small' }, st == null ? 'Vérification…' : st.ok ? '✅ Ta clé de créateur est posée dans FIRE Kiting et FIRE Listen sur ce PC : le bouton 🔧 Admin de chaque app s’ouvre directement, rien à coller. Le Team Manager eSport Launcher de ce PC passe aussi en mode admin.' : '⚠ ' + (st.error || 'impossible de poser ta clé')),
           h('div', { class: 'row' }, h('button', { class: 'btn-ghost small-btn', disabled: AK.selfBusy ? true : null, onclick: () => runSelf(true) }, AK.selfBusy ? '…' : '↻ Recréer et reposer ma clé'),
             h('span', { class: 'muted small' }, 'Ferme Kiting et Listen avant, ils relisent la clé au lancement.')));
       })(),
@@ -15421,11 +15424,11 @@
       AK.last ? h('div', { class: 'card adm-grp' }, h('b', null, `${AK.last.dev ? 'Code' : 'Clé'} de ${AK.last.who} (${AK.last.dev ? DEV_NAMES[AK.last.dev] : AK.last.plan ? PLAN_NAMES[AK.last.plan] : appsTxt(AK.last.apps)})`),
         h('textarea', { class: 'inp adm-keybox', readonly: true, rows: 4, onclick: (e) => e.target.select() }, AK.last.key),
         h('div', { class: 'row' }, h('button', { class: 'btn-fire small-btn', onclick: () => akCopy(AK.last.key) }, '📋 Copier la clé')),
-        h('p', { class: 'muted small' }, AK.last.dev ? 'Envoie-le en message privé : la personne le colle avec le bouton 🔑 CODE de FIRE Team. Garde-le secret, surtout un code admin : il permet de publier au nom de FIRE.' : AK.last.plan ? 'Envoie-la en message privé. Dans FIRE Team (version Classique) : Accueil ou Paramètres › « J’ai une clé Premium », puis colle la clé. Tu peux la retirer quand tu veux.' : 'Envoie-la en message privé. Dans FIRE Kiting ou FIRE Listen : bouton « 🔧 Admin », puis colle la clé. Garde-la secrète : elle permet de publier au nom de cette personne.')) : null,
+        h('p', { class: 'muted small' }, AK.last.dev ? 'Envoie-le en message privé : la personne le colle avec le bouton 🔑 CODE de Team Manager eSport. Garde-le secret, surtout un code admin : il permet de publier au nom de Team Manager eSport.' : AK.last.plan ? 'Envoie-la en message privé. Dans Team Manager eSport (version Classique) : Accueil ou Paramètres › « J’ai une clé Premium », puis colle la clé. Tu peux la retirer quand tu veux.' : 'Envoie-la en message privé. Dans FIRE Kiting ou FIRE Listen : bouton « 🔧 Admin », puis colle la clé. Garde-la secrète : elle permet de publier au nom de cette personne.')) : null,
       // Clés Premium Joueur : la version Basique + l'apprentissage, pour un joueur hors de l'équipe Alpha.
       window.fire.plan ? h('div', { class: 'card adm-grp' }, h('b', null, '⭐ Nouvelle clé Premium Joueur'),
-        h('p', { class: 'muted small' }, 'Pour un joueur hors de l’équipe Alpha : il ouvre FIRE Team sans code, puis colle la clé avec le bouton 🔑 CODE (ou Accueil, Paramètres). Il a tout FIRE comme Alpha, sans en faire partie.'),
-        h('p', { class: 'muted small' }, 'Premium Joueur : tout FIRE comme l’équipe Alpha (lanes avec diaporamas et quiz, tout l’apprentissage, analyse complète de ses stats, draft en direct, boutique complète). Il n’apparaît pas dans Alpha et ne voit rien de l’équipe : ni stats de l’équipe, ni planning, ni discussion, ni vocal, ni coaching.'),
+        h('p', { class: 'muted small' }, 'Pour un joueur hors de l’équipe Alpha : il ouvre Team Manager eSport sans code, puis colle la clé avec le bouton 🔑 CODE (ou Accueil, Paramètres). Il a tout Team Manager eSport comme Alpha, sans en faire partie.'),
+        h('p', { class: 'muted small' }, 'Premium Joueur : tout Team Manager eSport comme l’équipe Alpha (lanes avec diaporamas et quiz, tout l’apprentissage, analyse complète de ses stats, draft en direct, boutique complète). Il n’apparaît pas dans Alpha et ne voit rien de l’équipe : ni stats de l’équipe, ni planning, ni discussion, ni vocal, ni coaching.'),
         h('div', { class: 'row' }, h('input', { class: 'inp', placeholder: 'Pour qui ? (pseudo)', value: AK.pwho || '', maxlength: 40, style: 'max-width:240px', oninput: (e) => { AK.pwho = e.target.value; } }),
           h('button', { class: 'btn-fire small-btn', disabled: AK.busy ? true : null, onclick: async () => {
             if (!(AK.pwho || '').trim()) { AK.msg = '⚠ Indique pour qui est la clé.'; renderAdmin(); return; }
@@ -15444,7 +15447,7 @@
         h('div', null, h('b', null, k.who), h('span', { class: 'muted small' }, ` · ${k.dev ? DEV_NAMES[k.dev] : k.plan ? '⭐ ' + (PLAN_NAMES[k.plan] || k.plan) : appsTxt(k.apps)} · ${new Date(k.at).toLocaleDateString('fr-FR')}`), k.revoked ? h('span', { class: 'bad small' }, ' · retirée') : null),
         h('div', { class: 'row' }, k.key && !k.revoked ? h('button', { class: 'linkbtn small', onclick: () => akCopy(k.key) }, '📋 Copier') : null,
           h('button', { class: 'linkbtn small', onclick: () => revoke(k, !k.revoked) }, k.revoked ? '↺ Rétablir' : '🚫 Retirer'))))) : h('p', { class: 'muted small' }, 'Aucune clé pour l’instant.'),
-      h('p', { class: 'muted small' }, 'Les créations de l’admin sont envoyées à l’équipe par FIRE Team ouvert sur son PC (il doit être connecté avec le code d’équipe).'));
+      h('p', { class: 'muted small' }, 'Les créations de l’admin sont envoyées à l’équipe par Team Manager eSport ouvert sur son PC (il doit être connecté avec le code d’équipe).'));
   }
   // ----- Admin › Page publique : ce que les fans voient de l'équipe -----
   // La composition se remplit toute seule (joueurs d'accord seulement) ; tu ajoutes la description, les actus, les matchs et les clips.
@@ -15473,20 +15476,20 @@
       m.statut === 'attente' ? [h('button', { class: 'btn-fire small-btn', disabled: busy(m) ? true : null, onclick: () => act(m, true) }, 'Accepter'), h('button', { class: 'btn-ghost small-btn', disabled: busy(m) ? true : null, onclick: () => act(m, false) }, 'Refuser')]
         : h('button', { class: 'linkbtn small', disabled: busy(m) ? true : null, onclick: () => act(m, 'retirer') }, 'Retirer'))));
   }
-  // ----- Admin › Discord : les nouveautés de FIRE publiées sur le serveur de l'équipe (webhook) -----
+  // ----- Admin › Discord : les nouveautés de Team Manager eSport publiées sur le serveur de l'équipe (webhook) -----
   const DC = { st: null, url: '', busy: false, msg: '' };
-  const DC_OPTS = [['patch', '📜 Patch notes de FIRE Team', 'Dès qu’une nouvelle version est annoncée aux joueurs'], ['launcher', '🚀 Nouvelle version du launcher', 'Quand FIRE Launcher se met à jour'],
-    ['annonces', '📢 Annonces publiques', 'Celles que tu publies depuis FIRE (pas les privées)'], ['events', '🎁 Événements de récompenses', 'Les nouveaux événements à Braises'], ['idees', '💡 Idées acceptées ou faites', 'Quand tu donnes une suite à une idée de la boîte à idées']];
+  const DC_OPTS = [['patch', '📜 Patch notes de Team Manager eSport', 'Dès qu’une nouvelle version est annoncée aux joueurs'], ['launcher', '🚀 Nouvelle version du launcher', 'Quand Team Manager eSport Launcher se met à jour'],
+    ['annonces', '📢 Annonces publiques', 'Celles que tu publies depuis Team Manager eSport (pas les privées)'], ['events', '🎁 Événements de récompenses', 'Les nouveaux événements à Braises'], ['idees', '💡 Idées acceptées ou faites', 'Quand tu donnes une suite à une idée de la boîte à idées']];
   function dcLoad() { DC.st = DC.st || { loading: true }; window.fire.discord.state().then((r) => { DC.st = r && r.ok ? r : { on: false, err: (r && r.error) || '' }; if (S.section === 'admin' && ADM.tab === 'discord') renderAdmin(); }).catch(() => {}); }
   async function dcDo(fn, okMsg) { DC.busy = true; DC.msg = ''; renderAdmin(); const r = await fn().catch((e) => ({ ok: false, error: String(e) })); DC.busy = false; if (r && r.ok) { if (r.on !== undefined) DC.st = r; DC.msg = okMsg; } else DC.msg = '⚠ ' + ((r && r.error) || 'impossible'); renderAdmin(); }
   function discordAdminTab() {
-    if (!window.fire.discord) return h('div', { class: 'adm-sec' }, h('p', { class: 'muted' }, 'Disponible dans FIRE Team sur PC.'));
+    if (!window.fire.discord) return h('div', { class: 'adm-sec' }, h('p', { class: 'muted' }, 'Disponible dans Team Manager eSport sur PC.'));
     if (!DC.st) dcLoad();
     const st = DC.st || {};
     const help = h('div', { class: 'card adm-grp' }, h('b', null, 'Brancher un salon Discord'),
       h('ol', { class: 'small dc-steps' },
         h('li', null, 'Sur Discord, ouvre les paramètres du salon (⚙️ à côté de son nom) › Intégrations › Webhooks.'),
-        h('li', null, '« Nouveau webhook », donne-lui un nom (FIRE Team) puis « Copier l’URL du webhook ».'),
+        h('li', null, '« Nouveau webhook », donne-lui un nom (Team Manager eSport) puis « Copier l’URL du webhook ».'),
         h('li', null, 'Colle le lien ici et clique sur « Brancher ». Un message de test arrive dans le salon.')),
       h('p', { class: 'muted small' }, 'Le lien reste chiffré sur ton PC : il n’est envoyé nulle part ailleurs. Garde-le secret, il permet d’écrire dans le salon.'));
     if (st.loading) return h('div', { class: 'adm-sec' }, h('p', { class: 'muted' }, 'Chargement…'));
@@ -15495,11 +15498,11 @@
         h('button', { class: 'btn-fire small-btn', disabled: DC.busy ? true : null, onclick: () => !DC.url.trim() ? (DC.msg = '⚠ Colle d’abord le lien du webhook.', renderAdmin()) : dcDo(() => window.fire.discord.set(DC.url.trim(), null), '✅ Discord branché : regarde le salon, un message de test vient d’y arriver.').then(() => { DC.url = ''; }) }, DC.busy ? 'Vérification…' : '🔌 Brancher')),
       DC.msg ? h('p', { class: 'small' }, DC.msg) : null);
     return h('div', { class: 'adm-sec' },
-      h('div', { class: 'card adm-grp' }, h('b', null, '✅ Discord branché'), h('p', { class: 'muted small' }, `${st.hook}. Les messages partent de ton PC, quand FIRE Team est ouvert.${st.lastPatch ? ' Dernier patch publié : ' + st.lastPatch + '.' : ''}`),
+      h('div', { class: 'card adm-grp' }, h('b', null, '✅ Discord branché'), h('p', { class: 'muted small' }, `${st.hook}. Les messages partent de ton PC, quand Team Manager eSport est ouvert.${st.lastPatch ? ' Dernier patch publié : ' + st.lastPatch + '.' : ''}`),
         h('div', { class: 'row' },
           h('button', { class: 'btn-ghost small-btn', disabled: DC.busy ? true : null, onclick: () => dcDo(() => window.fire.discord.test(), '🧪 Message de test envoyé.') }, '🧪 Envoyer un test'),
           h('button', { class: 'btn-ghost small-btn', disabled: DC.busy ? true : null, onclick: () => dcDo(() => window.fire.discord.patch(), '📜 Patch notes de la dernière version publiées.') }, '📜 Publier le dernier patch'),
-          h('button', { class: 'btn-ghost small-btn', disabled: DC.busy ? true : null, onclick: () => { if (confirm('Débrancher Discord ? FIRE n’y publiera plus rien.')) dcDo(() => window.fire.discord.set('', null), 'Discord débranché.'); } }, '🔌 Débrancher'))),
+          h('button', { class: 'btn-ghost small-btn', disabled: DC.busy ? true : null, onclick: () => { if (confirm('Débrancher Discord ? Team Manager eSport n’y publiera plus rien.')) dcDo(() => window.fire.discord.set('', null), 'Discord débranché.'); } }, '🔌 Débrancher'))),
       h('div', { class: 'card adm-grp' }, h('b', null, 'Ce qui est publié'),
         DC_OPTS.map(([k, t, d]) => h('label', { class: 'vs-sw adm-sw' }, h('span', null, h('b', null, t), h('small', null, d)),
           h('input', { type: 'checkbox', class: 'vs-tog', checked: (st.opts || {})[k] ? true : null, onchange: (e) => dcDo(() => window.fire.discord.set(null, { [k]: e.target.checked }), '✓ Enregistré.') })))),
@@ -15511,7 +15514,7 @@
   function cdLoad() { CD.list = CD.list || []; window.fire.codes.list().then((r) => { if (r && r.ok) { CD.list = r.codes; CD.teams = r.teams; } else CD.msg = '⚠ ' + ((r && r.error) || 'liste indisponible'); if (S.section === 'admin' && ['codes', 'staff'].includes(ADM.tab)) renderAdmin(); }).catch(() => {}); }
   const cdCopy = (c) => { try { navigator.clipboard.writeText(c); CD.msg = '📋 Code copié : envoie-le en message privé.'; } catch (e) { CD.msg = '⚠ Copie impossible : sélectionne le code à la main.'; } renderAdmin(); };
   function codesAdminTab() {
-    if (!window.fire.codes) return h('div', { class: 'adm-sec' }, h('p', { class: 'muted' }, 'Disponible dans FIRE Team sur PC.'));
+    if (!window.fire.codes) return h('div', { class: 'adm-sec' }, h('p', { class: 'muted' }, 'Disponible dans Team Manager eSport sur PC.'));
     if (CD.list === null) cdLoad();
     const revoke = async (c, on) => {
       const what = `${CD_ROLE[c.role]} · ${c.teamName}${c.label ? ' (' + c.label + ')' : ''}`;
@@ -15528,7 +15531,7 @@
     // Codes dev et admin : signés par ta clé de créateur, rangés avec les clés (on peut les retirer).
     const makeDev = async () => {
       const who = CD.who.trim(), lv = CD.role;
-      if (lv === 'admin' && !confirm(`Donner un code ADMIN à ${who} ? Il pourra publier des annonces, des cadeaux et la personnalisation au nom de FIRE.`)) return;
+      if (lv === 'admin' && !confirm(`Donner un code ADMIN à ${who} ? Il pourra publier des annonces, des cadeaux et la personnalisation au nom de Team Manager eSport.`)) return;
       CD.busy = true; CD.msg = 'Création du code…'; renderAdmin();
       const r = await window.fire.dev.make(who, lv).catch((e) => ({ ok: false, error: String(e) }));
       CD.busy = false;
@@ -15555,7 +15558,7 @@
     };
     const groups = [...CD.teams.map((t) => [t.id, t.name]), ['*', 'Toutes les équipes']];
     return h('div', { class: 'adm-sec' },
-      h('p', { class: 'muted small' }, 'Tous les codes de FIRE. Les codes d’origine restent dans ton fichier de codes privés ; ceux créés ici s’affichent et se copient. Un code retiré ne marche plus, et les PC qui l’ont utilisé perdent ce qu’il donnait (ton PC garde toujours tout).'),
+      h('p', { class: 'muted small' }, 'Tous les codes de Team Manager eSport. Les codes d’origine restent dans ton fichier de codes privés ; ceux créés ici s’affichent et se copient. Un code retiré ne marche plus, et les PC qui l’ont utilisé perdent ce qu’il donnait (ton PC garde toujours tout).'),
       h('div', { class: 'card adm-grp' }, h('b', null, '➕ Nouveau code'),
         h('div', { class: 'row' },
           h('select', { class: 'inp', style: 'max-width:260px', onchange: (e) => { CD.role = e.target.value; renderAdmin(); } }, ['equipe', 'coach', 'chef', 'multi', ...(window.fire.dev ? ['dev', 'admin'] : [])].map((k) => h('option', { value: k, selected: CD.role === k ? true : null }, CD_ROLE[k]))),
@@ -15563,12 +15566,12 @@
           h('input', { class: 'inp', placeholder: 'Pour qui ? (pseudo)', maxlength: 40, value: CD.who, style: 'max-width:220px', oninput: (e) => { CD.who = e.target.value; } }),
           h('button', { class: 'btn-fire small-btn', disabled: CD.busy ? true : null, onclick: make }, '🔐 Créer le code')),
         h('p', { class: 'muted small' }, CD.role === 'equipe' ? 'Ouvre l’espace de l’équipe, comme le code d’équipe d’origine.' : CD.role === 'coach' ? 'Ouvre l’équipe en mode coach.' : CD.role === 'chef' ? 'Ouvre l’équipe en chef d’équipe (accepter les membres, rôles, planning), sans passer par le code d’équipe.' : CD.role === 'multi' ? 'Mode coach complet dans toutes les équipes, avec le bouton ⇄ pour passer de l’une à l’autre.'
-          : CD.role === 'dev' ? '🧪 Dev : voit tout FIRE (toutes les rubriques, menu Admin, aperçus) mais ne publie rien pour les joueurs.'
+          : CD.role === 'dev' ? '🧪 Dev : voit tout Team Manager eSport (toutes les rubriques, menu Admin, aperçus) mais ne publie rien pour les joueurs.'
             : '🛡️ Admin : droits de staff (coach, chef, modération) et publie aussi les annonces, les cadeaux et événements, la personnalisation et la page publique. Les clés, les codes, les équipes et Discord restent à toi seul.')),
       CD.last ? h('div', { class: 'card adm-grp' }, h('b', null, `${CD_ROLE[CD.last.role]} · ${CD.last.team} · pour ${CD.last.who}`),
         CD.last.long ? h('textarea', { class: 'inp adm-keybox', readonly: true, rows: 4, onclick: (e) => e.target.select() }, CD.last.code) : null,
         h('div', { class: 'row' }, CD.last.long ? null : h('code', { class: 'cd-code' }, CD.last.code), h('button', { class: 'btn-fire small-btn', onclick: () => cdCopy(CD.last.code) }, '📋 Copier')),
-        h('p', { class: 'muted small' }, CD.last.long ? 'Envoie-le en message privé : la personne le colle avec le bouton 🔑 CODE de FIRE Team. Garde-le secret, surtout un code admin : il permet de publier au nom de FIRE.' : 'À entrer avec le bouton 🔑 CODE de FIRE Team (version 2.0.41 ou plus récente).')) : null,
+        h('p', { class: 'muted small' }, CD.last.long ? 'Envoie-le en message privé : la personne le colle avec le bouton 🔑 CODE de Team Manager eSport. Garde-le secret, surtout un code admin : il permet de publier au nom de Team Manager eSport.' : 'À entrer avec le bouton 🔑 CODE de Team Manager eSport (version 2.0.41 ou plus récente).')) : null,
       CD.msg ? h('p', { class: 'small' }, CD.msg) : null,
       (CD.list || []).length ? groups.map(([id, name]) => {
         const l = CD.list.filter((c) => c.team === id); if (!l.length) return null;
@@ -15687,7 +15690,7 @@
         h('select', { class: 'inp rs-sel', onchange: (e) => { A.sub = e.target.value === '1'; } }, h('option', { value: '0', selected: !A.sub ? true : null }, 'Titulaire'), h('option', { value: '1', selected: A.sub ? true : null }, 'Remplaçant')),
         h('button', { class: 'btn-fire small-btn', disabled: RS.busy ? true : null, onclick: go }, RS.busy === t.id + 'add' ? 'Ajout…' : 'Ajouter')),
       A.err ? h('p', { class: 'bad small' }, A.err) : null,
-      h('p', { class: 'muted small' }, 'Il entre dans l’effectif tout de suite. Pour qu’il ouvre FIRE, donne-lui le code de l’équipe (ou un code à son nom dans « Codes d’accès »).'));
+      h('p', { class: 'muted small' }, 'Il entre dans l’effectif tout de suite. Pour qu’il ouvre Team Manager eSport, donne-lui le code de l’équipe (ou un code à son nom dans « Codes d’accès »).'));
   }
   function rsWaiting(t) {
     if (!(t.attente || []).length) return null;
@@ -15709,7 +15712,7 @@
   function rsTeam(t) {
     if (t.ferme && !t.activable) {
       return h('div', { class: 'card adm-grp rs-team' }, h('div', { class: 'row' }, h('b', null, '👥 ' + t.name), h('span', { class: 'spacer' }), h('span', { class: 'small muted' }, '👁 Pas encore visible')),
-        h('p', { class: 'muted small' }, 'Son effectif apparaîtra ici dès que son staff (ou le créateur) aura ouvert FIRE avec la dernière version. Tu pourras le voir, sans le modifier.'));
+        h('p', { class: 'muted small' }, 'Son effectif apparaîtra ici dès que son staff (ou le créateur) aura ouvert Team Manager eSport avec la dernière version. Tu pourras le voir, sans le modifier.'));
     }
     const actBox = () => h('div', { class: 'row' },
           h('input', { class: 'inp', type: 'password', autocomplete: 'off', placeholder: 'Code de l’équipe ' + t.name, value: TA.code[t.id] || '', oninput: (e) => { TA.code[t.id] = e.target.value; } }),
@@ -15749,7 +15752,7 @@
           h('span', { class: 'muted small' }, p.vers ? 'parti dans ' + rsName(p.vers) : 'retiré'), h('span', { class: 'spacer' }),
           h('button', { class: 'linkbtn small', disabled: RS.busy || !t.edit ? true : null, onclick: () => rsSet(t, p, { out: false }, `✅ ${shortName(p.pseudo)} est de retour dans ${t.name}.`) }, '↺ Remettre')))) : null);
   }
-  // Après un passage d'équipe : un code pour que le joueur ouvre sa nouvelle équipe dans FIRE.
+  // Après un passage d'équipe : un code pour que le joueur ouvre sa nouvelle équipe dans Team Manager eSport.
   function rsAfterBox() {
     const A = RS.after;
     if (!A) return null;
@@ -15762,7 +15765,7 @@
     };
     return h('div', { class: 'card adm-grp rs-after' },
       h('div', { class: 'row' }, h('b', null, `🔑 ${shortName(A.pseudo)} est dans ${rsName(A.to)}`), h('span', { class: 'spacer' }), h('button', { class: 'linkbtn small', onclick: () => { RS.after = null; rsPaint(); } }, 'Fermer')),
-      h('p', { class: 'small' }, `Pour que son FIRE ouvre ${rsName(A.to)}, il lui faut le code de cette équipe : il le tape avec le bouton 🔑 CODE. Il garde l’accès à ${rsName(A.from)} tant qu’il a son code : s’il avait un code à son nom, retire-le dans « Codes d’accès ».`),
+      h('p', { class: 'small' }, `Pour que son appli ouvre ${rsName(A.to)}, il lui faut le code de cette équipe : il le tape avec le bouton 🔑 CODE. Il garde l’accès à ${rsName(A.from)} tant qu’il a son code : s’il avait un code à son nom, retire-le dans « Codes d’accès ».`),
       A.code ? h('div', { class: 'row' }, h('code', { class: 'cd-code' }, A.code), h('button', { class: 'linkbtn small', onclick: () => { try { navigator.clipboard.writeText(A.code); RS.msg = '📋 Code copié : envoie-le-lui en message privé.'; } catch (e) { /* */ } rsPaint(); } }, '📋 Copier'))
         : isCreator() && window.fire.codes ? h('div', { class: 'row' }, h('button', { class: 'btn-fire small-btn', disabled: A.busy ? true : null, onclick: mk }, A.busy ? 'Création…' : `🔑 Créer son code ${rsName(A.to)}`)) : null,
       A.err ? h('p', { class: 'bad small' }, '⚠ ' + A.err) : null);
@@ -15811,7 +15814,7 @@
     }
     const who = A.who.trim();
     if (!who) { STA.msg = '⚠ Indique le nom de la personne.'; renderAdmin(); return; }
-    if (A.role === 'admin' && !confirm(`Donner un code ADMIN à ${who} ? Il pourra publier des annonces, des cadeaux et la personnalisation au nom de FIRE.`)) return;
+    if (A.role === 'admin' && !confirm(`Donner un code ADMIN à ${who} ? Il pourra publier des annonces, des cadeaux et la personnalisation au nom de Team Manager eSport.`)) return;
     const r = await staDo('add', () => staMake(A.role, A.team, who), (x) => (x.warn ? '⚠ Code créé, mais la liste n’a pas pu être mise à jour : ' + x.warn : `✅ ${who} est ${staRole(A.role).replace(/^\S+ /, '').toLowerCase()}${['coach', 'chef'].includes(A.role) ? ' de ' + staTeamName(A.team) : ''}.`));
     if (!r) return;
     if (A.role === 'coach' && A.liste) await window.fire.staffAdm.coach(A.team, 'add', who).catch(() => null);
@@ -15850,7 +15853,7 @@
         h('button', { class: 'linkbtn small' + (p.revoked ? '' : ' bad'), disabled: busy ? true : null, onclick: () => staRevoke(p, !p.revoked) }, p.revoked ? '↺ Rétablir' : '🚫 Retirer')));
   }
   function staffAdminTab() {
-    if (!window.fire.staffAdm || !window.fire.codes) return h('div', { class: 'adm-sec' }, h('p', { class: 'muted' }, 'Disponible dans FIRE Team sur PC.'));
+    if (!window.fire.staffAdm || !window.fire.codes) return h('div', { class: 'adm-sec' }, h('p', { class: 'muted' }, 'Disponible dans Team Manager eSport sur PC.'));
     if (!STA.d && !STA.loading) staLoad();
     const D = STA.d || { teams: [], ferme: [] };
     const codes = (CD.list || []).filter((c) => !c.builtin && ['coach', 'chef', 'multi'].includes(c.role)).map((c) => ({ id: c.key, kind: 'code', role: c.role, team: c.team, who: c.label, at: c.at, code: c.code, revoked: c.revoked }));
@@ -15873,7 +15876,7 @@
     const lastBox = STA.last && STA.last.code ? h('div', { class: 'card adm-grp rs-after' },
       h('div', { class: 'row' }, h('b', null, `🔑 Code de ${STA.last.who} (${staRole(STA.last.role)})`), h('span', { class: 'spacer' }), h('button', { class: 'linkbtn small', onclick: () => { STA.last = null; renderAdmin(); } }, 'Fermer')),
       h('div', { class: 'row' }, h('code', { class: 'cd-code' + (String(STA.last.code).length > 40 ? ' long' : '') }, STA.last.code), h('button', { class: 'btn-fire small-btn', onclick: () => { try { navigator.clipboard.writeText(STA.last.code); STA.msg = '📋 Code copié : envoie-le en message privé.'; } catch (e) { /* */ } renderAdmin(); } }, '📋 Copier')),
-      h('p', { class: 'muted small' }, 'Envoie-le-lui en message privé. Il le tape dans FIRE avec le bouton 🔑 CODE. Tu le retrouves ensuite ici (📋 Code).')) : null;
+      h('p', { class: 'muted small' }, 'Envoie-le-lui en message privé. Il le tape dans Team Manager eSport avec le bouton 🔑 CODE. Tu le retrouves ensuite ici (📋 Code).')) : null;
     const teamCard = (t) => {
       const chefs = codes.filter((c) => c.role === 'chef' && c.team === t.id), coachC = codes.filter((c) => c.role === 'coach' && c.team === t.id);
       const pn = (sl) => { const x = (t.joueurs || []).find((j) => j.slug === sl); return x ? shortName(x.pseudo) : vocalName(sl); };
@@ -15910,11 +15913,11 @@
   const rsPaint = () => (S.section === 'carnet' ? renderCarnet() : S.section === 'capitaine' ? renderCapitaine() : renderAdmin());
   function teamsAdminTab() {
     if (RS.teams === null && !RS.loading) rsLoad();
-    if (!(window.fire.roster && window.fire.roster.all)) return h('div', { class: 'adm-sec' }, h('p', { class: 'muted' }, 'Disponible dans FIRE Team sur PC.'));
+    if (!(window.fire.roster && window.fire.roster.all)) return h('div', { class: 'adm-sec' }, h('p', { class: 'muted' }, 'Disponible dans Team Manager eSport sur PC.'));
     const teams = RS.teams || [];
     return h('div', { class: 'adm-sec' },
       h('div', { class: 'row' },
-        h('p', { class: 'muted small', style: 'margin:0' }, 'Glisse un joueur entre Titulaires et Remplaçants, ou dans une autre équipe. Chaque changement s’applique tout de suite dans le FIRE de toute l’équipe, sans publier.'),
+        h('p', { class: 'muted small', style: 'margin:0' }, 'Glisse un joueur entre Titulaires et Remplaçants, ou dans une autre équipe. Chaque changement s’applique tout de suite dans l’appli de toute l’équipe, sans publier.'),
         h('span', { class: 'spacer' }), h('button', { class: 'linkbtn small', disabled: RS.loading ? true : null, onclick: () => { RS.msg = ''; rsLoad(); rsPaint(); } }, RS.loading ? 'Chargement…' : '↻ Actualiser')),
       RS.msg ? h('p', { class: 'small rs-msg' }, RS.msg) : null,
       rsAfterBox(),
@@ -15930,7 +15933,7 @@
     const t0 = ((PUB.page && PUB.page.teams) || []).find((t) => t.id === tid);
     const eq = ((S.cfg && S.cfg.equipes) || {})[tid];
     const nm = tid === 'alpha' ? 'Alpha' : (eq && eq.equipe) || tid;
-    PA.ds[tid] = load(pubDraftKey(), null) || { id: tid, name: (t0 && t0.name) || nm, tag: (t0 && t0.tag) || 'FIRE', desc: (t0 && t0.desc) || (tid === 'alpha' ? 'L’équipe principale de FIRE.' : 'Une équipe de la famille FIRE.'),
+    PA.ds[tid] = load(pubDraftKey(), null) || { id: tid, name: (t0 && t0.name) || nm, tag: (t0 && t0.tag) || 'FIRE', desc: (t0 && t0.desc) || (tid === 'alpha' ? 'L’équipe principale de FIRE.' : 'Une équipe de la famille Team Manager eSport.'),
       twitch: (t0 && t0.twitch) || (tid === 'alpha' ? TWITCH.ch : ''), news: (t0 && t0.news) || [], matches: (t0 && t0.matches) || [], clips: (t0 && t0.clips) || [] };
     return (PA.d = PA.ds[tid]);
   }
@@ -15995,7 +15998,7 @@
           h('button', { class: 'btn-fire small-btn', onclick: () => { if (!PA.n.t.trim()) return; D.news.push({ id: 'n' + Date.now().toString(36), t: PA.n.t.trim(), txt: PA.n.txt.trim(), at: Date.now() }); PA.n = { t: '', txt: '' }; pubKeep(); renderAdmin(); } }, '➕ Ajouter')),
         D.news.slice().sort((a, b) => b.at - a.at).map((n) => h('div', { class: 'row pub-n' }, h('b', null, n.t), h('span', { class: 'muted small' }, n.txt.slice(0, 80)), del(D.news, D.news.indexOf(n))))),
       h('div', { class: 'card adm-grp' }, h('b', null, '🎬 Clips à montrer'),
-        h('p', { class: 'muted small' }, 'Un lien vers un clip public (YouTube, Twitch, Medal…). Les clips de FIRE restent privés tant que tu ne les publies pas ailleurs.'),
+        h('p', { class: 'muted small' }, 'Un lien vers un clip public (YouTube, Twitch, Medal…). Les clips de Team Manager eSport restent privés tant que tu ne les publies pas ailleurs.'),
         h('div', { class: 'row' }, inp(PA.c, 'title', 80, 'Titre'), inp(PA.c, 'url', 300, 'https://…'),
           h('button', { class: 'btn-fire small-btn', onclick: () => { if (!/^https:\/\//.test(PA.c.url.trim())) { PA.msg = '⚠ Le lien doit commencer par https://'; renderAdmin(); return; } D.clips.push({ id: 'c' + Date.now().toString(36), title: PA.c.title.trim(), url: PA.c.url.trim() }); PA.c = { title: '', url: '' }; pubKeep(); renderAdmin(); } }, '➕ Ajouter')),
         D.clips.map((c, i) => h('div', { class: 'row pub-n' }, h('b', null, c.title || 'Clip'), h('span', { class: 'muted small' }, c.url), del(D.clips, i)))),
@@ -16007,7 +16010,7 @@
   function renderAdmin() {
     try { lastStateSave(); } catch (e) { /* */ }
     const view = $('view');
-    if (!isAdmin()) { view.replaceChildren(h('div', { class: 'card' }, h('p', null, '🛠️ Le menu Admin est réservé au créateur de FIRE, sur son PC.'))); return; }
+    if (!isAdmin()) { view.replaceChildren(h('div', { class: 'card' }, h('p', null, '🛠️ Le menu Admin est réservé au créateur de Team Manager eSport, sur son PC.'))); return; }
     admOpen();
     const D = ADM.draft;
     const set = (patch) => { Object.assign(D, patch); if (ADM.preview) { ADM.preview = clone(D); appCfgApply(); renderNav(); } renderAdmin(); };
@@ -16020,17 +16023,17 @@
       body = null;
     } else if (ADM.tab === 'look') {
       body = h('div', { class: 'adm-sec' },
-        field('Nom de l’app', 'Affiché dans le menu et sur l’écran du code. Vide : « FIRE Team ».', h('input', { class: 'inp', value: D.brand || '', maxlength: 30, placeholder: 'FIRE Team', onchange: (e) => set({ brand: e.target.value.trim() }) })),
-        field('Police de l’app', 'Pour tout le texte de FIRE, chez toute l’équipe.', h('select', { class: 'inp', onchange: (e) => set({ font: fontKey(e.target.value) }) }, ADMIN_FONTS.map(([n, l]) => h('option', { value: n, selected: fontKey(n) === (D.font || '') ? true : null, style: n ? `font-family:'${n}'` : '' }, l)))),
+        field('Nom de l’app', 'Affiché dans le menu et sur l’écran du code. Vide : « Team Manager eSport ».', h('input', { class: 'inp', value: D.brand || '', maxlength: 30, placeholder: 'Team Manager eSport', onchange: (e) => set({ brand: e.target.value.trim() }) })),
+        field('Police de l’app', 'Pour tout le texte de Team Manager eSport, chez toute l’équipe.', h('select', { class: 'inp', onchange: (e) => set({ font: fontKey(e.target.value) }) }, ADMIN_FONTS.map(([n, l]) => h('option', { value: n, selected: fontKey(n) === (D.font || '') ? true : null, style: n ? `font-family:'${n}'` : '' }, l)))),
         field('Couleur principale', 'Boutons, onglets actifs, liens. Vide : la couleur du thème.', h('div', { class: 'row' }, h('input', { type: 'color', value: D.accent || '#ff5e3a', onchange: (e) => set({ accent: e.target.value }) }), D.accent ? h('button', { class: 'linkbtn small', onclick: () => set({ accent: '' }) }, '↺ Couleur du thème') : h('small', { class: 'muted' }, 'couleur du thème'))),
-        field('Thème par défaut', 'Pour ceux qui n’ont pas encore choisi le leur (chacun garde son choix).', h('select', { class: 'inp', onchange: (e) => set({ theme: e.target.value }) }, [h('option', { value: '' }, '— celui de l’app (FIRE) —')].concat(THEMES.map(([id, l]) => h('option', { value: id, selected: D.theme === id ? true : null }, l))))));
+        field('Thème par défaut', 'Pour ceux qui n’ont pas encore choisi le leur (chacun garde son choix).', h('select', { class: 'inp', onchange: (e) => set({ theme: e.target.value }) }, [h('option', { value: '' }, '— celui de l’app (Team Manager eSport) —')].concat(THEMES.map(([id, l]) => h('option', { value: id, selected: D.theme === id ? true : null }, l))))));
     } else if (ADM.tab === 'switch') {
       const sw = (on, title, help, fn) => h('label', { class: 'vs-sw adm-sw' }, h('span', null, h('b', null, title), h('small', null, help)), h('input', { type: 'checkbox', class: 'vs-tog', checked: on ? true : null, onchange: (e) => fn(e.target.checked) }));
       const members = admRoster();
       const ok = new Set(D.captureOk || []);
       body = h('div', { class: 'adm-sec' },
-        sw(D.capture !== 'off', '🛡️ Anti capture d’écran', 'FIRE apparaît noir sur les captures, enregistrements et partages d’écran (PC). Décoche pour l’autoriser à tout le monde.', (v) => set({ capture: v ? '' : 'off' })),
-        D.capture !== 'off' ? h('div', { class: 'card adm-grp' }, h('b', null, 'Autoriser la capture à certains membres'), h('p', { class: 'muted small' }, 'Coche ceux qui ont le droit de capturer ou de partager FIRE (pour toi aussi).'),
+        sw(D.capture !== 'off', '🛡️ Anti capture d’écran', 'Team Manager eSport apparaît noir sur les captures, enregistrements et partages d’écran (PC). Décoche pour l’autoriser à tout le monde.', (v) => set({ capture: v ? '' : 'off' })),
+        D.capture !== 'off' ? h('div', { class: 'card adm-grp' }, h('b', null, 'Autoriser la capture à certains membres'), h('p', { class: 'muted small' }, 'Coche ceux qui ont le droit de capturer ou de partager Team Manager eSport (pour toi aussi).'),
           h('div', { class: 'adm-who' }, members.map((p) => h('label', { class: 'adm-chk' }, h('input', { type: 'checkbox', checked: ok.has(p.slug) ? true : null, onchange: (e) => { const l = new Set(D.captureOk || []); if (e.target.checked) l.add(p.slug); else l.delete(p.slug); set({ captureOk: [...l] }); } }), avatarEl(p.slug, 'adm-av'), vocalName(p.slug)))),
           h('label', { class: 'adm-chk' }, h('input', { type: 'checkbox', checked: D.coachCapture !== 'off' ? true : null, onchange: (e) => set({ coachCapture: e.target.checked ? '' : 'off' }) }), ' 🎓 Toujours autoriser les coachs (dans toutes les équipes)')) : null,
         sw(!D.petsOff, '🐾 Compagnons', 'Les compagnons en bas à droite de l’app, pour toute l’équipe.', (v) => set({ petsOff: !v })),
@@ -16108,7 +16111,7 @@
       body = h('div', { class: 'adm-sec' },
         field('Messages de l’accueil', 'La petite phrase sous « Salut … », tirée au hasard. Un message par ligne. Vide : les messages drôles d’origine.',
           h('textarea', { class: 'inp', rows: 10, placeholder: 'Bonnes games !\nPense à ward 👁️\n…', onchange: (e) => set({ fun: e.target.value.split('\n').map((x) => x.trim()).filter(Boolean).slice(0, 80) }) }, (D.fun || []).join('\n'))),
-        h('p', { class: 'muted small' }, `${(D.fun || []).length ? (D.fun || []).length + ' phrase' + ((D.fun || []).length > 1 ? 's' : '') + ' à toi' : 'Aucune phrase à toi : FIRE garde ses phrases drôles d’origine'}. Pour un message important à toute l’équipe, utilise plutôt « 📢 Annonces » dans Communication.`));
+        h('p', { class: 'muted small' }, `${(D.fun || []).length ? (D.fun || []).length + ' phrase' + ((D.fun || []).length > 1 ? 's' : '') + ' à toi' : 'Aucune phrase à toi : Team Manager eSport garde ses phrases drôles d’origine'}. Pour un message important à toute l’équipe, utilise plutôt « 📢 Annonces » dans Communication.`));
     } else if (ADM.tab === 'team') {
       const B = D.bans || (D.bans = []);
       // Tout le monde : mon équipe, les autres équipes (titulaires, remplaçants, retirés, en attente), le staff, les admins
@@ -16136,9 +16139,9 @@
       const banRow = (p) => { const b = B.find((x) => x.slug === p.slug);
         return h('div', { class: 'adm-it' + (b ? ' off' : '') }, avatarEl(p.slug, 'adm-av'), h('b', { class: 'adm-ptitle' }, banName(p)), h('small', { class: 'muted ban-grps' }, p.grps.filter((g) => g !== '🚫 banni').join(' · ')), b ? h('small', { class: 'bad' }, '🚫 banni' + (b.why ? ' · ' + b.why : '')) : null,
           b ? h('button', { class: 'btn-ghost small-btn', onclick: () => set({ bans: B.filter((x) => x.slug !== p.slug) }) }, '↺ Débannir')
-            : p.slug === vocalMe() ? h('small', { class: 'muted' }, 'c’est toi') : isCreatorSlug(p.slug) ? h('small', { class: 'muted' }, '👑 créateur, intouchable') : h('button', { class: 'btn-ghost small-btn adm-ban', onclick: async () => { const why = await askText(`Bannir ${banName(p)} de FIRE ? Raison (facultatif) :`, '', { title: '🚫 Bannir', max: 200, ok: '🚫 Bannir', danger: true, hint: 'Son FIRE se verrouille, il quitte le vocal et disparaît des listes. Tu pourras le débannir ici.' }); if (why === null) return; set({ bans: B.concat([{ slug: p.slug, why: String(why).slice(0, 200), at: Date.now() }]) }); } }, '🚫 Bannir')); };
+            : p.slug === vocalMe() ? h('small', { class: 'muted' }, 'c’est toi') : isCreatorSlug(p.slug) ? h('small', { class: 'muted' }, '👑 créateur, intouchable') : h('button', { class: 'btn-ghost small-btn adm-ban', onclick: async () => { const why = await askText(`Bannir ${banName(p)} de Team Manager eSport ? Raison (facultatif) :`, '', { title: '🚫 Bannir', max: 200, ok: '🚫 Bannir', danger: true, hint: 'Son appli se verrouille, il quitte le vocal et disparaît des listes. Tu pourras le débannir ici.' }); if (why === null) return; set({ bans: B.concat([{ slug: p.slug, why: String(why).slice(0, 200), at: Date.now() }]) }); } }, '🚫 Bannir')); };
       body = h('div', { class: 'adm-sec' },
-        h('div', { class: 'card adm-grp' }, h('b', null, '🚫 Bannir ou débannir'), h('p', { class: 'muted small' }, 'Un membre banni voit son FIRE se verrouiller (même s’il change de pseudo), il quitte le vocal, disparaît des listes et ses messages ne s’affichent plus. Ça s’applique à la publication. Pour une coupure totale, le coach peut aussi changer le code d’équipe.'),
+        h('div', { class: 'card adm-grp' }, h('b', null, '🚫 Bannir ou débannir'), h('p', { class: 'muted small' }, 'Un membre banni voit son appli se verrouiller (même s’il change de pseudo), il quitte le vocal, disparaît des listes et ses messages ne s’affichent plus. Ça s’applique à la publication. Pour une coupure totale, le coach peut aussi changer le code d’équipe.'),
           h('div', { class: 'row ban-tools' }, h('input', { class: 'inp', type: 'search', placeholder: `🔎 Chercher parmi les ${everyone.length} membres (nom, équipe, rôle…)`, value: ADM.banQ || '',
             oninput: (e) => { ADM.banQ = e.target.value; const pos = e.target.selectionStart; renderAdmin(); const i = document.querySelector('.ban-tools input'); if (i) { i.focus(); try { i.setSelectionRange(pos, pos); } catch (er) { /* */ } } } }),
             RS.loading || STA.loading ? h('small', { class: 'muted' }, '⏳ Chargement des autres équipes…') : h('small', { class: 'muted' }, `${everyone.length} membre${everyone.length > 1 ? 's' : ''} · ${B.length} banni${B.length > 1 ? 's' : ''}`)),
@@ -16156,7 +16159,7 @@
         pfx: ['🌠 Effet de profil', 'Une animation par-dessus la carte de profil : GIF ou WebP animé transparent (paillettes, flammes…).'],
         plate: ['🏷️ Plaque de nom', 'Le fond derrière le pseudo dans la liste des membres. Image en longueur (par exemple 400 × 60).'],
         bubble: ['💬 Effet de messages', 'Le fond des messages dans la discussion. Image ou motif, le texte reste en blanc par-dessus.'],
-        appbg: ['🌄 Fond d’app', 'Derrière tout FIRE (chez celui qui l’équipe). Grande image (par exemple 1920 × 1080).'],
+        appbg: ['🌄 Fond d’app', 'Derrière tout Team Manager eSport (chez celui qui l’équipe). Grande image (par exemple 1920 × 1080).'],
         grad: ['🎨 Dégradé de pseudo', 'Deux couleurs pour le pseudo. Pas d’image : choisis les couleurs.'],
       };
       const kind = ADM.nk || 'pet';
@@ -16227,7 +16230,7 @@
       body = h('div', { class: 'adm-sec' }, ...journalTab());
     } else {
       body = h('div', { class: 'adm-sec' },
-        field('CSS de l’équipe', 'Pour aller au bout : tout ce que tu écris ici s’applique au style de FIRE chez tout le monde (couleurs, tailles, arrondis, cacher un bloc…). « Essayer sur mon PC » pour voir avant de publier.',
+        field('CSS de l’équipe', 'Pour aller au bout : tout ce que tu écris ici s’applique au style de Team Manager eSport chez tout le monde (couleurs, tailles, arrondis, cacher un bloc…). « Essayer sur mon PC » pour voir avant de publier.',
           h('textarea', { class: 'inp adm-css', rows: 16, spellcheck: 'false', placeholder: '/* exemple */\n.card { border-radius: 24px; }\n.navbtn { font-size: 15px; }', onchange: (e) => set({ css: e.target.value.slice(0, 20000) }) }, D.css || '')));
     }
     const dirty = admDirty();
@@ -16242,7 +16245,7 @@
       admSteps(ADM.tab));
     const banner = hub ? null : ro ? h('p', { class: 'plan-ro' }, '🧪 Mode dev : tu vois tout le menu Admin et tu peux essayer sur ton PC, mais rien n’est publié pour l’équipe.')
       : S.coachState.dev === 'admin' ? h('p', { class: 'plan-ro' }, '🛡️ Code admin : tes publications sont signées par ta clé admin. Les cartes 👑 (codes, clés, équipes, Discord) restent au créateur.') : null;
-    const pv = !hub ? null : h('div', { class: 'card adm-pv' }, h('b', null, '👁️ Voir FIRE comme…'), h('small', { class: 'muted' }, 'Un aperçu pour toi seul : ton Admin, tes réglages et tes droits restent intacts.'),
+    const pv = !hub ? null : h('div', { class: 'card adm-pv' }, h('b', null, '👁️ Voir Team Manager eSport comme…'), h('small', { class: 'muted' }, 'Un aperçu pour toi seul : ton Admin, tes réglages et tes droits restent intacts.'),
       h('div', { class: 'pv-grid' }, ['basique', 'joueur', 'equipe'].map((k) => h('button', { class: 'pv-opt', onclick: () => { planPreview(k); go('accueil'); } },
         h('b', null, PV_LABEL[k][0]), h('small', { class: 'muted' }, PV_LABEL[k][1])))));
     const bar = (hub || (T && T[3] === 'now')) && !dirty ? null : h('div', { class: 'card adm-bar' + (dirty ? ' dirty' : '') },
@@ -16251,8 +16254,8 @@
         h('button', { class: 'btn-fire', disabled: ADM.busy || !dirty || ro ? true : null, title: ro ? 'Mode dev : publication réservée aux admins' : '', onclick: () => admPublish(D) }, '📤 Publier pour toute l’équipe'),
         dirty ? h('button', { class: 'linkbtn small', onclick: () => { ADM.draft = null; ADM.preview = null; appCfgApply(); render(); } }, '↶ Annuler mes changements') : null,
         h('span', { class: 'spacer' }),
-        ro ? null : h('button', { class: 'linkbtn small', onclick: () => { if (confirm('Remettre tout FIRE comme à l’origine pour toute l’équipe ?')) admPublish({}); } }, '⟲ Tout remettre par défaut')),
-      h('small', { class: dirty ? 'warn' : 'muted' }, ADM.msg || (ro ? '🧪 Mode dev : essaie sur ton PC, un admin publiera.' : dirty ? '● Changements pas encore publiés : clique « Publier pour toute l’équipe ».' : APPCFG ? 'Tout est publié.' : 'FIRE est comme à l’origine.')));
+        ro ? null : h('button', { class: 'linkbtn small', onclick: () => { if (confirm('Remettre tout Team Manager eSport comme à l’origine pour toute l’équipe ?')) admPublish({}); } }, '⟲ Tout remettre par défaut')),
+      h('small', { class: dirty ? 'warn' : 'muted' }, ADM.msg || (ro ? '🧪 Mode dev : essaie sur ton PC, un admin publiera.' : dirty ? '● Changements pas encore publiés : clique « Publier pour toute l’équipe ».' : APPCFG ? 'Tout est publié.' : 'Team Manager eSport est comme à l’origine.')));
     const bodyEl = body ? h('div', { class: 'card adm-body' }, body) : null;
     if (split) {
       const R = admRole(), Dn = admNet(ADM.draft || {}), Bs = admBase();
@@ -16316,7 +16319,7 @@
       actLog('bug', mode === 'info' ? 'Réponse à un rapport de bug' : 'Bug réglé');
       if (mode === 'info') { (BR.sent[x.id] = BR.sent[x.id] || []).push(texte.length > 80 ? texte.slice(0, 80) + '…' : texte); BH.txt[x.id] = ''; }
       else { t.bugs = t.bugs.filter((y) => y.id !== x.id); t.regles = [{ id: x.id, qui: x.qui, texte: String(x.texte || '').slice(0, 200), at: x.at, fin: Date.now(), by: vocalMe() || S.moi || 'staff', reponse: mode === 'close' ? '' : texte.slice(0, 200) }].concat(t.regles || []); BH.open = null; }
-      popup(mode === 'close' ? '✓ Rapport classé réglé' : '✉️ Réponse envoyée', mode === 'close' ? 'Il passe dans « Réglés ».' : `${x.qui} reçoit une notification dans FIRE.`, null);
+      popup(mode === 'close' ? '✓ Rapport classé réglé' : '✉️ Réponse envoyée', mode === 'close' ? 'Il passe dans « Réglés ».' : `${x.qui} reçoit une notification dans Team Manager eSport.`, null);
     } else BH.msg = '⚠ ' + ((r && r.error) || 'envoi impossible');
     bhRefresh();
   }
@@ -16327,9 +16330,9 @@
     return h('div', { class: 'bh-tech' },
       h('button', { class: 'linkbtn small', onclick: () => { BH.tech[x.id] = !on; bhRefresh(); } }, (on ? '▾' : '▸') + ' 🧾 Infos techniques' + (tc.crash ? ' · ⚠ plantage récent' : '') + (tc.errs && tc.errs.length ? ` · ${tc.errs.length} erreur${tc.errs.length > 1 ? 's' : ''}` : '')),
       on ? h('div', { class: 'bh-tech-in' },
-        h('div', { class: 'bh-kvs' }, row('Windows', tc.windows), row('FIRE', tc.fire ? 'v' + tc.fire + (tc.electron ? ' · Electron ' + tc.electron : '') : ''), row('Mémoire', tc.ram), row('Écran', tc.ecran), row('Ouvert depuis', tc.uptime), row('Dernier plantage', tc.crash)),
+        h('div', { class: 'bh-kvs' }, row('Windows', tc.windows), row('Team Manager eSport', tc.fire ? 'v' + tc.fire + (tc.electron ? ' · Electron ' + tc.electron : '') : ''), row('Mémoire', tc.ram), row('Écran', tc.ecran), row('Ouvert depuis', tc.uptime), row('Dernier plantage', tc.crash)),
         tc.errs && tc.errs.length ? h('div', null, h('small', { class: 'muted' }, 'Dernières erreurs de l’affichage'), h('pre', { class: 'bh-pre' }, tc.errs.join('\n'))) : null,
-        tc.log ? h('div', null, h('small', { class: 'muted' }, 'Fin du journal de FIRE'), h('pre', { class: 'bh-pre' }, tc.log.split('\n').slice(-40).join('\n'))) : null,
+        tc.log ? h('div', null, h('small', { class: 'muted' }, 'Fin du journal de Team Manager eSport'), h('pre', { class: 'bh-pre' }, tc.log.split('\n').slice(-40).join('\n'))) : null,
         h('button', { class: 'linkbtn small', onclick: () => { try { navigator.clipboard.writeText(JSON.stringify({ rapport: { qui: x.qui, version: x.version, texte: x.texte }, tech: tc }, null, 1)); BH.msg = '📋 Rapport et infos techniques copiés.'; } catch (e) { /* */ } bhRefresh(); } }, '📋 Tout copier')) : null);
   }
   function bhCard(t, x, multi) {
@@ -16352,7 +16355,7 @@
       x.statut === 'encours' && x.suivi ? h('p', { class: 'small bh-suivi' }, `🔧 ${vocalName(x.suivi)} s’en occupe depuis ${bhAgo(x.suiviAt)}.`) : null,
       (BR.sent[x.id] || []).map((m) => h('p', { class: 'small bug-sent' }, '✉️ Réponse envoyée : « ' + m + ' »')),
       open ? h('div', { class: 'bug-reply' },
-        h('small', { class: 'muted' }, bhSlug(x) ? `Ta réponse à ${x.qui} (il reçoit une notification dans FIRE) :` : 'Envoyé sans pseudo : on ne peut pas lui répondre.'),
+        h('small', { class: 'muted' }, bhSlug(x) ? `Ta réponse à ${x.qui} (il reçoit une notification dans Team Manager eSport) :` : 'Envoyé sans pseudo : on ne peut pas lui répondre.'),
         bhSlug(x) ? ta : null,
         h('div', { class: 'row' },
           bhSlug(x) ? h('button', { class: 'btn-fire small-btn', disabled: BH.busy ? true : null, onclick: () => bhAnswer(t, x, 'regle') }, '✅ Envoyer : c’est réglé') : null,
@@ -16390,7 +16393,7 @@
           !n.regles ? h('p', { class: 'muted bh-empty' }, 'Les rapports réglés des 60 derniers jours apparaîtront ici.') : null));
   }
 
-  // ===== Qui est à jour : version de FIRE de chaque membre (d'après son activité) =====
+  // ===== Qui est à jour : version de Team Manager eSport de chaque membre (d'après son activité) =====
   const VER = { rows: null, loading: false, err: '' };
   async function verLoad() {
     if (VER.loading || !window.fire.staff) return;
@@ -16437,7 +16440,7 @@
           h('span', { class: 'ver-v' }, r.v ? 'v' + r.v : '—'),
           h('span', { class: 'ver-st' }, st(r) === 'ok' ? '✅ À jour' : st(r) === 'old' ? '⚠ À mettre à jour' : '❔ Jamais vu'),
           h('span', { class: 'muted small ver-vu' }, r.vu ? 'vu ' + bhAgo(r.vu) : ''))))))
-      , h('p', { class: 'muted small' }, 'La version vient de l’activité que FIRE envoie toutes les 3 minutes quand il est ouvert. Un membre « en retard » reçoit la mise à jour à sa prochaine ouverture de FIRE : s’il reste bloqué, dis-lui d’aller dans Paramètres › Mises à jour.')];
+      , h('p', { class: 'muted small' }, 'La version vient de l’activité que Team Manager eSport envoie toutes les 3 minutes quand il est ouvert. Un membre « en retard » reçoit la mise à jour à sa prochaine ouverture de Team Manager eSport : s’il reste bloqué, dis-lui d’aller dans Paramètres › Mises à jour.')];
   }
 
   // ===== Journal des actions admin : qui a publié quoi, et retour à l'état d'avant =====
@@ -16485,7 +16488,7 @@
   }
 
   // ======================= Confort et prise en main =======================
-  // Les outils du haut de FIRE : 🔎 recherche (Ctrl+K), ❔ aide de la page, 🔔 notifications.
+  // Les outils du haut de Team Manager eSport : 🔎 recherche (Ctrl+K), ❔ aide de la page, 🔔 notifications.
   function qolTools() {
     if ($('qol-tools')) { ncBell(); return; }
     const ref = $('code-btn'); if (!ref || !ref.parentNode) return;
@@ -16509,7 +16512,7 @@
       NC.list.unshift({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), at: Date.now(), t, b, s: section || '', lu: false });
       NC.list = NC.list.filter((x) => Date.now() - x.at < 14 * 86400000).slice(0, 80);
       save('fire.nc', NC.list); ncBell(); if (NC.open) ncPanel(true);
-    } catch (e) { /* le centre de notifications ne doit jamais casser FIRE */ }
+    } catch (e) { /* le centre de notifications ne doit jamais casser Team Manager eSport */ }
   }
   const ncUnread = () => NC.list.filter((x) => !x.lu).length;
   function ncBell() {
@@ -16564,21 +16567,21 @@
     revue: ['Chaque game revue sur la carte, en vidéo, avec l’analyse.', ['Choisis une partie.', 'Fais défiler la game, mets des notes ou des dessins.', 'Partage-la à l’équipe pour la revoir ensemble.']],
     scrims: ['Vos scrims : adversaires, résultats et notes.', ['« ➕ » ajoute un scrim.', 'Note le résultat et ce qu’il faut retenir.', 'Retrouve l’historique par adversaire.']],
     parties: ['Les 20 dernières games d’un joueur, décortiquées.', ['Choisis un joueur.', 'Ouvre une partie pour l’analyse détaillée.', 'Les tendances sont résumées en haut.']],
-    outils: ['Les meilleurs outils et sites pour progresser.', ['Ceux marqués « Intégré à FIRE » s’ouvrent directement ici.', 'Les autres sites s’ouvrent dans le navigateur de FIRE.', '« 🔬 Analyse de parties » décortique les games d’un joueur.']],
+    outils: ['Les meilleurs outils et sites pour progresser.', ['Ceux marqués « Intégré à Team Manager eSport » s’ouvrent directement ici.', 'Les autres sites s’ouvrent dans le navigateur de Team Manager eSport.', '« 🔬 Analyse de parties » décortique les games d’un joueur.']],
     reunion: ['Les outils des coachs pour enseigner en direct.', ['Ouvre un tableau ou une carte.', 'Dessine et explique.', 'Partage ton écran dans le vocal.']],
     chat: ['La discussion de l’équipe et tes messages privés.', ['Choisis un salon ou une personne à gauche.', 'Écris en bas, Entrée pour envoyer.', 'La discussion est aussi en bas à gauche, sur toutes les pages.']],
-    idees: ['Propose des idées pour l’équipe ou pour FIRE, vote et commente.', ['« Nouvelle idée » en haut.', 'Vote ▲ ▼ pour les idées des autres.', '« ⧉ Détacher » l’ouvre dans sa propre fenêtre.']],
+    idees: ['Propose des idées pour l’équipe ou pour Team Manager eSport, vote et commente.', ['« Nouvelle idée » en haut.', 'Vote ▲ ▼ pour les idées des autres.', '« ⧉ Détacher » l’ouvre dans sa propre fenêtre.']],
     vocal: ['Les salons vocaux de l’équipe, avec le partage d’écran.', ['Clique sur un salon pour le rejoindre.', 'Un souci de son ? Ctrl+K puis « micro » lance le test guidé du micro et du casque.', 'La petite barre en haut garde le vocal sur toutes les pages.']],
     clips: ['Tes meilleurs moments, enregistrés tout seuls pendant les games.', ['Pendant une game, la touche de clip garde les dernières secondes ; tes kills et les objectifs sont gardés tout seuls.', '« 🎬 Mes clips » : regarde-les et partage-les à l’équipe.', 'Règle la durée et la qualité ici ; « 📂 Ouvrir le dossier » les montre sur ton PC.']],
-    stream: ['Le live Twitch de Toks42o, directement dans FIRE.', ['Le live s’affiche quand il est en ligne.', 'Une pastille LIVE te prévient.', 'Tu peux continuer à utiliser FIRE en même temps.']],
+    stream: ['Le live Twitch de Toks42o, directement dans Team Manager eSport.', ['Le live s’affiche quand il est en ligne.', 'Une pastille LIVE te prévient.', 'Tu peux continuer à utiliser Team Manager eSport en même temps.']],
     boutique: ['Effets de profil, pseudos animés et packs, tout gratuit avec tes Braises.', ['Regarde les articles par catégorie.', 'Achète avec tes Braises (gagnées en jouant et en te connectant).', 'Équipe tes articles dans ton profil.']],
     recompenses: ['Tes Braises, tes défis du jour et les événements.', ['Récupère ta connexion du jour.', 'Fais les défis pour gagner des Braises.', 'Dépense-les dans la Boutique.']],
     equipes: ['Les pages publiques des équipes FIRE.', ['Choisis une équipe.', 'Matchs, actus et clips de l’équipe.', 'Tu peux apparaître sur la page de ton équipe (option dans ton profil).']],
     seances: ['Chaque séance de l’équipe : avant (l’objectif du coach), les exercices, et après (le débrief).', ['Choisis une séance à gauche : à venir en haut, passées en dessous.', '🎯 Avant : l’objectif, le déroulé, TON focus et le message du coach.', '📋 Les exercices cochés, puis 📝 le débrief, avec un mot pour toi.']],
     capitaine: ['L’espace du capitaine et du coach, en onglets : tableau de bord, séances, joueurs, stats, bibliothèque, notes privées et réglages.', ['📋 Le tableau de bord montre ce qui reste à faire, avec un bouton pour chaque chose.', '📅 Séances : la compo, la préparation (avec la bibliothèque et l’IA), l’adversaire, puis le débrief et les avis des joueurs.', '🧑 Joueurs : objectifs perso, historique et notes privées. 🔒 Les notes du staff sont chiffrées : les joueurs ne peuvent pas les lire.']],
-    carnet: ['Le suivi de l’équipe pour le staff : activité, notes, rôles, modération.', ['« Demandes » : accepte les nouveaux membres.', '« Activité » : ce que fait chacun dans FIRE.', '« Notes » : les notes du staff sur chaque joueur.']],
+    carnet: ['Le suivi de l’équipe pour le staff : activité, notes, rôles, modération.', ['« Demandes » : accepte les nouveaux membres.', '« Activité » : ce que fait chacun dans Team Manager eSport.', '« Notes » : les notes du staff sur chaque joueur.']],
     annonces: ['Un message à toute l’équipe, avec qui l’a lu.', ['Écris ton annonce.', 'Choisis toute l’équipe ou quelques personnes.', 'Regarde qui l’a lue en dessous.']],
-    patch: ['Les nouveautés de FIRE, et l’endroit pour signaler un bug.', ['La dernière version est en haut.', '« 🐞 Signaler un bug » si quelque chose ne marche pas.', 'Les réponses du staff à tes rapports arrivent ici.']],
+    patch: ['Les nouveautés de Team Manager eSport, et l’endroit pour signaler un bug.', ['La dernière version est en haut.', '« 🐞 Signaler un bug » si quelque chose ne marche pas.', 'Les réponses du staff à tes rapports arrivent ici.']],
     settings: ['Ton compte, l’apparence, la voix, les notifications.', ['Choisis une catégorie à gauche.', 'Les changements s’appliquent tout de suite.', 'Ctrl+K trouve un réglage par son nom.']],
   };
   const HELP = { force: null };
@@ -16592,7 +16595,7 @@
     if (!x || basicView() || ['admin', 'stream', 'web'].includes(sec)) return;
     const forced = HELP.force === sec;
     const onb = load('fire.onb', null);
-    // Aide automatique pour les nouveaux ; ceux qui connaissent déjà FIRE l'ouvrent avec ❔.
+    // Aide automatique pour les nouveaux ; ceux qui connaissent déjà Team Manager eSport l'ouvrent avec ❔.
     if (!forced && (load('fire.help.off', false) || helpSeen().includes(sec) || !onb || onb.ancien)) return;
     const view = $('view'); if (!view || view.querySelector('.help-card')) return;
     const name = ((S.navItems || []).find((it) => it[0] === sec) || [])[2] || PAGE_NAMES[sec] || sec;
@@ -16612,11 +16615,11 @@
 
   // ----- Premier lancement guidé (et « Revoir la visite guidée ») -----
   const ONB = { step: 0, el: null };
-  // Regardé au lancement, avant que FIRE n'enregistre quoi que ce soit : ce PC a-t-il déjà servi ?
+  // Regardé au lancement, avant que Team Manager eSport n'enregistre quoi que ce soit : ce PC a-t-il déjà servi ?
   const QOL_OLD = (() => { try { return !!load('fire.lastSection', null) || Object.keys(load('fire.visits', {}) || {}).length > 2 || !!load('fire.moi', null) || !!load('fire.chat.seen', 0); } catch (e) { return false; } })();
   function onbStart() {
     if (load('fire.onb', null) || MOBILE) return;
-    // Déjà utilisateur de FIRE (avant cette version) : pas de visite, juste ce qui est nouveau pour se repérer.
+    // Déjà utilisateur de Team Manager eSport (avant cette version) : pas de visite, juste ce qui est nouveau pour se repérer.
     if (QOL_OLD) {
       save('fire.onb', { at: Date.now(), ancien: true });
       setTimeout(() => popup('✨ Nouveau pour te repérer', '🔎 Ctrl+K trouve tout, ❔ explique chaque page, 🔔 garde tes notifications, ☆ épingle tes rubriques préférées en haut du menu.', null), 6000);
@@ -16631,30 +16634,30 @@
     const steps = ['hello'].concat(players.length ? ['moi'] : [], ['notifs', 'confort', 'tour', 'outils']);
     let BG = null; if (window.fire.background) window.fire.background.get().then((b2) => { BG = b2; if (ONB.el && steps[ONB.step] === 'confort') paint(); }).catch(() => {});
     const finish = () => { save('fire.onb', { at: Date.now() }); ONB.el.remove(); ONB.el = null; if (!again) go('accueil'); render(); };
-    const box = h('div', { class: 'onb-box', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Visite guidée de FIRE' });
+    const box = h('div', { class: 'onb-box', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Visite guidée de Team Manager eSport' });
     const paint = () => {
       const k = steps[ONB.step], last = ONB.step === steps.length - 1;
       const np = notifPrefs(), rp = rdvPrefs();
       const tog = (on, label, sub, fn) => h('label', { class: 'onb-tog' }, h('input', { type: 'checkbox', checked: on ? true : null, onchange: (e) => { fn(e.target.checked); paint(); } }), h('span', null, h('b', null, label), h('small', { class: 'muted' }, sub)));
-      const body = k === 'hello' ? [h('div', { class: 'onb-hero' }, '🔥'), h('h2', null, again ? 'La visite guidée de FIRE' : 'Bienvenue dans FIRE Team !'),
+      const body = k === 'hello' ? [h('div', { class: 'onb-hero' }, '🔥'), h('h2', null, again ? 'La visite guidée de Team Manager eSport' : 'Bienvenue dans Team Manager eSport !'),
           h('p', null, 'L’app de ton équipe League of Legends : le planning, les stats, les pools, la discussion, le vocal, les clips… Une minute pour la régler, et c’est parti.')]
         : k === 'moi' ? [h('div', { class: 'onb-hero' }, '🙋'), h('h2', null, 'Qui es-tu ?'), h('p', null, 'Pour répondre au planning, faire ta tierlist et voir tes stats en premier.'),
           h('div', { class: 'onb-who' }, players.map(([sl, ico, nom]) => h('button', { class: 'onb-p' + (S.moi === sl ? ' on' : ''), onclick: () => { S.moi = sl; save('fire.moi', sl); paint(); } }, h('span', null, ico), nom)))]
-          : k === 'notifs' ? [h('div', { class: 'onb-hero' }, '🔔'), h('h2', null, 'Tes notifications'), h('p', null, 'Choisis comment FIRE te prévient. Tout se change plus tard dans Paramètres › Notifications.'),
+          : k === 'notifs' ? [h('div', { class: 'onb-hero' }, '🔔'), h('h2', null, 'Tes notifications'), h('p', null, 'Choisis comment Team Manager eSport te prévient. Tout se change plus tard dans Paramètres › Notifications.'),
             h('div', { class: 'onb-togs' },
-              tog(np.app, 'Petits messages dans FIRE', 'En haut de la fenêtre, avec une croix pour les fermer.', (v) => save('fire.notif', { ...notifPrefs(), app: v })),
-              tog(np.on, 'Notifications Windows', 'Même quand FIRE est derrière une autre fenêtre.', (v) => save('fire.notif', { ...notifPrefs(), on: v })),
+              tog(np.app, 'Petits messages dans Team Manager eSport', 'En haut de la fenêtre, avec une croix pour les fermer.', (v) => save('fire.notif', { ...notifPrefs(), app: v })),
+              tog(np.on, 'Notifications Windows', 'Même quand Team Manager eSport est derrière une autre fenêtre.', (v) => save('fire.notif', { ...notifPrefs(), on: v })),
               tog(rp.team, 'Rappel avant les entraînements', 'Une carte, un petit son et une notification.', (v) => save('fire.rdv', { ...rdvPrefs(), team: v }))),
             rp.team ? h('div', { class: 'onb-row' }, h('span', { class: 'muted small' }, 'Me prévenir'), [5, 10, 15, 30].map((m) => h('button', { class: 'chip-btn' + (rp.avant === m ? ' on' : ''), onclick: () => { save('fire.rdv', { ...rdvPrefs(), avant: m }); paint(); } }, m + ' min')), h('span', { class: 'muted small' }, 'avant')) : null]
             : k === 'confort' ? [h('div', { class: 'onb-hero' }, '🧸'), h('h2', null, 'Ton confort'), h('p', null, 'Deux réglages qui simplifient la vie. Tu pourras les changer quand tu veux.'),
               h('div', { class: 'onb-togs' },
                 tog(simpleOn(), 'Mode simple', 'Le menu ne montre que l’essentiel (accueil, planning, discussion, vocal, stats), en plus grand. Parfait pour commencer.', (v) => { save('fire.simple', v); document.documentElement.classList.toggle('mode-simple', v); renderNav(); }),
-                BG && BG.canStartup ? tog(!!BG.startup, 'Démarrer FIRE avec Windows', 'FIRE se lance tout seul (en arrière-plan) : tu reçois les rappels et les messages sans y penser.', async (v) => { try { BG = await window.fire.background.set({ startup: v, bg: v ? true : undefined }); } catch (e) { /* */ } paint(); }) : null)]
+                BG && BG.canStartup ? tog(!!BG.startup, 'Démarrer Team Manager eSport avec Windows', 'Team Manager eSport se lance tout seul (en arrière-plan) : tu reçois les rappels et les messages sans y penser.', async (v) => { try { BG = await window.fire.background.set({ startup: v, bg: v ? true : undefined }); } catch (e) { /* */ } paint(); }) : null)]
             : k === 'tour' ? [h('div', { class: 'onb-hero' }, '🧭'), h('h2', null, 'L’essentiel en 4 rubriques'),
               h('div', { class: 'onb-cards' }, [['🗓️', 'Planning', 'Dis si tu viens : ✅, 🕐 en retard, ❔ ou ❌.'], ['📊', 'Stats des joueurs', 'Tes games et celles de l’équipe.'], ['💬', 'Discussion', 'En bas à gauche, sur toutes les pages.'], ['🎙️', 'Vocal', 'Rejoins le salon de l’équipe en un clic.']]
                 .map(([i, t, d]) => h('div', { class: 'onb-card' }, h('span', null, i), h('b', null, t), h('small', null, d))))]
               : [h('div', { class: 'onb-hero' }, '✨'), h('h2', null, 'Pour te repérer'),
-                h('div', { class: 'onb-cards' }, [['🔎', 'Ctrl+K', 'Tape ce que tu cherches : une page, un joueur, un réglage.'], ['❔', 'Aide', 'Explique la page où tu es, et « 👆 Montre-moi » te montre où cliquer.'], ['🆘', 'J’ai un problème', 'FIRE vérifie et t’aide à régler le souci.'], ['🔔', 'Notifications', 'Tout ce qui t’a été signalé, gardé.']]
+                h('div', { class: 'onb-cards' }, [['🔎', 'Ctrl+K', 'Tape ce que tu cherches : une page, un joueur, un réglage.'], ['❔', 'Aide', 'Explique la page où tu es, et « 👆 Montre-moi » te montre où cliquer.'], ['🆘', 'J’ai un problème', 'Team Manager eSport vérifie et t’aide à régler le souci.'], ['🔔', 'Notifications', 'Tout ce qui t’a été signalé, gardé.']]
                   .map(([i, t, d]) => h('div', { class: 'onb-card' }, h('span', null, i), h('b', null, t), h('small', null, d))))];
       box.replaceChildren(
         h('button', { class: 'popup-x onb-x', title: 'Fermer', 'aria-label': 'Fermer', onclick: finish }, '✕'),
@@ -16670,7 +16673,7 @@
     paint();
   }
 
-  // ----- Rouvrir FIRE là où on était (rubrique, joueur ouvert, onglet) -----
+  // ----- Rouvrir Team Manager eSport là où on était (rubrique, joueur ouvert, onglet) -----
   let lastStateT = null;
   // Enregistré un instant après le dernier changement : c'est toujours l'état le plus récent qui est gardé.
   function lastStateSave() {
@@ -16732,7 +16735,7 @@
   // ----- Erreurs qui disent quoi faire : une phrase simple et un bouton, à côté du message d'origine -----
   const ERR_HELP = [
     [/code d.?équipe (manquant|n.?est plus)|entre (à nouveau|de nouveau) le code|code d'équipe manquant/i, 'Ton code d’équipe n’est plus sur ce PC.', '🔑 Entrer mon code', () => codeModal()],
-    [/jeton d.?équipe|pas encore activé le jeton|n'est pas connecté (à l'équipe|au dépôt)/i, 'FIRE n’est pas encore relié aux fichiers de l’équipe : le coach doit l’activer.', '💬 Prévenir le coach', () => go('chat')],
+    [/jeton d.?équipe|pas encore activé le jeton|n'est pas connecté (à l'équipe|au dépôt)/i, 'Team Manager eSport n’est pas encore relié aux fichiers de l’équipe : le coach doit l’activer.', '💬 Prévenir le coach', () => go('chat')],
     [/jeton GitHub refusé|refusé la lecture \(401\)|refusé l.envoi \(401\)/i, 'Le jeton GitHub de l’équipe a expiré ou a été retiré.', '⚙️ Réglages coach', () => tokGoto()],
     [/délai dépassé|pas de réponse|Failed to fetch|ENOTFOUND|ECONNRE|hors ligne|pas de connexion|net::ERR/i, 'Pas de connexion internet, ou le serveur ne répond pas.', '⟳ Réessayer', () => refreshContent(true)],
     [/\((403|429)\)|limite de l.?API|rate limit/i, 'GitHub limite les envois pour quelques minutes.', '⟳ Réessayer plus tard', () => refreshContent(true)],
@@ -16829,7 +16832,7 @@
     const cfg0 = (FV() && FV().state && FV().state().cfg) || {};
     const st = { step: 0, mic: cfg0.mic || '', out: cfg0.out || '', heard: false, err: '', devs: { mics: [], outs: [] } };
     try { st.devs = await FV().devices(); } catch (e) { /* */ }
-    const finish = (ok) => { micStop(); MIC.el.remove(); MIC.el = null; save('fire.vocal.teste', Date.now()); if (ok) { try { FV().setCfg({ mic: st.mic, out: st.out }); } catch (e) { /* */ } popup('✅ Micro et casque réglés', 'FIRE utilisera ces appareils dans le vocal. Tu peux refaire le test quand tu veux (Ctrl+K puis « micro »).', null); } if (then) then(); };
+    const finish = (ok) => { micStop(); MIC.el.remove(); MIC.el = null; save('fire.vocal.teste', Date.now()); if (ok) { try { FV().setCfg({ mic: st.mic, out: st.out }); } catch (e) { /* */ } popup('✅ Micro et casque réglés', 'Team Manager eSport utilisera ces appareils dans le vocal. Tu peux refaire le test quand tu veux (Ctrl+K puis « micro »).', null); } if (then) then(); };
     const box = h('div', { class: 'onb-box mic-box', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Tester mon micro et mon casque' });
     const meter = h('div', { class: 'mic-meter' }, h('i'));
     const said = h('p', { class: 'muted small mic-said' });
@@ -16843,7 +16846,7 @@
         const buf = new Uint8Array(an.fftSize);
         const tick = () => { an.getByteTimeDomainData(buf); let m = 0; for (const v of buf) m = Math.max(m, Math.abs(v - 128)); const lv = Math.min(1, m / 60); meter.firstChild.style.width = Math.round(lv * 100) + '%'; meter.classList.toggle('hot', lv > 0.15); if (lv > 0.15 && !st.heard) { st.heard = true; sayHeard(); const nx = box.querySelector('.mic-next'); if (nx) nx.textContent = 'Ça bouge ✓ Suivant'; } MIC.raf = requestAnimationFrame(tick); };
         tick();
-      } catch (e) { st.err = e && e.name === 'NotAllowedError' ? 'Windows bloque le micro pour FIRE. Ouvre Paramètres Windows › Confidentialité et sécurité › Microphone, et active « Autoriser les applications de bureau à accéder au microphone ».' : 'Aucun micro trouvé. Vérifie qu’il est bien branché, puis choisis-le dans la liste.'; }
+      } catch (e) { st.err = e && e.name === 'NotAllowedError' ? 'Windows bloque le micro pour Team Manager eSport. Ouvre Paramètres Windows › Confidentialité et sécurité › Microphone, et active « Autoriser les applications de bureau à accéder au microphone ».' : 'Aucun micro trouvé. Vérifie qu’il est bien branché, puis choisis-le dans la liste.'; }
       paint();
     }
     async function beep() {
@@ -16882,7 +16885,7 @@
     paint(); listen();
   }
 
-  // ----- Lexique : les mots de LoL et de FIRE expliqués au survol, et une page pour tout relire -----
+  // ----- Lexique : les mots de LoL et de Team Manager eSport expliqués au survol, et une page pour tout relire -----
   const LEX = {
     KDA: 'Kills + assists divisés par les morts. Plus c’est haut, mieux c’est (3 et plus, c’est bien).',
     'CS/min': 'Les sbires tués par minute. 7 à 8 par minute, c’est un bon objectif.', CS: 'Les sbires (minions) que tu as tués : c’est ton or principal.',
@@ -16890,7 +16893,7 @@
     Winrate: 'Le pourcentage de parties gagnées.', 'Win rate': 'Le pourcentage de parties gagnées.',
     Flex: 'La file classée où l’on joue à plusieurs (2 à 5) : c’est là que l’équipe s’entraîne ensemble.',
     '5c5': 'Une partie à 5 contre 5 en équipe complète (souvent en classé Flex).', 'Solo/Duo': 'La file classée seul ou à deux.',
-    Braises: 'La monnaie de FIRE : gagnée en jouant et en te connectant, à dépenser dans la Boutique.',
+    Braises: 'La monnaie de Team Manager eSport : gagnée en jouant et en te connectant, à dépenser dans la Boutique.',
     tierlist: 'Le classement de tes champions : obligatoires, maîtrisés, à travailler.', 'Tier list': 'Le classement des champions du moment, du plus fort au moins fort.',
     Matchup: 'Ton champion contre celui d’en face, sur ta lane.', Matchups: 'Ton champion contre celui d’en face, sur ta lane.',
     'One-tricks': 'Les joueurs qui ne jouent presque qu’un seul champion : on regarde ce qu’ils font.', OTP: 'One Trick Pony : quelqu’un qui joue presque toujours le même champion.',
@@ -16903,7 +16906,7 @@
     Pool: 'L’ensemble des champions que tu joues.', Patch: 'Une mise à jour du jeu (champions renforcés ou affaiblis).',
     Coaching: 'Un moment avec un coach, seul à seul, pour progresser.',
   };
-  // Lexique complet du jeu (mots repris de la liste de progressersurleagueoflegends.fr, explications écrites pour FIRE).
+  // Lexique complet du jeu (mots repris de la liste de progressersurleagueoflegends.fr, explications écrites pour Team Manager eSport).
   // Ils sont dans la page Lexique et dans la recherche, mais pas soulignés partout dans l'app (trop de petits mots : B, F, IA…).
   const LEX_JEU = {
     AA: 'Auto-attaque : l’attaque de base d’un champion, sans sort (clic droit sur la cible).',
@@ -17152,7 +17155,7 @@
     YW: 'You’re Welcome : de rien.',
     Zone: 'Zoner : empêcher l’adversaire d’approcher d’une zone (sa wave, un objectif) par la menace.',
   };
-  // Les mots déjà expliqués par FIRE gardent leur explication : pas de doublon.
+  // Les mots déjà expliqués par Team Manager eSport gardent leur explication : pas de doublon.
   for (const [k, v] of Object.entries(LEX_JEU)) if (!Object.keys(LEX).some((x) => x.toLowerCase() === k.toLowerCase())) LEX[k] = v;
   const LEX_QUIET = new Set([...Object.keys(LEX_JEU), 'Jungle', 'Lane', 'Draft', 'Pool', 'Patch', 'Coaching', 'Scrim', 'Scrims', 'Matchup', 'Matchups', 'Vision', 'Baron', 'Drake', 'Tier list', 'One-tricks']);
   const LEX_SKIP = 'input, textarea, select, option, script, style, pre, code, svg, [contenteditable], .md, .ch-msg, .cp-msg, .chat-msg, .bug-text, .lexw, .nc-panel, .onb, .qs, .spot, .lex-pop, .help-card, .acc-fun, .plan-note, .jr-txt';
@@ -17197,9 +17200,9 @@
     const close = () => el.remove();
     const el = h('div', { class: 'onb lex-modal', onclick: (e) => { if (e.target === el) close(); } }, h('div', { class: 'onb-box lex-box', role: 'dialog', 'aria-label': 'Lexique' },
       h('button', { class: 'popup-x onb-x', title: 'Fermer', 'aria-label': 'Fermer', onclick: close }, '✕'),
-      h('h2', null, '📖 Lexique'), h('p', { class: 'muted small' }, 'Les mots de League of Legends et de FIRE. Dans l’app, ils sont soulignés en pointillés : survole-les pour l’explication.'),
+      h('h2', null, '📖 Lexique'), h('p', { class: 'muted small' }, 'Les mots de League of Legends et de Team Manager eSport. Dans l’app, ils sont soulignés en pointillés : survole-les pour l’explication.'),
       h('input', { class: 'inp', type: 'search', placeholder: '🔎 Chercher un mot…', oninput: (e) => paint(e.target.value) }), list,
-      h('label', { class: 'bug-anon' }, h('input', { type: 'checkbox', checked: load('fire.lex.off', false) ? null : true, onchange: (e) => { save('fire.lex.off', !e.target.checked); render(); } }), ' Souligner ces mots dans FIRE')));
+      h('label', { class: 'bug-anon' }, h('input', { type: 'checkbox', checked: load('fire.lex.off', false) ? null : true, onchange: (e) => { save('fire.lex.off', !e.target.checked); render(); } }), ' Souligner ces mots dans Team Manager eSport')));
     document.body.append(el); paint('');
     document.addEventListener('keydown', function k(e) { if (e.key === 'Escape') { close(); document.removeEventListener('keydown', k); } });
   }
@@ -17284,10 +17287,10 @@
       h('h2', { class: 'lxp-l' }, L), h('div', { class: 'lxp-grid' }, items.map(([k, v]) => h('div', { class: 'lxp-it' }, h('b', null, k), h('p', null, v))))))
       : h('p', { class: 'muted' }, `Aucun mot ne correspond à « ${LXP.q} ».`));
     box.replaceChildren(h('div', { class: 'lxp-page' },
-      h('div', { class: 'lxp-top' }, h('h1', null, '📖 Lexique'), h('p', { class: 'muted' }, `${all.length} mots de League of Legends et de FIRE, expliqués simplement. Dans l’app, ils sont soulignés en pointillés : survole-les pour l’explication.`)),
+      h('div', { class: 'lxp-top' }, h('h1', null, '📖 Lexique'), h('p', { class: 'muted' }, `${all.length} mots de League of Legends et de Team Manager eSport, expliqués simplement. Dans l’app, ils sont soulignés en pointillés : survole-les pour l’explication.`)),
       h('div', { class: 'lxp-bar' },
         h('input', { class: 'inp', type: 'search', placeholder: '🔎 Chercher un mot (KDA, wave, Flex…)', value: LXP.q, oninput: (e) => { LXP.q = e.target.value; const pos = e.target.selectionStart; renderLexique(); const i = document.querySelector('.lxp-bar input'); if (i) { i.focus(); try { i.setSelectionRange(pos, pos); } catch (er) { /* */ } } } }),
-        h('label', { class: 'row small lxp-sw' }, h('input', { type: 'checkbox', checked: load('fire.lex.off', false) ? null : true, onchange: (e) => { save('fire.lex.off', !e.target.checked); } }), ' Souligner ces mots dans FIRE')),
+        h('label', { class: 'row small lxp-sw' }, h('input', { type: 'checkbox', checked: load('fire.lex.off', false) ? null : true, onchange: (e) => { save('fire.lex.off', !e.target.checked); } }), ' Souligner ces mots dans Team Manager eSport')),
       !n ? h('nav', { class: 'lxp-az', 'aria-label': 'Lettres' }, letters.map((L) => h('button', { class: 'chip', onclick: () => { const t = document.getElementById('lxp-' + L); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }, L))) : h('p', { class: 'small muted' }, `${shown.length} résultat${shown.length > 1 ? 's' : ''}`),
       list));
   }
@@ -17298,8 +17301,8 @@
     ['stats', '📊', 'Mes stats ne bougent pas', 'Parties qui n’apparaissent pas'],
     ['equipe', '👥', 'Je ne vois pas le planning ou mon équipe', 'Code d’équipe, « Qui es-tu ? »'],
     ['notifs', '🔔', 'Je ne reçois pas les rappels ou les notifications', 'Rappels d’entraînement, messages'],
-    ['lent', '🐢', 'FIRE est lent ou reste bloqué', 'Fenêtre figée, chargement long'],
-    ['maj', '🔄', 'FIRE ne se met pas à jour', 'Ancienne version'],
+    ['lent', '🐢', 'Team Manager eSport est lent ou reste bloqué', 'Fenêtre figée, chargement long'],
+    ['maj', '🔄', 'Team Manager eSport ne se met pas à jour', 'Ancienne version'],
     ['autre', '🐞', 'Autre chose', 'Écrire au staff'],
   ];
   function sosOpen(k) {
@@ -17318,40 +17321,40 @@
         const v = (FV() && FV().state && FV().state()) || {};
         let mic = null; try { const s2 = await navigator.mediaDevices.getUserMedia({ audio: true }); s2.getTracks().forEach((t) => t.stop()); mic = true; } catch (e) { mic = e && e.name === 'NotAllowedError' ? 'bloque' : false; }
         notes.push('micro ' + (mic === true ? 'ok' : mic));
-        out.push(row(mic === true, mic === true ? 'Windows laisse FIRE utiliser ton micro.' : mic === 'bloque' ? 'Windows bloque ton micro pour FIRE : Paramètres Windows › Confidentialité et sécurité › Microphone › active l’accès pour les applications de bureau.' : 'Aucun micro trouvé : vérifie qu’il est bien branché.'));
-        out.push(row(!v.mute, v.mute ? 'Ton micro est coupé dans FIRE.' : 'Ton micro n’est pas coupé dans FIRE.', v.mute ? act('🎤 Réactiver mon micro', () => { try { FV().setMute(false); } catch (e) { /* */ } flow(id); }) : null));
-        out.push(row(!v.deaf, v.deaf ? 'Ton casque est coupé dans FIRE (tu n’entends personne).' : 'Ton casque n’est pas coupé dans FIRE.', v.deaf ? act('🎧 Réactiver le son', () => { try { FV().setDeaf(false); } catch (e) { /* */ } flow(id); }) : null));
+        out.push(row(mic === true, mic === true ? 'Windows laisse Team Manager eSport utiliser ton micro.' : mic === 'bloque' ? 'Windows bloque ton micro pour Team Manager eSport : Paramètres Windows › Confidentialité et sécurité › Microphone › active l’accès pour les applications de bureau.' : 'Aucun micro trouvé : vérifie qu’il est bien branché.'));
+        out.push(row(!v.mute, v.mute ? 'Ton micro est coupé dans Team Manager eSport.' : 'Ton micro n’est pas coupé dans Team Manager eSport.', v.mute ? act('🎤 Réactiver mon micro', () => { try { FV().setMute(false); } catch (e) { /* */ } flow(id); }) : null));
+        out.push(row(!v.deaf, v.deaf ? 'Ton casque est coupé dans Team Manager eSport (tu n’entends personne).' : 'Ton casque n’est pas coupé dans Team Manager eSport.', v.deaf ? act('🎧 Réactiver le son', () => { try { FV().setDeaf(false); } catch (e) { /* */ } flow(id); }) : null));
         out.push(row(null, 'Teste ton micro et ton casque, et choisis les bons appareils.', act('🎤 Lancer le test', () => { close(); micWizard(); }, true)));
       } else if (id === 'stats') {
         const st = ($('status') || {}).textContent || '';
         notes.push('état : ' + st.slice(0, 80));
         out.push(row(null, 'Les stats viennent de dpm.lol, qui met souvent 10 à 20 minutes à voir une nouvelle partie. Une game qui vient de finir peut ne pas encore apparaître.'));
         out.push(row(!/n'a pas répondu|injoignable|erreur/i.test(st), st ? 'Dernière mise à jour : ' + st.slice(0, 140) : 'Pas encore de mise à jour.', act('⟳ Mettre à jour maintenant', () => { refreshContent(true); notes.push('mise à jour relancée'); flow(id); }, true)));
-        out.push(row(!!S.moi, S.moi ? `Tu es « ${vocalName(S.moi)} » : vérifie que c’est bien ton compte.` : 'FIRE ne sait pas qui tu es.', S.moi ? null : act('🙋 Dire qui je suis', () => { close(); askWho(); })));
+        out.push(row(!!S.moi, S.moi ? `Tu es « ${vocalName(S.moi)} » : vérifie que c’est bien ton compte.` : 'Team Manager eSport ne sait pas qui tu es.', S.moi ? null : act('🙋 Dire qui je suis', () => { close(); askWho(); })));
       } else if (id === 'equipe') {
         notes.push(basicView() ? 'sans code d’équipe' : 'code ok', S.moi ? 'moi ok' : 'moi absent', S.planErr ? 'planning : ' + S.planErr : 'planning ok');
-        out.push(row(!basicView(), basicView() ? 'FIRE est ouvert sans code d’équipe : tu ne vois que la version Basique.' : 'Ton code d’équipe est bien sur ce PC.', basicView() ? act('🔑 Entrer mon code', () => { close(); codeModal(); }, true) : null));
-        out.push(row(!!S.moi, S.moi ? `FIRE sait que tu es ${vocalName(S.moi)}.` : 'FIRE ne sait pas qui tu es : choisis ton pseudo.', S.moi ? null : act('🙋 Choisir mon pseudo', () => { close(); askWho(); }, true)));
+        out.push(row(!basicView(), basicView() ? 'Team Manager eSport est ouvert sans code d’équipe : tu ne vois que la version Basique.' : 'Ton code d’équipe est bien sur ce PC.', basicView() ? act('🔑 Entrer mon code', () => { close(); codeModal(); }, true) : null));
+        out.push(row(!!S.moi, S.moi ? `Team Manager eSport sait que tu es ${vocalName(S.moi)}.` : 'Team Manager eSport ne sait pas qui tu es : choisis ton pseudo.', S.moi ? null : act('🙋 Choisir mon pseudo', () => { close(); askWho(); }, true)));
         out.push(row(!S.planErr, S.planErr ? 'Le planning n’a pas pu être lu : ' + S.planErr : 'Le planning est bien lu.', act('⟳ Réessayer', () => { loadPlanning(); setTimeout(() => flow(id), 1500); })));
       } else if (id === 'notifs') {
         const np = notifPrefs(), rp = rdvPrefs();
         let bg = null; try { bg = window.fire.background ? await window.fire.background.get() : null; } catch (e) { bg = null; }
         notes.push(`popups ${np.app ? 'oui' : 'non'}, Windows ${np.on ? 'oui' : 'non'}, rappels ${rp.team ? rp.avant + ' min' : 'non'}`);
-        out.push(row(np.on, np.on ? 'Les notifications Windows sont activées dans FIRE.' : 'Les notifications Windows sont coupées dans FIRE.', np.on ? null : act('🔔 Les activer', () => { save('fire.notif', { ...notifPrefs(), on: true }); flow(id); }, true)));
+        out.push(row(np.on, np.on ? 'Les notifications Windows sont activées dans Team Manager eSport.' : 'Les notifications Windows sont coupées dans Team Manager eSport.', np.on ? null : act('🔔 Les activer', () => { save('fire.notif', { ...notifPrefs(), on: true }); flow(id); }, true)));
         out.push(row(rp.team, rp.team ? `Rappel ${rp.avant} min avant les entraînements.` : 'Les rappels d’entraînement sont coupés.', rp.team ? null : act('⏰ Les activer', () => { save('fire.rdv', { ...rdvPrefs(), team: true }); flow(id); }, true)));
-        if (bg && bg.canStartup) out.push(row(!!bg.startup, bg.startup ? 'FIRE démarre avec Windows : les rappels arrivent même si tu ne l’ouvres pas.' : 'FIRE ne démarre pas avec Windows : s’il est fermé, il ne peut pas te prévenir.', bg.startup ? null : act('🚀 Démarrer FIRE avec Windows', async () => { try { await window.fire.background.set({ startup: true, bg: true }); } catch (e) { /* */ } flow(id); })));
-        out.push(row(null, 'Envoie-toi une notification de test : si elle n’apparaît pas, regarde si le mode « Ne pas déranger » (ou « Concentration ») de Windows est activé.', act('🧪 Notification de test', () => { deskNotify({ title: '🔥 FIRE Team', body: 'Les notifications fonctionnent ✓', section: 'settings', force: true }).catch(() => {}); })));
+        if (bg && bg.canStartup) out.push(row(!!bg.startup, bg.startup ? 'Team Manager eSport démarre avec Windows : les rappels arrivent même si tu ne l’ouvres pas.' : 'Team Manager eSport ne démarre pas avec Windows : s’il est fermé, il ne peut pas te prévenir.', bg.startup ? null : act('🚀 Démarrer Team Manager eSport avec Windows', async () => { try { await window.fire.background.set({ startup: true, bg: true }); } catch (e) { /* */ } flow(id); })));
+        out.push(row(null, 'Envoie-toi une notification de test : si elle n’apparaît pas, regarde si le mode « Ne pas déranger » (ou « Concentration ») de Windows est activé.', act('🧪 Notification de test', () => { deskNotify({ title: '🔥 Team Manager eSport', body: 'Les notifications fonctionnent ✓', section: 'settings', force: true }).catch(() => {}); })));
       } else if (id === 'lent') {
         notes.push('lenteur');
         out.push(row(null, 'Ferme les rubriques lourdes que tu n’utilises pas (stream, revue vidéo) : elles prennent de la mémoire.'));
-        if (window.fire.adv && window.fire.adv.clearCache) out.push(row(null, 'Vider le cache de FIRE (les images et vidéos gardées) : sans risque, rien de perso n’est effacé.', act('🧹 Vider le cache', async () => { try { await window.fire.adv.clearCache(); popup('🧹 Cache vidé', 'FIRE va recharger ce dont il a besoin.', null); notes.push('cache vidé'); } catch (e) { /* */ } })));
-        if (window.fire.adv && window.fire.adv.restart) out.push(row(null, 'Redémarrer FIRE règle la plupart des lenteurs.', act('🔁 Redémarrer FIRE', () => window.fire.adv.restart(), true)));
+        if (window.fire.adv && window.fire.adv.clearCache) out.push(row(null, 'Vider le cache de Team Manager eSport (les images et vidéos gardées) : sans risque, rien de perso n’est effacé.', act('🧹 Vider le cache', async () => { try { await window.fire.adv.clearCache(); popup('🧹 Cache vidé', 'Team Manager eSport va recharger ce dont il a besoin.', null); notes.push('cache vidé'); } catch (e) { /* */ } })));
+        if (window.fire.adv && window.fire.adv.restart) out.push(row(null, 'Redémarrer Team Manager eSport règle la plupart des lenteurs.', act('🔁 Redémarrer Team Manager eSport', () => window.fire.adv.restart(), true)));
       } else if (id === 'maj') {
         const L = (S.upd && S.upd.latest) || (S.cfg && S.cfg.derniere_version) || '';
         const old = L && newer(L, S.version);
         notes.push(`v${S.version} / dernière v${L}`);
         out.push(row(!old, old ? `Tu as la version ${S.version}, la dernière est la ${L}.` : `Tu as la dernière version (${S.version}).`, old ? act('🔄 Chercher la mise à jour', () => { close(); S.setTab = 'maj'; go('settings'); checkUpdate(); }, true) : null));
-        out.push(row(null, 'La mise à jour s’installe quand tu fermes FIRE. Pour la faire tout de suite : Paramètres › Mises à jour › « Redémarrer et installer ».'));
+        out.push(row(null, 'La mise à jour s’installe quand tu fermes Team Manager eSport. Pour la faire tout de suite : Paramètres › Mises à jour › « Redémarrer et installer ».'));
       }
       box.replaceChildren(h('button', { class: 'popup-x onb-x', title: 'Fermer', 'aria-label': 'Fermer', onclick: close }, '✕'),
         h('div', { class: 'sos-head' }, h('button', { class: 'linkbtn small', onclick: () => paintList() }, '← Autre problème'), h('h2', null, p[1] + ' ' + p[2])),
@@ -17360,7 +17363,7 @@
     }
     function paintList() {
       box.replaceChildren(h('button', { class: 'popup-x onb-x', title: 'Fermer', 'aria-label': 'Fermer', onclick: close }, '✕'),
-        h('div', { class: 'onb-hero' }, '🆘'), h('h2', null, 'Qu’est-ce qui ne va pas ?'), h('p', { class: 'muted' }, 'Choisis ce qui ressemble le plus à ton problème : FIRE vérifie et t’aide à le régler.'),
+        h('div', { class: 'onb-hero' }, '🆘'), h('h2', null, 'Qu’est-ce qui ne va pas ?'), h('p', { class: 'muted' }, 'Choisis ce qui ressemble le plus à ton problème : Team Manager eSport vérifie et t’aide à le régler.'),
         h('div', { class: 'sos-list' }, SOS_LIST.map(([id, ico, t, sub]) => h('button', { class: 'sos-it', onclick: () => flow(id) }, h('span', { class: 'sos-ico' }, ico), h('span', null, h('b', null, t), h('small', { class: 'muted' }, sub)), h('span', { class: 'acc-go' }, '→')))));
     }
     SOS.el = h('div', { class: 'onb', onclick: (e) => { if (e.target === SOS.el) close(); } }, box);
@@ -17439,7 +17442,7 @@
   // « Parole du coach » et « Lanes et principes » : seulement le contenu de LEUR coach et de LEUR capitaine (jamais celui d'Alpha).
   const PLAN_EQUIPE = new Set([...PLAN_JOUEUR, 'coach', 'stats', 'pool', 'planning', 'seances', 'draft', 'scrims', 'chat', 'idees', 'vocal', 'annonces', 'carnet', 'capitaine']);
   const PLAN_NAMES = { basique: 'Classique', joueur: 'Premium Joueur', complet: 'Premium Complet', equipe: 'Premium Équipe', elite: 'Premium Élite' };
-  // Aperçu du créateur : FIRE affiché comme dans une autre formule, sans rien perdre (Admin et Paramètres restent ouverts).
+  // Aperçu du créateur : Team Manager eSport affiché comme dans une autre formule, sans rien perdre (Admin et Paramètres restent ouverts).
   const PLAN = () => S.planPreview || (S.basic ? (['joueur', 'complet'].includes(S.planKey) || (S.coachState && S.coachState.dev) ? 'joueur' : 'basique') : S.cfg && S.cfg.team_id ? 'equipe' : 'elite');
   const planGate = () => PLAN() !== 'elite';
   // Noms des aperçus : qui voit quoi, sans le jargon des formules.
@@ -17448,7 +17451,7 @@
     joueur: ['⭐ Un joueur avec une clé Premium', 'Premium Joueur : clé que tu donnes, tout comme Alpha mais sans l’espace de l’équipe'],
     complet: ['👑 Un joueur avec une clé Complète', 'Premium Complet : clé que tu donnes, tout sauf l’équipe Alpha'],
     equipe: ['🛡️ Un joueur de Bravo', 'Premium Équipe : l’espace de Bravo, avec le code Bravo'],
-    elite: ['🔥 Un joueur d’Alpha', 'Premium Élite : tout FIRE (ce que tu vois d’habitude)'],
+    elite: ['🔥 Un joueur d’Alpha', 'Premium Élite : tout Team Manager eSport (ce que tu vois d’habitude)'],
   };
   const diapoOk = () => PLAN() === 'elite' || PLAN() === 'joueur';
   function basicView() { return S.basic || ['basique', 'joueur', 'complet'].includes(S.planPreview); }
@@ -17459,7 +17462,7 @@
     if (!S.planPreview) { if (bar) bar.remove(); }
     else {
       if (!bar) { bar = h('div', { id: 'plan-preview-bar', class: 'plan-pv-bar', role: 'status' }); document.body.append(bar); }
-      bar.replaceChildren(h('span', null, '👁️ Tu vois FIRE comme : ', h('b', null, PV_LABEL[S.planPreview][0])), h('small', null, 'Rien n’est changé, c’est seulement un aperçu.'),
+      bar.replaceChildren(h('span', null, '👁️ Tu vois Team Manager eSport comme : ', h('b', null, PV_LABEL[S.planPreview][0])), h('small', null, 'Rien n’est changé, c’est seulement un aperçu.'),
         ...['basique', 'joueur', 'equipe', 'elite'].map((k) => h('button', { class: 'plan-pv-b' + (k === (S.planPreview || 'elite') ? ' on' : ''), title: PV_LABEL[k][1], onclick: () => planPreview(k) }, k === 'elite' ? '✕ Revenir à Alpha' : PV_LABEL[k][0])));
     }
     try { chatPaint(); } catch (e) { /* */ }
@@ -17471,7 +17474,7 @@
     basique: ['Tes stats de joueur et la draft en direct', 'FIRE Kiting et FIRE Listen en solo', 'Tes clips, enregistrés sur ton PC', 'La boutique : quelques apparences de base', 'E-sport, patchs LoL, stream Twitch et outils'],
     equipe: ['Tout le Premium Joueur : les principes du jeu (sans les lanes)', 'L’espace de ton équipe : stats, POOL, planning, draft, salons, vocal, scrims, annonces', 'Séparé d’Alpha : tes données restent dans ton équipe'],
     complet: ['Tout le Premium Joueur', 'Les lanes : diaporamas, quiz et 20 scénarios par lane', 'La boutique complète, packs compris', 'Sans l’espace de l’équipe Alpha (stats, planning, discussion, coaching)'],
-    joueur: ['Tout FIRE comme l’équipe Alpha', 'Les lanes : diaporamas, quiz et 20 scénarios par lane', 'L’analyse complète de tes stats', 'Apprendre en jouant, puzzles, parcours, Micro, Détente', 'La boutique complète, packs compris', 'Sans l’espace de l’équipe Alpha (stats de l’équipe, planning, discussion, coaching)'],
+    joueur: ['Tout Team Manager eSport comme l’équipe Alpha', 'Les lanes : diaporamas, quiz et 20 scénarios par lane', 'L’analyse complète de tes stats', 'Apprendre en jouant, puzzles, parcours, Micro, Détente', 'La boutique complète, packs compris', 'Sans l’espace de l’équipe Alpha (stats de l’équipe, planning, discussion, coaching)'],
     elite: ['Tout le Premium Joueur', 'Les lanes : diaporamas, quiz et 20 scénarios par lane', 'L’espace de l’équipe : stats, POOL, planning, draft, salons, vocal, scrims, clips partagés', 'Le coaching : parole du coach, créneaux, salle de réunion, revues, analyses par l’IA', 'La boutique complète et les apparences de l’équipe'],
   };
   async function planKeyEnter(box) {
@@ -17504,7 +17507,7 @@
       h('p', { class: 'muted' }, PLAN() === 'equipe' ? `Ton équipe (${S.cfg.team_name || 'Premium Équipe'}) a la formule Premium Équipe. Cette rubrique est réservée à l’équipe Alpha${need === 'joueur' ? ' et à la formule Premium Joueur' : ''}.` : `Tu as la formule ${PLAN_NAMES[PLAN()]}. Cette rubrique est réservée à la formule ${PLAN_NAMES[need]}${need === 'elite' ? ', celle de l’équipe Alpha' : ''}.`),
       h('div', { class: 'plan-cols' }, ['joueur', 'elite'].map((k) => h('div', { class: 'plan-col' + (k === need ? ' on' : '') }, h('b', null, '⭐ ' + PLAN_NAMES[k]),
         h('ul', null, PLAN_LIST[k].map((x) => h('li', null, x))),
-        h('small', { class: 'muted' }, k === 'joueur' ? 'Avec une clé donnée par le créateur de FIRE.' : 'Avec le code d’équipe d’Alpha.')))),
+        h('small', { class: 'muted' }, k === 'joueur' ? 'Avec une clé donnée par le créateur de Team Manager eSport.' : 'Avec le code d’équipe d’Alpha.')))),
       h('div', { class: 'row plan-acts' },
         need === 'joueur' ? h('button', { class: 'btn-fire', onclick: () => planKeyEnter(keyBox) }, '🔑 J’ai une clé Premium') : null,
         h('button', { class: need === 'elite' ? 'btn-fire' : 'btn-ghost', onclick: planToTeam }, '👥 J’ai un code d’équipe'),
@@ -17517,8 +17520,8 @@
     const tile = (id, ico, t, d) => h('button', { class: 'card bh-tile' + (planOk(id) ? '' : ' locked'), onclick: () => go(id) }, h('span', { class: 'bh-ico' }, ico), h('b', null, t), h('small', { class: 'muted' }, planOk(id) ? d : '🔒 ' + PLAN_NAMES[planNeed(id)]));
     const keyBox = h('div', { class: 'plan-keybox' });
     $('view').replaceChildren(
-      h('header', { class: 'sec-hero' }, h('div', { class: 'sec-ico' }, '🔥'), h('div', null, h('h1', { class: 'title' }, 'Bienvenue sur FIRE Team'),
-        h('p', { class: 'muted' }, `Formule ${PLAN_NAMES[p]}${S.planWho ? ' · ' + S.planWho : ''}. Kiting et Listen se lancent depuis le FIRE Launcher.`))),
+      h('header', { class: 'sec-hero' }, h('div', { class: 'sec-ico' }, '🔥'), h('div', null, h('h1', { class: 'title' }, 'Bienvenue sur Team Manager eSport'),
+        h('p', { class: 'muted' }, `Formule ${PLAN_NAMES[p]}${S.planWho ? ' · ' + S.planWho : ''}. Kiting et Listen se lancent depuis le Team Manager eSport Launcher.`))),
       h('div', { class: 'bh-grid' },
         tile('equipes', '🌐', 'Équipes FIRE', 'Suis Alpha : joueurs, matchs, résultats'), tile('clips', '🎬', 'Clips', 'Tes meilleurs moments, sur ton PC'), tile('boutique', '🛍️', 'Boutique', 'Personnalise ton profil'),
         tile('worlds', '🏆', 'E-sport', 'Les matchs pros'), tile('lolpatch', '📜', 'Patchs LoL', 'Ce qui change dans le jeu'), tile('stream', '🟣', 'Stream', 'Le live de l’équipe'), tile('outils', '🧰', 'Outils', 'Les sites utiles'),
@@ -17561,14 +17564,14 @@
         h('b', { class: 'plan-week' }, `Semaine du ${dayFr(days[0], { day: 'numeric', month: 'long' })} au ${dayFr(days[6], { day: 'numeric', month: 'long' })}`),
         h('button', { class: 'btn-ghost', onclick: () => { S.planWeek = addDays(mon, 7); render(); } }, '→'),
         mon !== mondayOf(t) ? h('button', { class: 'chip', onclick: () => { S.planWeek = mondayOf(t); render(); } }, "Aujourd'hui") : null),
-      !b ? h('p', { class: 'muted small' }, '⏳ Le planning arrive dès qu’un titulaire a FIRE ouvert en même temps que toi.') : h('p', { class: 'muted small' }, `Mis à jour ${dayFrT(b.at)} à ${hm(b.at)}.`),
+      !b ? h('p', { class: 'muted small' }, '⏳ Le planning arrive dès qu’un titulaire a Team Manager eSport ouvert en même temps que toi.') : h('p', { class: 'muted small' }, `Mis à jour ${dayFrT(b.at)} à ${hm(b.at)}.`),
       ...(planned.length ? planned.map((d) => { const j = S.plan.jours[d]; const type = PLAN_TYPES.find((x) => x[0] === j.type) || PLAN_TYPES[0];
         return h('div', { class: 'card plan-day' + (d < t ? ' past' : '') + (d === t ? ' today' : '') }, h('div', { class: 'plan-head' }, h('div', null,
           h('div', { class: 'plan-date' }, cap(dayFr(d)), d === t ? h('span', { class: 'plan-tag' }, "aujourd'hui") : null, j.note ? h('span', { class: 'plan-note' }, '📝 ' + j.note) : null),
           h('div', { class: 'plan-hours' }, '🕒 ', rangesTxt(j), h('span', { class: 'plan-type' }, type[1]))))); })
         : [h('div', { class: 'card plan-empty' }, h('p', { class: 'muted' }, 'Rien de prévu cette semaine.'))]));
   }
-  // Titulaire : envoie le paquet des remplaçants à ceux qui ont FIRE ouvert.
+  // Titulaire : envoie le paquet des remplaçants à ceux qui ont Team Manager eSport ouvert.
   async function subPush() {
     if (SUB() || !S.plan || !window.fire.staff || !window.fire.staff.rempSeal || !FV().hallSend) return;
     const subs = subSlugs().filter((x) => x !== vocalMe());

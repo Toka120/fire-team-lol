@@ -1,8 +1,8 @@
-// FIRE — lecture de la mini-carte pendant la partie, pour la Revue de parties.
-// Une fois par seconde, FIRE regarde la mini-carte sur l'écran (même capture que les clips) et y cherche le portrait de
+// Team Manager eSport — lecture de la mini-carte pendant la partie, pour la Revue de parties.
+// Une fois par seconde, Team Manager eSport regarde la mini-carte sur l'écran (même capture que les clips) et y cherche le portrait de
 // chacun des 10 champions (icônes officielles Data Dragon). Seuls les champions visibles sur TA mini-carte sont trouvés
 // (le brouillard de guerre est respecté). Rien n'est lu dans le jeu : c'est seulement l'image de l'écran.
-// Le calcul se fait dans un worker pour ne jamais ralentir FIRE.
+// Le calcul se fait dans un worker pour ne jamais ralentir Team Manager eSport.
 (function () {
   'use strict';
   const N = 192; // la mini-carte est ramenée à 192 × 192 pixels pour la recherche
@@ -57,7 +57,7 @@
     return M.worker;
   }
 
-  // Icône Data Dragon du champion, lue par FIRE (pas de souci de sécurité du canvas), réduite à la taille d'une icône de mini-carte.
+  // Icône Data Dragon du champion, lue par Team Manager eSport (pas de souci de sécurité du canvas), réduite à la taille d'une icône de mini-carte.
   const ICONS = {};
   async function icon(champ, ver) {
     const key = ver + '/' + champ;

@@ -1,4 +1,4 @@
-// FIRE LoL - stats de l'équipe : les parties classées Flex jouées ensemble (au moins 2 joueurs de FIRE dans la même équipe).
+// Team Manager eSport - stats de l'équipe : les parties classées Flex jouées ensemble (au moins 2 joueurs de FIRE dans la même équipe).
 // Entrée : le résumé de chaque partie lu sur dpm.lol (les 10 joueurs, objectifs des deux équipes), voir app/teamgrab.js.
 (function (root) {
   const FLEX = 440;

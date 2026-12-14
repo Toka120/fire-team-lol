@@ -1,4 +1,4 @@
-// FIRE Launcher : interface.
+// Team Manager eSport Launcher : interface.
 (() => {
   const fl = window.fl;
   const $ = (id) => document.getElementById(id);
@@ -24,9 +24,9 @@
     plans: '<path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.9Z"/>',
   };
 
-  // Les apps du launcher. FIRE Team = l'ancienne FIRE LoL.
+  // Les apps du launcher. Team Manager eSport = l'ancienne Team Manager eSport.
   const APPS = {
-    team: { name: 'FIRE Team', icon: 'assets/fire-cut.png', tile: 'assets/team.png', tag: 'L’app de l’équipe : stats, draft, vocal, planning, coaching et boutique.' },
+    team: { name: 'Team Manager eSport', icon: 'assets/fire-cut.png', tile: 'assets/team.png', tag: 'L’app de l’équipe : stats, draft, vocal, planning, coaching et boutique.' },
     kiting: { name: 'FIRE Kiting', icon: 'assets/kiting.png', round: true, tag: 'Kiting et Dodge 3D sur la vraie image du mid : attaque-déplacement, esquive de sorts et Flash.',
       feat: ['🌀', 'Dodge 3D', 'Ezreal, Ahri, Lux et Blitzcrank lancent leurs sorts en 3D : esquive, garde ton Flash (F) et tiens jusqu’au bout. Les admins ajoutent d’autres personnages et des niveaux.'],
       news: [
@@ -89,7 +89,7 @@
   function renderRail() {
     const r = $('rail');
     r.replaceChildren(
-      h('div', { class: 'r-logo' }, h('img', { src: 'assets/fire-cut.png', alt: 'FIRE' })),
+      h('div', { class: 'r-logo' }, h('img', { src: 'assets/fire-cut.png', alt: 'Team Manager eSport' })),
       ...IDS.map((id) => {
         const a = APPS[id], s = ST.apps[id] || {};
         const dot = (s.update || (!s.installed && s.available)) ? 'new' : s.running ? 'run' : '';
@@ -182,7 +182,7 @@
   }
   function verOf(id) {
     const s = ST.apps[id] || {};
-    if (id === 'team') return s.version ? 'v' + s.version : s.installed ? 'Version ?' : s.latest ? 'v' + s.latest : 'FIRE Team';
+    if (id === 'team') return s.version ? 'v' + s.version : s.installed ? 'Version ?' : s.latest ? 'v' + s.latest : 'Team Manager eSport';
     const v = s.version || s.latest;
     return v ? 'Version ' + v : APPS[id].name;
   }
@@ -215,7 +215,7 @@
     const play_ = h('div', { class: 'card play' },
       h('span', { class: 'vpill' }, verOf(id)),
       h('img', { class: 'logo' + (a.round ? ' round' : ''), src: a.icon, alt: '' }),
-      h('h1', null, a.name.replace('FIRE ', '')),
+      h('h1', null, a.name.replace('Team Manager eSport ', '')),
       h('div', { class: 'tag' }, (C().tag || {})[id] || a.tag),
       h('div', { class: 'status ' + sc }, ST.admin && ST.admin.on && id !== 'team' ? h('button', { class: 'adm-pill' + (ST.admin.keys[id] ? '' : ' warn'), title: ST.admin.keys[id] ? 'Mode admin : le bouton 🔧 Admin de l’app s’ouvre directement' : 'Mode admin : ta clé n’est pas encore posée', onclick: () => adminModal() }, ST.admin.keys[id] ? '🛠️ Admin' : '⚠ Admin') : null, h('i'), stxt),
       go,
@@ -230,7 +230,7 @@
         h('h2', null, F.title), h('p', null, F.text),
         F.url ? h('button', { class: 'wbtn', onclick: () => fl.open(F.url) }, 'En savoir plus') : h('button', { class: 'wbtn', disabled: !s.available, onclick: () => play(id) }, s.installed ? 'Jouer' : 'Installer'));
     } else if (id === 'team') {
-      // À la une par défaut : les formules de FIRE Team (Classique, Premium Joueur, Premium Équipe, Premium Élite).
+      // À la une par défaut : les formules de Team Manager eSport (Classique, Premium Joueur, Premium Équipe, Premium Élite).
       feat = h('div', { class: 'card feat has-img plans-feat', role: 'button', tabindex: '0', onclick: (e) => { if (!e.target.closest('.wbtn')) plansModal(); }, onkeydown: (e) => { if (e.key === 'Enter') plansModal(); } },
         h('span', { class: 'ribbon' }, 'NOUVEAU !'),
         h('img', { class: 'feat-img plans-img', src: 'assets/formules.jpg', alt: '' }),
@@ -254,7 +254,7 @@
     }
     cards = customCards(id).concat(cards).slice(0, 3);
     const news = h('div', { class: 'card news' },
-      h('div', { class: 'news-h' }, h('b', null, id === 'team' ? 'Actus FIRE Team' : 'À savoir'), id === 'team' ? h('button', { onclick: () => newsModal() }, '+ d’actus') : h('button', { onclick: () => aboutModal(id) }, '+ d’infos')),
+      h('div', { class: 'news-h' }, h('b', null, id === 'team' ? 'Actus Team Manager eSport' : 'À savoir'), id === 'team' ? h('button', { onclick: () => newsModal() }, '+ d’actus') : h('button', { onclick: () => aboutModal(id) }, '+ d’infos')),
       h('div', { class: 'ncards' }, cards));
     $('content').replaceChildren(play_, feat, news);
     applyColor(); renderBanner(); renderArt();
@@ -269,14 +269,14 @@
     m.onclick = (e) => { if (e.target === m) close(); };
   }
   function newsModal(focus) {
-    modal(h('h2', null, 'Nouveautés de FIRE Team'), ((C().news || {}).team || []).map((n) => h('div', { class: 'pn cpn' }, n.img ? pic(n.img, 'pn-img') : null, h('h3', null, (n.emoji ? n.emoji + ' ' : '') + n.title, n.tag ? h('small', null, n.tag) : null), n.text ? h('p', { style: 'margin:0;color:#fffd' }, n.text) : null, n.url ? h('button', { class: 'gbtn', style: 'margin-top:8px', onclick: () => fl.open(n.url) }, 'En savoir plus ↗') : null)),
+    modal(h('h2', null, 'Nouveautés de Team Manager eSport'), ((C().news || {}).team || []).map((n) => h('div', { class: 'pn cpn' }, n.img ? pic(n.img, 'pn-img') : null, h('h3', null, (n.emoji ? n.emoji + ' ' : '') + n.title, n.tag ? h('small', null, n.tag) : null), n.text ? h('p', { style: 'margin:0;color:#fffd' }, n.text) : null, n.url ? h('button', { class: 'gbtn', style: 'margin-top:8px', onclick: () => fl.open(n.url) }, 'En savoir plus ↗') : null)),
       (PN || []).map((v) => h('div', { class: 'pn', id: 'pn-' + v.version },
       h('h3', null, v.titre, h('small', null, `v${v.version} · ${dateFr(v.date)}`)), h('ul', null, (v.notes || []).map((n) => h('li', null, n))))));
     if (focus) { const el = document.getElementById('pn-' + focus); if (el) el.scrollIntoView(); }
   }
   // Le visuel complet des formules, à faire défiler.
   function plansModal() {
-    modal(h('h2', null, 'Les formules de FIRE Team'),
+    modal(h('h2', null, 'Les formules de Team Manager eSport'),
       h('p', { style: 'margin:-6px 0 14px;color:var(--mute)' }, 'Commence en Classique sans code, puis monte avec une clé Premium ou le code de ton équipe.'),
       h('img', { class: 'plans-full', src: 'assets/formules.jpg', alt: 'Comparatif des formules : Classique, Premium Joueur, Premium Équipe et Premium Élite' }));
     const box = document.querySelector('#modal .mbox'); if (box) box.classList.add('plans');
@@ -289,10 +289,10 @@
       h('div', { class: 'pn' }, h('h3', null, '💻 Configuration'), h('p', { style: 'margin:0;color:#fffd' }, 'Windows 64 bits et Microsoft Edge WebView2 (déjà présent sur Windows 10 et 11). Pas besoin du client League. Tes réglages et records restent sur ton PC, même après une mise à jour.')));
   }
   // ---------- Mode admin (PC du créateur) : studio du launcher ----------
-  // Tout ce qui est changé ici est un brouillon sur ce PC (aperçu possible), puis « Publier » l'envoie à FIRE Team,
+  // Tout ce qui est changé ici est un brouillon sur ce PC (aperçu possible), puis « Publier » l'envoie à Team Manager eSport,
   // qui le signe et le met en ligne : chaque launcher de l'équipe l'affiche à sa prochaine actualisation.
   const AD = { tab: 'news', app: 'team', dr: null, edit: null, saveT: 0, pub: null, msg: '' };
-  const APPN = { team: 'FIRE Team', kiting: 'FIRE Kiting', listen: 'FIRE Listen' };
+  const APPN = { team: 'Team Manager eSport', kiting: 'FIRE Kiting', listen: 'FIRE Listen' };
   function adSave(rerender) {
     clearTimeout(AD.saveT);
     AD.saveT = setTimeout(async () => { await fl.admin.save(AD.dr); AD.msg = '💾 Brouillon enregistré sur ce PC · pas encore publié'; const m = document.querySelector('.ad-msg'); if (m) m.textContent = AD.msg; if (ST.admin && ST.admin.preview) refresh(); }, 350);
@@ -376,14 +376,14 @@
     const A = ST.admin || {};
     const row = (title, text, btn) => h('div', { class: 'set-row' }, h('div', null, h('b', null, title), h('p', null, text)), btn || null);
     const keyRow = (id) => row(APPS[id].name, A.keys[id] ? '✅ Ta clé de créateur est posée : dans l’app, clique 🔧 Admin, le menu s’ouvre sans rien coller.'
-      : '⚠ Ta clé n’est pas posée. Lance FIRE Team une fois : il la pose tout seul dans Kiting et Listen (ou Admin › Clés des apps › Recréer et reposer ma clé).',
-      A.keys[id] ? h('button', { class: 'gbtn', onclick: () => { $('modal').hidden = true; play(id); } }, 'Lancer') : h('button', { class: 'gbtn', onclick: () => { $('modal').hidden = true; play('team'); } }, 'Lancer FIRE Team'));
+      : '⚠ Ta clé n’est pas posée. Lance Team Manager eSport une fois : il la pose tout seul dans Kiting et Listen (ou Admin › Clés des apps › Recréer et reposer ma clé).',
+      A.keys[id] ? h('button', { class: 'gbtn', onclick: () => { $('modal').hidden = true; play(id); } }, 'Lancer') : h('button', { class: 'gbtn', onclick: () => { $('modal').hidden = true; play('team'); } }, 'Lancer Team Manager eSport'));
     return [keyRow('kiting'), keyRow('listen'),
-      row('🔑 Clés pour l’équipe', 'Donne le menu admin de Kiting ou Listen à quelqu’un : FIRE Team s’ouvre directement sur Admin › Clés des apps.',
-        h('button', { class: 'gbtn', onclick: async () => { const r = await fl.admin.keys(); if (r && r.ok) { $('modal').hidden = true; toast('FIRE Team s’ouvre', 'Sur Admin › Clés des apps.'); } else if (r && r.update) { $('modal').hidden = true; cur !== 'team' && pick('team'); toast('Mise à jour d’abord', r.error, true); } else toast('Impossible', (r && r.error) || 'FIRE Team introuvable', true); } }, 'Ouvrir')),
-      row('📤 Publications en attente', A.pending ? (A.pending === 1 ? '1 création (niveau, son ou personnage) faite dans Kiting ou Listen attend FIRE Team pour partir chez l’équipe : ouvre FIRE Team.' : `${A.pending} créations (niveaux, sons ou personnages) faites dans Kiting ou Listen attendent FIRE Team pour partir chez l’équipe : ouvre FIRE Team.`) : 'Rien en attente : tout ce que tu as créé dans Kiting et Listen est parti chez l’équipe.',
+      row('🔑 Clés pour l’équipe', 'Donne le menu admin de Kiting ou Listen à quelqu’un : Team Manager eSport s’ouvre directement sur Admin › Clés des apps.',
+        h('button', { class: 'gbtn', onclick: async () => { const r = await fl.admin.keys(); if (r && r.ok) { $('modal').hidden = true; toast('Team Manager eSport s’ouvre', 'Sur Admin › Clés des apps.'); } else if (r && r.update) { $('modal').hidden = true; cur !== 'team' && pick('team'); toast('Mise à jour d’abord', r.error, true); } else toast('Impossible', (r && r.error) || 'Team Manager eSport introuvable', true); } }, 'Ouvrir')),
+      row('📤 Publications en attente', A.pending ? (A.pending === 1 ? '1 création (niveau, son ou personnage) faite dans Kiting ou Listen attend Team Manager eSport pour partir chez l’équipe : ouvre Team Manager eSport.' : `${A.pending} créations (niveaux, sons ou personnages) faites dans Kiting ou Listen attendent Team Manager eSport pour partir chez l’équipe : ouvre Team Manager eSport.`) : 'Rien en attente : tout ce que tu as créé dans Kiting et Listen est parti chez l’équipe.',
         h('button', { class: 'gbtn', onclick: () => fl.admin.outbox() }, 'Dossier')),
-      row('📦 Versions', `FIRE Team ${verOf('team')} · Kiting ${verOf('kiting')} · Listen ${verOf('listen')} · Launcher ${ST.launcher || '?'}`)];
+      row('📦 Versions', `Team Manager eSport ${verOf('team')} · Kiting ${verOf('kiting')} · Listen ${verOf('listen')} · Launcher ${ST.launcher || '?'}`)];
   }
   async function adminModal() {
     const A = ST.admin || {};
@@ -397,12 +397,12 @@
       await fl.admin.save(AD.dr);
       const r = await fl.admin.publish();
       if (!r || !r.ok) { toast('Publication impossible', (r && r.error) || 'erreur', true); return; }
-      AD.pub = r.name; AD.msg = '📤 Envoyé à FIRE Team… (il doit être ouvert et connecté à l’équipe)'; adminModal();
+      AD.pub = r.name; AD.msg = '📤 Envoyé à Team Manager eSport… (il doit être ouvert et connecté à l’équipe)'; adminModal();
       const t0 = Date.now();
       const poll = async () => {
         const st = await fl.admin.pubstate(r.name).catch(() => null);
         if (st && st.done) { AD.pub = null; AD.msg = st.ok ? '✅ Publié : l’équipe le voit à la prochaine actualisation de son launcher (moins d’une minute).' : '⚠ Refusé : ' + (st.error || 'erreur'); if (st.ok) { AD.dr = null; toast('Launcher publié', 'Toute l’équipe reçoit tes changements.'); } refresh(); if (!$('modal').hidden && document.querySelector('.mbox.studio')) adminModal(); return; }
-        if (Date.now() - t0 > 20000 && st && st.waiting) { AD.msg = '⏳ En attente de FIRE Team : ouvre-le sur ce PC, la publication partira toute seule.'; const m = document.querySelector('.ad-msg'); if (m) m.textContent = AD.msg; }
+        if (Date.now() - t0 > 20000 && st && st.waiting) { AD.msg = '⏳ En attente de Team Manager eSport : ouvre-le sur ce PC, la publication partira toute seule.'; const m = document.querySelector('.ad-msg'); if (m) m.textContent = AD.msg; }
         setTimeout(poll, 3000);
       };
       setTimeout(poll, 2500);
@@ -427,7 +427,7 @@
         seg('onPlay', [['min', 'Se réduire'], ['stay', 'Rester ouvert'], ['close', 'Se fermer']])),
       PREFS.store ? null : h('div', { class: 'set-row' }, h('div', null, h('b', null, 'Démarrer avec Windows'), h('p', null, 'Le launcher s’ouvre réduit au démarrage du PC et prépare les mises à jour.')),
         h('button', { class: 'sw' + (PREFS.autostart ? ' on' : ''), 'aria-pressed': String(!!PREFS.autostart), onclick: async () => { PREFS = { ...PREFS, ...(await fl.prefs.set({ autostart: !PREFS.autostart })) }; settingsModal(); } })),
-      h('div', { class: 'set-row' }, h('div', null, h('b', null, 'FIRE Launcher'), h('p', null, `Version ${PREFS.version || '?'} · ` + (PREFS.store ? 'mis à jour par le Microsoft Store.' : 'se met à jour tout seul.'))),
+      h('div', { class: 'set-row' }, h('div', null, h('b', null, 'Team Manager eSport Launcher'), h('p', null, `Version ${PREFS.version || '?'} · ` + (PREFS.store ? 'mis à jour par le Microsoft Store.' : 'se met à jour tout seul.'))),
         h('button', { class: 'gbtn', onclick: () => fl.open('https://github.com/Toka120/fire-team-lol/releases/download/launcher/FIRE-Launcher-Setup.exe') }, 'Lien de téléchargement')));
   }
   function toast(title, text, err, btn) {

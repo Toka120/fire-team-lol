@@ -1,7 +1,7 @@
-// FIRE — clips instantanés (comme ShadowPlay) : l'écran, le son du PC et le salon vocal sont encodés en continu
+// Team Manager eSport — clips instantanés (comme ShadowPlay) : l'écran, le son du PC et le salon vocal sont encodés en continu
 // par la carte graphique (WebCodecs, H.264), et seules les 30 dernières secondes restent en mémoire.
 // Au raccourci, ces secondes deviennent un fichier MP4, sans réencodage : c'est instantané.
-// Le son : le son du PC (jeu + voix des coéquipiers jouées par FIRE) mélangé à ta propre voix telle que le salon l'entend.
+// Le son : le son du PC (jeu + voix des coéquipiers jouées par Team Manager eSport) mélangé à ta propre voix telle que le salon l'entend.
 (function () {
   'use strict';
   const C = {

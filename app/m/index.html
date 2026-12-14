@@ -7,11 +7,11 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="FIRE Team">
+<meta name="apple-mobile-web-app-title" content="Team Manager eSport">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
-<title>FIRE Team</title>
+<title>Team Manager eSport</title>
 <style>
   html, body { margin: 0; background: #0d0f14; color: #eee; font-family: system-ui, sans-serif; }
   #boot { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; }
@@ -21,9 +21,9 @@
 </style>
 </head>
 <body>
-<div id="boot"><img src="icon-192.png" alt=""><p id="boot-t">Chargement de FIRE…</p></div>
+<div id="boot"><img src="icon-192.png" alt=""><p id="boot-t">Chargement de Team Manager eSport…</p></div>
 <script>
-// FIRE LoL sur téléphone : charge l'interface de l'application PC (dossier ../renderer, toujours à jour avec la dernière version)
+// Team Manager eSport sur téléphone : charge l'interface de l'application PC (dossier ../renderer, toujours à jour avec la dernière version)
 // et remplace son « moteur » (Electron) par fire-web.js, qui fait la même chose dans le navigateur.
 // Si quelque chose casse au lancement, on l'affiche (au lieu d'un écran vide) avec de quoi réparer.
 window.__fireErrs = [];
@@ -39,7 +39,7 @@ function fireStuck(msg) {
   const d = document.createElement('div'); d.id = 'boot-err';
   d.style.cssText = 'position:fixed;inset:0;z-index:99999;background:#0d0f14;color:#eee;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;font:15px/1.45 system-ui,sans-serif';
   const errs = (window.__fireErrs || []).slice(-4).join('\n');
-  d.innerHTML = '<img src="icon-192.png" style="width:72px;height:72px;border-radius:18px"><b style="font-size:18px">FIRE n’a pas réussi à se lancer</b><p style="opacity:.75;margin:0">' + msg + '</p>'
+  d.innerHTML = '<img src="icon-192.png" style="width:72px;height:72px;border-radius:18px"><b style="font-size:18px">Team Manager eSport n’a pas réussi à se lancer</b><p style="opacity:.75;margin:0">' + msg + '</p>'
     + (errs ? '<pre style="white-space:pre-wrap;font-size:11.5px;opacity:.6;max-width:100%;margin:0">' + errs.replace(/</g, '&lt;') + '</pre>' : '')
     + '<button id="be-r" style="min-height:46px;padding:0 22px;border-radius:12px;border:0;background:#f5a623;color:#111;font-weight:700;font-size:15px">Réparer et relancer</button>'
     + '<button id="be-l" style="min-height:40px;padding:0 18px;border-radius:12px;border:1px solid #ffffff33;background:none;color:#eee;font-size:14px">Recharger</button>'
@@ -51,7 +51,7 @@ function fireStuck(msg) {
 setTimeout(() => { const a = document.getElementById('app'), l = document.getElementById('lock'); if (!(a && !a.hidden) && !(l && !l.hidden)) fireStuck('Le lancement s’est bloqué. Vérifie ta connexion, puis touche « Réparer et relancer ».'); }, 20000);
 (async () => {
   const R = new URL('../renderer/', location.href);
-  const fail = (e) => { const t = document.getElementById('boot-t'); const m = 'FIRE n’a pas pu se charger (' + (e && e.message || e) + '). Vérifie ta connexion et recharge la page.'; if (t) t.textContent = m; else fireStuck(m); };
+  const fail = (e) => { const t = document.getElementById('boot-t'); const m = 'Team Manager eSport n’a pas pu se charger (' + (e && e.message || e) + '). Vérifie ta connexion et recharge la page.'; if (t) t.textContent = m; else fireStuck(m); };
   // Version annoncée par l'équipe : ajoutée à chaque fichier pour que le téléphone charge toujours la dernière.
   let ver = '';
   const bt = document.getElementById('boot-t'); if (bt) bt.textContent = 'Recherche de mises à jour…';
@@ -60,7 +60,7 @@ setTimeout(() => { const a = document.getElementById('app'), l = document.getEle
     const ac = new AbortController(); const to = setTimeout(() => ac.abort(), 5000);
     const j = await (await fetch(new URL('../../joueurs.json', location.href).href + '?t=' + Date.now(), { cache: 'no-store', signal: ac.signal })).json();
     clearTimeout(to);
-    if (j && j.derniere_version) { ver = String(j.derniere_version); if (bt) bt.textContent = 'Chargement de FIRE v' + ver + '…'; try { localStorage.setItem('fire.web.lastVer', ver); } catch (e) { /* */ } }
+    if (j && j.derniere_version) { ver = String(j.derniere_version); if (bt) bt.textContent = 'Chargement de Team Manager eSport v' + ver + '…'; try { localStorage.setItem('fire.web.lastVer', ver); } catch (e) { /* */ } }
   } catch (e) { /* hors ligne : dernière version connue */ }
   const V = (u) => (!u || /^(data:|blob:|#)/i.test(u) || !ver || new URL(u, location.href).origin !== location.origin) ? u : u + (u.includes('?') ? '&' : '?') + 'v=' + encodeURIComponent(ver);
   try {
