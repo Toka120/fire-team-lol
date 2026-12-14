@@ -58,9 +58,9 @@
   const isClosed = (k) => { if (NARROW && NARROW.matches) return false; const f = foldGet(); return k in f ? !!f[k] : DEF_CLOSED.includes(k); };
   function foldSet(k, closed) { const f = foldGet(); f[k] = closed; try { localStorage.setItem(FOLD_KEY, JSON.stringify(f)); } catch (e) { /* */ } }
   let lastNav = null;
-  // ----- Dock en bas (2.0.93) : 5 rubriques favorites toujours à portée, « Tout » pour le reste. Remplace la colonne de gauche
+  // ----- Dock en bas (2.0.93) : jusqu’à 8 rubriques favorites (5 au départ ; 8 depuis la 2.0.98) toujours à portée, « Tout » pour le reste. Remplace la colonne de gauche
   // (Paramètres › Menu à ta façon pour revenir à la colonne). Les ★ du dock sont les favoris du menu (fire.nav.fav).
-  const DOCK_KEY = 'fire.nav.dock', DOCK_MAX = 5, DOCK_DEF = ['accueil', 'pool', 'planning', 'draft', 'chat'];
+  const DOCK_KEY = 'fire.nav.dock', DOCK_MAX = 8, DOCK_DEF = ['accueil', 'pool', 'planning', 'draft', 'chat'];
   const dockOn = () => { try { const v = JSON.parse(localStorage.getItem(DOCK_KEY)); return v == null ? true : !!v; } catch (e) { return true; } };
   let dockAll = false, dockMsg = '';
   function dockClass() { document.documentElement.classList.toggle('dock', !!on && dockOn()); }

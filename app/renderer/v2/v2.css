@@ -701,3 +701,5 @@ html.v2.dock .v2-main { padding-bottom: 96px; }
 #v2-dock .ds-it:hover .ds-pin, #v2-dock .ds-pin.on { opacity: 1; }
 #v2-dock .ds-pin.on { color: var(--fire1); }
 @media (max-width: 900px) { #v2-dock .dk { width: 58px; font-size: 10.5px; } #v2-dock .dk-l { max-width: 54px; } }
+/* 8 favoris : le dock se resserre sur les écrans moyens */
+@media (max-width: 1280px) { #v2-dock .dk { width: 64px; font-size: 11px; } #v2-dock .dk-l { max-width: 60px; } }

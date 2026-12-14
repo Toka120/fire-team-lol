@@ -1985,7 +1985,7 @@
     const dockNow = !!(window.FIREV2 && window.FIREV2.on && window.FIREV2.dockOn && window.FIREV2.dockOn());
     return uxCard('🧭 Menu à ta façon', 'Choisis ton type de menu, puis range les rubriques dans l’ordre que tu veux (glisse-les ou utilise ↑ ↓), et masque celles dont tu ne te sers pas. Une rubrique masquée reste trouvable avec 🔎.',
       window.FIREV2 && window.FIREV2.dock ? h('div', { class: 'row', style: 'gap:8px;margin-bottom:10px;flex-wrap:wrap' }, h('span', { class: 'muted small' }, 'Type de menu :'),
-        h('button', { class: dockNow ? 'btn-fire small-btn' : 'btn-ghost small-btn', 'aria-pressed': String(dockNow), onclick: () => { window.FIREV2.dock(true); renderSettings(); } }, '⬇️ Dock en bas (5 favoris + Tout)'),
+        h('button', { class: dockNow ? 'btn-fire small-btn' : 'btn-ghost small-btn', 'aria-pressed': String(dockNow), onclick: () => { window.FIREV2.dock(true); renderSettings(); } }, '⬇️ Dock en bas (jusqu’à 8 favoris + Tout)'),
         h('button', { class: !dockNow ? 'btn-fire small-btn' : 'btn-ghost small-btn', 'aria-pressed': String(!dockNow), onclick: () => { window.FIREV2.dock(false); renderSettings(); } }, '⬅️ Colonne à gauche')) : null,
       window.FIREV2 && window.FIREV2.foldAll ? h('div', { class: 'row', style: 'gap:8px;margin-bottom:8px' }, h('span', { class: 'muted small' }, 'Catégories du menu (clique sur leur titre pour les replier) :'),
         h('button', { class: 'btn-ghost small-btn', onclick: () => window.FIREV2.foldAll(false) }, '▾ Tout déplier'), h('button', { class: 'btn-ghost small-btn', onclick: () => window.FIREV2.foldAll(true) }, '▸ Tout replier')) : null,
@@ -7264,6 +7264,71 @@
         h('p', { class: 'muted small' }, 'Le détail de chaque point fort et faiblesse, la série game par game, l’arbre des points forts, le jour par jour et tous les repères : avec la formule Premium Joueur.'),
         h('div', { class: 'row' }, h('button', { class: 'btn-fire small-btn', onclick: () => go('accueil') }, '⭐ Voir Premium Joueur'))));
   }
+  // ----- Page d'un joueur : son pool de la semaine (POOL) et ce qu'il aime jouer ou non (envies, pour toute l'équipe) -----
+  const ENV = { joueurs: load('fire.envies', {}) || {}, at: 0, loading: false, edit: null, q: '', row: 'A', err: '', busy: false };
+  const ENV_T = [['A', '❤️', 'J’adore'], ['B', '👍', 'J’aime bien'], ['C', '😐', 'Bof'], ['D', '👎', 'Je n’aime pas']];
+  async function envLoad(force) {
+    if (!(window.fire.envies && window.fire.envies.get) || ENV.loading || (!force && Date.now() - ENV.at < 120000)) return;
+    ENV.loading = true;
+    let r; try { r = await window.fire.envies.get(); } catch (e) { r = null; }
+    ENV.loading = false; ENV.at = Date.now();
+    if (r && r.ok) { ENV.joueurs = r.joueurs || {}; save('fire.envies', ENV.joueurs); if (S.view === 'player' && !ENV.edit && !typing()) render(); }
+  }
+  function poolEnviesCard(p) {
+    if (!S.champList) loadChampions();
+    envLoad();
+    const me = p.slug === vocalMe(), can = me || isStaff();
+    const chip = (id) => h('span', { class: 'pe-ch', title: FC.champName(id) }, champIcon(id, 34), h('small', null, FC.champName(id)));
+    // Pool de la semaine : la tierlist POOL du joueur (🎯 obligatoires, ⭐ maîtrisés, 🛠️ à travailler).
+    const t = p._tiers || { O: p.pool_ids || [], M: p.maitrise_ids || [], T: p.travail_ids || [] };
+    const poolRows = [['O', '🎯', 'Obligatoires'], ['M', '⭐', 'Maîtrisés'], ['T', '🛠️', 'À travailler']].map(([k, ico, l]) => (t[k] || []).length
+      ? h('div', { class: 'pe-row' }, h('span', { class: 'pe-l' }, ico + ' ' + l), h('div', { class: 'pe-chs' }, t[k].map(chip))) : null).filter(Boolean);
+    const pool = h('div', { class: 'pe-col' }, h('h3', null, '🧙 Pool de la semaine'),
+      poolRows.length ? poolRows : h('p', { class: 'muted small' }, 'Pas encore de tierlist POOL cette semaine.'),
+      h('button', { class: 'linkbtn small', onclick: () => go('pool') }, 'Ouvrir le POOL →'));
+    // Envies : lecture, ou éditeur (le joueur lui-même, ou le staff).
+    const E = ENV.joueurs[p.slug] || {};
+    const editing = ENV.edit && ENV.edit.slug === p.slug;
+    let envBody;
+    if (!editing) {
+      const rows = ENV_T.map(([k, ico, l]) => (E[k] || []).length ? h('div', { class: 'pe-row pe-' + k }, h('span', { class: 'pe-l' }, ico + ' ' + l), h('div', { class: 'pe-chs' }, E[k].map(chip))) : null).filter(Boolean);
+      envBody = [rows.length ? rows : h('p', { class: 'muted small' }, me ? 'Dis à l’équipe ce que tu aimes jouer ou non : ça aide les coachs pour le POOL et la draft.' : `${shortName(p.pseudo)} n’a pas encore rempli ses envies.`),
+        E.at ? h('small', { class: 'muted' }, `Mis à jour ${dayFrT(E.at)}${E.par && E.par !== p.slug ? ' par ' + vocalName(E.par) : ''}`) : null,
+        can ? h('button', { class: 'btn-ghost small-btn', onclick: () => { ENV.edit = { slug: p.slug, t: { A: [...(E.A || [])], B: [...(E.B || [])], C: [...(E.C || [])], D: [...(E.D || [])] } }; ENV.err = ''; render(); } }, rows.length ? '✏️ Modifier' : (me ? '✏️ Remplir mes envies' : '✏️ Remplir')) : null];
+    } else {
+      const T = ENV.edit.t;
+      const where = (id) => ENV_T.find(([k]) => (T[k] || []).includes(id));
+      const list = ((S.champList && S.champList.list) || []).slice().sort((a, b) => a.name.localeCompare(b.name, 'fr'));
+      const norm = (x) => String(x || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]/gi, '').toLowerCase();
+      const grid = h('div', { class: 'pk-grid pe-grid' });
+      const drawGrid = () => { const q = norm(ENV.q); const shown = list.filter((c) => !q || norm(c.name).includes(q) || norm(c.id).includes(q));
+        grid.replaceChildren(...(shown.length ? shown.map((c) => { const w = where(c.id);
+          return h('button', { class: 'pk' + (w ? ' sel' : ''), title: c.name, onclick: () => { for (const [k] of ENV_T) T[k] = (T[k] || []).filter((x) => x !== c.id); if (!w || w[0] !== ENV.row) T[ENV.row].push(c.id); render(); } },
+            champIcon(c.id, 44), h('span', { class: 'pk-n' }, c.name), w ? h('span', { class: 'pk-b' }, w[1]) : null); }) : [h('p', { class: 'muted small' }, list.length ? 'Aucun champion trouvé.' : 'Chargement des champions…')])); };
+      const search = h('input', { class: 'inp pk-search', type: 'search', placeholder: '🔎 Chercher un champion…', value: ENV.q });
+      search.addEventListener('input', () => { ENV.q = search.value; drawGrid(); });
+      drawGrid();
+      envBody = [
+        ENV_T.map(([k, ico, l]) => h('div', { class: 'pe-row pe-' + k }, h('span', { class: 'pe-l' }, ico + ' ' + l),
+          h('div', { class: 'pe-chs' }, (T[k] || []).length ? T[k].map((id) => h('span', { class: 'pe-ch edit' }, champIcon(id, 34), h('small', null, FC.champName(id)), h('button', { class: 'ibtn', title: 'Retirer', onclick: () => { T[k] = T[k].filter((x) => x !== id); render(); } }, '✕'))) : h('span', { class: 'muted small' }, 'vide')))),
+        h('div', { class: 'pk-bar' }, h('span', { class: 'muted small' }, 'Je clique pour ranger en :'),
+          ENV_T.map(([k, ico, l]) => h('button', { class: 'pk-mode', 'aria-pressed': String(ENV.row === k), onclick: () => { ENV.row = k; render(); } }, ico + ' ' + l)), search),
+        grid,
+        h('div', { class: 'row' },
+          h('button', { class: 'btn-fire small-btn', disabled: ENV.busy ? true : null, onclick: async () => {
+            ENV.busy = true; ENV.err = ''; render();
+            const r = await window.fire.envies.set(p.slug, T, vocalMe()).catch((e) => ({ ok: false, error: String(e) }));
+            ENV.busy = false;
+            if (r && r.ok) { ENV.joueurs = r.joueurs; save('fire.envies', ENV.joueurs); ENV.edit = null; ENV.at = Date.now(); actLog('pool', me ? 'Envies de champions mises à jour' : `Envies de ${vocalName(p.slug)} mises à jour`); popup('✓ Envies enregistrées', 'Toute l’équipe les voit sur la page du joueur.', null); }
+            else ENV.err = (r && r.error) || 'erreur';
+            render();
+          } }, ENV.busy ? 'Enregistrement…' : '💾 Enregistrer'),
+          h('button', { class: 'btn-ghost', onclick: () => { ENV.edit = null; render(); } }, 'Annuler'),
+          ENV.err ? h('span', { class: 'bad small' }, '⚠ ' + ENV.err) : null)];
+    }
+    return h('div', { class: 'card pe-card' + (editing ? ' editing' : '') }, pool,
+      h('div', { class: 'pe-col' }, h('h3', null, me ? '🎮 Ce que j’aime jouer' : '🎮 Ce qu’il aime jouer'), envBody));
+  }
   function renderPlayer(pOver) {
     const p = pOver || S.players.find((x) => x.slug === S.player);
     const view = $('view');
@@ -7314,6 +7379,9 @@
         h('p', { class: 'muted small' }, "Chaque rond est une game, dans l'ordre. Survole pour voir le détail, clique pour l'ouvrir."), sb));
       later(() => streak(sb, rows));
     }
+
+    // Son pool de la semaine et ce qu'il aime jouer ou non (au-dessus des onglets, visible tout de suite).
+    try { view.append(poolEnviesCard(p)); } catch (e) { /* jamais casser la page du joueur */ }
 
     const tabs = lite ? [['resume', '📊 Résumé'], ['champions', '🧙 Champions'], ['lens', '🌳 Points forts 🔒'], ['jours', '📅 Jour par jour 🔒']]
       : [['resume', '📊 Résumé'], ['lens', '🌳 Points forts'], ['jours', '📅 Jour par jour'], ['champions', '🧙 Champions'], ['lexique', '📖 Comprendre les stats']];
@@ -16583,7 +16651,7 @@
 
   // ----- Aide à la première visite de chaque rubrique (« ❔ » en haut pour la revoir) -----
   const SEC_HELP = {
-    accueil: ['Ta page de départ : la journée de l’équipe, ce qui t’attend et tes raccourcis.', ['Regarde le planning du jour et tes rendez-vous en haut.', '« ✏️ Personnaliser » choisit les blocs affichés et tes rubriques épinglées.', (window.FIREV2 && window.FIREV2.on && window.FIREV2.dockOn && window.FIREV2.dockOn() ? 'Le dock en bas ouvre tes 5 rubriques favorites, « Tout » le reste ; Ctrl+K trouve n’importe quoi.' : 'Le menu de gauche ouvre tout le reste ; Ctrl+K trouve n’importe quoi.')]],
+    accueil: ['Ta page de départ : la journée de l’équipe, ce qui t’attend et tes raccourcis.', ['Regarde le planning du jour et tes rendez-vous en haut.', '« ✏️ Personnaliser » choisit les blocs affichés et tes rubriques épinglées.', (window.FIREV2 && window.FIREV2.on && window.FIREV2.dockOn && window.FIREV2.dockOn() ? 'Le dock en bas ouvre tes rubriques favorites (8 au maximum), « Tout » le reste ; Ctrl+K trouve n’importe quoi.' : 'Le menu de gauche ouvre tout le reste ; Ctrl+K trouve n’importe quoi.')]],
     stats: ['Les stats de chaque joueur et de l’équipe, et qui est en game en ce moment.', ['Choisis la période en haut (7 jours, 30 jours…).', 'Clique sur un joueur pour tout son détail : champions, jour par jour, points forts.', '« ⟳ » en haut met les stats à jour tout de suite.']],
     pool: ['Les champions de chacun pour la semaine : obligatoires, maîtrisés, à travailler.', ['Choisis la semaine avec les pastilles.', 'Dis qui tu es (« Je suis »), puis « ✏️ Faire ma tierlist ».', 'Les 🎯 obligatoires comptent pour l’objectif de la semaine.']],
     planning: ['Qui joue quand, et les créneaux de coaching individuel.', ['Choisis ton pseudo dans « Je suis ».', 'Pour chaque jour : ✅ Présent, 🕐 En retard, ❔ Incertain ou ❌ Absent.', '« 🎓 Dispos des coachs » pour demander un coaching individuel.']],

@@ -1,6 +1,25 @@
 {
   "versions": [
     {
+      "v": "2.0.98",
+      "date": "2026-12-14",
+      "titre": "Le pool et les envies de chaque joueur sur sa page, et un dock plus grand",
+      "items": [
+        [
+          "new",
+          "Page d’un joueur (Stats des joueurs) : son pool de la semaine s’affiche tout en haut (🎯 obligatoires, ⭐ maîtrisés, 🛠️ à travailler), avec un lien vers le POOL."
+        ],
+        [
+          "new",
+          "Nouveau : « 🎮 Ce que j’aime jouer ». Chaque joueur range ses champions en ❤️ J’adore, 👍 J’aime bien, 😐 Bof et 👎 Je n’aime pas. Toute l’équipe le voit, et le staff peut le remplir aussi : pratique pour préparer le POOL et la draft."
+        ],
+        [
+          "improve",
+          "Dock en bas : jusqu’à 8 rubriques favorites au lieu de 5 (épingle-les avec ☆ dans « ▦ Tout »)."
+        ]
+      ]
+    },
+    {
       "v": "2.0.97",
       "date": "2026-12-14",
       "titre": "Team Manager eSport dans le navigateur",

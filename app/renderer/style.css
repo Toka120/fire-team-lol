@@ -4916,3 +4916,23 @@ body.lite #fire-pet .pet-sign, body.calm #fire-pet .pet-sign { animation: none; 
 .nm-other { border-color: rgba(255, 170, 60, .45); }
 .nm-other .nm-req { padding: 10px 0 4px; border-top: 1px solid rgba(255, 255, 255, .06); }
 .nm-other .nm-req:first-of-type { border-top: 0; }
+
+/* Page joueur : pool de la semaine et envies (ce qu'il aime jouer ou non) */
+.pe-card { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: 22px; }
+.pe-card.editing { grid-template-columns: minmax(0, 1fr); }
+.pe-card.editing > .pe-col:first-child { display: none; }
+.pe-col h3 { margin: 0 0 10px; font-size: 16px; }
+.pe-row { display: flex; gap: 10px; align-items: flex-start; margin: 0 0 10px; }
+.pe-l { flex: 0 0 118px; font-size: 13px; font-weight: 700; padding-top: 8px; color: var(--muted); }
+.pe-chs { display: flex; flex-wrap: wrap; gap: 8px; }
+.pe-ch { display: flex; flex-direction: column; align-items: center; gap: 3px; width: 58px; text-align: center; }
+.pe-ch img, .pe-ch .cico-l { border-radius: 8px; }
+.pe-ch small { font-size: 10.5px; line-height: 1.15; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 58px; }
+.pe-ch.edit { position: relative; }
+.pe-ch.edit .ibtn { position: absolute; top: -6px; right: 2px; width: 18px; height: 18px; padding: 0; font-size: 10px; line-height: 18px; border-radius: 50%; }
+.pe-A .pe-l { color: #ff6b8a; } .pe-B .pe-l { color: #6fd28a; } .pe-C .pe-l { color: #e8c35a; } .pe-D .pe-l { color: #9aa3b2; }
+.pe-D .pe-ch img { filter: grayscale(.7); opacity: .85; }
+.pe-grid { max-height: 320px; overflow-y: auto; margin: 8px 0 12px; }
+@media (max-width: 900px) { .pe-card { grid-template-columns: minmax(0, 1fr); } }
+.pe-chs > .muted { padding-top: 8px; }
+.pe-col > small.muted { display: block; margin: 2px 0 8px; }

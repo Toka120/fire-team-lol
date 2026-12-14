@@ -2159,6 +2159,27 @@ async function membreDecision(slug, ok, role, who, fix) {
     return { ok: true, membres: d.membres };
   } catch (e) { return { ok: false, error: String((e && e.message) || e) }; }
 }
+// ---------- Envies : ce que chaque joueur aime jouer ou non (❤️ adore, 👍 aime, 😐 bof, 👎 n'aime pas), pour toute l'équipe ----------
+const ENVIES = 'envies.json';
+const ENV_K = ['A', 'B', 'C', 'D'];
+const envClean = (t) => { const out = {}, seen = new Set(); for (const k of ENV_K) out[k] = (Array.isArray(t && t[k]) ? t[k] : []).map((x) => String(x || '').replace(/[^A-Za-z0-9]/g, '').slice(0, 30)).filter((x) => x && !seen.has(x) && seen.add(x)).slice(0, 40); return out; };
+async function envies() {
+  try { const d = await teamRead(ENVIES); return { ok: true, joueurs: (d && d.joueurs && typeof d.joueurs === 'object') ? d.joueurs : {} }; }
+  catch (e) { return { ok: false, error: String((e && e.message) || e), joueurs: {} }; }
+}
+async function enviesSet(slug, tiers, who) {
+  slug = String(slug || '').replace(/[^\w%.~-]/g, '').slice(0, 80); who = String(who || '').replace(/[^\w%.~-]/g, '').slice(0, 80);
+  if (!slug) return { ok: false, error: 'joueur inconnu' };
+  if (slug !== who && !isStaffHere()) return { ok: false, error: 'chacun remplit ses envies ; le staff peut aussi les modifier' };
+  try {
+    const d = await teamWrite(ENVIES, (cur) => {
+      const j = (cur && cur.joueurs && typeof cur.joueurs === 'object') ? cur.joueurs : {};
+      j[slug] = { ...envClean(tiers), at: Date.now(), par: who };
+      return { joueurs: j };
+    }, 'Envies de ' + decodeURIComponent(slug).split('-')[0]);
+    return { ok: true, joueurs: d.joueurs };
+  } catch (e) { return { ok: false, error: String((e && e.message) || e) }; }
+}
 async function chatSend(m) {
   const dr = getConfig().data_repo || null;
   const tok = dr ? await teamToken() : null;
@@ -4265,4 +4286,4 @@ async function archSync(slugs, force) {
   return { ok: !errs.length, pushed, pulled, error: errs[0] || '' };
 }
 
-module.exports = { archAdd, archGet, archSync, staffCodesGet, staffCodesSet, tokenSync, capRetour, staffUnlock, staffNotesGet, staffNotesSet, staffKeyTry, aiAsk, aiChat, aiState, tokenHealth, capGet, capSet, diagRead, prefsPull, prefsPush, devicesSync, deviceLogout, staffAll, staffCoach, staffModo, rosterTick, rosterAll, rosterMine, rosterSet, rosterMove, poolsOf, bugsHub, bugStatut, bugAnswer, journalAdd, journalGet, journalRestore, activityOf, discordState, discordSet, discordTick, discordEvent, discordSend, codesList, codeMake, codeRevoke, codesGet, multiState, multiSwitch, teamsMine, teamMembre, devKeyMake, devSet, devClear, planningOf, coachsList, coachsAdd, maintGet, rwRemoteGet, rwRemotePost, rwPush, rwBoard, teamsInfo, teamActivate, activeTeam, publicGet, publicPost, publicOptin, publicOptins, planKeyMake, planGet, planSet, planClear, appSelfKey, appKeysList, appKeyMake, appKeyRevoke, appsRelay, _apps: { canonJ, appCert, relayOne, outboxDir }, appCfgGet, appCfgPost, appAssetPut, appAssetGet, clipShare, clipFeed, clipThumb, clipOp, clipFetch, _clipCrypto: { sealBuf, openBuf }, forumGet, forumOp, forumImg, bugReply, bugReplies, annonceGet, annoncePost, annonceLu, annonceLus, puzzleBank, puzzleRequest, puzzleGenerate, statsPush, statsGet, revues, revueGet, revueShare, revueNote, revueShots, revueIa, scrims, scrimSave, rempSeal, rempOpen, chat, chatSend, chatDelete, membres, membreDemande, membreDecision, demandesAll, salons, salonsSave, adminSetup, roles, rolesSave, activityPush, activityAll, staffNotes, staffNoteSave, sendBug, listBugs, closeBug, pools, savePools, planning, savePlanning, champions, init, unlock, isUnlocked, coachState, coachUnlock, coachLeave, chefUnlock, chefLeave, coachSave, generate, publish, unpublish, list, message, _test: { pickJson, cleanFiche, cleanSvg, scrypt, norm } };
+module.exports = { archAdd, archGet, archSync, staffCodesGet, staffCodesSet, tokenSync, capRetour, staffUnlock, staffNotesGet, staffNotesSet, staffKeyTry, aiAsk, aiChat, aiState, tokenHealth, capGet, capSet, diagRead, prefsPull, prefsPush, devicesSync, deviceLogout, staffAll, staffCoach, staffModo, rosterTick, rosterAll, rosterMine, rosterSet, rosterMove, poolsOf, bugsHub, bugStatut, bugAnswer, journalAdd, journalGet, journalRestore, activityOf, discordState, discordSet, discordTick, discordEvent, discordSend, codesList, codeMake, codeRevoke, codesGet, multiState, multiSwitch, teamsMine, teamMembre, devKeyMake, devSet, devClear, planningOf, coachsList, coachsAdd, maintGet, rwRemoteGet, rwRemotePost, rwPush, rwBoard, teamsInfo, teamActivate, activeTeam, publicGet, publicPost, publicOptin, publicOptins, planKeyMake, planGet, planSet, planClear, appSelfKey, appKeysList, appKeyMake, appKeyRevoke, appsRelay, _apps: { canonJ, appCert, relayOne, outboxDir }, appCfgGet, appCfgPost, appAssetPut, appAssetGet, clipShare, clipFeed, clipThumb, clipOp, clipFetch, _clipCrypto: { sealBuf, openBuf }, forumGet, forumOp, forumImg, bugReply, bugReplies, annonceGet, annoncePost, annonceLu, annonceLus, puzzleBank, puzzleRequest, puzzleGenerate, statsPush, statsGet, revues, revueGet, revueShare, revueNote, revueShots, revueIa, scrims, scrimSave, rempSeal, rempOpen, chat, chatSend, chatDelete, membres, membreDemande, membreDecision, demandesAll, envies, enviesSet, salons, salonsSave, adminSetup, roles, rolesSave, activityPush, activityAll, staffNotes, staffNoteSave, sendBug, listBugs, closeBug, pools, savePools, planning, savePlanning, champions, init, unlock, isUnlocked, coachState, coachUnlock, coachLeave, chefUnlock, chefLeave, coachSave, generate, publish, unpublish, list, message, _test: { pickJson, cleanFiche, cleanSvg, scrypt, norm } };

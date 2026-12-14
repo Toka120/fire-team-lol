@@ -45,6 +45,7 @@ contextBridge.exposeInMainWorld('fire', {
   device: { info: call('device:info'), logout: call('device:logout'), sync: call('devices:sync') },
   prefsSync: { pull: call('prefs:pull'), push: call('prefs:push') },
   staffAdm: { all: call('staff:all'), coach: call('staff:coach'), modo: call('staff:modo') },
+  envies: { get: call('envies:get'), set: call('envies:set') },
   roster: { all: call('roster:all'), mine: call('roster:mine'), set: call('roster:set'), move: call('roster:move') },
   teams: { info: call('teams:info'), activate: call('teams:activate'), planning: call('teams:planning'), membre: call('teams:membre'), mine: call('teams:mine'), pools: call('teams:pools') },
   maint: call('maint:get'),
