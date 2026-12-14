@@ -1,4 +1,4 @@
-// FIRE LoL — version téléphone (web app). Remplace le processus principal d'Electron : même code pour le chiffrement
+// Team Manager eSport — version web (téléphone et navigateur d'ordinateur). Remplace le processus principal d'Electron : même code pour le chiffrement
 // et le dépôt de l'équipe (coach.js), mais dans le navigateur. Ce qui lit le jeu ou le client LoL du PC n'existe pas ici.
 import coach from '../app/coach.js';
 import jeux from '../app/jeux.js';
@@ -14,7 +14,7 @@ async function pagesJson(name) {
 }
 let lastCfg = null;
 coach.init(() => lastCfg || {});
-const PC_ONLY = 'disponible sur la version PC de FIRE';
+const PC_ONLY = 'disponible sur la version Windows de Team Manager eSport';
 const no = async () => ({ ok: false, error: PC_ONLY });
 const noop = () => {};
 let otpDD = null;

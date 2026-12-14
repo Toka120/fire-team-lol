@@ -72,13 +72,17 @@ setTimeout(() => { const a = document.getElementById('app'), l = document.getEle
     const scripts = [...doc.querySelectorAll('script')].map((s) => s.getAttribute('src')).filter(Boolean);
     doc.querySelectorAll('script').forEach((s) => s.remove());
     for (const l of doc.querySelectorAll('link[rel=stylesheet]')) document.head.append(l);
-    const mob = document.createElement('link'); mob.rel = 'stylesheet'; mob.href = V('mobile.css'); document.head.append(mob);
-    document.documentElement.classList.add('mobile');
+    // Navigateur d'ordinateur (souris, écran large) ou ?pc : l'appli telle qu'on la voit sur PC (dock en bas), sans la coque téléphone.
+    // ?mobile force la version téléphone.
+    const Q = new URLSearchParams(location.search);
+    const pcMode = Q.has('pc') || (!Q.has('mobile') && matchMedia('(pointer: fine)').matches && innerWidth >= 1000);
+    document.documentElement.classList.add('web', pcMode ? 'web-pc' : 'mobile');
+    if (!pcMode) { const mob = document.createElement('link'); mob.rel = 'stylesheet'; mob.href = V('mobile.css'); document.head.append(mob); }
     document.body.innerHTML = doc.body.innerHTML;
     const load = (src) => new Promise((ok, ko) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => ko(new Error('script ' + src.split('/').pop())); document.body.append(s); });
     await load(V('fire-web.js'));
     for (const s of scripts) await load(s);
-    await load(V('mobile.js'));
+    if (!pcMode) await load(V('mobile.js'));
   } catch (e) { fail(e); }
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 })();

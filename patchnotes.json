@@ -1,6 +1,21 @@
 {
   "versions": [
     {
+      "v": "2.0.97",
+      "date": "2026-12-14",
+      "titre": "Team Manager eSport dans le navigateur",
+      "items": [
+        [
+          "new",
+          "La version web s’utilise maintenant aussi sur ordinateur, dans n’importe quel navigateur (Mac compris), avec la même interface que sur PC : dock en bas, pleine largeur. Sur le site : « 🌐 Utiliser Team Manager eSport dans le navigateur »."
+        ],
+        [
+          "info",
+          "Sur téléphone, rien ne change. Ce qui a besoin de Windows ou du client LoL (vocal, clips, draft en direct pendant une partie) reste réservé à la version Windows."
+        ]
+      ]
+    },
+    {
       "v": "2.0.96",
       "date": "2026-12-14",
       "titre": "Les demandes d’entrée de toutes tes équipes, dans n’importe quelle vue",
