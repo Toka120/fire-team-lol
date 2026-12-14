@@ -14992,6 +14992,28 @@
     return base.concat(extra);
   }
   // Tout le monde : titulaires, remplaçants, membres acceptés, coachs (et le chef), sans doublon.
+  // Tout le monde connu de l'app : mon équipe, les autres équipes (titulaires, remplaçants, partis, en attente),
+  // les coachs et modos de chaque équipe, les admins. Sert aux bannissements et à l'autorisation de capture.
+  function admEveryone(extra) {
+    if (!RS.teams && !RS.loading) rsLoad();
+    if (isCreator() && !STA.d && !STA.loading) staLoad();
+    const curName = (S.cfg && S.cfg.equipe) || 'Mon équipe';
+    const pool = new Map();
+    const addP = (slug, grp, pseudo) => { if (!slug) return; const x = pool.get(slug); if (x) { if (!x.grps.includes(grp)) x.grps.push(grp); if (!x.pseudo && pseudo) x.pseudo = pseudo; } else pool.set(slug, { slug, grps: [grp], pseudo: pseudo || '' }); };
+    for (const p of admRoster()) addP(p.slug, curName, p.pseudo);
+    for (const t of RS.teams || []) {
+      for (const p of t.joueurs || []) addP(p.slug, t.name + (p.out ? ' · parti' : p.sub ? ' · remplaçant' : ''), p.pseudo);
+      for (const m of t.attente || []) addP(m.slug, t.name + ' · en attente', m.pseudo);
+    }
+    for (const t of (STA.d && STA.d.teams) || []) {
+      for (const c of t.coachs || []) if (!c.retire) addP(c.slug, '🎓 coach ' + t.name, c.pseudo);
+      for (const m of t.modos || []) addP(m, '🧹 modo ' + t.name);
+    }
+    for (const a of (S.cfg && S.cfg.admins) || []) addP(a.slug, '🛡️ admin');
+    for (const [slug, grp] of extra || []) addP(slug, grp);
+    return pool;
+  }
+  const admPName = (p) => { const v = vocalName(p.slug); return v === p.slug && p.pseudo ? shortName(p.pseudo) : v; };
   function admRoster() {
     const m = new Map();
     for (const p of [...(S.players || []), ...((S.cfg && S.cfg.joueurs) || []), ...(S.coachs || []), ...((typeof NM !== 'undefined' && NM.list) || []).filter((x) => x.statut === 'ok')]) if (p && p.slug && !m.has(p.slug)) m.set(p.slug, p);
@@ -15605,8 +15627,8 @@
       RS.loading = false;
       if (r && r.ok) { RS.teams = r.teams; RS.cur = r.cur || 'alpha'; } else { RS.teams = RS.teams || []; RS.msg = '⚠ ' + ((r && r.error) || 'effectif illisible'); }
       if ((S.section === 'admin' && ADM.tab === 'teams') || (S.section === 'carnet' && STF.tab === 'effectif') || (S.section === 'capitaine' && CAPX.tab === 'equipes')) rsPaint();
-      else if (S.section === 'admin' && ADM.tab === 'team') renderAdmin();
-    }).catch(() => { RS.loading = false; });
+      else if (S.section === 'admin' && (ADM.tab === 'team' || ADM.tab === 'switch')) renderAdmin();
+    }).catch(() => { RS.loading = false; if (S.section === 'admin' && ADM.tab === 'switch') renderAdmin(); });
   }
   // Après un changement : la liste de l'Admin, et le roster de l'app si c'est mon équipe.
   async function rsAfter(ids) {
@@ -15782,7 +15804,7 @@
   function staLoad() {
     if (!window.fire.staffAdm) return;
     STA.loading = true;
-    window.fire.staffAdm.all().then((r) => { STA.loading = false; if (r && r.ok) STA.d = r; else { STA.d = STA.d || { teams: [], ferme: [] }; STA.msg = '⚠ ' + ((r && r.error) || 'staff illisible'); } if (S.section === 'admin' && (ADM.tab === 'staff' || ADM.tab === 'team')) renderAdmin(); }).catch(() => { STA.loading = false; });
+    window.fire.staffAdm.all().then((r) => { STA.loading = false; if (r && r.ok) STA.d = r; else { STA.d = STA.d || { teams: [], ferme: [] }; STA.msg = '⚠ ' + ((r && r.error) || 'staff illisible'); } if (S.section === 'admin' && (ADM.tab === 'staff' || ADM.tab === 'team' || ADM.tab === 'switch')) renderAdmin(); }).catch(() => { STA.loading = false; });
     CD.list = null; cdLoad();
     if (window.fire.appkeys) { AK.list = AK.list || []; akLoad(); }
   }
@@ -16029,12 +16051,21 @@
         field('Thème par défaut', 'Pour ceux qui n’ont pas encore choisi le leur (chacun garde son choix).', h('select', { class: 'inp', onchange: (e) => set({ theme: e.target.value }) }, [h('option', { value: '' }, '— celui de l’app (Team Manager eSport) —')].concat(THEMES.map(([id, l]) => h('option', { value: id, selected: D.theme === id ? true : null }, l))))));
     } else if (ADM.tab === 'switch') {
       const sw = (on, title, help, fn) => h('label', { class: 'vs-sw adm-sw' }, h('span', null, h('b', null, title), h('small', null, help)), h('input', { type: 'checkbox', class: 'vs-tog', checked: on ? true : null, onchange: (e) => fn(e.target.checked) }));
-      const members = admRoster();
+      // Tout le monde, toutes équipes (avant : seulement l'équipe ouverte). Les personnes en attente ou seulement bannies sont laissées de côté.
       const ok = new Set(D.captureOk || []);
+      const members = [...admEveryone().values()].filter((p) => ok.has(p.slug) || p.grps.some((g) => !/en attente$/.test(g)))
+        .filter((p) => !isBanned(p.slug)).sort((a, b) => admPName(a).localeCompare(admPName(b)));
+      const capQ = admNorm(ADM.capQ || '').trim();
+      const capShown = capQ ? members.filter((p) => admNorm(admPName(p) + ' ' + p.grps.join(' ')).includes(capQ)) : members;
+      const loadingAll = RS.loading || STA.loading;
       body = h('div', { class: 'adm-sec' },
         sw(D.capture !== 'off', '🛡️ Anti capture d’écran', 'Team Manager eSport apparaît noir sur les captures, enregistrements et partages d’écran (PC). Décoche pour l’autoriser à tout le monde.', (v) => set({ capture: v ? '' : 'off' })),
         D.capture !== 'off' ? h('div', { class: 'card adm-grp' }, h('b', null, 'Autoriser la capture à certains membres'), h('p', { class: 'muted small' }, 'Coche ceux qui ont le droit de capturer ou de partager Team Manager eSport (pour toi aussi).'),
-          h('div', { class: 'adm-who' }, members.map((p) => h('label', { class: 'adm-chk' }, h('input', { type: 'checkbox', checked: ok.has(p.slug) ? true : null, onchange: (e) => { const l = new Set(D.captureOk || []); if (e.target.checked) l.add(p.slug); else l.delete(p.slug); set({ captureOk: [...l] }); } }), avatarEl(p.slug, 'adm-av'), vocalName(p.slug)))),
+          h('div', { class: 'row adm-capbar' },
+            h('input', { class: 'inp', type: 'search', placeholder: `🔎 Chercher parmi les ${members.length} membres`, value: ADM.capQ || '', oninput: (e) => { ADM.capQ = e.target.value; const c = e.target.selectionStart; renderAdmin(); const i = document.querySelector('.adm-capbar input'); if (i) { i.focus(); try { i.setSelectionRange(c, c); } catch (x) { /* */ } } } }),
+            h('small', { class: 'muted' }, `${members.filter((p) => ok.has(p.slug)).length} autorisé${members.filter((p) => ok.has(p.slug)).length > 1 ? 's' : ''} sur ${members.length}` + (loadingAll ? ' · chargement des autres équipes…' : ''))),
+          h('div', { class: 'adm-who adm-who-all' }, capShown.map((p) => h('label', { class: 'adm-chk', title: p.grps.join(' · ') }, h('input', { type: 'checkbox', checked: ok.has(p.slug) ? true : null, onchange: (e) => { const l = new Set(D.captureOk || []); if (e.target.checked) l.add(p.slug); else l.delete(p.slug); set({ captureOk: [...l] }); } }), avatarEl(p.slug, 'adm-av'), h('span', { class: 'adm-chk-t' }, h('span', null, admPName(p)), h('small', { class: 'muted' }, p.grps.filter((g) => g !== '🚫 banni').join(' · ')))))),
+          capQ && !capShown.length ? h('p', { class: 'muted small' }, 'Personne ne correspond.') : null,
           h('label', { class: 'adm-chk' }, h('input', { type: 'checkbox', checked: D.coachCapture !== 'off' ? true : null, onchange: (e) => set({ coachCapture: e.target.checked ? '' : 'off' }) }), ' 🎓 Toujours autoriser les coachs (dans toutes les équipes)')) : null,
         sw(!D.petsOff, '🐾 Compagnons', 'Les compagnons en bas à droite de l’app, pour toute l’équipe.', (v) => set({ petsOff: !v })),
         sw(!D.fxOff, '✨ Fonds animés', 'Les effets des thèmes (pétales, neige, braises…). Décoche pour une app plus sobre et plus légère pour tous.', (v) => set({ fxOff: !v })),
@@ -16116,23 +16147,8 @@
       const B = D.bans || (D.bans = []);
       // Tout le monde : mon équipe, les autres équipes (titulaires, remplaçants, retirés, en attente), le staff, les admins
       // et les bannis (même s'ils ne sont plus dans aucune liste, pour pouvoir les débannir).
-      if (!RS.teams && !RS.loading) rsLoad();
-      if (isCreator() && !STA.d && !STA.loading) staLoad();
-      const curName = (S.cfg && S.cfg.equipe) || 'Mon équipe';
-      const pool = new Map();
-      const addP = (slug, grp, pseudo) => { if (!slug) return; const x = pool.get(slug); if (x) { if (!x.grps.includes(grp)) x.grps.push(grp); if (!x.pseudo && pseudo) x.pseudo = pseudo; } else pool.set(slug, { slug, grps: [grp], pseudo: pseudo || '' }); };
-      const banName = (p) => { const v = vocalName(p.slug); return v === p.slug && p.pseudo ? shortName(p.pseudo) : v; };
-      for (const p of admRoster()) addP(p.slug, curName, p.pseudo);
-      for (const t of RS.teams || []) {
-        for (const p of t.joueurs || []) addP(p.slug, t.name + (p.out ? ' · parti' : p.sub ? ' · remplaçant' : ''), p.pseudo);
-        for (const m of t.attente || []) addP(m.slug, t.name + ' · en attente', m.pseudo);
-      }
-      for (const t of (STA.d && STA.d.teams) || []) {
-        for (const c of t.coachs || []) if (!c.retire) addP(c.slug, '🎓 coach ' + t.name, c.pseudo);
-        for (const m of t.modos || []) addP(m, '🧹 modo ' + t.name);
-      }
-      for (const a of (S.cfg && S.cfg.admins) || []) addP(a.slug, '🛡️ admin');
-      for (const b of B) addP(b.slug, '🚫 banni');
+      const pool = admEveryone(B.map((b) => [b.slug, '🚫 banni']));
+      const banName = admPName;
       const everyone = [...pool.values()].sort((a, b) => (B.some((x) => x.slug === b.slug) - B.some((x) => x.slug === a.slug)) || banName(a).localeCompare(banName(b)));
       const banQ = admNorm(ADM.banQ || '').trim();
       const shown = banQ ? everyone.filter((p) => admNorm(banName(p) + ' ' + p.grps.join(' ')).includes(banQ)) : everyone;

@@ -1,6 +1,21 @@
 {
   "versions": [
     {
+      "v": "2.0.95",
+      "date": "2026-12-14",
+      "titre": "Autorisation de capture : tous les membres",
+      "items": [
+        [
+          "fix",
+          "Admin › Options de l’app › Anti capture : la liste montre maintenant tout le monde, toutes équipes confondues (titulaires, remplaçants, coachs, modos, admins), et plus seulement l’équipe ouverte. L’équipe et le rôle s’affichent sous chaque nom."
+        ],
+        [
+          "improve",
+          "Une recherche et un compteur « X autorisés sur Y » pour s’y retrouver quand il y a beaucoup de membres."
+        ]
+      ]
+    },
+    {
       "v": "2.0.94",
       "date": "2026-12-14",
       "titre": "FIRE Team s’appelle maintenant Team Manager eSport",

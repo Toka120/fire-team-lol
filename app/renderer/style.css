@@ -4900,3 +4900,12 @@ body.lite #fire-pet .pet-sign, body.calm #fire-pet .pet-sign { animation: none; 
 .pool-soon .ps-ico { font-size: 26px; }
 .pool-soon > div { flex: 1; }
 .pool-soon-hint { margin: 8px 0; padding: 8px 12px; border-radius: 10px; background: rgba(255, 150, 40, .1); border: 1px solid rgba(255, 170, 60, .35); font-size: 13px; }
+
+/* Admin › Options : autorisation de capture pour tous les membres, toutes équipes */
+.adm-capbar { gap: 10px; align-items: center; margin: 6px 0 10px; }
+.adm-capbar .inp { max-width: 320px; }
+.adm-who-all { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 6px 14px; max-height: 420px; overflow-y: auto; padding-right: 4px; }
+.adm-who-all .adm-chk { align-items: center; }
+.adm-chk-t { display: flex; flex-direction: column; min-width: 0; line-height: 1.25; }
+.adm-chk-t > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.adm-chk-t small { font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
