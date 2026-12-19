@@ -5,17 +5,17 @@
    "name": "TMe Kiting",
    "exe": "FIRE Kiting.exe",
    "url": "https://github.com/Toka120/fire-team-lol/releases/download/apps/FIRE-Kiting.exe",
-   "sha256": "25038b3cd4fe8ac323c6a56edad27b451bdb910867672e29a4d8253ba5391302",
-   "size": 15208837,
-   "version": "2026.11.24-10"
+   "sha256": "a62b2e23f9061b1b9ca42ba1aae3880ff2044308ed342d2bc776cd768b2726c5",
+   "size": 15322176,
+   "version": "2026.12.19-11"
   },
   "listen": {
    "name": "TMe Listen",
    "exe": "FIRE Listen.exe",
    "url": "https://github.com/Toka120/fire-team-lol/releases/download/apps/FIRE-Listen.exe",
-   "sha256": "ee28eb65623a52e76b78110fa2d72998a0dc9001012f4ff988abd2c0a5b739db",
-   "size": 96541156,
-   "version": "2026.11.24-10"
+   "sha256": "5edcef2ba2f38d45346789b190790d4794781e33717e394506e5281b7658b1d9",
+   "size": 96654694,
+   "version": "2026.12.19-11"
   }
  }
 }
