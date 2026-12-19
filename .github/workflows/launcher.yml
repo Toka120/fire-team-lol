@@ -1,6 +1,6 @@
 name: Compiler FIRE Launcher (Windows)
 
-# FIRE Launcher : installe, met à jour et lance FIRE Team, FIRE Kiting et FIRE Listen.
+# FIRE Launcher : installe, met à jour et lance FIRE Team, TMe Kiting et TMe Listen.
 # Publié dans la release « launcher » (jamais marquée « dernière version », pour ne pas gêner les mises à jour de FIRE Team).
 # Lien fixe : https://github.com/Toka120/fire-team-lol/releases/download/launcher/FIRE-Launcher-Setup.exe
 on:

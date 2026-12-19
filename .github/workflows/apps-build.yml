@@ -1,6 +1,6 @@
-name: Compiler FIRE Kiting et FIRE Listen (Windows)
+name: Compiler TMe Kiting et TMe Listen (Windows)
 
-# FIRE Kiting et FIRE Listen avec leur menu admin.
+# TMe Kiting et TMe Listen avec leur menu admin.
 # Base : les .exe d'origine (branche « apps »), dont on extrait l'interface web. On y ajoute les fichiers de apps/*/overlay
 # et apps/common, on reconstruit l'application avec PyInstaller + pywebview, on la teste (--self-test), puis on la publie
 # dans la release « apps » et on met à jour launcher/apps.json : FIRE Launcher installe la nouvelle version chez tout le monde.
@@ -100,5 +100,5 @@ jobs:
           git config user.name "FIRE apps"
           git config user.email "actions@users.noreply.github.com"
           git add launcher/apps.json
-          git commit -m "Launcher : nouvelles versions de FIRE Kiting et FIRE Listen" || exit 0
+          git commit -m "Launcher : nouvelles versions de TMe Kiting et TMe Listen" || exit 0
           for i in 1 2 3; do git pull --rebase --autostash origin main && git push origin HEAD:main && break; sleep 5; done

@@ -1,4 +1,4 @@
-// FIRE Kiting — menu admin : créer des niveaux, des personnages et des sorts pour toute l'équipe.
+// TMe Kiting — menu admin : créer des niveaux, des personnages et des sorts pour toute l'équipe.
 // Ouvert avec une clé donnée par le créateur. Les créations restent en brouillon sur ce PC jusqu'à « Publier ».
 import * as FA from '../fire-admin.mjs';
 import {TEAM, BUILTIN_CHARS, BUILTIN_SPELLS, SHAPES, MODES, FireLevel, cleanLevel, cleanChamp, cleanSpell, loadTeam, levelCard} from './team.mjs';
@@ -26,8 +26,8 @@ const nameOf = (kind, id) => { if (kind === 'champ' && BUILTIN_CHARS[id]) return
 export async function openAdmin() {
   key = await FA.myKey('kiting');
   if (key.state === 'revoked') { FA.toast('Ta clé admin a été retirée par le créateur.', true); await FA.clearKey(); }
-  if (key.state !== 'ok') { FA.keyScreen('kiting', 'FIRE Kiting', openAdmin); return; }
-  panel = FA.modal('🔧 Admin FIRE Kiting', h('div'), {wide: true, onClose: () => { panel = null; }});
+  if (key.state !== 'ok') { FA.keyScreen('kiting', 'TMe Kiting', openAdmin); return; }
+  panel = FA.modal('🔧 Admin TMe Kiting', h('div'), {wide: true, onClose: () => { panel = null; }});
   draw();
 }
 
@@ -211,7 +211,7 @@ async function publishOne(kind, id) {
       else { okAll = false; if (r.pending) pending = true; else toast(`⚠ ${q.data.name} : ${r.error || 'refusé'}`, true); }
     }
     if (pending) toast('⏳ En attente : ouvre FIRE Team sur ce PC (connecté à l’équipe) pour envoyer la publication.', true);
-    if (okAll) toast('✅ Publié : toute l’équipe le reçoit à la prochaine ouverture de FIRE Kiting.');
+    if (okAll) toast('✅ Publié : toute l’équipe le reçoit à la prochaine ouverture de TMe Kiting.');
     await loadTeam(); draw();
   } catch (e) { toast('⚠ ' + (e.message || e), true); }
 }

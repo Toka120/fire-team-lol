@@ -1627,7 +1627,7 @@ ipcMain.handle('act:push', (e, slug, evts) => coach.activityPush(slug, evts));
 ipcMain.handle('act:all', (e, slugs) => coach.activityAll(slugs));
 ipcMain.handle('staff:notes', () => coach.staffNotes());
 ipcMain.handle('appcfg:get', () => coach.appCfgGet());
-// Clés admin de FIRE Kiting / FIRE Listen (créateur), et relais des publications de leur menu admin.
+// Clés admin de TMe Kiting / TMe Listen (créateur), et relais des publications de leur menu admin.
 ipcMain.handle('appkeys:list', () => coach.appKeysList());
 ipcMain.handle('appkeys:make', async (e, who, apps) => { const r = await coach.appKeyMake(who, apps); if (r && r.ok) coach.journalAdd('cles', `Clé d’app créée pour ${String(who || '?').slice(0, 40)}`).catch(() => {}); return r; });
 ipcMain.handle('appkeys:revoke', async (e, id, on) => { const r = await coach.appKeyRevoke(String(id || ''), on !== false); if (r && r.ok) coach.journalAdd('cles', on !== false ? 'Clé ou code dev retiré' : 'Clé ou code dev rétabli').catch(() => {}); return r; });

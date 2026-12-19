@@ -1,4 +1,4 @@
-// FIRE Listen — menu admin : niveaux de quiz et sons ajoutés pour toute l'équipe.
+// TMe Listen — menu admin : niveaux de quiz et sons ajoutés pour toute l'équipe.
 // Ouvert avec une clé donnée par le créateur. Les niveaux restent en brouillon sur ce PC jusqu'à « Publier ».
 import * as FA from './fire-admin.mjs';
 import { LEVELS } from './engine.mjs';
@@ -21,8 +21,8 @@ const champName = (id) => (TEAM.catalog.find((c) => String(c.id) === String(id))
 export async function openAdmin() {
   key = await FA.myKey('listen');
   if (key.state === 'revoked') { toast('Ta clé admin a été retirée par le créateur.', true); await FA.clearKey(); }
-  if (key.state !== 'ok') { FA.keyScreen('listen', 'FIRE Listen', openAdmin); return; }
-  panel = FA.modal('🔧 Admin FIRE Listen', h('div'), { wide: true, onClose: () => { panel = null; } });
+  if (key.state !== 'ok') { FA.keyScreen('listen', 'TMe Listen', openAdmin); return; }
+  panel = FA.modal('🔧 Admin TMe Listen', h('div'), { wide: true, onClose: () => { panel = null; } });
   draw();
 }
 function draw() {
@@ -180,7 +180,7 @@ async function publishLevel(id) {
     if (!r || !r.ok) throw new Error((r && r.error) || 'envoi impossible');
     toast('📤 Envoyé à FIRE Team : publication en cours…'); draw();
     const w = await FA.waitPublish(r.name);
-    if (w.ok) { const d = drafts(); delete d.level[id]; saveDrafts(d); toast('✅ Publié : toute l’équipe le reçoit à la prochaine ouverture de FIRE Listen.'); }
+    if (w.ok) { const d = drafts(); delete d.level[id]; saveDrafts(d); toast('✅ Publié : toute l’équipe le reçoit à la prochaine ouverture de TMe Listen.'); }
     else toast(w.pending ? '⏳ En attente : ouvre FIRE Team sur ce PC (connecté à l’équipe).' : '⚠ ' + (w.error || 'refusé'), true);
     await loadTeam(); draw();
   } catch (e) { toast('⚠ ' + (e.message || e), true); }

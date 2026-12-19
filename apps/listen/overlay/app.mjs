@@ -120,7 +120,7 @@ function route() {
 function menu() {
   stopAudio(); clearTimeout(revealTimer); clearTimeout(endTimer); session = null;
   $('menu').hidden = false; $('game').hidden = true; $('browser').hidden = true; $('end').hidden = true;
-  document.title = 'FIRE LoL · Listen'; modeCards();
+  document.title = 'TMe Listen'; modeCards();
 }
 function start(key) {
   stopAudio(); clearTimeout(revealTimer); clearTimeout(endTimer);
@@ -366,6 +366,6 @@ try {
   await ListenTeam.ready(champions);
   $('loading').hidden = true; translate(); updateVolume(); route();
 } catch {
-  $('loading').textContent = location.protocol === 'file:' ? 'Lancez « Lancer FIRE Listen.bat » pour ouvrir le jeu et sa bibliothèque locale.' : 'Le catalogue local ne peut pas être chargé. Consultez LIRE-MOI.md.';
+  $('loading').textContent = location.protocol === 'file:' ? 'Lancez « Lancer TMe Listen.bat » pour ouvrir le jeu et sa bibliothèque locale.' : 'Le catalogue local ne peut pas être chargé. Consultez LIRE-MOI.md.';
 }
 window.FireListen = Object.freeze({ start: chooseMode, menu: () => { location.hash = ''; }, getState: () => session ? { mode: session.mode, score: session.score, lives: session.lives, remaining: session.remaining.size, over: session.over } : null });

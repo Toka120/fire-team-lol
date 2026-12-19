@@ -1,4 +1,4 @@
-// FIRE Listen — contenus de l'équipe : niveaux de quiz et sons ajoutés depuis le menu admin.
+// TMe Listen — contenus de l'équipe : niveaux de quiz et sons ajoutés depuis le menu admin.
 // Tout est vérifié (signature d'une clé admin donnée par le créateur) avant d'être utilisé.
 import { LEVELS } from './engine.mjs';
 import * as FA from './fire-admin.mjs';

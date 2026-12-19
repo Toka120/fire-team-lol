@@ -1,4 +1,4 @@
-"""FIRE Kiting : application Windows autonome (fenêtre WebView2, serveur local 127.0.0.1:17474).
+"""TMe Kiting : application Windows autonome (fenêtre WebView2, serveur local 127.0.0.1:17474).
 
 Reconstruit à l'identique de la version d'origine : même port et même profil (%LOCALAPPDATA%\\FIRE Kiting\\WebView2),
 donc les réglages, touches et records de chacun sont conservés. Ajout : le pont du menu admin (bridge.py).
@@ -16,7 +16,7 @@ from pathlib import Path
 import bridge
 import server
 
-server.APP_NAME = 'FIRE Kiting'
+server.APP_NAME = 'TMe Kiting'
 
 
 class Handler(server.Handler):
@@ -26,7 +26,7 @@ class Handler(server.Handler):
     def respond(self, head):
         path = self.path.split('?')[0]
         if path == '/bootstrap':
-            body = b'<!doctype html><html><head><title>FIRE Kiting</title></head><body style="background:#0d0914"></body></html>'
+            body = b'<!doctype html><html><head><title>TMe Kiting</title></head><body style="background:#0d0914"></body></html>'
             self.send_response(200)
             self.send_header('Content-Type', 'text/html; charset=utf-8')
             self.send_header('Content-Length', str(len(body)))
@@ -35,7 +35,7 @@ class Handler(server.Handler):
                 self.wfile.write(body)
             return
         if path == '/api/health':
-            return self.send_json({'application': 'FIRE Kiting', 'local': True}, head)
+            return self.send_json({'application': 'TMe Kiting', 'local': True}, head)
         return super().respond(head)
 
 
@@ -54,7 +54,7 @@ def main():
         except OSError:
             continue
     if not http:
-        raise RuntimeError('FIRE Kiting est déjà ouvert, ou son port local est occupé.')
+        raise RuntimeError('TMe Kiting est déjà ouvert, ou son port local est occupé.')
     thread = threading.Thread(target=http.serve_forever, daemon=True)
     thread.start()
     address = f'http://127.0.0.1:{http.server_port}/'
@@ -72,7 +72,7 @@ def main():
         except Exception:
             seed = {}
     api = bridge.Api('kiting', (args.self_test.parent / 'kiting-test-data') if args.self_test else data_root, team_files)
-    window = webview.create_window('FIRE - Kiting', address + 'bootstrap', js_api=api, width=1380, height=940,
+    window = webview.create_window('TMe Kiting', address + 'bootstrap', js_api=api, width=1380, height=940,
                                    min_size=(360, 640), background_color='#0d0914', hidden=bool(args.self_test))
 
     def loaded():
@@ -121,5 +121,5 @@ if __name__ == '__main__':
             out.write_text(json.dumps({'passed': False, 'error': traceback.format_exc()}), encoding='utf-8')
         else:
             import ctypes
-            ctypes.windll.user32.MessageBoxW(None, str(sys.exc_info()[1]), 'FIRE Kiting', 16)
+            ctypes.windll.user32.MessageBoxW(None, str(sys.exc_info()[1]), 'TMe Kiting', 16)
         sys.exit(1)

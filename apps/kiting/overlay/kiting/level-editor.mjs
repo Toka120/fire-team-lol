@@ -1,4 +1,4 @@
-// FIRE Kiting — éditeur de scénario d'un niveau (menu admin).
+// TMe Kiting — éditeur de scénario d'un niveau (menu admin).
 // Sur la carte du mid : tu poses chaque ennemi où tu veux, tu tires la flèche dans la direction de son sort,
 // tu choisis le personnage, le sort et la seconde où il part. Le joueur peut aussi être placé.
 import * as FA from '../fire-admin.mjs';

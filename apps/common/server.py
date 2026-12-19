@@ -1,4 +1,4 @@
-"""Serveur local en lecture seule pour FIRE Kiting et FIRE Listen (127.0.0.1 uniquement).
+"""Serveur local en lecture seule pour TMe Kiting et TMe Listen (127.0.0.1 uniquement).
 
 Reconstruit à l'identique de la version d'origine (mêmes ports, même dossier « dist », même politique de sécurité),
 avec un ajout : le dossier « team-files » où sont gardés les fichiers publiés par l'équipe (sons, etc.).
@@ -29,7 +29,7 @@ class LocalServer(ThreadingHTTPServer):
     daemon_threads = True
 
     def server_bind(self):
-        # Un seul FIRE Kiting / FIRE Listen à la fois sur ce port (Windows).
+        # Un seul TMe Kiting / TMe Listen à la fois sur ce port (Windows).
         if hasattr(socket, 'SO_EXCLUSIVEADDRUSE'):
             self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
         super().server_bind()

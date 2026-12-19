@@ -1,4 +1,4 @@
-// FIRE Kiting — contenus de l'équipe : niveaux, personnages et sorts publiés depuis le menu admin.
+// TMe Kiting — contenus de l'équipe : niveaux, personnages et sorts publiés depuis le menu admin.
 // Tout est vérifié (signature d'une clé admin donnée par le créateur) avant d'être utilisé.
 import {registerSpell, SPELLS, BEHAVES} from './dodge.mjs';
 import {WORLD} from './engine.mjs';
@@ -145,7 +145,7 @@ export function levelCard(it, onPlay, extraButtons) {
 function levelsModal() {
   const list = h('div', {class: 'fa-list'});
   const m = FA.modal('🎯 Niveaux de l’équipe', [
-    h('p', {class: 'fa-muted'}, 'Niveaux créés par les admins de l’équipe. Ils arrivent tout seuls à chaque ouverture de FIRE Kiting.'), list], {wide: true});
+    h('p', {class: 'fa-muted'}, 'Niveaux créés par les admins de l’équipe. Ils arrivent tout seuls à chaque ouverture de TMe Kiting.'), list], {wide: true});
   const draw = () => {
     if (!TEAM.loaded) { list.replaceChildren(h('p', {class: 'fa-muted'}, 'Chargement…')); return; }
     if (!TEAM.levels.length) { list.replaceChildren(h('p', {class: 'fa-muted'}, 'Aucun niveau publié pour l’instant.' + (TEAM.offline ? ' (Hors ligne.)' : ''))); return; }

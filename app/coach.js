@@ -2811,7 +2811,7 @@ async function revueNote(id, note, del) {
 }
 
 
-// ---------- FIRE Kiting / FIRE Listen : clés admin données par le créateur, et publications de l'équipe ----------
+// ---------- TMe Kiting / TMe Listen : clés admin données par le créateur, et publications de l'équipe ----------
 // Une clé = certificat (qui, quelles apps, clé publique) signé par la clé de créateur + la clé privée de la personne.
 // Les créations faites dans le menu admin de Kiting/Listen sont signées avec cette clé, déposées dans
 // %LOCALAPPDATA%\Team Manager eSport\envois, puis Team Manager eSport (ouvert et connecté à l'équipe) les vérifie et les envoie dans apps/<app>.json.
@@ -2914,7 +2914,7 @@ async function appKeysPublish(d) {
   const file = { payload, sig: b64u(crypto.sign('sha256', Buffer.from(canonJ(payload)), p1363(crypto.createPrivateKey(k.priv)))) };
   for (let i = 0; i < 4; i++) {
     const cur = await ghGet(tok, APPS_KEYS, dr);
-    const r = await ghPut(tok, APPS_KEYS, file, cur && cur.sha, 'Clés admin de FIRE Kiting / FIRE Listen', dr);
+    const r = await ghPut(tok, APPS_KEYS, file, cur && cur.sha, 'Clés admin de TMe Kiting / TMe Listen', dr);
     if (r.ok) return;
   }
   throw new Error('la liste des clés a changé pendant l’envoi, réessaie');
@@ -2952,7 +2952,7 @@ async function appKeyRevoke(id, on = true) {
   try { await appKeysPublish(d); return { ok: true }; } catch (e) { return { ok: false, error: String((e && e.message) || e) }; }
 }
 
-// Dossier d'envoi partagé avec FIRE Kiting / FIRE Listen (lu seulement sur PC, jamais sur téléphone).
+// Dossier d'envoi partagé avec TMe Kiting / TMe Listen (lu seulement sur PC, jamais sur téléphone).
 const outboxDir = () => path.join(process.env.LOCALAPPDATA || path.join(process.env.USERPROFILE || process.env.HOME || '.', 'AppData', 'Local'), 'FIRE', 'envois');
 // ---------- Autres équipes, vues du PC du créateur ----------
 // Le créateur active une équipe avec son code : Team Manager eSport calcule sa clé, y range le jeton d'équipe (chiffré avec
@@ -4078,7 +4078,7 @@ async function relayOne(box, revoked, dr, tok) {
   if (!Number.isFinite(it.at) || Math.abs(Date.now() - it.at) > 7 * 864e5) throw new Error('publication trop ancienne : republie-la');
   if (JSON.stringify(it.data || null).length > 60000) throw new Error('élément trop lourd');
   const clean = { app, kind: it.kind, id: it.id, at: it.at, del: !!it.del, data: it.del ? null : it.data, by: it.by, sig: it.sig };
-  // Un son de FIRE Listen : le fichier audio part à côté, son empreinte est signée dans l'élément.
+  // Un son de TMe Listen : le fichier audio part à côté, son empreinte est signée dans l'élément.
   if (app === 'listen' && it.kind === 'sound' && !it.del) {
     const d = it.data || {};
     const buf = Buffer.from(String(it.blob || ''), 'base64');
@@ -4088,7 +4088,7 @@ async function relayOne(box, revoked, dr, tok) {
     if (!exists) {
       if (!buf.length || buf.length > 2.5e6) throw new Error('son manquant ou trop lourd (2,5 Mo au maximum)');
       if (crypto.createHash('sha256').update(buf).digest('hex') !== d.sha) throw new Error('son abîmé pendant l’envoi');
-      await ghPutRaw(tok, p, buf, null, 'FIRE Listen : son ajouté', dr);
+      await ghPutRaw(tok, p, buf, null, 'TMe Listen : son ajouté', dr);
     }
   }
   for (let i = 0; i < 4; i++) {

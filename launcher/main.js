@@ -1,4 +1,4 @@
-// Team Manager eSport Launcher : installe, met à jour et lance les apps Team Manager eSport (Team Manager eSport, FIRE Kiting, FIRE Listen).
+// Team Manager eSport Launcher : installe, met à jour et lance les apps Team Manager eSport (Team Manager eSport, TMe Kiting, TMe Listen).
 // Chaque app est mise à jour en une fois, directement vers sa dernière version, avant d'être lancée.
 const { app, BrowserWindow, ipcMain, shell, net, Menu } = require('electron');
 const path = require('path');
@@ -22,8 +22,8 @@ const OUT_DIR = path.join(os.homedir(), 'FIRE Launcher');
 const APPS_DIR = process.env.FIRE_LAUNCHER_APPS || (STORE_BOX ? path.join(OUT_DIR, 'apps') : path.join(LOCAL, 'FIRE Launcher', 'apps'));
 // Valeurs de secours si le manifeste en ligne est injoignable au tout premier lancement.
 const DEFAULT_APPS = {
-  kiting: { name: 'FIRE Kiting', exe: 'FIRE Kiting.exe', url: 'https://github.com/Toka120/fire-team-lol/releases/download/apps/FIRE-Kiting.exe', sha256: '', version: '' },
-  listen: { name: 'FIRE Listen', exe: 'FIRE Listen.exe', url: 'https://github.com/Toka120/fire-team-lol/releases/download/apps/FIRE-Listen.exe', sha256: '', version: '' },
+  kiting: { name: 'TMe Kiting', exe: 'FIRE Kiting.exe', url: 'https://github.com/Toka120/fire-team-lol/releases/download/apps/FIRE-Kiting.exe', sha256: '', version: '' },
+  listen: { name: 'TMe Listen', exe: 'FIRE Listen.exe', url: 'https://github.com/Toka120/fire-team-lol/releases/download/apps/FIRE-Listen.exe', sha256: '', version: '' },
 };
 
 // Version Microsoft Store : c'est le Store qui met le launcher à jour, et le démarrage avec Windows se règle dans Windows.

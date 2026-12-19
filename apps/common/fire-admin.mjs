@@ -1,4 +1,4 @@
-// FIRE — menu admin de FIRE Kiting et FIRE Listen : clé donnée par le créateur, contenu publié pour toute l'équipe.
+// FIRE — menu admin de TMe Kiting et TMe Listen : clé donnée par le créateur, contenu publié pour toute l'équipe.
 //
 // Clé : « FIREKEY1.<certificat>.<signature du créateur>.<clé privée> ». Le certificat (qui, quelles applications, clé publique)
 // est signé par la clé de créateur de FIRE Team (ECDSA P-256) : impossible à fabriquer sans elle. La clé privée signe ensuite
@@ -220,7 +220,7 @@ async function maintCheck() {
     if (!el) {
       const box = h('div', { id: 'fa-maint', class: 'fa-maint', role: 'alertdialog', 'aria-modal': 'true' },
         h('div', { class: 'fa-maint-card' }, h('div', { class: 'fa-maint-ico' }, '🛠️'),
-          h('h1', null, (MAINT_APP === 'kiting' ? 'FIRE Kiting' : 'FIRE Listen') + ' est en maintenance'),
+          h('h1', null, (MAINT_APP === 'kiting' ? 'TMe Kiting' : 'TMe Listen') + ' est en maintenance'),
           h('p', { class: 'fa-maint-msg' }), h('p', { class: 'fa-muted' }, 'L’app se débloque toute seule dès que c’est fini : pas besoin de la relancer.')));
       document.body.append(box);
       try { document.querySelectorAll('audio,video').forEach((m) => m.pause()); } catch { /* */ }

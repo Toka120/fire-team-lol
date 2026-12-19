@@ -10753,7 +10753,7 @@
     FLS.prog = { state: 'download', pct: 0 }; flRedraw();
     const r = await window.fire.flauncher.install().catch((e) => ({ ok: false, error: String(e) }));
     FLS.prog = null;
-    if (r && r.ok) { FLS.st = { ...(FLS.st || {}), installed: true }; popup('🚀 Team Manager eSport Launcher installé', r.already ? 'Il était déjà installé : il vient de s’ouvrir.' : 'Il vient de s’ouvrir, et son raccourci est sur ton bureau. Lance Team Manager eSport, FIRE Kiting et FIRE Listen depuis là.', null); }
+    if (r && r.ok) { FLS.st = { ...(FLS.st || {}), installed: true }; popup('🚀 Team Manager eSport Launcher installé', r.already ? 'Il était déjà installé : il vient de s’ouvrir.' : 'Il vient de s’ouvrir, et son raccourci est sur ton bureau. Lance Team Manager eSport, TMe Kiting et TMe Listen depuis là.', null); }
     else popup('⚠ Team Manager eSport Launcher', 'Installation impossible : ' + ((r && r.error) || 'erreur inconnue') + '. Tu peux aussi le télécharger depuis la page de l’équipe.', null);
     flRedraw();
   }
@@ -10764,7 +10764,7 @@
     if (FLS.st.installed || !FLS.st.win) return null;
     if (!FLS.prog && Number(load('fire.flauncher.later', 0)) > Date.now()) return null;
     return h('div', { class: 'news fl-ban' }, h('span', { class: 'news-ico' }, '🚀'),
-      h('span', { class: 'news-txt' }, h('b', null, 'Nouveau : Team Manager eSport Launcher. '), 'Team Manager eSport, FIRE Kiting (kiting et esquive de sorts) et FIRE Listen (sons du jeu) au même endroit, mis à jour d’un coup.'),
+      h('span', { class: 'news-txt' }, h('b', null, 'Nouveau : Team Manager eSport Launcher. '), 'Team Manager eSport, TMe Kiting (kiting et esquive de sorts) et TMe Listen (sons du jeu) au même endroit, mis à jour d’un coup.'),
       FLS.prog ? h('span', { class: 'fl-prog' }, flProgTxt())
         : [h('button', { class: 'btn-fire small-btn', onclick: flInstall }, 'Installer'),
           h('button', { class: 'linkbtn small', onclick: () => { save('fire.flauncher.later', Date.now() + 7 * 864e5); renderAccueil(); } }, 'Plus tard')]);
@@ -10773,7 +10773,7 @@
     if (MOBILE || !window.fire.flauncher) return null;
     if (!FLS.st) { flRefresh(); return null; }
     if (!FLS.st.win) return null;
-    return h('div', { class: 'row fl-row' }, h('span', { class: 'muted small' }, '🚀 Team Manager eSport Launcher : Team Manager eSport, FIRE Kiting et FIRE Listen au même endroit.'),
+    return h('div', { class: 'row fl-row' }, h('span', { class: 'muted small' }, '🚀 Team Manager eSport Launcher : Team Manager eSport, TMe Kiting et TMe Listen au même endroit.'),
       FLS.prog ? h('span', { class: 'small' }, flProgTxt())
         : FLS.st.installed ? h('button', { class: 'btn-ghost small-btn', onclick: () => window.fire.flauncher.open() }, 'Ouvrir Team Manager eSport Launcher')
           : h('button', { class: 'btn-fire small-btn', onclick: flInstall }, 'Installer Team Manager eSport Launcher'));
@@ -15526,7 +15526,7 @@
     if (r && r.ok) { APPCFG = r.cfg; save('fire.appcfg', APPCFG); ADM.preview = null; ADM.draft = null; admOpen(); ADM.msg = '✅ Publié : toute l’équipe le reçoit dans les 10 minutes (ou en relançant Team Manager eSport).'; appCfgApply(); render(); }
     else { ADM.msg = '⚠ ' + ((r && r.error) || 'publication impossible'); renderAdmin(); }
   }
-  // ----- Admin › Clés des apps : clés du menu admin de FIRE Kiting et FIRE Listen -----
+  // ----- Admin › Clés des apps : clés du menu admin de TMe Kiting et TMe Listen -----
   const DEV_NAMES = { dev: '🧪 Code dev', admin: '👑 Code admin' };
   const AK = { list: null, who: '', apps: { kiting: true, listen: true }, last: null, msg: '', busy: false };
   function akLoad() { window.fire.appkeys.list().then((r) => { AK.list = (r && r.ok) ? r.keys : []; if (S.section === 'admin' && ['apps', 'staff', 'codes'].includes(ADM.tab)) renderAdmin(); }).catch(() => { AK.list = []; }); }
@@ -15535,7 +15535,7 @@
     if (!window.fire.appkeys) return h('div', { class: 'adm-sec' }, h('p', { class: 'muted' }, 'Disponible sur la version PC.'));
     if (AK.list === null) { AK.list = []; akLoad(); }
     const roster = admRoster();
-    const appsTxt = (a) => a.map((x) => (x === 'kiting' ? 'FIRE Kiting' : 'FIRE Listen')).join(' + ');
+    const appsTxt = (a) => a.map((x) => (x === 'kiting' ? 'TMe Kiting' : 'TMe Listen')).join(' + ');
     const make = async () => {
       const apps = Object.keys(AK.apps).filter((k) => AK.apps[k]);
       if (!AK.who.trim() || !apps.length) { AK.msg = '⚠ Choisis une personne et au moins une app.'; renderAdmin(); return; }
@@ -15553,27 +15553,27 @@
       akLoad(); renderAdmin();
     };
     return h('div', { class: 'adm-sec' },
-      h('p', { class: 'muted' }, 'Une clé ouvre le menu admin de FIRE Kiting ou FIRE Listen (bouton 🔧 Admin) : créer des niveaux, des personnages, des sorts ou des sons pour toute l’équipe. Chaque clé est signée par ta clé de créateur : personne d’autre ne peut en fabriquer, et tu peux la retirer quand tu veux.'),
+      h('p', { class: 'muted' }, 'Une clé ouvre le menu admin de TMe Kiting ou TMe Listen (bouton 🔧 Admin) : créer des niveaux, des personnages, des sorts ou des sons pour toute l’équipe. Chaque clé est signée par ta clé de créateur : personne d’autre ne peut en fabriquer, et tu peux la retirer quand tu veux.'),
       (() => {
         if (!window.fire.appkeys.self) return null;
         const runSelf = async (force) => { AK.selfBusy = true; renderAdmin(); AK.self = await window.fire.appkeys.self(!!force).catch((e) => ({ ok: false, error: String(e) })); AK.selfBusy = false; if (force) akLoad(); renderAdmin(); };
         if (AK.self === undefined) { AK.self = null; runSelf(false); }
         const st = AK.self;
         return h('div', { class: 'card adm-grp' }, h('b', null, '🖥️ Ce PC : mode admin'),
-          h('p', { class: 'muted small' }, st == null ? 'Vérification…' : st.ok ? '✅ Ta clé de créateur est posée dans FIRE Kiting et FIRE Listen sur ce PC : le bouton 🔧 Admin de chaque app s’ouvre directement, rien à coller. Le Team Manager eSport Launcher de ce PC passe aussi en mode admin.' : '⚠ ' + (st.error || 'impossible de poser ta clé')),
+          h('p', { class: 'muted small' }, st == null ? 'Vérification…' : st.ok ? '✅ Ta clé de créateur est posée dans TMe Kiting et TMe Listen sur ce PC : le bouton 🔧 Admin de chaque app s’ouvre directement, rien à coller. Le Team Manager eSport Launcher de ce PC passe aussi en mode admin.' : '⚠ ' + (st.error || 'impossible de poser ta clé')),
           h('div', { class: 'row' }, h('button', { class: 'btn-ghost small-btn', disabled: AK.selfBusy ? true : null, onclick: () => runSelf(true) }, AK.selfBusy ? '…' : '↻ Recréer et reposer ma clé'),
             h('span', { class: 'muted small' }, 'Ferme Kiting et Listen avant, ils relisent la clé au lancement.')));
       })(),
-      h('div', { class: 'card adm-grp' }, h('b', null, '🎮 Nouvelle clé FIRE Kiting ou FIRE Listen'),
+      h('div', { class: 'card adm-grp' }, h('b', null, '🎮 Nouvelle clé TMe Kiting ou TMe Listen'),
         h('div', { class: 'row' },
           h('input', { class: 'inp', list: 'ak-who', placeholder: 'Pour qui ? (pseudo)', value: AK.who, maxlength: 40, style: 'max-width:240px', oninput: (e) => { AK.who = e.target.value; } }),
           h('datalist', { id: 'ak-who' }, roster.map((p) => h('option', { value: String(p.pseudo || p.slug).split('#')[0] }))),
-          ['kiting', 'listen'].map((a) => h('label', { class: 'adm-chk' }, h('input', { type: 'checkbox', checked: AK.apps[a] ? true : null, onchange: (e) => { AK.apps[a] = e.target.checked; } }), a === 'kiting' ? ' FIRE Kiting' : ' FIRE Listen')),
+          ['kiting', 'listen'].map((a) => h('label', { class: 'adm-chk' }, h('input', { type: 'checkbox', checked: AK.apps[a] ? true : null, onchange: (e) => { AK.apps[a] = e.target.checked; } }), a === 'kiting' ? ' TMe Kiting' : ' TMe Listen')),
           h('button', { class: 'btn-fire small-btn', disabled: AK.busy ? true : null, onclick: make }, '🔑 Créer la clé'))),
       AK.last ? h('div', { class: 'card adm-grp' }, h('b', null, `${AK.last.dev ? 'Code' : 'Clé'} de ${AK.last.who} (${AK.last.dev ? DEV_NAMES[AK.last.dev] : AK.last.plan ? PLAN_NAMES[AK.last.plan] : appsTxt(AK.last.apps)})`),
         h('textarea', { class: 'inp adm-keybox', readonly: true, rows: 4, onclick: (e) => e.target.select() }, AK.last.key),
         h('div', { class: 'row' }, h('button', { class: 'btn-fire small-btn', onclick: () => akCopy(AK.last.key) }, '📋 Copier la clé')),
-        h('p', { class: 'muted small' }, AK.last.dev ? 'Envoie-le en message privé : la personne le colle avec le bouton 🔑 CODE de Team Manager eSport. Garde-le secret, surtout un code admin : il permet de publier au nom de Team Manager eSport.' : AK.last.plan ? 'Envoie-la en message privé. Dans Team Manager eSport (version Classique) : Accueil ou Paramètres › « J’ai une clé Premium », puis colle la clé. Tu peux la retirer quand tu veux.' : 'Envoie-la en message privé. Dans FIRE Kiting ou FIRE Listen : bouton « 🔧 Admin », puis colle la clé. Garde-la secrète : elle permet de publier au nom de cette personne.')) : null,
+        h('p', { class: 'muted small' }, AK.last.dev ? 'Envoie-le en message privé : la personne le colle avec le bouton 🔑 CODE de Team Manager eSport. Garde-le secret, surtout un code admin : il permet de publier au nom de Team Manager eSport.' : AK.last.plan ? 'Envoie-la en message privé. Dans Team Manager eSport (version Classique) : Accueil ou Paramètres › « J’ai une clé Premium », puis colle la clé. Tu peux la retirer quand tu veux.' : 'Envoie-la en message privé. Dans TMe Kiting ou TMe Listen : bouton « 🔧 Admin », puis colle la clé. Garde-la secrète : elle permet de publier au nom de cette personne.')) : null,
       // Clés Premium Joueur : la version Basique + l'apprentissage, pour un joueur hors de l'équipe Alpha.
       window.fire.plan ? h('div', { class: 'card adm-grp' }, h('b', null, '⭐ Nouvelle clé Premium Joueur'),
         h('p', { class: 'muted small' }, 'Pour un joueur hors de l’équipe Alpha : il ouvre Team Manager eSport sans code, puis colle la clé avec le bouton 🔑 CODE (ou Accueil, Paramètres). Il a tout Team Manager eSport comme Alpha, sans en faire partie.'),
@@ -17614,7 +17614,7 @@
   function planOk(sec) { if ((S.planPreview || isAdmin()) && (sec === 'admin' || sec === 'settings')) return true; const p = PLAN(); return p === 'elite' || (p === 'joueur' || p === 'complet' ? PLAN_JOUEUR : p === 'equipe' ? PLAN_EQUIPE : PLAN_BASIC).has(sec); }
   const planNeed = (sec) => (PLAN_JOUEUR.has(sec) ? 'joueur' : 'elite');
   const PLAN_LIST = {
-    basique: ['Tes stats de joueur et la draft en direct', 'FIRE Kiting et FIRE Listen en solo', 'Tes clips, enregistrés sur ton PC', 'La boutique : quelques apparences de base', 'E-sport, patchs LoL, stream Twitch et outils'],
+    basique: ['Tes stats de joueur et la draft en direct', 'TMe Kiting et TMe Listen en solo', 'Tes clips, enregistrés sur ton PC', 'La boutique : quelques apparences de base', 'E-sport, patchs LoL, stream Twitch et outils'],
     equipe: ['Tout le Premium Joueur : les principes du jeu (sans les lanes)', 'L’espace de ton équipe : stats, POOL, planning, draft, salons, vocal, scrims, annonces', 'Séparé d’Alpha : tes données restent dans ton équipe'],
     complet: ['Tout le Premium Joueur', 'Les lanes : diaporamas, quiz et 20 scénarios par lane', 'La boutique complète, packs compris', 'Sans l’espace de l’équipe Alpha (stats, planning, discussion, coaching)'],
     joueur: ['Tout Team Manager eSport comme l’équipe Alpha', 'Les lanes : diaporamas, quiz et 20 scénarios par lane', 'L’analyse complète de tes stats', 'Apprendre en jouant, puzzles, parcours, Micro, Détente', 'La boutique complète, packs compris', 'Sans l’espace de l’équipe Alpha (stats de l’équipe, planning, discussion, coaching)'],

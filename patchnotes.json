@@ -1,6 +1,25 @@
 {
   "versions": [
     {
+      "v": "2.1.2",
+      "date": "2026-12-19",
+      "titre": "TMe Kiting et TMe Listen",
+      "items": [
+        [
+          "new",
+          "Kiting et Listen s’appellent désormais TMe Kiting et TMe Listen, partout dans l’app, le launcher et le site."
+        ],
+        [
+          "new",
+          "Nouvelles icônes dans la famille du renard : le renard en mouvement pour TMe Kiting, l’onde renard pour TMe Listen."
+        ],
+        [
+          "improve",
+          "Les installations existantes gardent leurs réglages, leurs scores et leur clé admin : rien à refaire."
+        ]
+      ]
+    },
+    {
       "v": "2.1.1",
       "date": "2026-12-19",
       "titre": "Les joueurs de la partie dans l’overlay",

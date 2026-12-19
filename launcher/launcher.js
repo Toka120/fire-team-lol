@@ -27,14 +27,14 @@
   // Les apps du launcher. Team Manager eSport = l'ancienne Team Manager eSport.
   const APPS = {
     team: { name: 'Team Manager eSport', icon: 'assets/fire-cut.png', tile: 'assets/team.png', tag: 'L’app de l’équipe : stats, draft, vocal, planning, coaching et boutique.' },
-    kiting: { name: 'FIRE Kiting', icon: 'assets/kiting.png', round: true, tag: 'Kiting et Dodge 3D sur la vraie image du mid : attaque-déplacement, esquive de sorts et Flash.',
+    kiting: { name: 'TMe Kiting', icon: 'assets/kiting.png', round: true, tag: 'Kiting et Dodge 3D sur la vraie image du mid : attaque-déplacement, esquive de sorts et Flash.',
       feat: ['🌀', 'Dodge 3D', 'Ezreal, Ahri, Lux et Blitzcrank lancent leurs sorts en 3D : esquive, garde ton Flash (F) et tiens jusqu’au bout. Les admins ajoutent d’autres personnages et des niveaux.'],
       news: [
         ['🎯', 'Niveaux de l’équipe', 'Des niveaux créés par les admins : vitesse et complexité en %, personnages choisis, avec ou sans Flash. Onglet « Niveaux de l’équipe ».', 'NOUVEAU'],
         ['🌀', 'Dodge 3D', 'Projectiles, orbes aller-retour, grappin, laser et zones au sol, sur la midlane. F pour le Flash (15 s de recharge).', 'MODE'],
         ['⌨️', 'Tes propres touches', 'Section Touches : clique un raccourci puis presse la nouvelle touche. Préréglage Q + clic gauche et touche du Flash.', 'RÉGLAGES'],
       ] },
-    listen: { name: 'FIRE Listen', icon: 'assets/listen.png', round: true, tag: 'Apprends à reconnaître les sons du jeu : quiz sonore, Atelier audio et niveaux de l’équipe.',
+    listen: { name: 'TMe Listen', icon: 'assets/listen.png', round: true, tag: 'Apprends à reconnaître les sons du jeu : quiz sonore, Atelier audio et niveaux de l’équipe.',
       feat: ['🎛️', 'Atelier audio', 'Compare les sons entre eux pour ne plus jamais confondre un sort, une ulti ou un pas dans les buissons.'],
       news: [
         ['🎧', 'Quiz sonore', 'Un son du jeu, à toi de retrouver d’où il vient. Parfait pour réagir plus vite en partie.', 'MODE'],
@@ -292,7 +292,7 @@
   // Tout ce qui est changé ici est un brouillon sur ce PC (aperçu possible), puis « Publier » l'envoie à Team Manager eSport,
   // qui le signe et le met en ligne : chaque launcher de l'équipe l'affiche à sa prochaine actualisation.
   const AD = { tab: 'news', app: 'team', dr: null, edit: null, saveT: 0, pub: null, msg: '' };
-  const APPN = { team: 'Team Manager eSport', kiting: 'FIRE Kiting', listen: 'FIRE Listen' };
+  const APPN = { team: 'Team Manager eSport', kiting: 'TMe Kiting', listen: 'TMe Listen' };
   function adSave(rerender) {
     clearTimeout(AD.saveT);
     AD.saveT = setTimeout(async () => { await fl.admin.save(AD.dr); AD.msg = '💾 Brouillon enregistré sur ce PC · pas encore publié'; const m = document.querySelector('.ad-msg'); if (m) m.textContent = AD.msg; if (ST.admin && ST.admin.preview) refresh(); }, 350);

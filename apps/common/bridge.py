@@ -1,4 +1,4 @@
-"""Pont entre l'interface de FIRE Kiting / FIRE Listen et le PC (window.pywebview.api).
+"""Pont entre l'interface de TMe Kiting / TMe Listen et le PC (window.pywebview.api).
 
 - la clé admin donnée par le créateur (gardée sur ce PC, dans le profil de l'application) ;
 - le contenu publié par l'équipe (niveaux, personnages, sorts, sons), lu dans le dépôt public de l'équipe ;
