@@ -1,6 +1,17 @@
 {
   "versions": [
     {
+      "v": "2.0.101",
+      "date": "2026-12-19",
+      "titre": "12 favoris dans le dock",
+      "items": [
+        [
+          "improve",
+          "Dock en bas : jusqu’à 12 rubriques favorites au lieu de 8 (épingle-les avec ☆ dans « ▦ Tout »). Sur les petits écrans, le dock se resserre pour tout garder visible."
+        ]
+      ]
+    },
+    {
       "v": "2.0.100",
       "date": "2026-12-19",
       "titre": "Le renard définitif",
