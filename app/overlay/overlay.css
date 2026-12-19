@@ -1,0 +1,77 @@
+/* Overlay en jeu : noir transparent et orange renard, sans bordures, pour se fondre dans le jeu. */
+html, body { margin: 0; background: transparent; overflow: hidden; }
+body { font: 13px/1.35 "Segoe UI", system-ui, sans-serif; color: #FFF4EA; user-select: none; -webkit-font-smoothing: antialiased; }
+.ov { --a: .7; margin: 0; padding: 12px 14px 10px; border-radius: 14px; background: rgba(8, 8, 8, var(--a)); text-shadow: 0 1px 2px rgba(0, 0, 0, .7); }
+.ov.click { --a: .96; box-shadow: 0 10px 30px rgba(0, 0, 0, .5); }
+.hd { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+.hd img { width: 22px; height: 22px; border-radius: 6px; }
+.hd b { font-size: 13px; font-weight: 700; letter-spacing: .01em; }
+.hd .live { width: 7px; height: 7px; border-radius: 50%; background: #F26B1D; }
+.hd .sp { flex: 1; }
+.hd .t { font-variant-numeric: tabular-nums; font-weight: 700; color: #F26B1D; }
+.tag { padding: 1px 7px; border-radius: 999px; font-size: 10.5px; font-weight: 700; background: rgba(242, 107, 29, .22); color: #FFB27F; }
+.vs { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 10px; background: rgba(255, 255, 255, .05); margin-bottom: 10px; }
+.vs .c { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; }
+.vs .c.r { flex-direction: row-reverse; text-align: right; }
+.vs .c span { display: flex; flex-direction: column; min-width: 0; }
+.vs .c b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 13px; }
+.vs small, .mut { color: #B8ADA3; font-size: 11.5px; }
+.vs .x { font-weight: 800; font-size: 11px; color: #F26B1D; }
+.ic { width: 38px; height: 38px; border-radius: 9px; background: #1B1B1B; object-fit: cover; flex: none; }
+.ic.sm { width: 26px; height: 26px; border-radius: 7px; }
+.ic.q { display: grid; place-items: center; color: #7A726B; font-weight: 800; }
+.teams { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+.team { display: flex; gap: 3px; padding: 6px; justify-content: space-between; border-radius: 10px; background: rgba(255, 255, 255, .04); }
+.team .lbl { display: none; }
+.pk { position: relative; padding: 0; border: 0; background: none; border-radius: 7px; cursor: default; }
+.pk.hov img { opacity: .45; }
+.pk.me img { box-shadow: 0 0 0 2px #F26B1D; }
+.pk.opp img { box-shadow: 0 0 0 2px #FFF4EA; }
+.click .pk.en { cursor: pointer; }
+.sec { margin: 0 0 6px; font-size: 10.5px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: #F26B1D; }
+.pg { display: flex; flex-direction: column; gap: 6px; padding: 8px 10px; border-radius: 10px; background: rgba(255, 255, 255, .05); margin-bottom: 6px; }
+.pg-h { display: flex; align-items: center; gap: 8px; }
+.pg-h img { width: 30px; height: 30px; }
+.pg-h span { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.perks { display: flex; gap: 4px; flex-wrap: wrap; }
+.perks img { width: 22px; height: 22px; border-radius: 50%; background: rgba(0, 0, 0, .35); }
+.spells { display: flex; gap: 5px; align-items: center; margin: 2px 0 8px; }
+.spells img { width: 26px; height: 26px; border-radius: 6px; }
+.btn { padding: 5px 10px; border: 0; border-radius: 8px; background: #F26B1D; color: #111111; font: 700 12px "Segoe UI", system-ui, sans-serif; cursor: pointer; }
+.btn.gh { background: rgba(255, 255, 255, .1); color: #FFF4EA; }
+.msg { margin: 4px 0 6px; font-size: 12px; }
+.msg.ok { color: #7EE2B0; } .msg.bad { color: #FF9AA2; }
+.clickbar { display: flex; align-items: center; gap: 8px; margin: -2px 0 10px; padding: 6px 8px; border-radius: 8px; background: rgba(242, 107, 29, .16); font-size: 11.5px; }
+.clickbar span { flex: 1; }
+.ft { margin-top: 6px; color: #8F857D; font-size: 10.5px; }
+.build { display: flex; flex-direction: column; gap: 6px; padding: 8px 10px; border-radius: 10px; background: rgba(255, 255, 255, .05); margin-bottom: 10px; }
+.brow { display: flex; align-items: center; gap: 8px; }
+.bl { width: 78px; flex: none; color: #B8ADA3; font-size: 11.5px; }
+.bits { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+.it { width: 30px; height: 30px; border-radius: 6px; background: #1B1B1B; }
+.arr { color: #F26B1D; font-weight: 800; }
+.or { color: #8F857D; font-size: 10.5px; }
+.sk { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 6px; background: #F26B1D; color: #111111; font-weight: 800; font-size: 12px; }
+.src { margin: 2px 0 0; color: #8F857D; font-size: 10.5px; }
+.bits.full { gap: 4px; flex-wrap: nowrap; }
+.bits.full .it { width: 34px; height: 34px; }
+/* Chargement : bande horizontale en haut au centre */
+.ov.wide { padding: 8px 14px; border-radius: 12px; }
+.strip { display: flex; align-items: center; gap: 10px; }
+.strip .fox { width: 22px; height: 22px; border-radius: 6px; }
+.strip .key { width: 34px; height: 34px; }
+.strip .nm { display: flex; flex-direction: column; min-width: 0; }
+.strip .perks { display: flex; gap: 4px; margin-left: 4px; }
+.strip .perks img { width: 24px; height: 24px; border-radius: 50%; background: rgba(0, 0, 0, .35); }
+.strip .spells { display: flex; gap: 5px; margin: 0 0 0 auto; }
+.strip .spells img { width: 28px; height: 28px; border-radius: 6px; }
+/* Sous chaque objet : % de choix (orange) et % de victoires (gris) */
+.itc { display: flex; flex-direction: column; align-items: center; gap: 1px; min-width: 36px; }
+.ip { color: #FF9A55; font-size: 10.5px; font-weight: 700; line-height: 1.1; }
+.iw { color: #B8ADA3; font-size: 10px; line-height: 1.1; }
+.bits.full { align-items: flex-start; }
+.bits.full .arr { margin-top: 9px; }
+.leg { margin: 0; font-size: 10px; color: #8F857D; }
+/* Mode clic : on fait glisser l'overlay par sa barre du haut */
+.ov.click .hd, .ov.wide.click .strip { -webkit-app-region: drag; cursor: move; }
+.ov.click button, .ov.click .pk { -webkit-app-region: no-drag; }

@@ -1,6 +1,41 @@
 {
   "versions": [
     {
+      "v": "2.1.0",
+      "date": "2026-12-19",
+      "titre": "Overlay en jeu et nouveau look noir aux couleurs du renard",
+      "items": [
+        [
+          "new",
+          "Overlay en jeu (Paramètres › Overlay en jeu, désactivé par défaut) : une petite fenêtre transparente au-dessus de League of Legends, qui laisse passer tes clics."
+        ],
+        [
+          "new",
+          "Pendant la sélection des champions : ton matchup, les équipes, tes sorts et les runes conseillées, à importer dans le client en un clic."
+        ],
+        [
+          "new",
+          "Pendant le chargement : une fine bande en haut au centre avec ta page de runes et tes sorts."
+        ],
+        [
+          "new",
+          "En partie : tout le build contre ton vis-à-vis, du 1er au 6ᵉ objet, avec sous chaque objet à quel point il est choisi et son % de victoires (d’après LoLalytics), et l’ordre des compétences."
+        ],
+        [
+          "improve",
+          "Alt+Maj+O rend l’overlay cliquable et déplaçable (fais-le glisser par sa barre du haut), Alt+Maj+H le cache. Opacité réglable de 30 à 100 % pour qu’il se fonde dans le jeu. Il faut LoL en « Plein écran fenêtré »."
+        ],
+        [
+          "improve",
+          "Nouveau thème de base « Renard » : fond noir, orange du logo, texte crème et plus aucune bordure. Les autres thèmes de la boutique ne changent pas."
+        ],
+        [
+          "info",
+          "Nouvelle numérotation : après 2.0.99, les versions passent à 2.1.0, puis 2.1.1… jusqu’à 2.1.99, puis 2.2.0."
+        ]
+      ]
+    },
+    {
       "v": "2.0.101",
       "date": "2026-12-19",
       "titre": "12 favoris dans le dock",

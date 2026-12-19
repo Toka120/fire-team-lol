@@ -30,6 +30,12 @@ Tout est dans [`joueurs.json`](joueurs.json), relu par l'application à chaque l
 - `fiches_salt` : sert à tirer la clé de chiffrement des fiches du coach. Le changer rend les anciennes fiches illisibles.
 - `derniere_version` : affiche un bandeau « nouvelle version » dans les applications plus anciennes.
 
+## Numérotation des versions
+
+Règle fixée par le créateur, pour toujours (app et launcher) : le dernier chiffre va de 1 à 99, puis le chiffre du milieu augmente et le dernier repart à 0.
+Exemple : 2.0.98 → 2.0.99 → **2.1.0** → 2.1.1 … 2.1.99 → **2.2.0**. Jamais de 2.x.100.
+(Exception historique : 2.0.100 et 2.0.101 sont sorties avant cette règle ; la suivante est 2.1.0.)
+
 ## Ancien lanceur
 
 Le raccourci créé par l'ancien lanceur (`Installer Team Manager eSport.bat`) ouvre maintenant la page de téléchargement. Pour le retirer, double-clique sur **Desinstaller Team Manager eSport.bat**.

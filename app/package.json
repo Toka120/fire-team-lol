@@ -1,7 +1,7 @@
 {
   "name": "fire-lol",
   "productName": "FIRE LoL",
-  "version": "2.0.101",
+  "version": "2.1.0",
   "description": "Team Manager eSport - l'app de gestion d'équipe eSport",
   "main": "main.js",
   "author": "Toka120",
@@ -70,6 +70,7 @@
       "package.json",
       "launcher.html",
       "renderer/**/*",
+      "overlay/**/*",
       "assets/**/*"
     ],
     "win": {

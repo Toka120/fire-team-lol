@@ -4,14 +4,15 @@
 
 html.v2 {
   color-scheme: dark;
-  --bg: #0B0D10; --panel: #12161C; --panel2: #1A2029; --line: #2A323D;
-  --fg: #F2F4F7; --muted: #A2ADBC;
-  --fire1: #F5A524; --fire2: #F5A524; --fire3: #F5A524;
+  /* Couleurs du logo (2.0.102) : fond noir, orange renard, orange des oreilles, crème du museau */
+  --bg: #050505; --panel: #0F0F0F; --panel2: #181818; --line: #282828;
+  --fg: #FFF4EA; --muted: #ADA6A0;
+  --fire1: #F26B1D; --fire2: #F26B1D; --fire3: #C24E0E;
   --ok: #39C58A; --bad: #EF6670; --warn: #E8C56A;
   --r: 16px; --glow: transparent; --bar: var(--bg);
   /* Jetons V2 */
   --v2-blue: #579DFF; --v2-red: #EF6670;
-  --v2-sel: color-mix(in srgb, var(--fire1) 12%, var(--panel));
+  --v2-sel: color-mix(in srgb, var(--fire1) 7%, var(--panel));
   --v2-ok-bg: color-mix(in srgb, var(--ok) 12%, var(--panel));
   --v2-bad-bg: color-mix(in srgb, var(--bad) 12%, var(--panel));
   --v2-warn-bg: color-mix(in srgb, var(--warn) 12%, var(--panel));
@@ -21,7 +22,21 @@ html.v2 {
   --v2-font: 'Inter', 'Segoe UI', system-ui, sans-serif;
   --v2-display: 'Cinzel', Georgia, serif;
 }
-/* Thèmes : identifiants réels de FIRE (sans attribut = FIRE). Seuls fond, surfaces et bordure changent. */
+/* Thème de base « Renard » (2.0.102) : fond vraiment noir, l’orange reste en touches (bordures, boutons), sans voile brun sur les cartes. */
+html.v2:not([data-theme]) .acc-hero { background: var(--panel); border-color: color-mix(in srgb, var(--fire1) 45%, var(--line)); }
+html.v2:not([data-theme]) .acc-hero::after { background: radial-gradient(circle, color-mix(in srgb, var(--fire1) 9%, transparent), transparent 70%); }
+html.v2:not([data-theme]) .acc-w.hot { background: var(--panel); }
+/* Renard sans bordures (2.0.102) : les blocs se détachent par leur fond, pas par un contour.
+   On garde seulement les repères qui ont un sens (victoire/défaite) et le petit chargement. */
+html.v2:not([data-theme]) *:not(.spin):not(.match):not(.tgame):not(.team-act) { border-color: transparent !important; }
+html.v2:not([data-theme]) :is(.plan-tab[aria-pressed="true"], .pj-btn.me, .chip.on, .chip-btn.on, .tb-btn.on, .vs-prof.on, .vs-preset.on, .clips-item.on) { background: var(--fire1) !important; color: #111111 !important; }
+html.v2:not([data-theme]) :is(.acc-w.hot, .rdv-card.team, .plan-day.today) { background: var(--panel2) !important; }
+html.v2:not([data-theme]) .rdv-pill.soon { background: var(--panel2); color: var(--fg); }
+html.v2:not([data-theme]) :is(.inp, select, textarea) { background-color: var(--panel2); }
+html.v2:not([data-theme]) .btn-ghost { background-color: var(--panel2); }
+html.v2:not([data-theme]) .btn-ghost:hover { background-color: #242424; }
+html.v2:not([data-theme]) :is(input, select, textarea, button):focus-visible { outline: 2px solid var(--fire1); outline-offset: 2px; }
+/* Thèmes : identifiants réels (sans attribut = Renard, le thème de base). Seuls fond, surfaces et bordure changent. */
 html.v2[data-theme=bleu]  { --bg: #0A101A; --panel: #111B2A; --panel2: #1A293D; --line: #30445F; }
 html.v2[data-theme=rouge] { --bg: #150D10; --panel: #21151A; --panel2: #302027; --line: #49313B; }
 html.v2[data-theme=vert]  { --bg: #0B1310; --panel: #121F1A; --panel2: #1C2D26; --line: #30473C; }

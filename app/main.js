@@ -414,6 +414,186 @@ const lcu = require('./lcu');
 ipcMain.handle('lcu:draft', () => lcu.draft().catch(() => ({ client: false, phase: 'None', allies: [], enemies: [] })));
 ipcMain.handle('lcu:runes', (e, key, pos) => lcu.runes(key, pos).catch((err) => ({ ok: false, error: String(err && err.message || err) })));
 ipcMain.handle('lcu:import', (e, raw, label, replaceId) => lcu.importPage(raw, label, replaceId).catch((err) => ({ ok: false, error: String(err && err.message || err) })));
+
+// ---------- Overlay en jeu (2.0.102) ----------
+// Une petite fenêtre transparente posée au-dessus de League of Legends : la draft en direct pendant la sélection des champions,
+// puis la page de runes et les sorts pendant la partie. Elle laisse passer les clics (on joue à travers) ;
+// un raccourci la rend cliquable, un autre la cache. Rien n'est injecté dans le jeu : c'est une fenêtre Windows normale,
+// visible seulement si LoL est en « Plein écran fenêtré » (borderless). Désactivée par défaut.
+const OV_DEF = { on: false, opacity: 80, corner: 'mr', draft: true, game: true, keyClick: 'Alt+Shift+O', keyHide: 'Alt+Shift+H' };
+const ovPath = () => path.join(app.getPath('userData'), 'overlay.json');
+const OV = Object.assign({}, OV_DEF);
+try { Object.assign(OV, JSON.parse(fs.readFileSync(ovPath(), 'utf8'))); } catch (e) { /* réglages par défaut */ }
+const ovS = { build: null, win: null, timer: null, click: false, hidden: false, h: 300, runes: {}, opp: {}, spells: null, champ: null, cur: null, curAt: 0, demo: 0, dd: null };
+const OV_W = 360;
+async function ovDD() { // versions Data Dragon (icônes officielles de Riot, jamais stockées)
+  if (ovS.dd) return ovS.dd;
+  try {
+    const v = (await (await fetch('https://ddragon.leagueoflegends.com/api/versions.json')).json())[0];
+    const sp = await (await fetch(`https://ddragon.leagueoflegends.com/cdn/${v}/data/fr_FR/summoner.json`)).json();
+    const spells = {}; for (const x of Object.values(sp.data || {})) spells[x.key] = { name: x.name, icon: `https://ddragon.leagueoflegends.com/cdn/${v}/img/spell/${x.image.full}` };
+    const it = await (await fetch(`https://ddragon.leagueoflegends.com/cdn/${v}/data/fr_FR/item.json`)).json();
+    const items = {}; for (const [id, x] of Object.entries(it.data || {})) items[id] = x.name;
+    ovS.dd = { v, spells, items };
+  } catch (e) { ovS.dd = null; }
+  return ovS.dd;
+}
+const OV_WIDE = 680;
+function ovPlace() {
+  if (!ovS.win || ovS.win.isDestroyed()) return;
+  const b = screen.getPrimaryDisplay().bounds;
+  const h = Math.max(48, Math.min(ovS.h, b.height - 40));
+  const wide = ovS.phase === 'Loading'; const w = wide ? OV_WIDE : OV_W;
+  const saved = wide ? OV.posLoad : OV.pos;
+  let x, y;
+  if (saved && Number.isFinite(saved.x) && Number.isFinite(saved.y)) {
+    const a = screen.getDisplayMatching({ x: saved.x, y: saved.y, width: w, height: h }).bounds; // reste dans un écran visible
+    x = Math.min(Math.max(saved.x, a.x), a.x + a.width - w); y = Math.min(Math.max(saved.y, a.y), a.y + a.height - Math.min(h, 120));
+  } else if (wide) { x = Math.round(b.x + (b.width - OV_WIDE) / 2); y = b.y + 14; }
+  else { x = /l$/.test(OV.corner) ? b.x + 16 : b.x + b.width - OV_W - 16; y = /^t/.test(OV.corner) ? b.y + 90 : Math.round(b.y + (b.height - h) / 2); }
+  ovS.placing = true;
+  ovS.win.setBounds({ x: Math.round(x), y: Math.round(y), width: w, height: h });
+  setTimeout(() => { ovS.placing = false; }, 300);
+}
+function ovEnsure() {
+  if (ovS.win && !ovS.win.isDestroyed()) return ovS.win;
+  ovS.win = new BrowserWindow({ width: OV_W, height: ovS.h, transparent: true, frame: false, resizable: false, movable: true, minimizable: false, maximizable: false,
+    skipTaskbar: true, focusable: false, alwaysOnTop: true, hasShadow: false, show: false, backgroundColor: '#00000000', title: 'Overlay Team Manager eSport',
+    webPreferences: { preload: path.join(__dirname, 'overlay', 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true, backgroundThrottling: false } });
+  ovS.win.setAlwaysOnTop(true, 'screen-saver');
+  ovS.win.setIgnoreMouseEvents(true, { forward: true });
+  try { ovS.win.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true }); } catch (e) { /* Windows : sans effet */ }
+  ovS.win.loadFile(path.join(__dirname, 'overlay', 'overlay.html'));
+  ovS.win.on('closed', () => { ovS.win = null; });
+  ovS.win.on('moved', () => { // le joueur l'a fait glisser (mode clic) : on garde l'endroit
+    if (ovS.placing || !ovS.win || ovS.win.isDestroyed()) return;
+    const bd = ovS.win.getBounds(); OV[ovS.phase === 'Loading' ? 'posLoad' : 'pos'] = { x: bd.x, y: bd.y };
+    try { fs.writeFileSync(ovPath(), JSON.stringify(OV)); } catch (e) { /* gardé pour la session */ }
+  });
+  ovPlace();
+  return ovS.win;
+}
+function ovSetClick(on) {
+  ovS.click = !!on;
+  if (ovS.win && !ovS.win.isDestroyed()) { ovS.win.setIgnoreMouseEvents(!ovS.click, { forward: true }); ovS.win.setFocusable(ovS.click); }
+  ovS.lastSig = '';
+}
+function ovKeys() { // appelé aussi après chaque « keys:set » (qui efface tous les raccourcis)
+  for (const k of [ovS.kc, ovS.kh]) { try { if (k) globalShortcut.unregister(k); } catch (e) { /* déjà libre */ } }
+  ovS.kc = ovS.kh = null;
+  if (!OV.on) return { click: true, hide: true };
+  const reg = (acc, fn) => { try { return acc && /^[A-Za-z0-9+]{1,40}$/.test(acc) && !globalShortcut.isRegistered(acc) && globalShortcut.register(acc, fn) ? acc : null; } catch (e) { return null; } };
+  ovS.kc = reg(OV.keyClick, () => { ovSetClick(!ovS.click); ovTick(); });
+  ovS.kh = reg(OV.keyHide, () => { ovS.hidden = !ovS.hidden; if (ovS.hidden) ovSetClick(false); ovTick(); });
+  return { click: !!ovS.kc, hide: !!ovS.kh };
+}
+function ovDemo() { // aperçu sans partie, pour régler la position et la transparence
+  return { phase: 'ChampSelect', demo: true, timer: { left: 23 }, me: { champ: 'Ahri', name: 'Ahri', pos: 'middle', key: 103, spells: [4, 14] },
+    allies: [['Garen', 'top'], ['LeeSin', 'jungle'], ['Ahri', 'middle', 1], ['Jinx', 'bottom'], ['Thresh', 'utility']].map(([c, p, me]) => ({ champ: c, name: c === 'LeeSin' ? 'Lee Sin' : c, pos: p, me: !!me })),
+    enemies: [['Darius', 'top'], ['Vi', 'jungle'], ['Zed', 'middle'], ['Caitlyn', 'bottom'], ['', 'utility']].map(([c, p]) => ({ champ: c, name: c, pos: p })) };
+}
+async function ovTick() {
+  if (!OV.on && !ovS.demo) { if (ovS.win && !ovS.win.isDestroyed()) ovS.win.hide(); return; }
+  let d = null;
+  if (ovS.demo && Date.now() < ovS.demo) d = ovDemo();
+  else { ovS.demo = 0; try { d = await lcu.draft(); } catch (e) { d = null; } }
+  const raw = d && d.phase;
+  // Chargement : la partie est lancée mais l'API de la partie ne répond pas encore (écran de chargement).
+  const loading = d && !d.demo && ((raw === 'InProgress' && !d.game) || raw === 'GameStart');
+  const phase = loading ? 'Loading' : raw;
+  const want = d && (((phase === 'ChampSelect' || phase === 'Loading') && (OV.draft || d.demo)) || (phase === 'InProgress' && OV.game));
+  if (!['ChampSelect', 'Loading', 'InProgress'].includes(phase)) { ovS.cur = null; ovS.opp = {}; ovS.meCS = null; ovS.oppCS = null; }
+  if (!want || ovS.hidden) {
+    if (ovS.win && !ovS.win.isDestroyed() && ovS.win.isVisible()) ovS.win.hide();
+    return;
+  }
+  const out = { phase, demo: !!d.demo, timer: d.timer || null, game: d.game || null, allies: d.allies || [], enemies: d.enemies || [], me: d.me || null,
+    click: ovS.click, opacity: OV.opacity, keys: { click: OV.keyClick, hide: OV.keyHide }, dd: await ovDD() };
+  if (phase === 'Loading') out.me = ovS.meCS || null; // pendant le chargement, on reprend le champion choisi en draft
+  const me = out.me || {};
+  ovS.lastMe = me;
+  // Vis-à-vis : celui que le joueur a choisi dans l'overlay, sinon celui du même poste.
+  const pick = ovS.opp[me.pos || '?'];
+  out.opp = phase === 'Loading' ? (ovS.oppCS || null) : (pick && out.enemies.find((e) => e.champ === pick)) || (me.pos ? out.enemies.find((e) => e.champ && e.pos === me.pos) : null) || null;
+  if (phase === 'ChampSelect' && !d.demo) { if (me.champ) ovS.meCS = me; ovS.oppCS = out.opp; }
+  // Build conseillé (page publique LoLalytics) : contre le vis-à-vis s'il est connu, sinon le build général du champion.
+  if (me.champ && !d.demo) {
+    const sl = (id) => (id === 'MonkeyKing' ? 'wukong' : String(id || '').toLowerCase().replace(/[^a-z0-9]/g, ''));
+    const LN = { top: 'top', jungle: 'jungle', middle: 'middle', bottom: 'bottom', utility: 'support' }[me.pos] || '';
+    const url = out.opp && out.opp.champ ? `https://lolalytics.com/lol/${sl(me.champ)}/vs/${sl(out.opp.champ)}/build/${LN ? '?lane=' + LN : ''}` : `https://lolalytics.com/lol/${sl(me.champ)}/build/${LN ? '?lane=' + LN : ''}`;
+    if (!ovS.build || ovS.build.url !== url) { ovS.build = { url, loading: true }; muFetch(url, !(out.opp && out.opp.champ)).then((r) => { if (ovS.build && ovS.build.url === url) ovS.build = Object.assign({ url }, r); ovS.lastSig = ''; }).catch(() => {}); }
+    const B = ovS.build;
+    // Build complet, du 1er au 6e objet : pour chaque étape, l'objet le plus joué qui n'est pas déjà dans le build.
+    // Sous chaque objet : pick = à quel point il est choisi, wr = son % de victoires.
+    const fullBuild = (b, more, total) => {
+      const mo = more || {}; const core = b.core || []; const used = new Set(); const out = [];
+      const stat = (x) => ({ id: x.id, wr: x.wr != null ? Math.round(x.wr) : null, pick: total && x.games ? Math.min(100, Math.round(x.games * 100 / total)) : null });
+      const fromCore = (id) => { if (!id || used.has(id)) return; used.add(id); const c = (mo.core || []).find((x) => x.id === id); out.push(c ? stat(c) : { id, wr: null, pick: null }); };
+      // Objets 4 à 6 (et bottes) : % parmi les joueurs qui achètent un objet à cette étape (plus parlant qu'un % de toutes les parties).
+      const fromSlot = (arr) => { const all = (arr || []).filter((x) => x && x.id); const sum = all.reduce((t, x) => t + (x.games || 0), 0);
+        const a = all.filter((x) => !used.has(x.id)).sort((x, y) => (y.games || 0) - (x.games || 0));
+        if (a[0]) { used.add(a[0].id); out.push({ id: a[0].id, wr: a[0].wr != null ? Math.round(a[0].wr) : null, pick: sum && a[0].games ? Math.round(a[0].games * 100 / sum) : null }); } };
+      fromCore(core[0]); fromSlot(mo.boots); fromCore(core[1]); fromCore(core[2]); fromSlot(mo.i4); fromSlot(mo.i5); fromSlot(mo.i6);
+      if (out.length < 6) (b.i4 || []).forEach((id) => { if (out.length < 6) fromCore(id); });
+      return out.slice(0, 6);
+    };
+    out.build = B.loading ? { loading: true } : B.ok && B.build ? { ok: true, vs: !!(out.opp && out.opp.champ), items: fullBuild(B.build, B.more, B.games || B.total), skills: B.build.skills || [], wr: B.wr || null, games: B.games || null } : { ok: false };
+  }
+  else if (d.demo) out.build = { ok: true, vs: true, items: [['6655', 64, 53], ['3020', 58, 52], ['4645', 41, 55], ['3089', 37, 58], ['3157', 22, 61], ['3135', 14, 57]].map(([id, pick, wr]) => ({ id, pick, wr })), skills: ['Q', 'W', 'E'], wr: 52.4, games: 18342 };
+  if (phase === 'ChampSelect') {
+    if (me.spells) ovS.spells = me.spells;
+    if (me.champ) ovS.champ = { champ: me.champ, name: me.name };
+    out.spells = me.spells || ovS.spells;
+    if (me.key && !d.demo) {
+      const k = me.key + ':' + (me.pos || '');
+      if (!ovS.runes[k]) { ovS.runes[k] = { loading: true }; lcu.runes(me.key, me.pos).then((r) => { ovS.runes[k] = r || { ok: false }; }).catch(() => { ovS.runes[k] = { ok: false }; }); }
+      out.runes = ovS.runes[k];
+    } else if (d.demo) out.runes = { ok: true, demo: true, pages: [] };
+  } else if (phase === 'Loading') {
+    // Écran de chargement : la page de runes et les sorts vraiment choisis.
+    out.spells = ovS.spells;
+    if (!ovS.cur || Date.now() - ovS.curAt > 30000) { ovS.curAt = Date.now(); try { ovS.cur = await lcu.currentPage(); } catch (e) { ovS.cur = null; } }
+    out.cur = ovS.cur;
+  } // En partie : seulement le matchup et le build (les runes sont déjà choisies).
+  const w = ovEnsure();
+  if (ovS.phase !== phase) { ovS.phase = phase; ovPlace(); }
+  const sig = JSON.stringify(out);
+  if (sig !== ovS.lastSig) { ovS.lastSig = sig; try { w.webContents.send('ov:data', out); } catch (e) { /* page en chargement */ } }
+  if (!w.isVisible()) { ovPlace(); w.showInactive(); w.setAlwaysOnTop(true, 'screen-saver'); }
+}
+function ovStart() {
+  clearInterval(ovS.timer); ovS.timer = null;
+  ovKeys();
+  if (OV.on) { ovS.timer = setInterval(() => ovTick().catch(() => {}), 2000); ovTick().catch(() => {}); }
+  else if (!ovS.demo && ovS.win && !ovS.win.isDestroyed()) ovS.win.hide();
+}
+ipcMain.handle('overlay:get', () => Object.assign({}, OV, { keysOk: { click: !OV.on || !!ovS.kc, hide: !OV.on || !!ovS.kh } }));
+ipcMain.handle('overlay:set', (e, cfg) => {
+  const c = cfg || {};
+  if ('on' in c) OV.on = !!c.on;
+  if ('draft' in c) OV.draft = !!c.draft;
+  if ('game' in c) OV.game = !!c.game;
+  if (Number.isFinite(Number(c.opacity))) OV.opacity = Math.max(30, Math.min(100, Math.round(Number(c.opacity))));
+  if (['tl', 'tr', 'ml', 'mr'].includes(c.corner)) { OV.corner = c.corner; delete OV.pos; }
+  if (c.resetPos) { delete OV.pos; delete OV.posLoad; }
+  for (const k of ['keyClick', 'keyHide']) if (typeof c[k] === 'string' && /^[A-Za-z0-9+]{1,40}$/.test(c[k])) OV[k] = c[k];
+  try { fs.writeFileSync(ovPath(), JSON.stringify(OV)); } catch (err) { /* réglage gardé pour la session */ }
+  ovS.lastSig = ''; ovStart(); ovPlace();
+  return Object.assign({}, OV, { keysOk: { click: !OV.on || !!ovS.kc, hide: !OV.on || !!ovS.kh } });
+});
+ipcMain.handle('overlay:demo', () => { ovS.demo = Date.now() + 10000; ovS.hidden = false; ovS.lastSig = ''; ovTick().catch(() => {}); setTimeout(() => { ovS.lastSig = ''; ovTick().catch(() => {}); }, 10200); return { ok: true }; });
+ipcMain.on('ov:size', (e, h) => { const n = Math.round(Number(h) || 0); if (n > 40 && Math.abs(n - ovS.h) > 2) { ovS.h = n; ovPlace(); } });
+ipcMain.on('ov:opp', (e, champ) => { const me = ovS.lastMe || {}; ovS.opp[me.pos || '?'] = String(champ || ''); ovS.lastSig = ''; ovTick().catch(() => {}); });
+ipcMain.handle('ov:import', async (e, i) => {
+  let d = null; try { d = await lcu.draft(); } catch (err) { d = null; }
+  const me = d && d.me; if (!me || !me.key) return { ok: false, error: 'pas de champion choisi' };
+  const R = ovS.runes[me.key + ':' + (me.pos || '')]; const pg = R && R.pages && R.pages[Number(i) || 0];
+  if (!pg) return { ok: false, error: 'page introuvable' };
+  return lcu.importPage(pg.raw, me.name || me.champ).catch((err) => ({ ok: false, error: String(err && err.message || err) }));
+});
+ipcMain.on('ov:close-click', () => { ovSetClick(false); ovTick().catch(() => {}); });
+app.whenReady().then(() => setTimeout(ovStart, 4000));
+app.on('will-quit', () => { clearInterval(ovS.timer); });
 // Les stats LoLalytics s'ouvrent aussi dans le navigateur intégré de Team Manager eSport.
 ipcMain.handle('lcu:stats', (e, url) => openLink(url));
 
@@ -496,6 +676,7 @@ ipcMain.handle('keys:set', (e, map) => {
       if (!ok) bad.push(act);
     } catch (err) { bad.push(act); }
   }
+  try { ovKeys(); } catch (err) { /* overlay pas encore prêt */ }
   return { ok: true, bad };
 });
 app.on('will-quit', () => { try { globalShortcut.unregisterAll(); } catch (e) { /* déjà fermé */ } });
@@ -1153,17 +1334,29 @@ ipcMain.handle('matchup', async (e, a, b, lane, tier) => {
   const tr = TIERS.includes(tier) && tier !== 'emerald_plus' ? tier : '';
   const qs = [ln ? 'lane=' + ln : '', tr ? 'tier=' + tr : ''].filter(Boolean).join('&');
   const url = `https://lolalytics.com/lol/${slug(a)}/vs/${slug(b)}/build/${qs ? '?' + qs : ''}`;
-  const hit = muCache.get(url);
   const dd = await otpDragon();
-  if (hit && Date.now() - hit.at < 6 * 3600e3) return { ...hit.r, dd, url };
+  return { ...(await muFetch(url, false)), dd, url };
+});
+// Une page publique LoLalytics, lue une fois et gardée 6 h (onglet Matchups et overlay en jeu).
+// solo = page « build » d'un champion seul (sans vis-à-vis) : on n'en garde que le build.
+async function muFetch(url, solo) {
+  const hit = muCache.get(url);
+  if (hit && Date.now() - hit.at < 6 * 3600e3) return hit.r;
   try {
     const r = await fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0 (FIRE LoL)', 'Accept-Language': 'en' } });
-    if (!r.ok) return { ok: false, error: 'HTTP ' + r.status, dd, url };
-    const out = require('./lolalytics').parseMatchup(await r.text());
+    if (!r.ok) return { ok: false, error: 'HTTP ' + r.status };
+    const lla = require('./lolalytics');
+    const html = await r.text();
+    let out;
+    if (solo) {
+      const b = lla.build(html); const m = lla.marked(html);
+      const tot = m.match(/\|([\d,]+)\|Games\|/);
+      out = { ok: !!(b.core && b.core.length), build: b, total: tot ? Number(tot[1].replace(/,/g, '')) : null, more: { core: lla.choices(m, 'Core Build', 'item64', 3), boots: lla.choices(m, 'Boots', 'item64', 6), i4: lla.choices(m, 'Item 4', 'item64', 6), i5: lla.choices(m, 'Item 5', 'item64', 6), i6: lla.choices(m, 'Item 6', 'item64', 6) } };
+    } else out = lla.parseMatchup(html);
     if (out.ok) muCache.set(url, { at: Date.now(), r: out });
-    return { ...out, dd, url };
-  } catch (err) { return { ok: false, error: String((err && err.message) || err), dd, url }; }
-});
+    return out;
+  } catch (err) { return { ok: false, error: String((err && err.message) || err) }; }
+}
 // Lit le tableau « Synergy » de dpm.lol/tierlist/duo dans la page déjà ouverte : on règle les filtres
 // en cliquant (comme un joueur), puis on lit les lignes affichées.
 async function dpmDuoGrab(tierLabel, r1, r2) {

@@ -37,7 +37,7 @@
     ['orage', 'Orage', '#070a10', '#9fc0ff', '#e6edf7', 'Pluie battante et éclairs dans la nuit', 1],
     ['lucioles', 'Lucioles', '#04100a', '#d6ff6e', '#3ecf8e', 'Une forêt la nuit, des lucioles qui s’allument', 1],
     ['galaxie', 'Galaxie', '#06041a', '#c49bff', '#ff9fe0', 'Une galaxie spirale qui tourne lentement', 1],
-    ['fire', 'FIRE', '#0f0d0c', '#ff5e3a', '#ffb02e', 'Le thème d’origine', 0], ['bleu', 'Bleu', '#0a1430', '#508cff', '#8fb6ff', '', 0], ['rouge', 'Rouge', '#1f0709', '#f0283c', '#ff8a8a', '', 0],
+    ['fire', 'Renard', '#050505', '#f26b1d', '#c24e0e', 'Le thème de base, aux couleurs du logo', 0], ['bleu', 'Bleu', '#0a1430', '#508cff', '#8fb6ff', '', 0], ['rouge', 'Rouge', '#1f0709', '#f0283c', '#ff8a8a', '', 0],
     ['vert', 'Vert', '#061a0f', '#3cdc78', '#a6f0c2', '', 0], ['jaune', 'Jaune', '#1c1606', '#ffcd28', '#ffe58a', '', 0], ['noir', 'Noir', '#000000', '#8a8a8a', '#d0d0d0', '', 0], ['gris', 'Gris', '#1b1c1f', '#6b6f78', '#b5b9c2', '', 0]];
   // Compagnons chibi : des petites mascottes originales de Team Manager eSport, dessinées en SVG.
   const PET_EYES = '<ellipse cx="19" cy="27" rx="3.2" ry="4" fill="#1b1020"/><ellipse cx="31" cy="27" rx="3.2" ry="4" fill="#1b1020"/><circle cx="20.2" cy="25.6" r="1.2" fill="#fff"/><circle cx="32.2" cy="25.6" r="1.2" fill="#fff"/><ellipse cx="14.5" cy="32" rx="3" ry="1.8" fill="#ff7aa8" opacity=".55"/><ellipse cx="35.5" cy="32" rx="3" ry="1.8" fill="#ff7aa8" opacity=".55"/><path d="M22.5 33 q2.5 2.2 5 0" stroke="#1b1020" stroke-width="1.6" fill="none" stroke-linecap="round"/>';
@@ -1163,12 +1163,49 @@
       f.ui || f.title || Number(f.zoom || 100) !== 100 ? h('div', { class: 'row' }, h('button', { class: 'btn-ghost', onclick: () => { save('fire.font', {}); applyFonts(); renderSettings(); } }, '↺ Polices par défaut')) : null);
   }
 
+  // ----- Overlay en jeu (2.0.102) : réglages envoyés au processus principal, qui gère la fenêtre transparente -----
+  const OVC = { cfg: null, loading: false, demo: false };
+  function overlayCard() {
+    const api = window.fire.overlay;
+    if (!api) return uxCard('🎮 Overlay en jeu', 'L’overlay est disponible dans la version Windows de Team Manager eSport.');
+    if (!OVC.cfg) { if (!OVC.loading) { OVC.loading = true; api.get().then((c) => { OVC.cfg = c; OVC.loading = false; if (S.section === 'settings') renderSettings(); }).catch(() => { OVC.loading = false; }); } return uxCard('🎮 Overlay en jeu', 'Chargement…'); }
+    const c = OVC.cfg;
+    const set = async (patch) => { OVC.cfg = Object.assign({}, c, patch); renderSettings(); const r = await api.set(patch).catch(() => null); if (r) { OVC.cfg = r; renderSettings(); } };
+    const key = (k) => String(k || '').replace(/Shift/g, 'Maj');
+    const tog = (k, label) => h('button', { class: 'chip', 'aria-pressed': String(!!c[k]), onclick: () => set({ [k]: !c[k] }) }, (c[k] ? '✓ ' : '') + label);
+    const range = h('input', { type: 'range', min: 30, max: 100, step: 5, value: c.opacity, class: 'ov-range', 'aria-label': 'Opacité du fond de l’overlay' });
+    const pct = h('b', null, c.opacity + ' %');
+    range.addEventListener('input', () => { pct.textContent = range.value + ' %'; });
+    range.addEventListener('change', () => set({ opacity: Number(range.value) }));
+    return uxCard('🎮 Overlay en jeu', 'Une petite fenêtre transparente au-dessus de League of Legends : la draft et tes runes pendant la sélection des champions et le chargement, puis le build conseillé contre ton vis-à-vis en partie. Elle laisse passer tes clics : tu joues à travers, sans Alt+Tab.',
+      uxSeg([['on', 'Activé'], ['off', 'Désactivé']], c.on ? 'on' : 'off', (v) => set({ on: v === 'on' })),
+      c.on ? h('div', { class: 'ov-set' },
+        h('h3', { class: 'th-gt' }, 'Quand l’afficher'),
+        h('div', { class: 'row ux-seg' }, tog('draft', 'Draft et chargement (runes)'), tog('game', 'En partie (build)')),
+        h('h3', { class: 'th-gt' }, 'Transparence'),
+        h('label', { class: 'row ov-op' }, h('span', null, 'Opacité du fond'), range, pct),
+        h('p', { class: 'muted small' }, 'Plus c’est bas, plus l’overlay se fond dans le jeu. Il redevient bien lisible quand tu le rends cliquable.'),
+        h('h3', { class: 'th-gt' }, 'Position'),
+        uxSeg([['tl', 'En haut à gauche'], ['tr', 'En haut à droite'], ['ml', 'Au milieu à gauche'], ['mr', 'Au milieu à droite']], c.corner, (v) => set({ corner: v })),
+        h('p', { class: 'muted small' }, 'Tu peux aussi le déplacer où tu veux : appuie sur ', h('kbd', null, key(c.keyClick)), ' puis fais-le glisser par sa barre du haut. L’endroit est gardé (un pour la draft et la partie, un pour la bande du chargement).'),
+        c.pos || c.posLoad ? h('div', { class: 'row' }, h('button', { class: 'btn-ghost', onclick: () => set({ resetPos: true, pos: undefined, posLoad: undefined }) }, '↺ Remettre l’overlay à sa place')) : null,
+        h('h3', { class: 'th-gt' }, 'Raccourcis'),
+        h('p', null, h('kbd', null, key(c.keyClick)), ' rend l’overlay cliquable (par exemple pour importer une page de runes), puis transparent à nouveau.',
+          c.keysOk && !c.keysOk.click ? h('span', { class: 'bad' }, ' ⚠ Raccourci déjà pris par une autre appli.') : null),
+        h('p', null, h('kbd', null, key(c.keyHide)), ' cache ou réaffiche l’overlay.', c.keysOk && !c.keysOk.hide ? h('span', { class: 'bad' }, ' ⚠ Raccourci déjà pris par une autre appli.') : null),
+        h('div', { class: 'row' }, h('button', { class: 'btn-fire', disabled: OVC.demo ? true : null, onclick: () => { OVC.demo = true; renderSettings(); api.demo().catch(() => {}); setTimeout(() => { OVC.demo = false; if (S.section === 'settings') renderSettings(); }, 10000); } }, OVC.demo ? 'Aperçu affiché (10 s)…' : '👁 Voir un aperçu (10 s)')),
+        h('div', { class: 'card ov-note' },
+          h('p', null, h('b', null, 'Important : '), 'règle League of Legends en « Plein écran fenêtré » (Paramètres du jeu › Vidéo › Mode fenêtre). Aucun overlay ne peut s’afficher par-dessus le plein écran classique.'),
+          h('p', { class: 'muted small' }, 'L’overlay respecte les règles de Riot : il montre seulement des infos connues avant la partie (draft, runes, build conseillé d’après LoLalytics), sans timers adverses ni alertes pendant le jeu. Rien n’est injecté dans le jeu : c’est une fenêtre posée par-dessus.'),
+          null)) : null);
+  }
+
   // ----- Paramètres façon Discord : catégories à gauche, réglages à droite -----
   // Comme Discord : des groupes (titres gris) et leurs sous-menus ; certaines pages ont des onglets en haut.
   const SET_GROUPS = [
     ['Paramètres utilisateur', [['compte', '🪪', 'Mon compte'], ['profil', '👤', 'Profil'], ['confid', '🔒', 'Confidentialité'], ['appareils', '💻', 'Mes appareils']]],
     ['Application', [['rapide', '⚡', 'Préréglages'], ['apparence', '🎨', 'Apparence'], ['texte', '🔤', 'Polices et taille'], ['access', '♿', 'Accessibilité'], ['voix', '🎙️', 'Voix et vidéo'],
-      ['notifs', '🔔', 'Notifications'], ['menu', '🧭', 'Menu'], ['raccourcis', '⌨️', 'Raccourcis clavier'], ['streamer', '📺', 'Mode streamer'], ['ouverture', '🚀', 'Ouverture de Team Manager eSport'],
+      ['notifs', '🔔', 'Notifications'], ['menu', '🧭', 'Menu'], ['raccourcis', '⌨️', 'Raccourcis clavier'], ['overlay', '🎮', 'Overlay en jeu'], ['streamer', '📺', 'Mode streamer'], ['ouverture', '🚀', 'Ouverture de Team Manager eSport'],
       ['stockage', '💾', 'Stockage'], ['modifs', '📝', 'Réglages modifiés'], ['avance', '⚙️', 'Avancé']]],
     ['Team Manager eSport', [['nouveautes', '🆕', 'Nouveautés'], ['maj', '🔄', 'Mises à jour'], ['reparer', '🩺', 'Réparer Team Manager eSport'], ['bug', '🐞', 'Signaler un bug'], ['apropos', 'ℹ️', 'À propos']]],
   ];
@@ -1302,7 +1339,7 @@
         h('label', { class: 'fld' }, h('span', null, 'Petite bio (140 caractères)'),
           h('textarea', { class: 'inp ux-bio', maxlength: 140, rows: 2, placeholder: 'Ex. : main Ahri, je flame pas promis 😇', onchange: (e) => setUx({ bio: e.target.value.slice(0, 140) }) }, UX.bio || '')),
         h('div', { class: 'row' }, h('span', null, 'Couleur de ton pseudo'),
-          h('input', { type: 'color', class: 'ux-color', value: UX.color || '#f5a524', onchange: (e) => { setUx({ color: e.target.value }); renderSettings(); } }),
+          h('input', { type: 'color', class: 'ux-color', value: UX.color || '#f26b1d', onchange: (e) => { setUx({ color: e.target.value }); renderSettings(); } }),
           UX.color ? h('button', { class: 'btn-ghost', onclick: () => { setUx({ color: '' }); renderSettings(); } }, 'Couleur normale') : null),
         h('div', { class: 'fld' }, h('span', null, 'Bannière (un skin de LoL)'), skinPicker(UX.banner, (b) => { setUx({ banner: b }); renderSettings(); })),
         h('div', { class: 'fld' }, h('span', null, '❤️ Mes 3 champions et skins favoris (en grand sur ma carte de profil)'), favPicker(() => renderSettings())),
@@ -1583,7 +1620,7 @@
       if (r && r.ok) { save('fire.uxbgvid', r.url); setBg({ type: 'video', dim: Math.min(Number(UX.bg.dim) || 45, 60), blur: 0 }); }
       else { S.vidErr = (r && r.error) || 'vidéo impossible à copier'; renderSettings(); }
     } });
-    const PRESET = ['#f5a524', '#ff5e3a', '#ff2bd6', '#9d5cff', '#579dff', '#00e5ff', '#2ee6c5', '#39c58a', '#ffd23d', '#ff4d6d'];
+    const PRESET = ['#f26b1d', '#f5a524', '#ff2bd6', '#9d5cff', '#579dff', '#00e5ff', '#2ee6c5', '#39c58a', '#ffd23d', '#ff4d6d'];
     const FXS = { pantins: 'pantins qui se balancent sous le projecteur', hantee: 'des yeux qui s’ouvrent dans la brume', tenebres: 'braises rouges dans le noir', abime: 'poussière violette et vignettage', aurore: 'aurore boréale qui ondule', nuit: 'étoiles filantes et lune', orage: 'pluie et éclairs', lucioles: 'lucioles dans la forêt', galaxie: 'galaxie qui tourne', sakura: 'pétales de cerisier qui tombent', givre: 'neige', ocean: 'bulles et rayons de lumière', matrix: 'pluie de code', synthwave: 'grille qui défile et soleil rétro', bagarre: 'braises', hextech: 'étincelles hextech', arcane: 'particules chimiques', violet: 'poussière aspirée par le Néant', neon: 'orbes lumineux', rgb: 'orbes arc-en-ciel', futur: 'balayage et flux de données', cafe: 'vapeur et poussière dorée' };
     const thNow = load('fire.theme', 'fire');
     const fxCard = uxCard('✨ Animations du fond', FXS[thNow] ? `Avec ton thème : ${FXS[thNow]}. Elles se mettent en pause pendant tes parties et quand Team Manager eSport est caché.` : 'Choisis un thème « ambiance » (Sakura, Freljord, Matrix…) pour avoir un fond animé.',
@@ -1593,7 +1630,7 @@
       themeCard, fxCard,
       uxCard('🖌️ Couleur d’accent', 'Ta couleur pour les boutons, le menu et les liens, par-dessus le thème.',
         h('div', { class: 'row ux-acc' }, PRESET.map((c) => h('button', { class: 'acc-sw' + (UX.accent === c ? ' on' : ''), style: `background:${c}`, title: c, onclick: () => { setUx({ accent: c }); renderSettings(); } })),
-          h('label', { class: 'acc-custom', title: 'Couleur personnalisée' }, '🎨', h('input', { type: 'color', value: UX.accent || '#f5a524', onchange: (e) => { setUx({ accent: e.target.value }); renderSettings(); } })),
+          h('label', { class: 'acc-custom', title: 'Couleur personnalisée' }, '🎨', h('input', { type: 'color', value: UX.accent || '#f26b1d', onchange: (e) => { setUx({ accent: e.target.value }); renderSettings(); } })),
           UX.accent ? h('button', { class: 'btn-ghost', onclick: () => { setUx({ accent: '' }); renderSettings(); } }, 'Couleur du thème') : null)),
       uxCard('🖼️ Fond d’écran', 'Un skin de LoL ou ta propre image derrière toute l’application.',
         uxSeg([['none', 'Aucun'], ['skin', '🎨 Un skin de LoL'], ['image', '📁 Mon image']].concat(window.fire.bgVideo ? [['video', '🎬 Ma vidéo']] : []), b.type, (v) => { if (v === 'image' && !load('fire.uxbgimg', '')) { upload.click(); return; } if (v === 'video' && !load('fire.uxbgvid', '')) { vupload.click(); return; } setBg({ type: v }); }),
@@ -2231,6 +2268,7 @@
       voix: () => vocalCards(),
       notifs: () => ({ alertes: [notifCard()], dnd: [nDnd], son: [nSon] }[sub]),
       raccourcis: () => shortcutCards(),
+      overlay: () => [overlayCard()],
       streamer: () => [cStream],
       ouverture: () => [startCard(), lolAutoCard(), C.v2],
       avance: () => advancedCards([C.content]),

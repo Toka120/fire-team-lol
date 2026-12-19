@@ -111,7 +111,7 @@ function parseMatchup(html) {
     elo: (t.match(/\|([A-Z]+\+?)\|Patch\|/) || [])[1] || '',
     stats: { k: stat('Kills'), d: stat('Deaths'), a: stat('Assists'), dmg: stat('Total Damage'), taken: stat('Damage Taken'), gold: stat('Gold'), cs: stat('Minions Killed'), heal: stat('Healing') },
     build: build(html),
-    more: (() => { const m = marked(html); return { skills: skillOrder(m), boots: choices(m, 'Boots', 'item64', 6), i4: choices(m, 'Item 4', 'item64', 6), i5: choices(m, 'Item 5', 'item64', 6), i6: choices(m, 'Item 6', 'item64', 6) }; })(),
+    more: (() => { const m = marked(html); return { skills: skillOrder(m), core: choices(m, 'Core Build', 'item64', 3), boots: choices(m, 'Boots', 'item64', 6), i4: choices(m, 'Item 4', 'item64', 6), i5: choices(m, 'Item 5', 'item64', 6), i6: choices(m, 'Item 6', 'item64', 6) }; })(),
   };
 }
 

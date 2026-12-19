@@ -140,7 +140,7 @@ async function draft() {
   const cid = (p) => p.championId || p.championPickIntent || 0;
   const map = (p, mine) => {
     const k = cid(p); const c = m.byKey[String(k)];
-    return { champ: c ? c.id : '', name: c ? c.name : '', pos: POS[String(p.assignedPosition || '').toLowerCase()] || '', key: k, locked: !!p.championId, me: mine, hover: !p.championId && !!p.championPickIntent };
+    return { champ: c ? c.id : '', name: c ? c.name : '', pos: POS[String(p.assignedPosition || '').toLowerCase()] || '', key: k, locked: !!p.championId, me: mine, hover: !p.championId && !!p.championPickIntent, spells: mine ? [p.spell1Id || 0, p.spell2Id || 0] : undefined };
   };
   const me = s.json.localPlayerCellId;
   out.allies = (s.json.myTeam || []).map((p) => map(p, p.cellId === me));
@@ -197,4 +197,14 @@ async function importPage(raw, label, replaceId) {
   return { ok: false, full: true, error: 'plus de place pour une nouvelle page de runes', replace: cur ? { id: cur.id, name: cur.name } : null };
 }
 
-module.exports = { draft, runes, importPage, champMap };
+// Page de runes active dans le client (elle reste lisible pendant la partie) : pour l'overlay en jeu.
+async function currentPage() {
+  const r = await lcu('/lol-perks/v1/currentpage');
+  if (!r || r.status !== 200 || !r.json || !Array.isArray(r.json.selectedPerkIds)) return null;
+  let names = {};
+  try { names = await perkMap(); } catch (e) { /* noms facultatifs */ }
+  const nm = (id) => Object.assign({ id }, names[id] || { name: String(id), icon: '' });
+  return { name: r.json.name || '', primary: nm(r.json.primaryStyleId), sub: nm(r.json.subStyleId), perks: r.json.selectedPerkIds.slice(0, 6).map(nm) };
+}
+
+module.exports = { draft, runes, importPage, champMap, currentPage };
