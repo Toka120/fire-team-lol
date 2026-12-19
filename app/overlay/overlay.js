@@ -66,8 +66,40 @@
     render();
   }
 
+  // ----- Joueurs de la partie (Alt+Maj+S) : rang, et dernières parties sur leur champion actuel -----
+  const TIER = { IRON: 'Fer', BRONZE: 'Bronze', SILVER: 'Argent', GOLD: 'Or', PLATINUM: 'Platine', EMERALD: 'Émeraude', DIAMOND: 'Diamant', MASTER: 'Maître', GRANDMASTER: 'Grand Maître', CHALLENGER: 'Challenger' };
+  const pct = (w, n) => (n ? Math.round((w * 100) / n) : 0);
+  function scoutRow(p) {
+    const r = p.rank;
+    const rn = r ? `${TIER[r.tier] || r.tier}${r.div && !['MASTER', 'GRANDMASTER', 'CHALLENGER'].includes(r.tier) ? ' ' + r.div : ''} · ${r.lp} LP` : 'Non classé';
+    const rw = r && r.w + r.l ? `${pct(r.w, r.w + r.l)} % · ${r.w + r.l} parties` : '';
+    const cg = p.champGames || 0;
+    const champ = p.champName || p.champ || 'ce champion';
+    const cl = !cg ? 'first' : pct(p.champWins, cg) >= 55 ? 'good' : pct(p.champWins, cg) < 45 ? 'bad' : '';
+    return h('div', { class: 'sr' + (p.me ? ' me' : '') },
+      champImg(p.champ, 'sm'),
+      h('span', { class: 'sn' }, h('b', null, (p.name || '').split('#')[0] || 'Joueur'), h('small', { class: 'mut' }, POSN[p.pos] || '')),
+      h('span', { class: 'srk t-' + (r ? r.tier.toLowerCase() : 'none') }, h('b', null, rn), h('small', { class: 'mut' }, rw)),
+      h('span', { class: 'sc ' + cl }, !cg ? h('b', null, `1ʳᵉ sur ${champ}`) : h('b', null, `${pct(p.champWins, cg)} % sur ${champ}`),
+        h('small', { class: 'mut' }, cg ? `${cg} partie${cg > 1 ? 's' : ''}${p.kda != null ? ' · KDA ' + String(p.kda).replace('.', ',') : ''}` : `pas joué sur ses ${p.recent || 0} dernières`)));
+  }
+  function renderScout() {
+    const X = D.scout;
+    root.className = 'ov scout' + (D.click ? ' click' : '');
+    root.style.setProperty('--a', D.click ? '.96' : String(Math.max(.25, Math.min(1, (Number(D.opacity) || 80) / 100)) * .9));
+    const hd = h('div', { class: 'hd' }, h('img', { src: '../assets/fire.png', alt: '' }), h('b', null, 'Joueurs de la partie'), X.demo ? h('span', { class: 'tag' }, 'Aperçu') : null, h('span', { class: 'sp' }),
+      h('span', { class: 'mut' }, `${keyName(D.keys && D.keys.scout)} pour fermer`));
+    if (X.loading || !X.allies) { root.replaceChildren(hd, h('p', { class: 'mut' }, 'Lecture des joueurs de la partie…')); }
+    else root.replaceChildren(hd, h('div', { class: 'scols' },
+      h('div', null, h('p', { class: 'sec' }, 'Ton équipe'), X.allies.map(scoutRow)),
+      h('div', null, h('p', { class: 'sec' }, 'En face'), X.enemies.map(scoutRow))),
+      h('p', { class: 'ft' }, 'Rang en classée solo/duo · % sur le champion d’après les 50 dernières parties de chacun (historique du client LoL)'));
+    requestAnimationFrame(() => window.ov.size(Math.ceil(root.getBoundingClientRect().height) + 2));
+  }
+
   function render() {
     if (!D) { root.hidden = true; return; }
+    if (D.scout) { root.hidden = false; renderScout(); return; }
     const me = D.me || {};
     const opp = D.opp || null;
     const inGame = D.phase === 'InProgress';
@@ -94,7 +126,8 @@
           h('span', { class: 'nm' }, h('b', null, (key && key.name) || 'Tes runes'), h('small', { class: 'mut' }, [c.primary && c.primary.name, c.sub && c.sub.name].filter(Boolean).join(' + '))),
           h('span', { class: 'perks' }, (c.perks || []).slice(1).map((p) => (p.icon ? h('img', { src: p.icon, alt: p.name, title: p.name }) : null)))]
           : h('span', { class: 'mut' }, 'Lecture de ta page de runes…'),
-        sp.length ? h('span', { class: 'spells' }, sp.map((x) => h('img', { src: x.icon, alt: x.name, title: x.name }))) : null));
+        sp.length ? h('span', { class: 'spells' }, sp.map((x) => h('img', { src: x.icon, alt: x.name, title: x.name }))) : null,
+        D.keys && D.keys.scout ? h('span', { class: 'kh' }, h('b', null, keyName(D.keys.scout)), h('small', { class: 'mut' }, 'les joueurs')) : null));
       requestAnimationFrame(() => window.ov.size(Math.ceil(root.getBoundingClientRect().height) + 2));
       return;
     } else if (!inGame) {
@@ -113,7 +146,7 @@
     } else {
       parts.push(build()); // en partie : le build seulement, les runes sont déjà choisies
     }
-    parts.push(h('p', { class: 'ft' }, `${keyName(D.keys && D.keys.click)} : cliquer · ${keyName(D.keys && D.keys.hide)} : cacher`));
+    parts.push(h('p', { class: 'ft' }, `${keyName(D.keys && D.keys.click)} : cliquer · ${keyName(D.keys && D.keys.hide)} : cacher${D.keys && D.keys.scout && (inGame || loading) ? ' · ' + keyName(D.keys.scout) + ' : joueurs' : ''}`));
     root.replaceChildren(...parts.flat().filter(Boolean));
     requestAnimationFrame(() => window.ov.size(Math.ceil(root.getBoundingClientRect().height) + 2));
   }

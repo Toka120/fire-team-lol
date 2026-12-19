@@ -1,6 +1,25 @@
 {
   "versions": [
     {
+      "v": "2.1.1",
+      "date": "2026-12-19",
+      "titre": "Les joueurs de la partie dans l’overlay",
+      "items": [
+        [
+          "new",
+          "Overlay en jeu : Alt+Maj+S ouvre le tableau des joueurs de la partie, dès l’écran de chargement. Pour chacun : son rang en classée solo/duo (LP, % de victoires) et ses dernières parties sur son champion (% de victoires, nombre de parties, KDA)."
+        ],
+        [
+          "improve",
+          "En vert un joueur qui gagne beaucoup sur son champion, en rouge celui qui perd beaucoup, en orange celui qui ne l’a pas joué récemment."
+        ],
+        [
+          "info",
+          "Rien pendant la sélection des champions : Riot y cache les joueurs. Les infos sont lues une seule fois par partie, sans ralentir le client LoL. Réglages : Paramètres › Overlay en jeu."
+        ]
+      ]
+    },
+    {
       "v": "2.1.0",
       "date": "2026-12-19",
       "titre": "Overlay en jeu et nouveau look noir aux couleurs du renard",

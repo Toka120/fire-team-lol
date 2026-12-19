@@ -1181,7 +1181,7 @@
       uxSeg([['on', 'Activé'], ['off', 'Désactivé']], c.on ? 'on' : 'off', (v) => set({ on: v === 'on' })),
       c.on ? h('div', { class: 'ov-set' },
         h('h3', { class: 'th-gt' }, 'Quand l’afficher'),
-        h('div', { class: 'row ux-seg' }, tog('draft', 'Draft et chargement (runes)'), tog('game', 'En partie (build)')),
+        h('div', { class: 'row ux-seg' }, tog('draft', 'Draft et chargement (runes)'), tog('game', 'En partie (build)'), tog('scout', 'Joueurs de la partie')),
         h('h3', { class: 'th-gt' }, 'Transparence'),
         h('label', { class: 'row ov-op' }, h('span', null, 'Opacité du fond'), range, pct),
         h('p', { class: 'muted small' }, 'Plus c’est bas, plus l’overlay se fond dans le jeu. Il redevient bien lisible quand tu le rends cliquable.'),
@@ -1193,10 +1193,13 @@
         h('p', null, h('kbd', null, key(c.keyClick)), ' rend l’overlay cliquable (par exemple pour importer une page de runes), puis transparent à nouveau.',
           c.keysOk && !c.keysOk.click ? h('span', { class: 'bad' }, ' ⚠ Raccourci déjà pris par une autre appli.') : null),
         h('p', null, h('kbd', null, key(c.keyHide)), ' cache ou réaffiche l’overlay.', c.keysOk && !c.keysOk.hide ? h('span', { class: 'bad' }, ' ⚠ Raccourci déjà pris par une autre appli.') : null),
-        h('div', { class: 'row' }, h('button', { class: 'btn-fire', disabled: OVC.demo ? true : null, onclick: () => { OVC.demo = true; renderSettings(); api.demo().catch(() => {}); setTimeout(() => { OVC.demo = false; if (S.section === 'settings') renderSettings(); }, 10000); } }, OVC.demo ? 'Aperçu affiché (10 s)…' : '👁 Voir un aperçu (10 s)')),
+        c.scout ? h('p', null, h('kbd', null, key(c.keyScout || 'Alt+Shift+S')), ' ouvre ou ferme le tableau des joueurs de la partie (dès l’écran de chargement) : leur rang et leurs dernières parties sur leur champion.',
+          c.keysOk && c.keysOk.scout === false ? h('span', { class: 'bad' }, ' ⚠ Raccourci déjà pris par une autre appli.') : null) : null,
+        h('div', { class: 'row' }, h('button', { class: 'btn-fire', disabled: OVC.demo ? true : null, onclick: () => { OVC.demo = true; renderSettings(); api.demo().catch(() => {}); setTimeout(() => { OVC.demo = false; if (S.section === 'settings') renderSettings(); }, 10000); } }, OVC.demo ? 'Aperçu affiché (10 s)…' : '👁 Voir un aperçu (10 s)'),
+          c.scout && api.scoutDemo ? h('button', { class: 'btn-ghost', disabled: OVC.demo ? true : null, onclick: () => { OVC.demo = true; renderSettings(); api.scoutDemo().catch(() => {}); setTimeout(() => { OVC.demo = false; if (S.section === 'settings') renderSettings(); }, 10000); } }, '👥 Aperçu du tableau des joueurs') : null),
         h('div', { class: 'card ov-note' },
           h('p', null, h('b', null, 'Important : '), 'règle League of Legends en « Plein écran fenêtré » (Paramètres du jeu › Vidéo › Mode fenêtre). Aucun overlay ne peut s’afficher par-dessus le plein écran classique.'),
-          h('p', { class: 'muted small' }, 'L’overlay respecte les règles de Riot : il montre seulement des infos connues avant la partie (draft, runes, build conseillé d’après LoLalytics), sans timers adverses ni alertes pendant le jeu. Rien n’est injecté dans le jeu : c’est une fenêtre posée par-dessus.'),
+          h('p', { class: 'muted small' }, 'L’overlay respecte les règles de Riot : il montre seulement des infos connues avant la partie (draft, runes, build conseillé d’après LoLalytics, rang et historique des joueurs), sans timers adverses ni alertes pendant le jeu. Les joueurs ne sont jamais montrés pendant la sélection des champions, où Riot les cache. Rien n’est injecté dans le jeu : c’est une fenêtre posée par-dessus.'),
           null)) : null);
   }
 

@@ -75,3 +75,16 @@ body { font: 13px/1.35 "Segoe UI", system-ui, sans-serif; color: #FFF4EA; user-s
 /* Mode clic : on fait glisser l'overlay par sa barre du haut */
 .ov.click .hd, .ov.wide.click .strip { -webkit-app-region: drag; cursor: move; }
 .ov.click button, .ov.click .pk { -webkit-app-region: no-drag; }
+/* Joueurs de la partie */
+.ov.scout { padding: 14px 16px 12px; }
+.scols { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.sr { display: grid; grid-template-columns: 26px minmax(0, 1fr) 122px 134px; align-items: center; gap: 8px; padding: 6px 8px; margin-bottom: 4px; border-radius: 9px; background: rgba(255, 255, 255, .045); }
+.sr.me { background: rgba(242, 107, 29, .16); }
+.sr > span { display: flex; flex-direction: column; min-width: 0; }
+.sr b { font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sr small { font-size: 10.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.srk.t-iron b, .srk.t-bronze b { color: #C9A38A; } .srk.t-silver b { color: #C9D2DC; } .srk.t-gold b { color: #F2C14E; }
+.srk.t-platinum b { color: #5FD3C4; } .srk.t-emerald b { color: #3DDC97; } .srk.t-diamond b { color: #7FA8FF; }
+.srk.t-master b, .srk.t-grandmaster b, .srk.t-challenger b { color: #E58CFF; } .srk.t-none b { color: #8F857D; }
+.sc.good b { color: #7EE2B0; } .sc.bad b { color: #FF9AA2; } .sc.first b { color: #FFB27F; }
+.strip .kh { display: flex; flex-direction: column; align-items: center; margin-left: 8px; font-size: 11px; }

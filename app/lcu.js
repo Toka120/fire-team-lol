@@ -207,4 +207,47 @@ async function currentPage() {
   return { name: r.json.name || '', primary: nm(r.json.primaryStyleId), sub: nm(r.json.subStyleId), perks: r.json.selectedPerkIds.slice(0, 6).map(nm) };
 }
 
-module.exports = { draft, runes, importPage, champMap, currentPage };
+// Joueurs de la partie (overlay) : seulement une fois la partie lancée (chargement puis jeu), quand Riot montre déjà les noms.
+// Jamais pendant la sélection des champions : Riot y cache les joueurs exprès.
+// Pour chacun : nom, rang en classée solo/duo, et ses dernières parties (historique lisible par le client) sur son champion actuel.
+async function scout() {
+  const s = await lcu('/lol-gameflow/v1/session');
+  if (!s || s.status !== 200 || !s.json || !['InProgress', 'GameStart', 'Reconnect'].includes(s.json.phase)) return null;
+  const gd = s.json.gameData || {};
+  const t1 = gd.teamOne || [], t2 = gd.teamTwo || [];
+  if (!t1.length && !t2.length) return null;
+  const meR = await lcu('/lol-summoner/v1/current-summoner');
+  const myP = meR && meR.json && meR.json.puuid;
+  const mine = t2.some((p) => p.puuid === myP) ? t2 : t1;
+  const other = mine === t1 ? t2 : t1;
+  let m = { byKey: {} };
+  try { m = await champMap(); } catch (e) { /* noms facultatifs */ }
+  const one = async (p) => {
+    const c = m.byKey[String(p.championId)];
+    const out = { me: !!myP && p.puuid === myP, champ: c ? c.id : '', champName: c ? c.name : '', pos: POS[String(p.selectedPosition || '').toLowerCase()] || '', name: '' };
+    if (!p.puuid) return out;
+    const [sm, rk, mh] = await Promise.all([
+      lcu(`/lol-summoner/v2/summoners/puuid/${p.puuid}`),
+      lcu(`/lol-ranked/v1/ranked-stats/${p.puuid}`),
+      lcu(`/lol-match-history/v1/products/lol/${p.puuid}/matches?begIndex=0&endIndex=49`)]);
+    const sj = sm && sm.json;
+    if (sj) out.name = sj.gameName ? sj.gameName + (sj.tagLine ? '#' + sj.tagLine : '') : (sj.displayName || '');
+    const q = rk && rk.json && rk.json.queueMap && rk.json.queueMap.RANKED_SOLO_5x5;
+    if (q && q.tier && !['NONE', 'UNRANKED', ''].includes(q.tier)) out.rank = { tier: q.tier, div: q.division || '', lp: q.leaguePoints || 0, w: q.wins || 0, l: q.losses || 0 };
+    const games = (mh && mh.json && mh.json.games && mh.json.games.games) || [];
+    const onC = games.filter((g) => g.participants && g.participants[0] && g.participants[0].championId === p.championId);
+    out.recent = games.length;
+    out.champGames = onC.length;
+    out.champWins = onC.filter((g) => g.participants[0].stats && g.participants[0].stats.win).length;
+    if (onC.length) {
+      const t = onC.reduce((a, g) => { const st = g.participants[0].stats || {}; a.k += st.kills || 0; a.d += st.deaths || 0; a.a += st.assists || 0; return a; }, { k: 0, d: 0, a: 0 });
+      out.kda = Math.round(((t.k + t.a) / Math.max(1, t.d)) * 10) / 10;
+    }
+    return out;
+  };
+  const allies = []; for (const p of mine) allies.push(await one(p)); // l'un après l'autre : le client reste fluide
+  const enemies = []; for (const p of other) enemies.push(await one(p));
+  return { gameId: gd.gameId || 0, allies, enemies };
+}
+
+module.exports = { draft, runes, importPage, champMap, currentPage, scout };
