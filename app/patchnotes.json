@@ -1,6 +1,25 @@
 {
   "versions": [
     {
+      "v": "2.0.99",
+      "date": "2026-12-19",
+      "titre": "Nouveau logo : le renard de Team Manager eSport",
+      "items": [
+        [
+          "new",
+          "Nouveau logo : un renard orange dans un carré noir, avec « tme. » comme petit nom. Il remplace l’ancien logo d’équipe partout : icône de l’app, barre du haut, écran de verrouillage, notifications et barre des tâches."
+        ],
+        [
+          "improve",
+          "Le launcher, le site et la version web prennent aussi le nouveau logo."
+        ],
+        [
+          "info",
+          "FIRE reste le nom de l’équipe : seul le logo de l’app change."
+        ]
+      ]
+    },
+    {
       "v": "2.0.98",
       "date": "2026-12-14",
       "titre": "Le pool et les envies de chaque joueur sur sa page, et un dock plus grand",
