@@ -1,6 +1,17 @@
 {
   "versions": [
     {
+      "v": "2.0.100",
+      "date": "2026-12-19",
+      "titre": "Le renard définitif",
+      "items": [
+        [
+          "improve",
+          "Le logo prend sa version définitive : le renard à facettes, avec ses oreilles ombrées et son regard rusé. Icône de l’app, launcher, site, version web et tuiles du Store sont à jour."
+        ]
+      ]
+    },
+    {
       "v": "2.0.99",
       "date": "2026-12-19",
       "titre": "Nouveau logo : le renard de Team Manager eSport",
