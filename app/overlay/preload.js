@@ -7,6 +7,6 @@ contextBridge.exposeInMainWorld('ov', {
   dragStart: () => ipcRenderer.send('ov:drag-start'),
   dragEnd: () => ipcRenderer.send('ov:drag-end'),
   opp: (champ) => ipcRenderer.send('ov:opp', champ),
-  importPage: (i) => ipcRenderer.invoke('ov:import', i),
+  importPage: (i, replaceId) => ipcRenderer.invoke('ov:import', i, replaceId),
   closeClick: () => ipcRenderer.send('ov:close-click'),
 });

@@ -7,6 +7,7 @@
   let D = null;
   let msg = null;
   let busy = false;
+  let replacement = null;
   let dragging = null;
 
   function h(tag, attrs) {
@@ -56,13 +57,15 @@
     return h('div', { class: 'pg' },
       h('div', { class: 'pg-h' }, key && key.icon ? h('img', { src: key.icon, alt: '' }) : null,
         h('span', null, h('b', null, (key && key.name) || 'Page ' + (i + 1)), h('small', { class: 'mut' }, [pg.primary && pg.primary.name, pg.sub && pg.sub.name].filter(Boolean).join(' + '))),
-        D.click && i != null ? h('button', { class: 'btn', disabled: busy, onclick: () => importPage(i) }, busy ? '…' : 'Importer') : null),
+        i != null ? h('button', { class: 'btn', disabled: busy, onclick: () => importPage(i) }, busy ? '…' : 'Importer les runes') : null),
       h('div', { class: 'perks' }, (pg.perks || []).slice(1).map((p) => (p.icon ? h('img', { src: p.icon, alt: p.name, title: p.name }) : null))));
   }
-  async function importPage(i) {
-    busy = true; msg = null; render();
-    const r = await window.ov.importPage(i).catch((e) => ({ ok: false, error: String(e) }));
+  async function importPage(i, replaceId) {
+    if (busy) return;
+    busy = true; msg = null; replacement = null; render();
+    const r = await window.ov.importPage(i, replaceId).catch((e) => ({ ok: false, error: String(e) }));
     busy = false;
+    if (r && r.full && r.replace) replacement = { i, id: r.replace.id, name: r.replace.name };
     msg = r && r.ok ? { ok: true, t: `✓ Page « ${r.name} » mise dans le client` } : { ok: false, t: '⚠ ' + ((r && r.error) || 'import impossible') };
     render();
   }
@@ -134,7 +137,7 @@
         p.champ ? h('div', { class: 'team-champs' }, p.champ) : null);
     });
     root.replaceChildren(
-      h('div', { class: 'hd', title: D.click ? 'Fais glisser pour déplacer l’overlay' : null },
+      h('div', { class: 'hd', title: D.click || D.runeClickable ? 'Fais glisser pour déplacer l’overlay' : null },
         h('img', { src: '../assets/fire.png', alt: '' }), h('span', { class: 'live' }),
         h('b', null, 'Équipe de la draft'), h('span', { class: 'sp' }), D.teamPreview ? h('span', { class: 'tag' }, 'Aperçu') : null),
       ...(D.click ? [h('div', { class: 'clickbar' }, h('span', null, 'Glisse la barre du haut pour déplacer le panneau.'), h('button', { class: 'btn gh', onclick: () => window.ov.closeClick() }, 'Terminé'))] : []),
@@ -152,7 +155,7 @@
     const inGame = D.phase === 'InProgress';
     const loading = D.phase === 'Loading';
     root.hidden = false;
-    root.className = 'ov' + (D.click ? ' click' : '');
+    root.className = 'ov' + (D.click ? ' click' : '') + (D.runeClickable ? ' rune-interactive' : '');
     root.style.setProperty('--a', D.click ? '.96' : String(Math.max(.25, Math.min(1, (Number(D.opacity) || 80) / 100)) * .85));
     const parts = [];
     parts.push(h('div', { class: 'hd', title: D.click ? 'Fais glisser pour déplacer l’overlay' : null }, h('img', { src: '../assets/fire.png', alt: '' }), h('span', { class: 'live' }),
@@ -191,6 +194,9 @@
       else if (!R.ok || !R.pages || !R.pages.length) parts.push(h('p', { class: 'mut' }, 'Le client n’a pas donné de runes conseillées.'));
       else R.pages.slice(0, 2).forEach((pg, i) => parts.push(page(pg, i)));
       if (msg) parts.push(h('p', { class: 'msg ' + (msg.ok ? 'ok' : 'bad') }, msg.t));
+      if (replacement) parts.push(h('div', { class: 'replace-runes' },
+        h('button', { class: 'btn', onclick: () => importPage(replacement.i, replacement.id) }, 'Remplacer la page « ' + replacement.name + ' »'),
+        h('button', { class: 'btn gh', onclick: () => { replacement = null; msg = null; render(); } }, 'Annuler')));
     } else {
       if (D.showBuild !== false) parts.push(build());
       if (D.scout && D.scoutInline) parts.push(compactScout(D.scout));
@@ -202,7 +208,7 @@
 
   // Le mode clic permet de saisir la barre du haut et de la déplacer.
   root.addEventListener('pointerdown', (e) => {
-    if (!D || !D.click || e.button !== 0 || !e.target.closest('.hd, .strip') || e.target.closest('button')) return;
+    if (!D || !(D.click || D.runeClickable) || e.button !== 0 || !e.target.closest('.hd, .strip') || e.target.closest('button')) return;
     e.preventDefault();
     dragging = e.pointerId;
     try { root.setPointerCapture(e.pointerId); } catch (err) { dragging = null; return; }
@@ -222,7 +228,7 @@
   root.addEventListener('lostpointercapture', endDrag);
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && D && D.click) { if (dragging != null) endDrag(e); window.ov.closeClick(); } });
   window.ov.onData((d) => {
-    if (!D || d.phase !== D.phase || (d.me && D.me && d.me.champ !== D.me.champ)) msg = null;
+    if (!D || d.phase !== D.phase || (d.me && D.me && d.me.champ !== D.me.champ)) { msg = null; replacement = null; }
     D = d;
     if (!dragging && dragging !== 0) render();
   });

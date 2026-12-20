@@ -479,12 +479,12 @@ function ovDragEnd() {
   }
 }
 function ovDragStart() {
-  if (!ovS.click || !ovS.win || ovS.win.isDestroyed() || ovS.drag) return;
+  if (!(ovS.click || ovS.runeClickable) || !ovS.win || ovS.win.isDestroyed() || ovS.drag) return;
   const cursor = screen.getCursorScreenPoint(), bounds = ovS.win.getBounds();
   const d = { key: positionKey(ovS.phase, ovS.scoutShown), cursor, bounds, started: Date.now() };
   ovS.drag = d;
   d.timer = setInterval(() => {
-    if (!ovS.win || ovS.win.isDestroyed() || !ovS.click || Date.now() - d.started > 60000) { ovDragEnd(); return; }
+    if (!ovS.win || ovS.win.isDestroyed() || !(ovS.click || ovS.runeClickable) || Date.now() - d.started > 60000) { ovDragEnd(); return; }
     const p = screen.getCursorScreenPoint(), display = screen.getDisplayNearestPoint(p).bounds;
     const next = clampPosition({ x: bounds.x + p.x - cursor.x, y: bounds.y + p.y - cursor.y }, display, bounds.width, bounds.height);
     ovS.win.setPosition(next.x, next.y);
@@ -496,13 +496,19 @@ function ovEnsure() {
     skipTaskbar: true, focusable: !!ovS.click, alwaysOnTop: true, hasShadow: false, show: false, backgroundColor: '#00000000', title: 'Overlay Team Manager eSport',
     webPreferences: { preload: path.join(__dirname, 'overlay', 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true, backgroundThrottling: false } });
   ovS.win.setAlwaysOnTop(true, 'screen-saver');
-  ovS.win.setIgnoreMouseEvents(!ovS.click, { forward: true });
+  ovS.win.setIgnoreMouseEvents(!(ovS.click || ovS.runeClickable), { forward: true });
   try { ovS.win.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true }); } catch (e) { /* Windows : sans effet */ }
   ovS.win.loadFile(path.join(__dirname, 'overlay', 'overlay.html'), { query: { lang: I18.lang } });
   ovS.win.on('closed', () => { ovS.win = null; });
   ovS.win.on('closed', () => { if (ovS.drag) { clearInterval(ovS.drag.timer); ovS.drag = null; } });
   ovPlace();
   return ovS.win;
+}
+function ovRuneMouse(on) {
+  const value = !!on;
+  if (ovS.runeClickable === value) return;
+  ovS.runeClickable = value;
+  if (ovS.win && !ovS.win.isDestroyed()) ovS.win.setIgnoreMouseEvents(!(ovS.click || value), { forward: true });
 }
 function ovSetClick(on) {
   if (!on) {
@@ -511,7 +517,7 @@ function ovSetClick(on) {
   }
   ovS.click = !!on;
   teamOverlay.setClick(ovS.click);
-  if (ovS.win && !ovS.win.isDestroyed()) { ovS.win.setIgnoreMouseEvents(!ovS.click, { forward: true }); ovS.win.setFocusable(ovS.click); }
+  if (ovS.win && !ovS.win.isDestroyed()) { ovS.win.setIgnoreMouseEvents(!(ovS.click || ovS.runeClickable), { forward: true }); ovS.win.setFocusable(ovS.click); }
   ovS.lastSig = '';
 }
 function ovKeys() { // appelé aussi après chaque « keys:set » (qui efface tous les raccourcis)
@@ -551,7 +557,7 @@ function ovTeamRefresh(d, draftId) {
     .finally(() => { if (ovS.teamEpoch === epoch) ovS.teamBusy = false; });
 }
 async function ovTick() {
-  if (!OV.on && !ovS.demo && !(Date.now() < (ovS.teamPreviewUntil || 0))) { teamOverlay.update({ visible: false, click: ovS.click }); if (ovS.win && !ovS.win.isDestroyed()) ovS.win.hide(); return; }
+  if (!OV.on && !ovS.demo && !(Date.now() < (ovS.teamPreviewUntil || 0))) { ovRuneMouse(false); teamOverlay.update({ visible: false, click: ovS.click }); if (ovS.win && !ovS.win.isDestroyed()) ovS.win.hide(); return; }
   let d = null;
   if (ovS.demo && Date.now() < ovS.demo) {
     d = ovDemo();
@@ -576,6 +582,7 @@ async function ovTick() {
   const want = d && (((phase === 'ChampSelect' || phase === 'Loading') && (OV.draft || d.demo)) || (phase === 'InProgress' && OV.game));
   if (!['ChampSelect', 'Loading', 'InProgress'].includes(phase)) { ovS.cur = null; ovS.opp = {}; ovS.meCS = null; ovS.oppCS = null; }
   if (!want || ovS.hidden) {
+    ovRuneMouse(false);
     if (ovS.win && !ovS.win.isDestroyed() && ovS.win.isVisible()) ovS.win.hide();
     return;
   }
@@ -642,6 +649,8 @@ async function ovTick() {
       out.cur = ovS.cur;
     }
   } // En partie : seulement le matchup et le build (les runes sont déjà choisies).
+  ovRuneMouse(phase === 'ChampSelect' && !d.demo && !!(out.runes && out.runes.pages && out.runes.pages.length));
+  out.runeClickable = !!ovS.runeClickable;
   const w = ovEnsure();
   if (ovS.phase !== phase) { ovDragEnd(); ovS.phase = phase; ovPlace(); }
   const sig = JSON.stringify(out);
@@ -652,7 +661,7 @@ function ovStart() {
   clearInterval(ovS.timer); ovS.timer = null;
   ovKeys();
   if (OV.on) { ovS.timer = setInterval(() => ovTick().catch(() => {}), 2000); ovTick().catch(() => {}); }
-  else { teamOverlay.update({ visible: false, click: ovS.click }); if (!ovS.demo && ovS.win && !ovS.win.isDestroyed()) ovS.win.hide(); }
+  else { ovRuneMouse(false); teamOverlay.update({ visible: false, click: ovS.click }); if (!ovS.demo && ovS.win && !ovS.win.isDestroyed()) ovS.win.hide(); }
 }
 ipcMain.handle('overlay:get', () => Object.assign({}, OV, { keysOk: { click: !OV.on || !!ovS.kc, hide: !OV.on || !!ovS.kh, scout: !OV.on || !OV.scout || !!ovS.ks } }));
 ipcMain.handle('overlay:set', (e, cfg) => {
@@ -684,12 +693,12 @@ ipcMain.on('ov:drag-start', (e) => { if (teamOverlay.handle(e.sender, 'start')) 
 ipcMain.on('ov:drag-end', (e) => { if (teamOverlay.handle(e.sender, 'end')) return; if (ovS.win && e.sender === ovS.win.webContents) ovDragEnd(); });
 ipcMain.on('ov:size', (e, h) => { if (teamOverlay.handle(e.sender, 'size', h)) return; const n = Math.round(Number(h) || 0); if (n > 40 && Math.abs(n - ovS.h) > 2) { ovS.h = n; ovPlace(); } });
 ipcMain.on('ov:opp', (e, champ) => { const me = ovS.lastMe || {}; ovS.opp[me.pos || '?'] = String(champ || ''); ovS.lastSig = ''; ovTick().catch(() => {}); });
-ipcMain.handle('ov:import', async (e, i) => {
+ipcMain.handle('ov:import', async (e, i, replaceId) => {
   let d = null; try { d = await lcu.draft(); } catch (err) { d = null; }
-  const me = d && d.me; if (!me || !me.key) return { ok: false, error: 'pas de champion choisi' };
+  const me = d && d.me; if (!d || d.phase !== 'ChampSelect' || !me || !me.key) return { ok: false, error: 'pas de champion choisi en sélection' };
   const R = ovS.runes[me.key + ':' + (me.pos || '')]; const pg = R && R.pages && R.pages[Number(i) || 0];
   if (!pg) return { ok: false, error: 'page introuvable' };
-  return lcu.importPage(pg.raw, me.name || me.champ).catch((err) => ({ ok: false, error: String(err && err.message || err) }));
+  return lcu.importPage(pg.raw, me.name || me.champ, Number.isSafeInteger(replaceId) ? replaceId : undefined).catch((err) => ({ ok: false, error: String(err && err.message || err) }));
 });
 ipcMain.on('ov:close-click', () => { ovSetClick(false); ovTick().catch(() => {}); });
 app.whenReady().then(() => setTimeout(ovStart, 4000));

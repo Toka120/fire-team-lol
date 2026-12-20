@@ -113,3 +113,8 @@ body { font: 13px/1.35 "Segoe UI", system-ui, sans-serif; color: #FFF4EA; user-s
 .team-wr { color: #7EE2B0; white-space: nowrap; }
 .team-champs { display: flex; flex-wrap: wrap; gap: 4px 8px; color: #B8ADA3; font-size: 10px; margin-top: 4px; }
 .team-champs b { color: #FFB27F; }
+
+.replace-runes { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
+.btn:disabled { opacity: .6; cursor: default; }
+.rune-interactive .hd { cursor: grab; }
+.rune-interactive.dragging .hd { cursor: grabbing; }
