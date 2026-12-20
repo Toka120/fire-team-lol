@@ -1,0 +1,363 @@
+6030|🔧 I'm on it
+6031|The other staff members see you're handling it
+6032|✅ Fixed ({0})
+6033|📥 To handle ({0})
+6034|🔧 In progress ({0})
+6035|🆕 New ({0})
+6036|Team:
+6037|🌐 All
+6039|Reading reports from all your teams…
+6040|No reports to handle. 👍
+6041|Nobody has a report in progress.
+6042|· fixed {0} by {1}
+6043|Reports fixed in the last 60 days will show here.
+6044|up to date
+6045|behind
+6046|never seen
+6047|latest version
+6048|Reading each member's activity…
+6049|⚠ To update
+6050|✅ Up to date
+6051|❔ Never seen
+6052|The version comes from the activity Team Manager eSport sends every 3 minutes while it's open. A member who is "behind" gets the update the next time they open Team Manager eSport: if they stay stuck, tell them to go to Settings › Updates.
+6053|Announcement
+6055|Gifts
+6056|Keys
+6058|Customization
+6059|🧪 Dev mode: only admins can roll back.
+6060|Go back to the state BEFORE this change for the whole team?\n\n"{0}" ({1})\n\nEverything published after it will be replaced. This rollback will itself be in the log: you'll be able to undo it too.
+6061|✅ It's back to how it was: the whole team receives it within 10 minutes.
+6062|could not roll back
+6063|🌐 All
+6064|Reading the log…
+6065|Nothing yet: each publication (customization, announcement, gifts, codes, public page, Discord…) will be added here, with who made it.
+6066|{0} · by {1}
+6067|↶ Go back to before
+6068|Puts the customization back as it was just before this change
+6069|Rolling back…
+6070|↶ "Go back to before" exists for customization (theme, menu, pages, texts, bans, shop, options). A signed copy of each state is kept at each publication.
+6072|Find everything: pages, players, settings, actions (Ctrl+K)
+6073|My notifications
+6074|🔔 My notifications
+6075|Nothing yet. Announcements, coach replies, reminders, late notices, gifts and important messages will show here, even if you closed the popup.
+6076|"✏️ Customize" chooses the blocks shown and your pinned sections.
+6077|The dock at the bottom opens your favorite sections (12 max), "All" the rest; Ctrl+K finds anything.
+6078|The menu on the left opens everything else; Ctrl+K finds anything.
+6079|Check today's schedule and your appointments at the top.
+6080|Your start page: the team's day, what's waiting for you and your shortcuts.
+6081|"⟳" at the top updates the stats right away.
+6082|Choose the period at the top (7 days, 30 days…).
+6083|Click a player for all their details: champions, day by day, strengths.
+6084|Each player's and the team's stats, and who's in game right now.
+6085|Choose the week with the dots.
+6086|Say who you are ("I'm"), then "✏️ Make my tier list".
+6087|🎯 Required champions count toward the weekly goal.
+6088|Each player's champions for the week: required, mastered, to work on.
+6089|"🎓 Coach availability" to request one-on-one coaching.
+6090|Choose your name in "I'm".
+6091|For each day: ✅ Present, 🕐 Late, ❔ Unsure or ❌ Absent.
+6092|Choose a tab at the top.
+6093|During a game, the live draft follows your champion select on its own.
+6094|Everything for champion select: tier list, matchups, one-tricks, live draft.
+6095|Choose an exercise.
+6096|Mechanics exercises: dodging, skillshots, last hits.
+6097|Play a few rounds: your score is saved.
+6098|Come back every day, a few minutes are enough.
+6099|Choose a game.
+6100|Compare your scores with the team.
+6101|Games to relax between two matches: guess the champion, quizzes…
+6102|A new round every day for some games.
+6103|Each step: an explanation and a short exercise.
+6104|Start with the first unlocked step.
+6105|You go at your own pace: your progress is saved.
+6106|Choose a topic (wave, jungler, trades…).
+6107|Situations from real games to learn to read the game.
+6108|Answer, then read the explanation.
+6109|Come back often: the situations change.
+6110|Choose your answer and compare with the team.
+6111|Read the situation.
+6112|A new puzzle every day.
+6113|One situation per day, with several right answers depending on your style.
+6114|Choose your duo.
+6115|Read why it's (or isn't) a good choice.
+6116|Look at the enemy comp.
+6117|Find the best champion duo against the enemy comp.
+6118|Choose your lane.
+6119|The "Key takeaways" points sum up the essentials.
+6120|The principles of each lane, explained simply.
+6121|Open a topic.
+6122|The coaches' notes and messages.
+6123|What's new is at the top.
+6124|Open a note to read it in full.
+6125|A badge lets you know when there's something new.
+6126|Choose a competition.
+6127|Pro competitions: results, teams, upcoming matches.
+6128|Upcoming matches are at the top.
+6129|Check the results and the standings.
+6130|The latest patch is at the top.
+6131|League of Legends' official patch notes.
+6132|Open a patch to see the changes by champion.
+6133|A badge lets you know about a new patch.
+6134|Every game reviewed on the map, on video, with the analysis.
+6135|Choose a game.
+6136|Scroll through the game, add notes or drawings.
+6137|Share it with the team to review it together.
+6138|"➕" adds a scrim.
+6139|Note the result and the key takeaways.
+6140|Find the history by opponent.
+6141|Your scrims: opponents, results and notes.
+6142|Choose a player.
+6143|Trends are summarized at the top.
+6144|Open a game for the detailed analysis.
+6145|"🔬 Game analysis" breaks down a player's games.
+6146|Those marked "Built into Team Manager eSport" open directly here.
+6147|Other websites open in Team Manager eSport's browser.
+6148|The best tools and websites to improve.
+6149|Draw and explain.
+6150|The coaches' tools for teaching live.
+6151|Open a board or a map.
+6152|Share your screen in voice.
+6153|Choose a channel or a person on the left.
+6154|Type at the bottom, Enter to send.
+6155|The team chat and your direct messages.
+6156|The chat is also at the bottom left, on every page.
+6157|"⧉ Pop out" opens it in its own window.
+6158|"New idea" at the top.
+6159|Vote ▲ ▼ for other people's ideas.
+6160|Click a channel to join it.
+6161|The small bar at the top keeps voice on every page.
+6162|The team's voice channels, with screen sharing.
+6163|A sound problem? Ctrl+K then "mic" starts the guided mic and headset test.
+6164|"🎬 My clips": watch them and share them with the team.
+6165|During a game, the clip key keeps the last seconds; your kills and objectives are kept automatically.
+6166|Set the length and quality here; "📂 Open the folder" shows them on your PC.
+6167|Your best moments, recorded automatically during games.
+6168|The stream shows when it's live.
+6169|Toks42o's Twitch stream, right in Team Manager eSport.
+6170|You can keep using Team Manager eSport at the same time.
+6171|A LIVE badge lets you know.
+6172|Buy with your Embers (earned by playing and logging in).
+6173|Profile effects, animated names and packs, all free with your Embers.
+6174|Equip your items in your profile.
+6175|Browse items by category.
+6176|Spend them in the Shop.
+6177|Do challenges to earn Embers.
+6178|Collect your daily login.
+6179|Your Embers, your daily challenges and events.
+6180|Choose a team.
+6181|The FIRE teams' public pages.
+6182|The team's matches, news and clips.
+6183|You can appear on your team's page (option in your profile).
+6184|🎯 Before: the goal, the outline, YOUR focus and the coach's message.
+6185|📋 The ticked exercises, then 📝 the debrief, with a word for you.
+6186|Each team session: before (the coach's goal), the exercises, and after (the debrief).
+6187|Choose a session on the left: upcoming at the top, past below.
+6188|📅 Sessions: the lineup, the preparation (with the library and AI), the opponent, then the debrief and player feedback.
+6189|📋 The dashboard shows what's left to do, with a button for each thing.
+6190|🧑 Players: personal goals, history and private notes. 🔒 Staff notes are encrypted: players can't read them.
+6191|The captain and coach space, in tabs: dashboard, sessions, players, stats, library, private notes and settings.
+6192|"Activity": what everyone does in Team Manager eSport.
+6193|"Requests": accept new members.
+6194|"Notes": the staff's notes on each player.
+6195|Team tracking for the staff: activity, notes, roles, moderation.
+6196|Choose the whole team or a few people.
+6197|Write your announcement.
+6198|See who has read it below.
+6199|"🐞 Report a bug" if something doesn't work.
+6200|The latest version is at the top.
+6201|What's new in Team Manager eSport, and the place to report a bug.
+6202|The staff's replies to your reports arrive here.
+6203|Choose a category on the left.
+6204|Changes apply right away.
+6205|❔ Help
+6206|No written help for this page. Ctrl+K to search, or 🐞 Report a bug if something is stuck.
+6207|Help
+6208|First time here?
+6209|Show me where it is
+6210|👆 Show me
+6211|Got it
+6212|Don't show these tips again
+6213|🆘 I have a problem
+6214|You can see it again with ❔ at the top. Stuck?
+6215|✨ New to help you find your way
+6216|🔎 Ctrl+K finds everything, ❔ explains each page, 🔔 keeps your notifications, ☆ pins your favorite sections at the top of the menu.
+6217|(coach)
+6218|{0} (coach)
+6219|Team Manager eSport guided tour
+6220|Welcome to Team Manager eSport!
+6221|The Team Manager eSport guided tour
+6222|Your League of Legends team's app: schedule, stats, pools, chat, voice, clips… One minute to set it up, and off you go.
+6223|To reply to the schedule, make your tier list and see your stats first.
+6224|Choose how Team Manager eSport notifies you. Everything can be changed later in Settings › Notifications.
+6225|Your notifications
+6226|At the top of the window, with a cross to close them.
+6227|Small messages in Team Manager eSport
+6228|Even when Team Manager eSport is behind another window.
+6229|Windows notifications
+6230|Reminder before practices
+6231|A card, a short sound and a notification.
+6232|Remind me
+6233|Two settings that make life easier. You can change them whenever you want.
+6234|Your comfort
+6235|The menu only shows the essentials (home, schedule, chat, voice, stats), bigger. Perfect to get started.
+6236|Start Team Manager eSport with Windows
+6237|Team Manager eSport starts by itself (in the background): you get reminders and messages without thinking about it.
+6238|The essentials in 4 sections
+6239|Say if you're coming: ✅, 🕐 late, ❔ or ❌.
+6240|At the bottom left, on every page.
+6241|Join the team channel in one click.
+6242|Your games and the team's.
+6243|To find your way
+6244|Explains the page you're on, and "👆 Show me" shows you where to click.
+6245|Type what you're looking for: a page, a player, a setting.
+6246|Team Manager eSport checks and helps you fix the problem.
+6247|Everything you've been notified about, kept.
+6248|Skip
+6249|Let's go!
+6250|★ Pinned as favorite
+6251|☆ Removed from favorites
+6252|It's now at the top of the menu (Ctrl+1 to 9 to open them with the keyboard).
+6253|The section goes back to its place in the menu.
+6254|More sections
+6255|Leave simple mode
+6256|📋 Full menu
+6257|All sections are back in their place. To go back to the simplified menu: Ctrl+K then "Simplified menu".
+6258|Your team code is no longer on this PC.
+6259|💬 Tell the coach
+6260|Team Manager eSport isn't connected to the team's files yet: the coach must enable it.
+6261|⚙️ Coach settings
+6262|The team's GitHub token has expired or been removed.
+6263|No internet connection, or the server isn't responding.
+6264|⟳ Try again later
+6265|GitHub is limiting uploads for a few minutes.
+6266|Someone changed the same thing at the same time.
+6267|This action is reserved for the staff.
+6268|With a substitute code, this action goes through a starter.
+6271|🔎 Not shown right now
+6272|This button isn't visible right now: scroll the page, or it will appear when there's something to do.
+6274|👆 It's here
+6275|Click it for me
+6276|🧸 Simple mode on
+6277|🧸 Simple mode off
+6278|The menu only shows the essentials, bigger. Everything else is in "More sections", at the bottom of the menu.
+6279|All sections are back in the menu.
+6280|✅ Mic and headset set up
+6281|Team Manager eSport will use these devices in voice. You can redo the test whenever you want (Ctrl+K then "mic").
+6282|Test my mic and headset
+6283|✅ We can hear you well!
+6284|The bar isn't moving? Choose another mic from the list.
+6285|It's moving ✓ Next
+6286|No mic found. Check that it's plugged in, then choose it from the list.
+6287|Windows is blocking the mic for Team Manager eSport. Open Windows Settings › Privacy & security › Microphone, and turn on "Let desktop apps access your microphone".
+6288|Windows' (default)
+6289|Device {0}
+6290|Talk normally, like in game. The bar should move when you talk.
+6291|Your mic
+6292|Mic used
+6293|Click "Play a sound": you should hear three short notes.
+6294|Your headset
+6295|🔊 Play a sound
+6296|Sound output
+6297|Heard nothing? Choose your headset from the list, then play the sound again. Also check the Windows volume.
+6298|I can hear ✓ Done
+6308|The full glossary: Ctrl+K then "Glossary"
+6309|📖 Glossary
+6310|League of Legends and Team Manager eSport words. In the app, they're underlined with dots: hover over them for the explanation.
+6311|🔎 Search for a word…
+6312|Underline these words in Team Manager eSport
+6313|Coach's tip
+6314|Idea
+6315|Goal
+6316|✓ Saved
+6317|Pinned
+6318|Empty note
+6319|Edited
+6320|Edited {0}
+6321|Title (e.g.: Against Zed, my 3 rules)
+6323|Write what you want to remember: what worked, what the coach told you, your plan for the next game…
+6324|📋 Note copied
+6325|✓ Close
+6326|📝 My notebook
+6327|Your personal notes: goals, matchups, coach tips, ideas. Just for you: they stay on this PC and aren't sent to anyone.
+6328|"{0}" deleted.
+6329|+ New note
+6330|🔎 Search my notes
+6331|Copy all notes (to keep them elsewhere)
+6332|📋 {0} note{1} copied
+6333|All ({0})
+6334|No note matches.
+6335|Ideas to get started:
+6336|Your notebook is empty.
+6337|⚔️ A tough matchup
+6338|🎯 My weekly goal
+6339|📣 What the coach told me
+6340|No word matches "{0}".
+6341|{0} League of Legends and Team Manager eSport words, explained simply. In the app, they're underlined with dots: hover over them for the explanation.
+6342|🔎 Search for a word (KDA, wave, Flex…)
+6343|Letters
+6344|{0} result{1}
+6345|I can't hear anyone, or nobody can hear me
+6346|Voice, mic, headset
+6347|My stats aren't changing
+6348|Games not showing up
+6349|Team code, "Who are you?"
+6350|I can't see the schedule or my team
+6351|I'm not getting reminders or notifications
+6352|Practice reminders, messages
+6353|Frozen window, long loading
+6354|Team Manager eSport is slow or stuck
+6355|Old version
+6356|Team Manager eSport isn't updating
+6357|Something else
+6358|Write to the staff
+6359|Problem: {0}.\nWhat I checked: {1}.\nWhat's happening:
+6360|something else
+6361|No mic found: check that it's plugged in.
+6362|Windows is blocking your mic for Team Manager eSport: Windows Settings › Privacy & security › Microphone › turn on access for desktop apps.
+6363|Windows lets Team Manager eSport use your mic.
+6364|🎤 Unmute my mic
+6365|Your mic is muted in Team Manager eSport.
+6366|Your mic isn't muted in Team Manager eSport.
+6367|🎧 Undeafen
+6368|Your headset is deafened in Team Manager eSport (you can't hear anyone).
+6369|Your headset isn't deafened in Team Manager eSport.
+6370|🎤 Start the test
+6371|Test your mic and headset, and choose the right devices.
+6372|status:
+6373|status: {0}
+6374|Stats come from dpm.lol, which often takes 10 to 20 minutes to see a new game. A game that just ended may not show yet.
+6375|⟳ Update now
+6376|Last update:
+6377|update restarted
+6378|No update yet.
+6379|Last update: {0}
+6380|🙋 Say who I am
+6381|Team Manager eSport doesn't know who you are.
+6382|You're "{0}": check that it's really your account.
+6383|code ok
+6384|me missing
+6385|me ok
+6386|schedule ok
+6387|without a team code
+6388|Team Manager eSport is open without a team code: you only see the Basic version.
+6389|Your team code is on this PC.
+6390|🙋 Choose my name
+6391|Team Manager eSport doesn't know who you are: choose your name.
+6392|Team Manager eSport knows you're {0}.
+6393|The schedule is read correctly.
+6394|The schedule couldn't be read:
+6395|The schedule couldn't be read: {0}
+6396|popups {0}, Windows {1}, reminders {2}
+6397|🔔 Turn them on
+6398|Windows notifications are on in Team Manager eSport.
+6399|Windows notifications are off in Team Manager eSport.
+6400|⏰ Turn them on
+6401|Practice reminders are off.
+6402|Reminder {0} min before practices.
+6403|🚀 Start Team Manager eSport with Windows
+6404|Team Manager eSport starts with Windows: reminders arrive even if you don't open it.
+6405|Team Manager eSport doesn't start with Windows: if it's closed, it can't notify you.
+6406|🧪 Test notification
+6407|Send yourself a test notification: if it doesn't show, check whether Windows "Do not disturb" (or "Focus") is on.
+6408|Close the heavy sections you're not using (stream, video review): they use memory.
+6409|🧹 Cache cleared

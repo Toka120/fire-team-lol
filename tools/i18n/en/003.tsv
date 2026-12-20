@@ -1,0 +1,270 @@
+1080|Ambiences change the colors, the background, the title font and the effects. Your choice is kept on this computer.
+1081|✨ Ambiences
+1082|🎨 Simple colors
+1084|Team Manager eSport uses the new interface: sidebar, gold colors, fonts and icons. If something is wrong, you can go back to the old one on this PC. Team Manager eSport reloads when you change this setting.
+1085|Uncheck to get the old interface back.
+1086|New interface (V2)
+1087|🐞 Report a bug
+1088|A problem in Team Manager eSport? Describe it with screenshots: the coach receives your report.
+1089|📊 Stats and content
+1090|updated at
+1091|updating…
+1092|dpm.lol stats
+1093|updated at {0}
+1094|"Lanes and principles" topics
+1095|{0} topics
+1096|Coach's notes
+1097|⟳ Update everything now
+1098|Everything also updates by itself every time the app opens, then every 10 minutes.
+1099|🔐 Access
+1100|Plan
+1101|Premium Team ({0} team)
+1102|🌐 Appear on the public page
+1103|Fans see your name (without the #), your rank and your 3 most played champions. Otherwise, you appear as "Player" with your position.
+1104|⚠ Public page
+1105|🌐 Public page
+1106|Noted: you'll appear at the next page update.
+1107|Noted: you won't appear anymore, from the next page update.
+1108|Could not save your choice.
+1109|Team code
+1110|saved on this computer ✓
+1111|Coach mode
+1112|not enabled
+1113|enabled (Claude {0} · GitHub {1})
+1114|enabled on this computer ✓
+1115|Captain
+1116|ℹ️ About
+1117|download page
+1119|all versions
+1120|terms of service
+1121|privacy
+1123|
+1125|Search
+1126|ESC
+1127|Close (Esc)
+1128|Web page:
+1129|Web page: {0}
+1130|← Tools
+1131|← Back to Team Manager eSport
+1132|← Meeting room
+1133|Previous page
+1134|Next page
+1135|Stop
+1136|Reload
+1137|Page unavailable
+1139|· offline
+1140|LIVE
+1141|LIVE{0}
+1142|💬 Chat only
+1144|Refresh
+1145|Go back
+1146|🗺️ Game review
+1147|Set up the minimap once (Tools › Game review › Set up) to see champions move in your next reviews.
+1148|No screen found.
+1149|Could not capture the screen.
+1150|🗺️ Place the frame on your minimap
+1151|Drag the square so it exactly surrounds the minimap, and set its size with the slider. Team Manager eSport will only read this square, once per second, during your games.
+1152|Size
+1153|✅ Save
+1154|Minimap set ✓
+1155|Cancel
+1156|🗺️ See champions move
+1157|During your games, Team Manager eSport reads your on-screen minimap once per second and spots the 10 champions, to show them on the Review map. It only sees what you see (fog of war). Nothing is read from the game.
+1158|⚠ Needs setting up once
+1159|✓ Minimap frame set
+1160|⏱ Set up (capture in 5 s)
+1161|Go back to the game: capture in 5 seconds…
+1162|Set up now
+1167|Herald
+1168|Voidgrubs
+1169|Baron
+1171|Even fight
+1172|Fight won
+1173|Fight lost
+1175|Team kill
+1176|Death
+1177|Ally death
+1178|I assist
+1179|I die
+1180|I kill
+1181|(before the take)
+1182|{0} (before the take)
+1183|defeat
+1184|blue (bottom left of the map)
+1185|red (top right)
+1186|Players (end of game: K/D/A, CS, level):
+1187|(ME)
+1188|- {0} · {1}{2}: {3}/{4}/{5}, {6} CS, lvl {7}
+1189|Events (t = game seconds):
+1192|(stolen)
+1193|blue side
+1194|red side
+1195|{0} {1} dragon taken by {2}{3}
+1196|{0} {1} taken by {2}
+1197|inhibitor
+1198|nexus
+1199|outer
+1200|inner
+1201|of team {0}, {1}{2}
+1202|inhibitor destroyed
+1203|tower destroyed
+1204|Fights spotted:
+1205|· me:
+1206|· me: {0}
+1207|Situation at key moments (scoreboard, and positions read from the minimap: x from 0 on the left to 1000 on the right, y from 0 at the top to 1000 at the bottom; blue base at the bottom left):
+1208|, dead (
+1209|{0}{1}: lvl {2}, {3}/{4}/{5}, {6} CS{7}
+1210|, dead ({0} s)
+1211|Notes already written by the team:
+1212|Preparing…
+1213|Video frames {0}/{1}…
+1214|Claude is watching the game (30 s to 2 min)…
+1215|AI game analysis
+1216|failed
+1217|🤖 AI game analysis
+1218|video frames
+1219|the coach
+1220|without video
+1221|{0} video frames
+1222|by {0} · {1} · {2}
+1223|↻ Redo the analysis
+1224|🤖 Start the analysis
+1225|and video frames at key moments
+1226|Claude reviews the game like a VOD review: flow, fights, positions{0}. It points out mistakes and good decisions, minute by minute, with what to do instead.
+1227|Automatic analysis is for Summoner's Rift games longer than 10 minutes.
+1228|The analysis happens by itself: Team Manager eSport shares the game with the team at the end (with frames from your video if it was recorded), then a coach's PC analyzes it as soon as Team Manager eSport is open there. It will show here.
+1229|✅ Strengths
+1230|⚔ Fights ({0})
+1231|🎯 To work on
+1232|A teammate
+1233|Live review started
+1234|1 teammate is following
+1235|nobody is following yet
+1236|{0} teammates are following
+1237|{0} is starting a live review
+1238|Join
+1239|Ignore
+1240|📡 {0} is starting a live game review
+1241|📡 The live review is over
+1242|📡 {0} is following your review
+1243|Outnumbered
+1244|Bad engage
+1245|Bad focus
+1246|Bad positioning
+1247|Misread the jungler
+1248|No vision
+1249|Not grouped
+1250|Spells on cooldown
+1251|Overextension
+1252|Too late
+1253|🎥 Record my full games
+1254|During your games, Team Manager eSport records your screen (with game and voice sound) and stores the video in Videos › Team Manager eSport Clips › Games. In the Review, the video follows the timeline: click a fight or an event to jump to it. A 30-min game takes 1 to 2 GB; Team Manager eSport keeps the last 12.
+1255|Game not found.
+1256|Game review open
+1258|Game
+1259|shared by
+1260|shared by {0}
+1261|Defeat
+1262|Victory
+1263|Game review
+1264|Every Solo/Duo, Flex or Clash game you play is recorded by Team Manager eSport. Watch it again: the map with towers and objectives, the scoreboard at every moment, kills, your clips, and add drawings and notes. Share it to review it as a team.
+1265|🎮 My games ({0})
+1266|👥 Team reviews ({0})
+1267|No games recorded yet. Play a game with Team Manager eSport open: it will show here at the end of the game.
+1268|No shared reviews yet. Open one of your games and click "Share with the team".
+1269|← Games
+1270|· shared by
+1271|· shared by {0}
+1272|Sharing…
+1273|✓ Shared with the team
+1274|👥 Share with the team
+1275|Delete this game from your PC?
+1276|Time, playback and drawings follow theirs. Your drawings on the map show for everyone. Talk about it in voice.
+1277|Leave
+1278|You're following {0}'s review
+1279|⏹ Stop
+1280|Live review
+1281|You're leading: what you do (time, playback, drawings) shows for those following.
+1282|📡 Review live with the team
+1283|Everyone with Team Manager eSport open gets an invitation; they follow your playback and see your drawings live.
+1284|Pen color
+1285|🧽 Erase
+1286|Draw on the map, then add a note: the drawing is attached to it.
+1287|🗺️ No positions for this game: minimap reading wasn't set up yet. Set it up in "Game review" (game list), then play a new game: champions will move on the map.
+1288|A remark at this point in the game (e.g. "here you had to reset before the dragon")…
+1289|📝 Add the note
+1290|Video not found (moved or deleted from Videos › Team Manager eSport Clips › Games).
+1291|The video follows the timeline: click a fight, an event or a note to jump to it.
+1293|Tower
+1294|Tower destroyed at {0}
+1295|Inhibitor
+1296|Baron / Herald / Voidgrubs
+1297|⬢ Inhibitor
+1298|🏰 Tower
+1300|👁 Herald
+1302|🪲 Voidgrub
+1303|🟣 Baron
+1311|Objectives
+1312|All
+1314|⚔ Fights
+1315|{0} won · {2} lost
+1316|you assist
+1317|you die
+1318|you kill
+1319|✓ analyzed
+1320|❓ Why?
+1321|What didn't work?
+1322|What didn't work? (several choices possible)
+1323|Fight lost {0}–{1}{2}: {3}
+1324|Save as a note
+1325|No fights in this game.
+1326|· ✏️ drawing
+1327|Me
+1328|No notes. Move the game to the right moment, draw on the map if needed, write your remark and add it.
+1330|Stream by
+1331|{0}'s stream
+1332|Offline for now: the notification comes as soon as the stream starts.
+1333|🔴 Live{0}
+1335|📱 Open in the Twitch app
+1336|💬 Show chat
+1337|💬 Hide chat
+1338|🟣 {0} is live on Twitch: Social › Stream
+1339|Scrim saved
+1340|Scrim deleted
+1341|✏️ Edit the scrim
+1342|➕ New scrim
+1344|Opposing team
+1345|e.g. Team Nova
+1346|Game blocks
+1349|🔴 Red
+1350|🔵 Blue
+1351|Side?
+1352|✅ Victory
+1353|❌ Defeat
+1354|Result?
+1355|What worked, what didn't…
+1356|🎞️ linked review
+1357|Remove this game
+1358|➕ Add a game
+1359|Scrim notes: their style, their picks, what we need to work on…
+1360|💾 Save
+1361|Saving…
+1362|Enter the opposing team.
+1363|Scrims are reserved for the main team.
+1365|Your sessions against other teams: the opponent, the format, the side and the result of each game, and the key takeaways. The summary is automatic, by side and by opponent.
+1366|{0} games · {1} scrim{2} · {3} wins
+1367|🔴 Red side:
+1368|🔵 Blue side:
+1369|🔴 Red side: {0}
+1370|🔵 Blue side: {0}
+1371|🔎 Scrim games spotted
+1372|{0} game{1} · {2} W – {3} L
+1373|Watch again
+1374|➕ Add to the scrim against {0}
+1375|🤝 Create the scrim
+1376|⟳ Refresh
+1377|noted by
+1378|noted by {0}
+1379|Delete the scrim against {0} on {1}?
+1380|🎞️ Watch again
+1381|No scrims yet. Click "New scrim" after your session.

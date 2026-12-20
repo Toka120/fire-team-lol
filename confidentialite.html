@@ -4,49 +4,141 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Team Manager eSport · Politique de confidentialité</title>
-<style>
-  body { margin: 0; background: #0f0d0c; color: #ece6da; font: 17px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; }
-  main { max-width: 760px; margin: 0 auto; padding: 48px 22px 80px; }
-  h1 { font-size: 30px; margin: 0 0 6px; color: #ffb347; }
-  h2 { font-size: 20px; margin: 34px 0 8px; color: #ffd38a; }
-  p, li { color: #d9d2c4; }
-  .muted { color: #9d958a; font-size: 15px; }
-  a { color: #ffb347; }
-</style>
+<meta name="description" content="Quelles données Team Manager eSport utilise, pourquoi, où elles sont gardées et comment exercer tes droits.">
+<link rel="icon" href="fire.ico">
+<link rel="stylesheet" href="legal.css">
+<link rel="alternate" hreflang="en" href="https://toka120.github.io/fire-team-lol/privacy.html">
 </head>
 <body>
+<header class="top">
+  <a class="brand" href="./"><img src="logo.png" alt="">Team Manager eSport</a>
+  <span class="lang"><a href="privacy.html" hreflang="en" lang="en">English version</a></span>
+</header>
 <main>
-  <h1>Politique de confidentialité de Team Manager eSport</h1>
-  <p class="muted">Dernière mise à jour : 10 novembre 2026</p>
+  <h1>Politique de confidentialité</h1>
+  <p class="muted">Dernière mise à jour : 19 décembre 2026</p>
 
-  <p>Team Manager eSport est une application d'équipe pour League of Legends : statistiques des joueurs, planning, messages du coach, guides et mini-jeux. Cette page explique quelles données l'application utilise et pourquoi.</p>
+  <div class="box">
+    <p>En bref : pas de compte, pas de mot de passe, pas d'adresse e-mail, pas de paiement, pas de publicité, pas de mesure d'audience. Les contenus privés de ton équipe sont <strong>chiffrés</strong> avec la clé de l'équipe. Ce qui concerne ta partie en cours reste <strong>sur ton PC</strong>. Rien n'est vendu ni partagé à des fins commerciales.</p>
+  </div>
 
-  <h2>Les données utilisées</h2>
+  <p>Cette politique s'applique à <strong>Team Manager eSport</strong>, à <strong>Team Manager eSport Launcher</strong>, à <strong>TMe Kiting</strong>, à <strong>TMe Listen</strong>, à la version navigateur et téléphone, et au site <a href="https://toka120.github.io/fire-team-lol/">toka120.github.io/fire-team-lol</a>. Elle complète les <a href="conditions.html">conditions d'utilisation</a>.</p>
+
+  <nav class="toc" aria-label="Sommaire">
+    <a href="#responsable">1. Responsable</a>
+    <a href="#donnees">2. Les données et leur usage</a>
+    <a href="#partie">3. Pendant tes parties</a>
+    <a href="#riotapi">4. Données de l'API Riot Games</a>
+    <a href="#pas">5. Ce que le service ne fait pas</a>
+    <a href="#services">6. Services en ligne contactés</a>
+    <a href="#securite">7. Sécurité</a>
+    <a href="#duree">8. Durée de conservation</a>
+    <a href="#droits">9. Tes droits</a>
+    <a href="#mineurs">10. Mineurs</a>
+    <a href="#modif">11. Modifications</a>
+    <a href="#contact">12. Contact</a>
+  </nav>
+
+  <h2 id="responsable"><span class="n">1.</span>Responsable</h2>
+  <p>Le service est édité par <strong>Toks</strong>, créateur de Team Manager eSport, à titre personnel et non commercial. Dans chaque équipe, le <strong>staff</strong> (coach, chef d'équipe) décide qui rejoint l'équipe et gère ses contenus : il est ton premier interlocuteur pour les données de ton équipe.</p>
+
+  <h2 id="donnees"><span class="n">2.</span>Les données et leur usage</h2>
+  <div class="wrap-table">
+  <table>
+    <thead><tr><th>Données</th><th>Pourquoi</th><th>Où elles sont gardées</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Riot ID</strong> (nom#tag) et pseudo des membres</td><td>Identifier chaque membre et afficher ses statistiques publiques à son équipe</td><td>Configuration de l'équipe sur GitHub</td></tr>
+      <tr><td><strong>Statistiques de jeu publiques</strong> (parties classées, champions, rang)</td><td>Suivre la progression et les objectifs de la semaine</td><td>Lues sur dpm.lol (et demain sur l'API Riot Games, voir la section 4), gardées en cache sur ton appareil</td></tr>
+      <tr><td><strong>Contenus de l'équipe</strong> : planning, pools et tierlists, envies, objectifs, fiches du coach, discussion, forum et boîte à idées (images comprises), demandes pour rejoindre l'équipe</td><td>Faire fonctionner l'équipe</td><td>Dépôts GitHub de l'équipe, <strong>chiffrés</strong> avec la clé de l'équipe (AES-256-GCM)</td></tr>
+      <tr><td><strong>Clips partagés</strong></td><td>Revoir des actions avec l'équipe</td><td>Chiffrés dans le dépôt de l'équipe. Les clips non partagés restent sur ton PC.</td></tr>
+      <tr><td><strong>Rapports de bug</strong> : ton texte, tes captures, et si tu le laisses coché, des infos techniques (version de Windows, mémoire, fin du journal de l'app)</td><td>Corriger les problèmes</td><td>Chiffrés et transmis au staff et à l'éditeur</td></tr>
+      <tr><td><strong>Vocal, vidéo et partage d'écran</strong></td><td>Se parler pendant l'entraînement</td><td><strong>Rien n'est enregistré</strong> : le son et l'image passent directement d'un PC à l'autre (pair à pair)</td></tr>
+      <tr><td><strong>Captures d'écran entre membres</strong></td><td>Montrer une situation de jeu</td><td>Uniquement avec l'autorisation de la personne capturée, réglable dans l'app</td></tr>
+      <tr><td><strong>Préférences</strong> : thème, favoris, réglages de l'overlay, notifications, profil choisi</td><td>Garder l'app comme tu l'aimes</td><td>Sur ton appareil</td></tr>
+      <tr><td><strong>Profil et récompenses</strong> : apparence, Braises, badges, scores des mini-jeux et de TMe Kiting / TMe Listen</td><td>Personnaliser ton profil, classements internes à l'équipe</td><td>Sur ton appareil, et dans les données chiffrées de l'équipe pour ce qui est montré aux autres membres</td></tr>
+      <tr><td><strong>Clés du coach</strong> (IA, GitHub)</td><td>Permettre au coach de publier et de faire rédiger des fiches</td><td>Uniquement sur le PC du coach, chiffrées par Windows</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p>La base de ces traitements : faire fonctionner le service que tu utilises en rejoignant une équipe (exécution des conditions d'utilisation), et l'intérêt légitime de l'équipe à s'organiser. Pour les captures et les infos techniques des rapports, c'est ton accord, que tu peux retirer à tout moment dans l'app.</p>
+
+  <h2 id="partie"><span class="n">3.</span>Pendant tes parties</h2>
   <ul>
-    <li><strong>Pseudos de jeu (Riot ID) des joueurs de l'équipe</strong> : ils servent à afficher les statistiques publiques de chaque joueur, lues sur dpm.lol.</li>
-    <li><strong>Données de l'équipe</strong> (planning, objectifs, fiches et notes du coach) : elles sont enregistrées dans le dépôt de l'équipe sur GitHub. Les contenus privés de l'équipe sont chiffrés avec la clé de l'équipe.</li>
-    <li><strong>Rapports de bug</strong> : quand tu envoies un rapport, ton texte et les captures que tu ajoutes sont chiffrés avec la clé de l'équipe et transmis au coach.</li>
-    <li><strong>Tes préférences</strong> (thème, notifications, profil choisi, scores des mini-jeux) : elles restent sur ton ordinateur.</li>
+    <li>L'app lit en local, sur ton PC, les informations du <strong>client League of Legends</strong> : sélection des champions, phase de la partie, pages de runes recommandées, et à partir de l'écran de chargement, le rang et les dernières parties des joueurs de ta partie (pour le tableau des joueurs de l'overlay).</li>
+    <li>Ces informations sont affichées <strong>uniquement sur ton écran</strong>. Elles ne sont envoyées à aucun serveur du service et ne sont pas conservées après la partie.</li>
+    <li>Pour proposer un build, l'app demande à LoLalytics les statistiques publiques des champions concernés. Seuls les noms des champions et le rôle sont envoyés, jamais ton pseudo.</li>
+    <li>L'app ne lit jamais la mémoire du jeu et ne fait aucune capture automatique de ton écran de jeu.</li>
   </ul>
 
-  <h2>Ce que l'application ne fait pas</h2>
+  <h2 id="riotapi"><span class="n">4.</span>Données de l'API Riot Games</h2>
+  <p>Le service prévoit d'utiliser l'API officielle de Riot Games (comptes, parties et classements) à la place de dpm.lol. Ces données seront utilisées <strong>seulement pour montrer à chaque équipe les statistiques de ses propres membres</strong>. Elles seront gardées en cache pour un temps limité, ne seront jamais vendues, publiées hors de l'équipe ou partagées avec des tiers, et serviront uniquement au service décrit ici. La clé de l'API ne sera jamais intégrée dans les applications.</p>
+
+  <h2 id="pas"><span class="n">5.</span>Ce que le service ne fait pas</h2>
   <ul>
-    <li>Elle ne demande ni mot de passe Riot, ni adresse e-mail, ni données de paiement.</li>
-    <li>Elle ne contient ni publicité, ni outil de suivi, ni mesure d'audience.</li>
-    <li>Elle ne vend ni ne partage tes données avec des tiers.</li>
+    <li>Il ne demande ni mot de passe Riot, ni adresse e-mail, ni numéro de téléphone, ni données de paiement.</li>
+    <li>Il ne contient ni publicité, ni outil de suivi, ni mesure d'audience. Le navigateur intégré bloque les publicités et les traqueurs.</li>
+    <li>Il ne vend pas tes données et ne les partage pas à des fins commerciales.</li>
+    <li>Il ne crée pas de profil de toi en dehors de ton équipe.</li>
   </ul>
 
-  <h2>Services en ligne contactés</h2>
-  <p>Pour fonctionner, l'application charge des contenus publics depuis : GitHub et GitHub Pages (configuration et contenus de l'équipe), dpm.lol (statistiques), Data Dragon et CommunityDragon (images et sons des champions), le site officiel de League of Legends (carte de Runeterra) et lynge.tv (mini-jeu League of Listen). Ces services peuvent voir ton adresse IP, comme pour n'importe quelle page web.</p>
+  <h2 id="services"><span class="n">6.</span>Services en ligne contactés</h2>
+  <p>Comme toute page web, ces services voient ton adresse IP quand l'app les contacte.</p>
+  <div class="wrap-table">
+  <table>
+    <thead><tr><th>Service</th><th>Pour quoi</th></tr></thead>
+    <tbody>
+      <tr><td>GitHub et GitHub Pages (GitHub, Inc., États-Unis)</td><td>Téléchargements, mises à jour, configuration et données chiffrées des équipes</td></tr>
+      <tr><td>dpm.lol</td><td>Statistiques publiques des joueurs</td></tr>
+      <tr><td>LoLalytics</td><td>Statistiques publiques des champions (builds, matchups)</td></tr>
+      <tr><td>Data Dragon, CommunityDragon, sites officiels de League of Legends</td><td>Images, sons et données du jeu</td></tr>
+      <tr><td>PeerJS (serveur de mise en relation) et serveurs STUN de Google et Twilio</td><td>Établir la connexion du vocal entre deux PC (ils ne reçoivent ni le son ni l'image)</td></tr>
+      <tr><td>YouTube, Twitch</td><td>Vidéos et lives e-sport, quand tu les ouvres</td></tr>
+      <tr><td>Discord</td><td>Annonces de l'équipe envoyées sur son serveur Discord, si le staff l'active</td></tr>
+      <tr><td>Anthropic (Claude), Mistral, Google (Gemini)</td><td>Rédaction de fiches par IA, uniquement à la demande du coach, avec sa propre clé : seul le sujet de la fiche est envoyé</td></tr>
+      <tr><td>Sites d'entraînement et de stats ouverts depuis l'app (op.gg, mid.gg, lynge.tv…)</td><td>Seulement quand tu les ouvres toi-même</td></tr>
+      <tr><td>Microsoft Store</td><td>Installation du launcher, si tu passes par le Store</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p>Certains de ces services sont situés hors de l'Union européenne, notamment aux États-Unis. GitHub, Google et Microsoft adhèrent au cadre de protection des données UE–États-Unis (Data Privacy Framework).</p>
 
-  <h2>Conservation et suppression</h2>
-  <p>Les préférences locales disparaissent quand tu désinstalles l'application. Pour faire retirer une donnée de l'équipe (pseudo, rapport de bug), demande-le au coach de l'équipe, qui gère le dépôt.</p>
+  <h2 id="securite"><span class="n">7.</span>Sécurité</h2>
+  <ul>
+    <li>Les contenus privés d'une équipe sont chiffrés avec une clé tirée du code de l'équipe : sans le code, ils sont illisibles, même pour GitHub. Le chiffrement utilisé, AES-256-GCM, est un standard mondial, le même que celui des messageries chiffrées et des sites en HTTPS.</li>
+    <li>Les codes ne sont jamais stockés en clair : seule une empreinte (scrypt) est enregistrée.</li>
+    <li>Les clés du coach restent sur son PC, protégées par le chiffrement de Windows.</li>
+    <li>Les échanges passent en HTTPS.</li>
+  </ul>
 
-  <h2>Contact</h2>
-  <p>Une question ? Utilise le bouton « 🐞 Signaler un bug » dans les Paramètres de l'application, ou contacte le coach de l'équipe.</p>
+  <h2 id="duree"><span class="n">8.</span>Durée de conservation</h2>
+  <ul>
+    <li>Données sur ton appareil : jusqu'à ce que tu les effaces ou désinstalles l'app. Les clips non gardés sont supprimés automatiquement selon ton réglage.</li>
+    <li>Données de l'équipe : tant que l'équipe existe, ou jusqu'à leur suppression par le staff ou sur demande.</li>
+    <li>Rapports de bug : gardés le temps de régler le problème, puis supprimés par le staff ou l'éditeur.</li>
+    <li>Données de partie (overlay) : pas conservées après la partie.</li>
+  </ul>
 
-  <h2>Mention légale Riot Games</h2>
-  <p class="muted">Team Manager eSport n'est pas approuvé par Riot Games et ne reflète pas les opinions de Riot Games ni de quiconque officiellement impliqué dans la production ou la gestion des propriétés de Riot Games. Riot Games et toutes les propriétés associées sont des marques commerciales ou des marques déposées de Riot Games, Inc.</p>
+  <h2 id="droits"><span class="n">9.</span>Tes droits</h2>
+  <p>Selon le RGPD, tu peux demander l'accès à tes données, leur correction, leur suppression, leur portabilité, ou t'opposer à leur utilisation. Pour cela, demande au staff de ton équipe, ou contacte l'éditeur (voir la section 12). Une réponse est donnée dans un délai d'un mois. Tu peux aussi saisir la <a href="https://www.cnil.fr/fr/plaintes" rel="noopener">CNIL</a>.</p>
+
+  <h2 id="mineurs"><span class="n">10.</span>Mineurs</h2>
+  <p>En France, il faut avoir 15 ans, ou l'accord d'un parent ou d'un tuteur, pour utiliser le service. Le service ne demande pas l'âge et ne collecte rien de plus pour les mineurs.</p>
+
+  <h2 id="modif"><span class="n">11.</span>Modifications</h2>
+  <p>Cette politique peut évoluer, par exemple quand une fonction est ajoutée. La date en haut de la page indique la dernière version, et les changements importants sont annoncés dans l'app.</p>
+
+  <h2 id="contact"><span class="n">12.</span>Contact</h2>
+  <ul>
+    <li>Dans l'app : <strong>Paramètres › Signaler un bug</strong>.</li>
+    <li>En ligne : <a href="https://github.com/Toka120/fire-team-lol/issues" rel="noopener">page GitHub du projet</a> (onglet Issues). N'y publie pas d'information personnelle : indique seulement que tu veux être contacté.</li>
+    <li>Pour les données de ton équipe : le coach ou le chef de ton équipe.</li>
+  </ul>
 </main>
+<footer class="site">
+  <nav aria-label="Liens du site">
+    <a href="./">Accueil</a><a href="conditions.html">Conditions d'utilisation</a><a href="confidentialite.html">Confidentialité</a><a href="en/" hreflang="en" lang="en">English</a>
+  </nav>
+  <p class="riot" lang="en">Team Manager eSport isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.</p>
+</footer>
 </body>
 </html>

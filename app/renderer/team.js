@@ -14,7 +14,7 @@
   const avg = (xs) => (xs.length ? xs.reduce((a, x) => a + x, 0) / xs.length : 0);
   const r1 = (x) => Math.round(x * 10) / 10;
   const fr1 = (x) => String(r1(x)).replace('.', ',');
-  const signed = (x) => (x > 0 ? '+' : '') + Math.round(x).toLocaleString('fr-FR');
+  const signed = (x) => (x > 0 ? '+' : '') + Math.round(x).toLocaleString((window.I18N ? I18N.loc : 'fr-FR'));
   const plural = (n, a, b) => `${n} ${n > 1 ? b : a}`;
 
   // Repère les parties Flex communes à partir de l'historique de chaque joueur (l'app le garde déjà).
@@ -135,7 +135,7 @@
 
     if (S.ahead.n >= 3 && S.ahead.wr < 70 && res.throws.length >= 2) {
       bad('Vous perdez des games où vous étiez devant',
-        `${plural(res.throws.length, 'game perdue', 'games perdues')} avec plus de ${LEAD.toLocaleString('fr-FR')} golds d'avance à 15 min (victoire dans ${S.ahead.wr} % des games où vous êtes devant).`,
+        `${plural(res.throws.length, 'game perdue', 'games perdues')} avec plus de ${LEAD.toLocaleString((window.I18N ? I18N.loc : 'fr-FR'))} golds d'avance à 15 min (victoire dans ${S.ahead.wr} % des games où vous êtes devant).`,
         ['Après un avantage : on se regroupe et on prend un objectif (dragon, larves, tour), pas un kill de plus.',
           'Plus de poursuites dans la jungle adverse sans vision : on recule dès que 2 adversaires disparaissent.',
           'Avant le Baron : wards et pinks autour de la fosse, et les lanes de côté poussées.',
@@ -143,7 +143,7 @@
     }
     if (n >= MIN_N && (k.gd15 <= -500 || (S.behind.n >= Math.max(2, n * 0.4)))) {
       bad('Début de partie difficile',
-        `Vous êtes en moyenne à ${signed(k.gd15)} golds à 15 min, et derrière de plus de ${LEAD.toLocaleString('fr-FR')} golds dans ${pct(S.behind.n, n)} % des games.`,
+        `Vous êtes en moyenne à ${signed(k.gd15)} golds à 15 min, et derrière de plus de ${LEAD.toLocaleString((window.I18N ? I18N.loc : 'fr-FR'))} golds dans ${pct(S.behind.n, n)} % des games.`,
         ['Niveaux 1 à 3 plus prudents : on ne force pas sans prio de lane.',
           'Ward dans la rivière vers 2:45, avant l\'arrivée du jungler adverse.',
           'Le jungler commence du côté de la lane la plus forte et y fait son premier gank.',
@@ -199,8 +199,8 @@
           'Le Héraut sert à prendre une tour : on le lance sur la lane où votre équipe est.'], 1.3);
     }
 
-    if (S.ahead.n >= 3 && S.ahead.wr >= 70) good('Vous concluez quand vous êtes devant', `Victoire dans ${S.ahead.wr} % des games où vous avez plus de ${LEAD.toLocaleString('fr-FR')} golds d'avance à 15 min (${S.ahead.w} sur ${S.ahead.n}).`, 'Continuez à jouer les objectifs juste après un avantage.');
-    if (res.comebacks.length >= 2 || (S.behind.n >= 3 && S.behind.wr >= 40)) good('Vous ne lâchez rien', `${plural(res.comebacks.length, 'victoire', 'victoires')} en étant derrière de plus de ${LEAD.toLocaleString('fr-FR')} golds à 15 min.`, 'Gardez le calme quand le début se passe mal : la game n\'est jamais finie à 15 min.');
+    if (S.ahead.n >= 3 && S.ahead.wr >= 70) good('Vous concluez quand vous êtes devant', `Victoire dans ${S.ahead.wr} % des games où vous avez plus de ${LEAD.toLocaleString((window.I18N ? I18N.loc : 'fr-FR'))} golds d'avance à 15 min (${S.ahead.w} sur ${S.ahead.n}).`, 'Continuez à jouer les objectifs juste après un avantage.');
+    if (res.comebacks.length >= 2 || (S.behind.n >= 3 && S.behind.wr >= 40)) good('Vous ne lâchez rien', `${plural(res.comebacks.length, 'victoire', 'victoires')} en étant derrière de plus de ${LEAD.toLocaleString((window.I18N ? I18N.loc : 'fr-FR'))} golds à 15 min.`, 'Gardez le calme quand le début se passe mal : la game n\'est jamais finie à 15 min.');
     if (n >= MIN_N && k.dragUs - k.dragThem >= 0.6) good('Vous contrôlez les dragons', `${fr1(k.dragUs)} dragons par game pour vous contre ${fr1(k.dragThem)} pour eux ; victoire dans ${S.moreDrag.wr} % des games où vous en avez plus.`, 'Gardez le même rituel avant chaque dragon : waves poussées, vision, Smite.');
     if (n >= MIN_N && k.grubsUs - k.grubsThem >= 1.5) good('Les larves sont pour vous', `${fr1(k.grubsUs)} larves par game contre ${fr1(k.grubsThem)} pour eux.`, 'Utilisez les larves pour prendre les tours du haut tôt.');
     if (n >= MIN_N && k.visUs - k.visThem >= 0.25) good('Vous voyez mieux que l\'adversaire', `Vision de l\'équipe : ${fr1(k.visUs)} par minute contre ${fr1(k.visThem)}.`, 'Servez-vous de cette vision pour attraper des adversaires isolés.');
@@ -227,7 +227,7 @@
     }
     if (S.behind.n >= 4 && S.behind.wr <= 20) {
       bad('Derrière à 15 min, vous ne revenez pas',
-        `Seulement ${S.behind.w} victoire${S.behind.w > 1 ? 's' : ''} sur ${S.behind.n} games où vous étiez derrière de plus de ${LEAD.toLocaleString('fr-FR')} golds à 15 min.`,
+        `Seulement ${S.behind.w} victoire${S.behind.w > 1 ? 's' : ''} sur ${S.behind.n} games où vous étiez derrière de plus de ${LEAD.toLocaleString((window.I18N ? I18N.loc : 'fr-FR'))} golds à 15 min.`,
         ['En retard : on ne cherche plus le fight, on farm et on garde la vision chez soi.',
           'On lâche le dragon s\'il est perdu d\'avance, et on prend quelque chose de l\'autre côté.',
           'On attend l\'erreur adverse : un adversaire seul en side, un Baron mal préparé.'], 2.3);

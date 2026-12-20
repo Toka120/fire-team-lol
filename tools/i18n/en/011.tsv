@@ -1,0 +1,286 @@
+4130|Team Manager eSport follows your champion select in the LoL client: your matchup, the recommended runes and importing them in one click.
+4131|Feature unavailable in this version.
+4132|Looking for the League of Legends client…
+4133|League of Legends client not detected.
+4134|Open League of Legends on this PC: Team Manager eSport finds it on its own, nothing to set up.
+4135|Client detected ✓ · waiting for a draft
+4136|Start a game (ranked, normal, flex…): from champion select, everything shows here live.
+4137|That's my lane opponent
+4138|Waiting…
+4139|Not chosen yet
+4140|your lane opponent
+4141|Choose (or hover) your champion: the recommended runes show here.
+4142|Reading recommended runes…
+4143|⚠ The client didn't return any recommended runes
+4144|⚠ The client didn't return any recommended runes{0}.
+4146|⬇ Put this page in the client
+4147|Importing…
+4148|🔴 Game in progress
+4149|🔴 Live champion select
+4151|🔴 Game in progress{0}
+4152|🔵 Your team
+4153|🔴 Enemy team
+4154|Click your lane opponent to adjust the matchup.
+4155|click them in "Enemy team"
+4156|Lane opponent to choose
+4157|📊 Best runes against {0}
+4158|📊 Best runes for {0}
+4159|📚 {0} notebook
+4160|The matchup's runes (win rate of each rune page against this champion, based on ranked games) open in a separate window, on lolalytics.com.
+4161|⚡ Runes recommended by Riot for {0}{1}
+4162|Yes, replace
+4163|In game, runes can't be changed anymore: this recap is for reviewing your matchup. The lane opponent comes from the positions given by Riot.
+4164|Dodge
+4165|Survive as long as possible by dodging skillshots coming from everywhere.
+4169|ADC, mid
+4170|Attack-move and orb-walk: hit without stopping moving.
+4173|Last-hit every minion to get all the gold from the wave.
+4176|Face an AI or another player in a duel.
+4179|Condensed team fights: positioning and reflexes.
+4183|Train your synergy with another player.
+4184|Guess the place on the map or the item shown.
+4187|To take a breather
+4188|A Slay the Spire-style roguelike adventure in the LoL universe.
+4189|Mechanics training
+4190|Dodging, skillshots, kiting, last hits: work on your mechanics between two games, without launching League of Legends.
+4191|Fan-made games created by swompy (loldodgegame.com), built into Team Manager eSport: your scores and settings are those of the website.
+4192|Practice
+4193|Practice {0}
+4195|← All exercises
+4196|Change exercise
+4197|Start over
+4198|Loading the patch…
+4199|⚠ Could not read this patch right now
+4200|⚠ Could not read this patch right now{0}.
+4201|Read it on leagueoflegends.com
+4202|See on the official website
+4203|League of Legends patches
+4204|Riot's official patch notes, as soon as they're published on leagueoflegends.com.
+4205|⚠ Riot's website unavailable: saved list shown.
+4206|No patch found for now.
+4207|Loading patches…
+4208|· the latest
+4209|Choose a patch from the list.
+4210|Improved
+4211|Fixed
+4212|Everything that changes in Team Manager eSport: app versions and every content update (slides, quizzes, guides…). You have v{0}.
+4213|📜 Versions
+4214|Loading patch notes…
+4217|📚 Content
+4218|To install
+4219|No update to install
+4220|Your version
+4221|Rewards
+4222|Sessions
+4223|Idea box
+4225|Captain
+4226|Glossary
+4227|My notebook
+4228|🚀 Team Manager eSport Launcher installed
+4229|It was already installed: it just opened.
+4230|It just opened, and its shortcut is on your desktop. Launch Team Manager eSport, TMe Kiting and TMe Listen from there.
+4231|. You can also download it from the team page.
+4233|Could not install:
+4234|Could not install: {0}. You can also download it from the team page.
+4235|Installing…
+4236|Downloading… {0}
+4237|Team Manager eSport, TMe Kiting (kiting and dodging spells) and TMe Listen (game sounds) in one place, updated all at once.
+4238|Install
+4239|🚀 Team Manager eSport Launcher: Team Manager eSport, TMe Kiting and TMe Listen in one place.
+4240|Open Team Manager eSport Launcher
+4241|Install Team Manager eSport Launcher
+4242|(Request not sent yet: retrying automatically.)
+4243|Your stats are already loading for you; the creator, a coach or the captain will approve your request so the whole team can see you.
+4244|Your profile is waiting for approval.
+4245|Your stats are already loading for you; the creator, a coach or the captain will approve your request so the whole team can see you.{0}
+4246|Your dpm.lol profile isn't loading: check your link.
+4247|✏️ Fix my dpm.lol link
+4248|New from the coach:
+4249|(and {0} other{1})
+4250|Read →
+4251|Offline: only the notes already downloaded are shown.
+4252|notes unavailable
+4253|diagram
+4254|(click to enlarge)
+4255|✅ Key takeaways
+4256|🎮 Exercise for your next game
+4257|🎬 Videos to see examples
+4259|{0} tips
+4260|Opens the plan in your browser
+4261|▶ See in steps on LoLValue
+4262|the team's champions, step by step · you can edit it
+4263|🎬 animated
+4264|🖼️ diagram
+4265|Quest for your next game
+4266|The most isolated lane: wave, matchup, Teleport.
+4267|The game's tempo: pathing, ganks, objectives.
+4269|In the center of the map: priority, roams, vision.
+4270|Farm, stay alive, deal damage.
+4272|Game principles
+4273|Vision, engage, protection.
+4274|Wave, fights, macro, mental: useful for every lane.
+4275|← All lanes
+4276|✍️ Add a "{0}" note
+4277|Your coach or captain hasn't added anything here yet.
+4278|Nothing yet. Write the first "{0}" note for {1}: with AI (topic → note with diagrams) or a simple note.
+4279|{0}'s notes, written by your coach and captain, sorted by lane.
+4280|Your lane
+4281|No notes yet
+4282|✍️ Add content
+4283|You're {0}: write a note (with AI or a simple note) and file it in a lane. The whole {1} team sees it here and in 📣 Coach's corner.
+4340|Choose your lane for its slideshow and tips, or open a game principle directly.
+4341|Open a game principle: wave, fights, vision, macro, mental… Lanes and their lessons are reserved for the Alpha team.
+4342|▶ Slideshow · {0} slides
+4343|🧭 Game principles
+4344|{0} topics, useful for every lane
+4345|🔒 Slideshow and quiz
+4346|Reserved for the Alpha team (Premium Elite plan). Principles, scenarios and challenges stay open.
+4347|{0} slides and the {1} quiz
+4349|+{0} from the coach
+4350|🎞️ Slideshow
+4351|▶ See the {0} slides
+4354|💀 Ultra hardcore
+4355|🧠 Hard
+4356|🙂 Simple
+4357|Situations, with "why?" questions
+4358|The finest decisions
+4359|The notebook's questions
+4361|3 levels: simple, hard and ultra hardcore · {0} questions, drawn at random each game.
+4362|▶ Start the quiz
+4364|Choose your level
+4365|Soon
+4366|{0} questions drawn from {1}
+4367|{0} questions drawn from {1}{2}
+4369|Review the slideshow's slides, then try again.
+4370|No mistakes: move up a level!
+4371|Ultra hardcore with no mistakes. Respect.
+4372|🔄 New questions
+4373|Change level
+4375|{0} · Question {1} / {2}
+4376|🔎 And now: why?
+4377|✅ Right answer!
+4378|❌ Not quite.
+4379|Why? →
+4380|Next question →
+4381|See my score
+4383|Scenarios
+4384|Level breakpoints
+4386|Track summoner spells
+4387|Use the Herald
+4388|Early-game vision
+4389|Win condition
+4390|Optimize your farm
+4391|Tower diving
+4392|Defensive vision
+4393|Jungle paths
+4395|Play on the other side of the map
+4396|Answer a split push
+4397|Track ultimates
+4398|Counter-gank
+4399|Set up an objective
+4400|Objective priority
+4401|Track timers
+4402|Invade and counter-invade
+4403|Place your vision
+4404|Retake vision
+4405|Use priority
+4406|Contest a mid push
+4407|Traps and picks
+4408|Leaving base
+4409|Sync the waves
+4410|Choose your target
+4411|Team fight
+4412|Advanced team fight
+4413|Predict the outcome of a fight
+4414|Force a fight
+4415|Power spikes
+4416|Positioning
+4417|Shadowing
+4418|Track cooldowns
+4419|Baiting
+4420|Set up a trap
+4421|Track enemy wards
+4422|Vision for flank TPs
+4423|Close or deep vision
+4424|🧩 Scenarios
+4425|{0} situations on the real map: read the map, make the decision.
+4426|🏆 Best score: {0} / {1}
+4427|▶ Play
+4429|Map · © Riot Games
+4430|Perfect map reading.
+4431|Reread the slides, then replay the situations.
+4432|🔄 Play again
+4433|Situation {0} / {1}
+4434|✅ Good decision!
+4435|· to review in MOBA Trainer's pattern map (Tools page)
+4436|📚 Concept practiced:
+4437|Next situation →
+4438|🔵 your team · 🔴 enemy · ❔ assumed position · 👁️ ward
+4439|Advanced
+4440|Beginner
+4441|Intermediate
+4442|Your lane's challenge
+4443|🎯 Challenges
+4444|Challenges
+4445|4 tiers, from Beginner to Pro, to complete in order. Current tier: {0} {1}.
+4446|✅ {0} / {1} completed
+4447|▶ See my challenges
+4448|✅ {0} / {1} completed · kept on this computer
+4449|First complete the tier
+4450|First complete the {0} tier
+4451|🔒 Complete all the challenges in the {0} tier to unlock this one.
+4452|Badge unlocked!
+4453|Completed ✓
+4454|Complete the challenge above
+4455|First tick the box above
+4456|↺ Start everything over
+4457|Untick everything? You start again from the Beginner tier.
+4458|Previous slide
+4459|Next slide
+4460|← → to change slides · Esc to close
+4461|All of LoL's principles, explained simply, with diagrams. Click a topic. Season 2026.
+4462|Loading topics…
+4463|Season 2026
+4464|📣 Coach's additions
+4465|No coach additions in this topic yet.
+4466|✍️ Write an addition for this topic
+4467|· for
+4468|· for {0}
+4469|Manage this note
+4470|📝 Coach's notes
+4471|All notes →
+4472|📘 Coach's note
+4473|📝 Coach's message
+4474|Published on
+4475|Published on {0}
+4476|🔒 Coach only
+4477|Topic given:
+4478|Topic given: {0}
+4479|Removing…
+4480|Note removed for the whole team.
+4481|Could not remove the note:
+4482|Could not remove the note: {0}
+4483|Add the GitHub token in the coach settings to be able to remove a note.
+4484|Remove this note
+4485|The coach's notes and messages for the team. New ones arrive automatically when the app opens.
+4486|Loading the coach's notes…
+4487|The coach hasn't published anything yet.
+4488|📘 Notes
+4489|The coach hasn't written a message yet.
+4490|The coach hasn't published a note yet.
+4491|🔒 Coach mode enabled on this computer.
+4492|Leave coach mode
+4493|Coach code
+4494|Wrong coach code.
+4495|I'm the coach
+4496|Enable coach mode
+4497|Key saved ✓ (leave empty to keep it)
+4500|Token saved ✓ (leave empty to keep it)
+4501|github_pat_… (fire-lol-data repository)
+4502|Team token active ✓ (leave empty to keep it)
+4503|Gemini key (free): AIza…
+4504|Mistral key
+4505|💳 Claude (paid, with web search)
+4506|🆓 Google's Gemini (free, without web search)
+4507|Mistral (pay-as-you-go API)
+4509|⚙️ Coach settings · AI {0} · GitHub {1}

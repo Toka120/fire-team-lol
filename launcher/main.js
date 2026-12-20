@@ -40,6 +40,12 @@ const newer = (a, b) => {
 
 // ---------- Réglages ----------
 const prefsPath = () => path.join(app.getPath('userData'), 'reglages.json');
+// Langue choisie dans Team Manager eSport (fichier lang.json de l'app) : le launcher s'affiche dans la même langue.
+ipcMain.on('i18n:applang', (e) => {
+  let v = '';
+  try { v = JSON.parse(fs.readFileSync(path.join(app.getPath('appData'), 'FIRE LoL', 'lang.json'), 'utf8')).lang || ''; } catch (err) { v = ''; }
+  e.returnValue = v;
+});
 const PREF0 = { onPlay: 'min', autostart: false, last: 'team' };
 const prefs = () => ({ ...PREF0, ...(readJson(prefsPath(), {}) || {}) });
 function setPrefs(p) {

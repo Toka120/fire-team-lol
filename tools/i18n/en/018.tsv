@@ -1,0 +1,305 @@
+6790|coach's notes unreachable ({0})
+6791|enter the team code again to read the notes
+6792|invalid start date
+6793|enter the team code again to read the pools
+6794|pools unreadable with this code
+6795|the coach hasn't enabled tier list editing for players yet
+6796|reserved for the coach
+6797|invalid request
+6798|unknown player
+6799|the pools changed while sending, try again
+6800|enter the team code again to read the schedule
+6801|schedule unreadable with this code
+6802|the coach hasn't enabled player replies yet (team token)
+6803|reserved for the coach and the captain
+6804|reserved for coaches (coach code)
+6805|unknown coach
+6806|invalid week
+6808|invalid reply
+6809|this day is no longer on the schedule
+6810|this request no longer exists
+6811|this slot is no longer offered by the coach
+6812|unknown action
+6813|Coach schedule: decision
+6814|Coach schedule: request
+6815|Coach schedule: request removed by the coach
+6816|Coach schedule: availability
+6817|the schedule changed while sending, try again
+6818|enter the team code again
+6819|chat unreadable with this code
+6820|channels unreadable with this code
+6821|the coach hasn't enabled the team token yet
+6822|the channels changed while saving, try again
+6825|Forum image
+6826|unknown image
+6827|image not found
+6828|Forum image deleted
+6829|unknown channel
+6830|first choose who you are
+6831|image too large or in an unsupported format
+6832|give it a title
+6833|post without an ID
+6834|this post no longer exists
+6835|message not found
+6836|you can only delete your own messages
+6837|you can only delete your own posts
+6841|GitHub refused to read the clips (
+6842|GitHub refused to read the clips ({0})
+6843|Team clips (encrypted)
+6844|Clips shared in Team Manager eSport, encrypted with the team code.
+6845|GitHub refused to create the clips space (
+6846|the team token can't publish clips yet (it needs the "Contents: write" permission)
+6847|GitHub refused to create the clips space ({0})
+6848|clip too large to share (100 MB max)
+6849|GitHub refused the clip upload (
+6850|GitHub refused the clip upload ({0})
+6851|Clip thumbnail
+6852|Clip shared
+6853|this clip no longer exists
+6854|empty comment
+6855|comment not found
+6856|you can only delete your own comments
+6857|only the author can edit this clip
+6858|only the author or the staff can remove this clip
+6859|Shared clips
+6860|unknown clip
+6861|clip not found on GitHub (
+6862|clip not found on GitHub ({0})
+6864|the file changed while saving, try again
+6866|reserved for the creator and admins
+6867|the message is empty
+6868|announcement not found
+6869|Private announcement
+6870|the announcement changed while sending, try again
+6871|Item
+6873|PNG, GIF, WebP or JPEG image expected
+6874|image too large (1.5 MB max)
+6875|the image couldn't be sent, try again
+6876|image refused
+6877|Team Manager eSport customization
+6878|Customization republished (no change)
+6879|Everything reset to default
+6880|the customization changed while sending, try again
+6881|announcement or name missing
+6882|substitute: go through a starter
+6884|first enter your team's coach code
+6885|enter your coach name
+6886|Team coaches
+6887|roles unreadable with this code
+6888|reserved for the coach and the creator
+6889|Moderators:
+6890|Moderators: {0}
+6891|Activity
+6892|notes unreadable with this code
+6893|Staff notes
+6894|Staff note:
+6895|Note deleted:
+6896|untitled
+6897|unknown message
+6898|Message deleted
+6899|Message deleted{0}
+6900|Mid (Substitute)
+6901|member list unreadable with this code
+6902|invalid dpm.lol link
+6903|Join request
+6904|Request to join the team ({0})
+6905|reserved for the creator, coaches and the captain
+6906|dpm.lol link fixed
+6907|Request declined:
+6908|Member accepted:
+6909|everyone fills in their preferences; the staff can also edit them
+6910|Preferences of
+6911|{0}'s preferences
+6912|the chat changed while sending, try again
+6913|write your note
+6914|Coach's note
+6915|describe the problem in a few words
+6916|the coach must first enable the team token (Settings › Coach settings)
+6917|GitHub didn't accept the upload, try again
+6918|team token not enabled yet
+6919|GitHub refused the read (
+6920|unknown report
+6921|Bug fixed
+6922|Bug fixed {0}
+6923|GitHub refused the deletion (
+6925|tracking changed while sending, try again
+6926|Team Manager eSport isn't connected to the team repository
+6927|team unknown on this PC
+6928|read refused (
+6929|read refused ({0})
+6930|the reply couldn't be sent, try again
+6931|write a reply
+6933|GitHub refused to remove the report (
+6934|GitHub refused to remove the report ({0})
+6935|Bug report fixed
+6939|Admin log
+6940|reserved for admins
+6941|screenshots
+6942|animated backgrounds
+6943|app name
+6944|section names
+6945|custom pages
+6946|welcome sentences
+6947|hidden sections
+6948|sections under construction
+6949|section texts
+6950|theme
+6951|no copy of the previous state for this change
+6952|copy not found or damaged
+6954|Back to the state of
+6955|Back to the state of {0}
+6956|team not activated on this PC
+6958|we don't know who sent this report
+6959|reply sent, but the report couldn't be removed:
+6960|reply sent, but the report couldn't be removed: {0}
+6962|invalid game
+6963|game too long to share
+6964|Review images
+6966|Review shared
+6967|Review list
+6968|Game review shared
+6970|first add the Claude API key in the coach settings
+6971|empty game
+6974|AI review analysis
+6975|review not found
+6976|reserved for the main team
+6977|invalid scrim
+6978|team token missing
+6979|GitHub refused (
+6980|GitHub refused ({0} {1})
+6981|Team stats (snapshot)
+6983|no shared stats yet: a PC in the team needs to open Team Manager eSport
+6984|What do you do?
+6985|Puzzle request
+6987|reserved for a coach's PC with the Claude key
+6989|no valid puzzle in Claude's reply
+6990|New puzzles
+6991|Puzzle requests handled
+6992|empty note
+6993|Review note
+6994|Note removed
+6995|say who the code is for
+6996|unknown level
+6999|this isn't a valid dev code (it starts with FIREDEV1.)
+7000|the key list changed while sending, try again
+7001|choose a person and at least one app
+7004|unknown key
+7006|first activate this team in Admin › FIRE teams (with its team code)
+7007|enter this team's coach code with the 🔑 CODE button
+7008|schedule of
+7009|{0}'s schedule unreadable: {1}
+7011|pools of
+7012|{0}'s pools unreadable: {1}
+7013|you can see this team, but only its staff (or the creator) can edit it
+7014|first activate this team with its code
+7015|member not found
+7016|the list changed while sending, try again
+7018|reserved for the creator, admins, coaches and captains
+7019|could not read (offline?)
+7020|team not activated on this PC: enter its code in Admin › Teams, then "⚡ Activate"
+7021|reserved for the creator and this team's staff
+7022|Roster
+7023|same team
+7024|you need to manage both teams to move a player
+7025|arrived in the new team but not removed from the old one:
+7026|arrived in the new team but not removed from the old one: {0}
+7027|reserved for the team's captain, coaches and admins
+7028|reserved for coaches
+7029|only a coach can decline a suggestion
+7030|12 goals max
+7031|this lineup is approved by the coach: only a coach can delete it
+7032|this exercise no longer exists
+7033|this exercise is already in the library
+7034|80 exercises max in the library
+7035|30 session templates max
+7036|10 goals max per player
+7037|unknown reason
+7038|Captain's space
+7039|first enter the team code
+7040|reserved for team members
+7041|feedback is given within the week after the session
+7042|choose a rating from 1 to 5
+7043|this goal no longer exists
+7044|Session feedback
+7045|this code doesn't open staff notes (original coach or captain code)
+7046|no data repository
+7047|staff key expired: enter your code again
+7048|first enter your coach or captain code
+7049|the team token is missing
+7050|Invitation codes (team)
+7051|this isn't the team code
+7052|this isn't the substitute code
+7053|enter at least one code
+7055|settings too large
+7056|Settings of
+7057|{0}'s settings
+7058|unknown device
+7061|the creator's PC can't be disconnected from here
+7062|Devices of
+7063|{0}'s devices
+7064|the creator's PC stays connected
+7065|no team token here
+7066|this team's token doesn't work either
+7067|enter the coach's name
+7068|unknown member
+7069|this isn't this team's code
+7070|the page changed while sending, try again
+7071|Event
+7072|the file changed while sending, try again
+7073|Public page: a player's choice
+7074|say who the key is for
+7075|unknown plan
+7078|invalid key
+7079|this isn't a valid Team Manager eSport key (it starts with FIREPLAN1.)
+7080|this key was removed by the creator
+7083|Creator (this PC)
+7084|already there
+7085|placed
+7086|only the creator can publish the launcher
+7087|Team Manager eSport isn't connected to the team
+7089|image too large (3 MB max)
+7090|damaged image
+7091|Team Manager eSport Launcher: image added
+7092|the configuration changed while sending, try again
+7093|invalid publication
+7094|unknown item
+7095|admin key not recognized
+7096|key not valid for this app
+7097|key removed by the creator
+7098|invalid signature
+7099|publication too old: republish it
+7100|item too large
+7101|invalid sound
+7103|sound missing or too large (2.5 MB max)
+7104|sound damaged while sending
+7105|TMe Listen: sound added
+7106|already up to date
+7107|publications changed while sending, try again
+7108|Game archive
+7112|League of Legends client closed
+7113|incomplete rune page
+7116|no more room for a new rune page
+7127|· in voice
+7128|{0} · in voice
+7129|Open Team Manager eSport
+7130|Leave voice
+7131|Quit Team Manager eSport
+7132|display stuck, {0} s after launch
+7133|Team Manager eSport froze for 20 seconds and reloaded
+7134|"Not responding" window
+7135|unstuck after {0} s
+7136|display stopped:
+7137|Team Manager eSport's display crashed
+7138|Team Manager eSport's display couldn't start
+7139|Team Manager eSport's display stopped
+7140|Team Manager eSport's display stopped (
+7141|Team Manager eSport ran out of memory
+7142|A Team Manager eSport file is damaged
+7143|Windows stopped Team Manager eSport's display
+7144|display stopped: {0}
+7145|Team Manager eSport's display stopped ({0})
+7146|Team Manager eSport is tucked away near the clock: the call continues. Right-click the Team Manager eSport icon to leave voice or Team Manager eSport.
+7147|You're still in voice
+7148|Team Manager eSport stays open
+7149|You'll get notifications here. Right-click the Team Manager eSport icon near the clock to quit.
+7156|lists unavailable

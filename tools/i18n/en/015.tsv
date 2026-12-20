@@ -1,0 +1,370 @@
+5650|Full coach mode in all teams, with the ⇄ button to switch from one to another.
+5651|Opens the team as captain (accept members, roles, schedule), without going through the team code.
+5652|Opens the team in coach mode.
+5653|Opens the team's space, like the original team code.
+5654|🧪 Dev: sees all of Team Manager eSport (all sections, Admin menu, previews) but publishes nothing for players.
+5655|🛡️ Admin: staff rights (coach, captain, moderation) and also publishes announcements, gifts and events, customization and the public page. Keys, codes, teams and Discord stay yours alone.
+5656|{0} · {1} · for {2}
+5657|To enter with Team Manager eSport's 🔑 CODE button (version 2.0.41 or newer).
+5658|original code
+5659|for {0} ·
+5660|removed
+5661|Loading codes…
+5662|🧪 Dev and admin codes
+5663|No dev or admin codes given yet: choose "Dev code" or "Admin code" in "New code".
+5664|unreadable roster
+5665|🧪 Dev mode: you can look at everything, but not edit.
+5666|✅ {0} moved from {1} to {2}.
+5667|✅ {0} is now {1}.
+5668|(substitute)
+5669|Move {0} from {1} to {2}{3}?
+5670|accepted
+5671|added by hand
+5672|came from
+5673|accepted{0}
+5674|came from {0}
+5675|Drag to change place or team
+5676|Position
+5677|✅ {0} now plays {1}.
+5678|Make them a sub
+5679|Make them a starter
+5680|⬆ Starter
+5681|⬇ Sub
+5682|⇄ Other team…
+5683|Move to another team
+5684|Move {0} from {1} to {2}?
+5686|Required pool
+5687|{0} is removed from {1}.
+5688|Remove {0} from {1}? You can bring them back from "Removed".
+5689|✅ {0}'s pool saved.
+5690|🎯 {0}'s required pool (up to 8 champions): click ✕ to remove one, type a name to add one.
+5691|＋ Add a champion to the pool
+5692|Required pool, e.g. Ahri · Orianna · Syndra
+5693|Kept as is:
+5694|Kept as is: {0}
+5695|Pool cleared.
+5696|Clear all
+5697|Clear the required pool?
+5698|Enter their Riot ID (Name#TAG) or their dpm.lol link.
+5699|{0} is already in {1}.
+5700|, substitute
+5701|✅ {0} added to {1} ({2}{3}).
+5702|➕ Add a player
+5703|Name#TAG or dpm.lol link
+5704|Starter
+5705|Adding…
+5706|Add
+5707|They join the roster right away. For them to open Team Manager eSport, give them the team code (or a code in their name in "Access codes").
+5708|⏳ Pending requests ({0})
+5709|👁 Not visible yet
+5710|Its roster will show here as soon as its staff (or the creator) has opened Team Manager eSport with the latest version. You'll be able to see it, without editing.
+5711|Team code
+5712|Team code {0}
+5713|✅ {0} is activated: you manage its roster from here, and your Admin settings are sent to it.
+5714|could not activate
+5715|⚡ Activate
+5716|Activating…
+5717|⏸ Not activated on this PC
+5718|Enter the team code to manage its roster from here.
+5719|✏️ you can edit
+5720|👁 read only
+5721|{0} starter{1} · {2} sub{3}
+5722|🔒 You see {0} read-only: its key isn't (or no longer) on this PC. Enter the team code {1} to be able to remove, move or edit its players.
+5723|State as of {0}.
+5724|👁 Read only: only {0}'s staff (captain, coaches, admins) or the creator can edit it.
+5725|👁 Read only: only {0}'s staff (captain, coaches, admins) or the creator can edit it.{1}
+5726|Two starters in the same position:
+5727|⚠ Position without a starter:
+5728|Two starters in the same position: {0}.
+5729|⚠ Position without a starter: {0}.
+5730|⭐ Starters
+5731|No starters. Drag a player here.
+5732|No subs. Drag a player here, or click "⬇ Sub".
+5733|🚪 Removed or left ({0})
+5734|left for
+5735|left for {0}
+5736|✅ {0} is back in {1}.
+5737|could not create the code
+5738|🔑 {0} is in {1}
+5739|For their app to open {0}, they need this team's code: they type it with the 🔑 CODE button. They keep access to {1} as long as they have their code: if they had a code in their name, remove it in "Access codes".
+5740|📋 Code copied: send it to them by direct message.
+5741|Creating…
+5742|🔑 Create their {0} code
+5744|Same team rights as you (announcements, gifts, customization, roster). Not keys or codes.
+5746|Sees everything and can try everything on their PC, publishes nothing.
+5747|👑 Captain
+5748|Manages their team's schedule and roster, sees the others.
+5750|Coaching, notes, schedule and roster of their team, sees the others.
+5751|Coach of Alpha and the other teams at once.
+5752|🧹 Moderator
+5753|Can delete messages in the chat.
+5754|unreadable staff
+5755|⚠ Choose the player who becomes moderator.
+5756|✅ {0} is a moderator of {1}.
+5757|⚠ Enter the person's name.
+5758|⚠ Code created, but the list couldn't be updated:
+5759|⚠ Code created, but the list couldn't be updated: {0}
+5760|✅ {0} is {1}{2}.
+5761|no name
+5762|{0} becomes {1}{2}?\n\nA new code is created for this role, and their current code is removed: send them the new one.
+5763|✅ New role for {0}: send them the code above.
+5764|this person
+5765|Remove {0}'s code ({1})? Their rights are removed within a few minutes.
+5766|↺ {0}: access restored.
+5767|🚫 {0}: access removed.
+5768|→ 🎓 Coach of all teams
+5771|⇄ Change role…
+5772|→ 🎓 Coach of {0}
+5773|→ 👑 Captain of {0}
+5774|access removed
+5775|Unnamed code
+5776|since
+5778|➕ Add someone to the staff
+5779|Choose the player…
+5780|Their name or nickname (to remember)
+5781|show them in the coach list
+5782|Create their code
+5783|Name
+5784|🔑 {0}'s code ({1})
+5785|Send it to them by direct message. They type it in Team Manager eSport with the 🔑 CODE button. You'll find it here afterwards (📋 Code).
+5786|Designated captain:
+5787|Designated captain: {0}
+5788|👑 Captains (codes in their name)
+5789|No captain code in anyone's name. The shared captain code is in "Access codes".
+5790|🎓 Coaches (codes in their name)
+5791|No coach code in anyone's name. The shared coach code is in "Access codes".
+5792|📋 Coaches shown in the app (schedule, availability)
+5793|· hidden
+5794|added
+5795|original list
+5796|No coaches in the list.
+5797|{0} no longer appears in the coach list.
+5798|↺ {0} is back in the coach list.
+5799|🧹 Moderators
+5800|No moderators. Add one with "➕ Add someone to the staff".
+5801|{0} is no longer a moderator of {1}?
+5802|{0} is no longer a moderator.
+5803|Who has which role, across all your teams. Each role goes through a code in their name: you can remove it, restore it or change their role at any time.
+5804|🌍 All teams
+5805|Creator · all rights, on this PC
+5806|🛡️ Admins
+5807|No admins.
+5808|🧪 Devs
+5809|No devs.
+5810|🎓 Coaches of all teams
+5811|No "all teams" code in anyone's name.
+5812|Activate this team in "Teams and roster" to manage its coaches and moderators from here. Its codes are already alongside and in "Access codes".
+5813|The shared codes (team, coach, captain, substitute) are in "Access codes". Everything is recorded in the "Action log".
+5814|Drag a player between Starters and Subs, or to another team. Each change applies right away in the whole team's app, without publishing.
+5815|No readable team on this PC.
+5816|Loading the roster…
+5817|🚫 To ban someone, go to "Ban a member". Codes (team, substitute, coach) are in "Access codes". Everything is recorded in the "Action log".
+5818|FIRE's main team.
+5819|A team from the Team Manager eSport family.
+5820|Publish {0}'s public page? Everyone will be able to see it in "Teams".
+5821|✅ Page published: fans see it right away.
+5822|What fans see of the team in "🌐 Teams", in the Classic version as in the team. Nothing else goes out: no chats, schedule or coaching. Signed with your creator key.
+5823|🏷️ The team
+5824|Twitch channel
+5825|Name
+5826|Tag
+5827|👥 Lineup (automatic)
+5828|Each player chooses in Settings › My account whether they appear. Otherwise, they're shown as "Player" with their position. Rank and the 3 champions come from their stats.
+5829|📅 Matches and results
+5830|Competition (optional)
+5831|⚠ Enter the opponent and the date.
+5832|💔 Defeat
+5833|📰 News for fans
+5834|Text (optional)
+5835|🎬 Clips to show
+5836|A link to a public clip (YouTube, Twitch, Medal…). Team Manager eSport clips stay private as long as you don't publish them elsewhere.
+5837|⚠ The link must start with https://
+5838|📤 Publish the public page
+5839|👁 See as a fan
+5840|Last published:
+5841|Not published yet.
+5842|Last published: {0}
+5843|🛠️ The Admin menu is reserved for the creator of Team Manager eSport, on their PC.
+5844|Shown in the menu and on the code screen. Empty: "Team Manager eSport".
+5845|App name
+5846|App font
+5847|For all the text in Team Manager eSport, for the whole team.
+5848|↺ Theme color
+5849|Buttons, active tabs, links. Empty: the theme color.
+5850|theme color
+5851|Main color
+5852|— the app's (Team Manager eSport) —
+5853|For those who haven't chosen their own yet (everyone keeps their choice).
+5854|Default theme
+5855|🛡️ Anti-screenshot
+5856|Team Manager eSport shows black on screenshots, recordings and screen shares (PC). Untick to allow it for everyone.
+5857|Allow capture for certain members
+5858|Tick those who are allowed to capture or share Team Manager eSport (for you too).
+5859|🔎 Search among the {0} members
+5860|· loading the other teams…
+5861|{0} allowed out of {2}
+5862|{0} allowed out of {2}{3}
+5863|🚫 banned
+5864|Nobody matches.
+5865|🎓 Always allow coaches (in all teams)
+5866|🐾 Companions
+5867|The companions at the bottom right of the app, for the whole team.
+5868|✨ Animated backgrounds
+5869|Theme effects (petals, snow, embers…). Untick for a plainer and lighter app for everyone.
+5870|To hide a whole section (Shop, Clips, Chill…), go through "Menu and categories".
+5871|New name (empty: original name)
+5872|always visible
+5873|Visible to the team
+5874|Category
+5875|🚧 Under construction
+5876|Under construction: click to reopen the section
+5877|Put the section under construction
+5878|Message for the team (optional):
+5879|Message for the team (optional): {0}
+5880|Rename, hide, file the sections in your categories and choose their order. 🚧 puts a section under construction: the team sees "under construction" and your message, while you can access it to prepare it. Hidden sections stay visible to you alone. Pages you create show here too.
+5881|Category name
+5882|Move the category down
+5883|Move the category up
+5884|🚧 Category under construction
+5885|🚧 The whole category
+5886|Put all the sections in this category under construction
+5887|Reopen all the sections in this category
+5888|🗑️ Delete
+5889|This category's sections will go to "Other". Delete the category?
+5890|Empty category: choose it in a section's list to file it there.
+5891|Filed nowhere (shown in "Other")
+5892|➕ Add a category
+5893|New category
+5894|Create your own pages (subcategories): rules, the week's strategy, useful links, videos to watch… They're added to the menu; then file them in "Menu and categories".
+5895|No pages yet.
+5896|Delete the page "{0}"?
+5897|➕ New page
+5898|Write here…
+5899|New page
+5900|Quote
+5902|Link
+5903|List
+5904|Divider
+5905|YouTube video
+5906|Address (https://…)
+5907|Image link (https://…)
+5908|YouTube link
+5909|Caption (optional)
+5910|Link text
+5911|One item per line
+5912|← All pages
+5913|Page emoji
+5914|Page title
+5915|Subtitle (optional)
+5916|The short text at the top of each section. Empty: the original text. Sections already changed are marked ✏️.
+5917|🔎 Find a section…
+5918|Original text
+5919|The short sentence under "Hi …", picked at random. One message per line. Empty: the original funny messages.
+5920|Home page messages
+5921|Good games!\nRemember to ward 👁️\n…
+5922|of yours
+5923|No sentences of yours: Team Manager eSport keeps its original funny sentences
+5924|{0} sentence{1} of yours
+5925|{0}. For an important message to the whole team, use "📢 Announcements" in Communication instead.
+5926|🚫 banned{0}
+5927|↺ Unban
+5928|👑 creator, untouchable
+5929|🚫 Ban
+5930|that's you
+5931|Their app locks, they leave voice and disappear from the lists. You'll be able to unban them here.
+5932|Ban {0} from Team Manager eSport? Reason (optional):
+5933|🚫 Ban or unban
+5934|A banned member's app locks (even if they change their name), they leave voice, disappear from the lists and their messages are no longer shown. It applies on publishing. For a full cut-off, the coach can also change the team code.
+5935|🔎 Search among the {0} members (name, team, role…)
+5936|⏳ Loading the other teams…
+5937|{0} member{1} · {2} banned
+5938|Nobody matches this search.
+5939|⏸ Teams not yet activated on this PC don't appear: activate them in "Teams and roster".
+5940|👥 Members, roles and moderators
+5941|Open the logbook →
+5942|Approve newcomers, choose moderators, see activity: in the logbook.
+5943|🐾 Companion
+5944|Lives at the bottom right of the app. Image with a transparent background, ideally animated (GIF or animated WebP), about 200 px tall.
+5945|💫 Avatar frame
+5946|Around the avatar (voice, chat, card). Transparent square image, the middle circle stays visible.
+5947|🃏 Business card
+5948|The profile card background. Wide image (for example 600 × 340).
+5949|The banner at the top of the profile card. Very wide image (for example 1200 × 300).
+5950|An animation on top of the profile card: transparent animated GIF or WebP (glitter, flames…).
+5951|The background behind the name in the member list. Long image (for example 400 × 60).
+5952|The background of messages in the chat. Image or pattern, the text stays white on top.
+5953|Behind all of Team Manager eSport (for whoever equips it). Large image (for example 1920 × 1080).
+5954|Two colors for the name. No image: choose the colors.
+5955|Item added: publish so it arrives in everyone's Shop.
+5956|⚠ Image too large: 1.5 MB max.
+5957|Sending the image…
+5958|Image sent: publish so the item arrives in everyone's Shop.
+5959|loading…
+5960|🎁 Classic version cosmetics
+5961|Tick what players without a team code can wear. Premium Player also gets all name effects, fonts, gradients, decorations, plates and cards. Packs, companions, profile effects and your items stay with the Alpha team.
+5962|🃏 Card
+5963|🎨 Gradient
+5964|🏷️ Plate
+5965|💫 Decoration
+5966|🔤 Font
+5967|➕ Add an item
+5968|PNG, GIF, WebP or JPEG, 1.5 MB max.
+5969|Item name
+5970|➕ Add the gradient
+5971|🗑️ Remove
+5972|Remove "{0}" from the Shop?
+5973|No items added yet.
+5974|Team CSS
+5975|To go all the way: everything you write here applies to Team Manager eSport's style for everyone (colors, sizes, rounded corners, hiding a block…). "Try on my PC" to see before publishing.
+5976|← Control center
+5977|🧪 Dev mode: you see the whole Admin menu and can try things on your PC, but nothing is published for the team.
+5978|🛡️ Admin code: your publications are signed with your admin key. 👑 cards (codes, keys, teams, Discord) stay with the creator.
+5979|👁️ See Team Manager eSport as…
+5980|A preview for you only: your Admin, settings and rights stay intact.
+5981|👁️ Preview active (click to stop it)
+5982|👁️ Try on my PC
+5983|📤 Publish for the whole team
+5984|Dev mode: publishing reserved for admins
+5985|↶ Undo my changes
+5986|⟲ Reset everything to default
+5987|Reset all of Team Manager eSport to the original for the whole team?
+5988|● Changes not published yet: click "Publish for the whole team".
+5989|🧪 Dev mode: try it on your PC, an admin will publish.
+5990|Team Manager eSport is as it was originally.
+5991|Everything is published.
+5992|Welcome to the Control center
+5993|Choose a setting from the list on the left. It opens here, without leaving the page.
+5994|⏳ Opening…
+5995|· path copied
+5996|⚠ Could not open the folder
+5997|⚠ Could not open the folder{0}
+5998|We don't know who sent this report: mark it as fixed without replying.
+5999|Bug fixed
+6000|✓ Report marked as fixed
+6001|It moves to "Fixed".
+6002|{0} gets a notification in Team Manager eSport.
+6003|🧾 No technical info (report sent before 2.0.47, or box unticked).
+6004|· ⚠ recent crash
+6005|🧾 Technical info
+6006|· {0} error{1}
+6007|{0} 🧾 Technical info{1}{2}
+6009|Last crash
+6010|Screen
+6011|Memory
+6012|Open for
+6014|Latest display errors
+6015|End of the Team Manager eSport log
+6016|📋 Report and technical info copied.
+6017|📋 Copy all
+6018|🔧 In progress
+6019|🆕 New
+6020|· since "{0}"
+6021|Not up to date: the latest version is {0}
+6022|↩ Replying to {0}: "{1}"
+6023|🔧 {0} has been handling it since {1}.
+6024|Sent without a name: no way to reply.
+6025|Your reply to {0} (they get a notification in Team Manager eSport):
+6026|The report stays open (e.g.: you need more details)
+6027|Mark as fixed without replying
+6028|✉️ Reply / fix
+6029|↩ Back to "New"

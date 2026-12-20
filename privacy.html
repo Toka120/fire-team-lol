@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Team Manager eSport · Privacy Policy</title>
+<meta name="description" content="What data Team Manager eSport uses, why, where it is kept and how to exercise your rights.">
+<link rel="icon" href="fire.ico">
+<link rel="stylesheet" href="legal.css">
+<link rel="alternate" hreflang="fr" href="https://toka120.github.io/fire-team-lol/confidentialite.html">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="en/"><img src="logo.png" alt="">Team Manager eSport</a>
+  <span class="lang"><a href="confidentialite.html" hreflang="fr" lang="fr">Version française</a></span>
+</header>
+<main>
+  <h1>Privacy Policy</h1>
+  <p class="muted">Last updated: December 19, 2026</p>
+
+  <div class="box">
+    <p>In short: no account, no password, no email address, no payment, no ads, no analytics. Your team's private content is <strong>encrypted</strong> with the team key. Anything about your current game stays <strong>on your PC</strong>. Nothing is sold or shared for commercial purposes.</p>
+  </div>
+
+  <p>This policy applies to <strong>Team Manager eSport</strong>, <strong>Team Manager eSport Launcher</strong>, <strong>TMe Kiting</strong>, <strong>TMe Listen</strong>, the browser and mobile version, and the website <a href="https://toka120.github.io/fire-team-lol/en/">toka120.github.io/fire-team-lol</a>. It complements the <a href="terms.html">Terms of Service</a>.</p>
+
+  <nav class="toc" aria-label="Contents">
+    <a href="#controller">1. Who is responsible</a>
+    <a href="#data">2. Data and how it is used</a>
+    <a href="#ingame">3. During your games</a>
+    <a href="#riotapi">4. Riot Games API data</a>
+    <a href="#not">5. What the service does not do</a>
+    <a href="#services">6. Online services contacted</a>
+    <a href="#security">7. Security</a>
+    <a href="#retention">8. Retention</a>
+    <a href="#rights">9. Your rights</a>
+    <a href="#minors">10. Minors</a>
+    <a href="#changes">11. Changes</a>
+    <a href="#contact">12. Contact</a>
+  </nav>
+
+  <h2 id="controller"><span class="n">1.</span>Who is responsible</h2>
+  <p>The service is published by <strong>Toks</strong>, creator of Team Manager eSport, as a private individual on a non-commercial basis. In each team, the <strong>staff</strong> (coach, captain) decides who joins and manages the team's content: they are your first point of contact for your team's data.</p>
+
+  <h2 id="data"><span class="n">2.</span>Data and how it is used</h2>
+  <div class="wrap-table">
+  <table>
+    <thead><tr><th>Data</th><th>Why</th><th>Where it is kept</th></tr></thead>
+    <tbody>
+      <tr><td>Members' <strong>Riot ID</strong> (name#tag) and nickname</td><td>Identify each member and show their public stats to their team</td><td>Team configuration on GitHub</td></tr>
+      <tr><td><strong>Public game stats</strong> (ranked games, champions, rank)</td><td>Track progress and weekly goals</td><td>Read from dpm.lol (and soon from the Riot Games API, see section 4), cached on your device</td></tr>
+      <tr><td><strong>Team content</strong>: schedule, pools and tier lists, champion preferences, goals, coaching notes, chat, forum and idea box (including images), requests to join the team</td><td>Run the team</td><td>The team's GitHub repositories, <strong>encrypted</strong> with the team key (AES-256-GCM)</td></tr>
+      <tr><td><strong>Shared clips</strong></td><td>Review plays with the team</td><td>Encrypted in the team repository. Clips you do not share stay on your PC.</td></tr>
+      <tr><td><strong>Bug reports</strong>: your text, your screenshots and, if you leave it checked, technical info (Windows version, memory, end of the app log)</td><td>Fix problems</td><td>Encrypted and sent to the staff and the publisher</td></tr>
+      <tr><td><strong>Voice, video and screen sharing</strong></td><td>Talk during practice</td><td><strong>Nothing is recorded</strong>: sound and video go directly from one PC to another (peer-to-peer)</td></tr>
+      <tr><td><strong>Screenshots between members</strong></td><td>Show a game situation</td><td>Only with the captured person's permission, adjustable in the app</td></tr>
+      <tr><td><strong>Preferences</strong>: theme, favorites, overlay settings, notifications, chosen profile</td><td>Keep the app the way you like it</td><td>On your device</td></tr>
+      <tr><td><strong>Profile and rewards</strong>: cosmetics, Embers, badges, scores in mini-games and in TMe Kiting / TMe Listen</td><td>Personalize your profile, team-internal leaderboards</td><td>On your device, and in the team's encrypted data for what other members can see</td></tr>
+      <tr><td><strong>Coach keys</strong> (AI, GitHub)</td><td>Let the coach publish and have notes drafted</td><td>Only on the coach's PC, encrypted by Windows</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p>Legal basis: providing the service you use by joining a team (performance of the Terms of Service), and the team's legitimate interest in getting organized. For screenshots and technical info in bug reports, it is your consent, which you can withdraw at any time in the app.</p>
+
+  <h2 id="ingame"><span class="n">3.</span>During your games</h2>
+  <ul>
+    <li>The app reads information from the <strong>League of Legends client</strong> locally on your PC: champion select, game phase, recommended rune pages and, from the loading screen onward, the rank and recent games of the players in your game (for the overlay's player table).</li>
+    <li>This information is shown <strong>only on your screen</strong>. It is not sent to any server of the service and is not kept after the game.</li>
+    <li>To suggest a build, the app asks LoLalytics for the public stats of the champions involved. Only champion names and the role are sent, never your name.</li>
+    <li>The app never reads game memory and never captures your game screen automatically.</li>
+  </ul>
+
+  <h2 id="riotapi"><span class="n">4.</span>Riot Games API data</h2>
+  <p>The service plans to use the official Riot Games API (accounts, matches and leagues) instead of dpm.lol. This data will be used <strong>only to show each team the stats of its own members</strong>. It will be cached for a limited time, never sold, published outside the team or shared with third parties, and used only for the service described here. The API key will never be shipped inside the apps.</p>
+
+  <h2 id="not"><span class="n">5.</span>What the service does not do</h2>
+  <ul>
+    <li>It never asks for a Riot password, email address, phone number or payment details.</li>
+    <li>It contains no ads, no trackers and no analytics. The built-in browser blocks ads and trackers.</li>
+    <li>It does not sell your data or share it for commercial purposes.</li>
+    <li>It does not build a profile of you outside your team.</li>
+  </ul>
+
+  <h2 id="services"><span class="n">6.</span>Online services contacted</h2>
+  <p>Like any web page, these services see your IP address when the app contacts them.</p>
+  <div class="wrap-table">
+  <table>
+    <thead><tr><th>Service</th><th>What for</th></tr></thead>
+    <tbody>
+      <tr><td>GitHub and GitHub Pages (GitHub, Inc., USA)</td><td>Downloads, updates, team configuration and encrypted team data</td></tr>
+      <tr><td>dpm.lol</td><td>Players' public stats</td></tr>
+      <tr><td>LoLalytics</td><td>Champions' public stats (builds, matchups)</td></tr>
+      <tr><td>Data Dragon, CommunityDragon, official League of Legends websites</td><td>Game images, sounds and data</td></tr>
+      <tr><td>PeerJS (connection broker) and Google and Twilio STUN servers</td><td>Set up the voice connection between two PCs (they receive neither sound nor video)</td></tr>
+      <tr><td>YouTube, Twitch</td><td>Esports videos and streams, when you open them</td></tr>
+      <tr><td>Discord</td><td>Team announcements posted to the team's Discord server, if staff enables it</td></tr>
+      <tr><td>Anthropic (Claude), Mistral, Google (Gemini)</td><td>AI-drafted notes, only when the coach asks, with their own key: only the note's topic is sent</td></tr>
+      <tr><td>Practice and stats websites opened from the app (op.gg, mid.gg, lynge.tv…)</td><td>Only when you open them yourself</td></tr>
+      <tr><td>Microsoft Store</td><td>Installing the launcher, if you use the Store</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p>Some of these services are located outside the European Union, notably in the United States. GitHub, Google and Microsoft participate in the EU–US Data Privacy Framework.</p>
+
+  <h2 id="security"><span class="n">7.</span>Security</h2>
+  <ul>
+    <li>A team's private content is encrypted with a key derived from the team code: without the code it is unreadable, even to GitHub. The encryption used, AES-256-GCM, is a worldwide standard, the same one used by encrypted messaging apps and HTTPS websites.</li>
+    <li>Codes are never stored in plain text: only a hash (scrypt) is kept.</li>
+    <li>The coach's keys stay on their PC, protected by Windows encryption.</li>
+    <li>All exchanges use HTTPS.</li>
+  </ul>
+
+  <h2 id="retention"><span class="n">8.</span>Retention</h2>
+  <ul>
+    <li>Data on your device: until you delete it or uninstall the app. Clips you do not keep are deleted automatically according to your setting.</li>
+    <li>Team data: as long as the team exists, or until staff deletes it or it is deleted on request.</li>
+    <li>Bug reports: kept while the problem is being fixed, then deleted by the staff or the publisher.</li>
+    <li>Game data (overlay): not kept after the game.</li>
+  </ul>
+
+  <h2 id="rights"><span class="n">9.</span>Your rights</h2>
+  <p>Under the GDPR, you can ask to access, correct, delete or port your data, or object to its use. To do so, ask your team's staff or contact the publisher (see section 12). You will get an answer within one month. You can also lodge a complaint with the French data protection authority, the <a href="https://www.cnil.fr/en/" rel="noopener">CNIL</a>, or your local authority.</p>
+
+  <h2 id="minors"><span class="n">10.</span>Minors</h2>
+  <p>In France, you must be 15, or have a parent's or guardian's consent, to use the service. The service does not ask for your age and collects nothing more about minors.</p>
+
+  <h2 id="changes"><span class="n">11.</span>Changes</h2>
+  <p>This policy may change, for example when a feature is added. The date at the top of the page shows the latest version, and significant changes are announced in the app.</p>
+
+  <h2 id="contact"><span class="n">12.</span>Contact</h2>
+  <ul>
+    <li>In the app: <strong>Settings › Report a bug</strong>.</li>
+    <li>Online: the project's <a href="https://github.com/Toka120/fire-team-lol/issues" rel="noopener">GitHub page</a> (Issues tab). Do not post personal information there: just say you would like to be contacted.</li>
+    <li>For your team's data: your team's coach or captain.</li>
+  </ul>
+</main>
+<footer class="site">
+  <nav aria-label="Site links">
+    <a href="en/">Home</a><a href="terms.html">Terms of Service</a><a href="privacy.html">Privacy Policy</a><a href="./" hreflang="fr" lang="fr">Français</a>
+  </nav>
+  <p class="riot">Team Manager eSport isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.</p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,346 @@
+2610|✏️ Customize
+2611|Choose what shows on your home page
+2612|🔴 {0} teammate{1} in game
+2613|📅 {0} schedule answer{1}
+2614|🟣 Toks42o is live
+2615|📌 Pinned
+2616|The sections you chose
+2617|The sections you open most · "Customize" to choose your own
+2618|Your shortcuts
+2619|After
+2620|Before
+2621|Remove from home
+2622|🎓 Book a one-on-one coaching slot
+2623|📅 Today: no session planned
+2624|See this week's schedule →
+2625|Next session: {0} · see this week's schedule →
+2626|See this week's schedule
+2627|📅 Today
+2628|5 players ✓
+2629|Click to see this week's schedule and reply →
+2630|Weekend 5v5
+2632|Ranked Flex
+2633|Ranked Solo/Duo
+2634|Normal (blind)
+2635|Normal (draft)
+2636|Swiftplay
+2641|Custom game
+2643|One for All
+2645|Versus AI
+2647|Rift (normal or ranked)
+2648|Ultimate Spellbook
+2649|Practice Tool
+2655|Mountain
+2656|Cloud
+2657|Towers destroyed
+2658|0 dragons
+2659|Voidgrubs
+2660|· vision {0}
+2661|Inhibitor destroyed
+2662|Voidgrub
+2663|Tower destroyed
+2665|Baron{0}
+2666|Executed
+2667|Monster
+2668|Minions
+2669|Opens League of Legends spectator mode (the LoL client must be open). Riot enforces a 3-minute delay.
+2670|✓ LoL spectator mode is starting…
+2671|👁 Spectate {0}
+2674|📺 See {0}'s screen
+2675|Game feed
+2676|lvl {0} · {1} CS
+2677|In game now
+2678|· {0} games
+2679|{0} Team Manager eSport player{1}{2}
+2680|Game time has stopped moving: game paused, loading screen, or the player's app no longer follows.
+2681|⏸ frozen for {0}
+2682|Details ▾
+2683|Hide ▴
+2684|IN GAME
+2685|Game details arrive as soon as their app sends them (Team Manager eSport open on their side, "Show my game" enabled).
+2688|🔁 Subs
+2689|Coming soon
+2690|Player to come
+2693|In voice
+2694|Open the voice channel
+2695|No games
+2696|losses
+2697|KDA {0} · {1} deaths/game
+2698|🔥 {0} wins in a row
+2699|🥶 {0} losses in a row
+2700|🎯 Goal reached
+2703|❔ {0} games off pool
+2704|💀 {0} deaths/game
+2706|no shared stats for this player yet
+2707|stats unavailable
+2708|🏆 Weekend 5v5
+2711|{0} Team stats · {1}
+2712|No 5v5 played together yet
+2713|No flex played together yet
+2714|{0} with at least 2 FIRE players · good and bad plays, strategy, strengths
+2715|Play a ranked 5v5 with 2 or more of you: it will show here.
+2716|Play a flex with 2 or more of you: it will show here.
+2717|Searching dpm.lol…
+2718|See the analysis →
+2719|⟳ Reading new games on dpm.lol…
+2720|⚠ dpm.lol didn't respond ({0}): already known games shown
+2721|👥 Team
+2722|at least 2 FIRE players
+2723|Team stats · {0}
+2724|👥 Starters ({0})
+2725|🔄 With the subs ({0})
+2726|🔄 Games with the subs (the starters don't have enough games together yet).
+2727|{0} ({1}) played together since {2} · {3}
+2728|No game ({0}) played with 2 or more of you has been found in the players' history yet. They will show here from the next update.
+2729|📊 What decides your games
+2730|📜 The games
+2731|🤝 Who plays with whom
+2732|🧭 Summary and strategy
+2733|🧭 Recommended game plan
+2734|❌ Bad team plays, and what to do
+2735|Nothing alarming in these games. 👍
+2736|🎯 The strategy to take
+2737|✅ Good team plays
+2738|Not enough games yet to draw a conclusion.
+2739|💪 Your strengths
+2740|Analysis based on {0} ({1}). A conclusion needs at least 3 to 4 games; the more you play together, the more reliable it is.
+2742|✓ better than the opponent
+2743|✗ worse than the opponent
+2744|⏱️ Gold at 15 min
+2745|The whole team's lead (+) or deficit (−), on average.
+2746|Dragons per game
+2747|Voidgrubs per game
+2748|Barons per game
+2749|Towers per game
+2750|Vision per minute
+2751|Pinks per game
+2752|💀 Deaths per game
+2753|{0} in wins, {1} in losses.
+2754|🩸 First blood
+2755|Share of games where the first kill is yours.
+2756|Your win rate depending on what happens
+2757|The bigger the gap between two lines, the more this factor decides your games.
+2759|They take more
+2760|You take more
+2762|They take Baron
+2763|You take Baron
+2764|🪱 Voidgrubs
+2765|About even
+2766|Behind (−1,000 or more)
+2767|Ahead (+1,000 or more)
+2768|Theirs
+2769|Yours
+2770|⌛ Duration
+2771|25 to 32 min
+2772|Under 25 min
+2773|Over 32 min
+2774|📈 Right now
+2775|The last 10 games
+2776|👥 By number of FIRE players
+2777|🤝 Duos
+2778|Win rate when these two players play together.
+2779|🙋 Each player in a team
+2781|Gold at 15 min
+2782|Win rate
+2783|🧩 Players who complete the team
+2784|Players outside Team Manager eSport seen at least 2 times in your team (often the 5th in 5v5).
+2785|Unknown player
+2786|⭐ Champions played as a team (2 games or more)
+2789|{0} to {1} · {2} min · {3} FIRE players
+2790|🩸 first blood
+2791|⏱️ {0} at 15 min
+2792|🌌 Northern lights
+2793|Waving green, blue and purple
+2794|🔥 Phoenix
+2795|Fire turning to gold, with a flash
+2796|💎 Prism
+2797|A diamond ring with rainbow reflections
+2798|🦅 Phoenix wings
+2799|A double ring of fire that breathes
+2801|A flowing lava plate
+2802|🌈 Prism
+2803|Reflections sliding under your name
+2804|🃏 Volcano
+2805|Black and ember profile card
+2806|👑 Phoenix pack
+2807|The whole Phoenix set at once, profile effect included
+2808|Common
+2809|Epic
+2810|Legendary
+2811|Mythic
+2813|Play a ranked game
+2814|Play 2 ranked games
+2815|Play 3 ranked games
+2816|Win a ranked game
+2817|Win 2 ranked games
+2818|A game with 5 deaths or fewer
+2819|A game with 2 deaths or fewer
+2820|A game with a KDA of 3 or more
+2821|A game with a KDA of 5 or more
+2822|Take part in 55% of your team's kills
+2823|Place 2 control wards in a game
+2824|Destroy 3 enemy wards in a game
+2825|A win in under 25 minutes
+2826|7 CS per minute in a game
+2827|+10 CS lead at 15 min
+2828|Get a solo kill in lane
+2829|Take 2 tower plates
+2830|50 jungle camps before 10 min
+2831|Take part in 65% of your team's kills
+2832|+300 gold lead over the enemy jungler at 15 min
+2833|6 CS per minute in a game
+2834|7.5 CS per minute in a game
+2835|Deal 25% of your team's damage
+2836|+8 CS lead at 15 min
+2837|8 CS per minute in a game
+2838|Deal 28% of your team's damage
+2839|A game with 3 deaths or fewer
+2840|Get 8 kills in a game
+2841|45 vision score in a game
+2842|Place 3 control wards in a game
+2843|Get 15 assists in a game
+2844|Destroy 5 enemy wards in a game
+2845|Check your stats
+2846|Follow a champion select in Live draft
+2847|Record a clip
+2848|Solve the puzzle of the day
+2849|Answer 3 lane scenarios
+2850|Finish a quiz or a path step
+2851|Drop by the team's voice
+2852|Write a message to the team
+2853|Reply to this week's schedule
+2854|Solve 3 draft puzzles
+2855|Check the current tier list
+2856|Read the latest LoL patch
+2857|Follow esports
+2858|Change a cosmetic in the shop
+2859|Finish 3 quizzes or path steps
+2860|Answer 6 lane scenarios
+2861|✅ Challenge completed
+2862|{0}: collect your {1} Embers.
+2863|7th day in a row chest
+2864|Daily login ({0} day{1} in a row)
+2865|(streak reduced: {0} day{1} missed)
+2866|+{0} Embers · {1} day{2} in a row{3}.
+2867|🎁 7th day chest!
+2868|🔥 Daily login
+2869|Daily login
+2870|7th day chest
+2871|You opened the chest!
+2872|Day {0} complete ✓
+2873|Embers 🔥
+2874|Chest
+2875|Day {0}
+2876|· chest in {0} day{1}
+2877|· streak reduced ({0} day{1} missed)
+2878|· balance: {0} Embers
+2879|{0} day{1} in a row
+2880|{0} day{1} in a row{2} · balance: {3} Embers{4}
+2881|Great!
+2882|See my rewards
+2883|Challenge:
+2884|Challenge: {0}{1}
+2885|· come back every day
+2886|🎁 Rewards
+2887|{0} · come back every day
+2888|Earn Embers by logging in and completing your challenges. They unlock cosmetics in the shop.
+2889|🎁 Collect everything ({0})
+2890|{0} Embers before level {1}
+2891|📅 Daily login
+2892|{0} day{1} in a row. Each day gives a little more, the 7th day opens a chest. A missed day lowers the streak by 2.
+2893|chest opened,
+2894|✓ Today: {0}+{1} Embers already added to your balance
+2895|In the section
+2896|Enter your account in My stats
+2897|For all positions · checked on today's ranked games
+2898|Collected ✓
+2899|Completed!
+2900|Your games haven't been read yet
+2901|In the {0} section
+2902|Challenge {0}: counted on your games played {1} {2}
+2903|Collect
+2904|My stats
+2905|🎯 Daily challenges
+2906|⟳ Check my games
+2907|Reading…
+2908|Six new challenges every day at midnight: three on your ranked games (checked automatically with your stats) and three in Team Manager eSport.
+2909|🏅 Weekly challenge
+2910|Complete {0} daily challenges this week: +{1} Embers and the "Regular" badge.
+2911|✓ Collected this week
+2913|Weekly challenge
+2914|Collect +
+2915|Collect +{0} 🔥
+2916|🎉 Event in progress: challenge Embers are multiplied by {0}!
+2917|🤝 Team goal
+2918|{0} ranked games between all of you this week. If the team makes it, everyone gets +{1} Embers.
+2919|Team goal
+2920|🏆 Weekly leaderboard
+2921|Just for fun: the Embers earned this week in the team. Being first gives nothing more. Reset every Monday.
+2922|{0} challenge{1} · streak {2} d · lvl {3}
+2923|Nobody has Embers yet this week: be the first!
+2924|📜 Latest earnings
+2925|🏅 Badges:
+2926|Regular × {0}
+2927|🛍️ Spend your Embers
+2928|Rare 100 to 150 (fonts, gradients, cards) · Epic 250 to 400 (plates, name effects, decorations) · Legendary 500 to 800 (banners, profile effects, companions) · Mythic 1,000 and more (packs and the Ember Collection, exclusive even for Alpha).
+2929|Open the shop
+2930|⚠ Could not read
+2931|dpm.lol isn't responding right now. Try again in a moment.
+2932|Embers
+2933|🔒 You still need
+2934|Premium Elite
+2935|Premium Player
+2936|🔒 You need {0} more Embers
+2937|This Ember Collection item costs {0} Embers (you have {1}). Earn them in "Rewards".
+2938|Unlock it with {0} Embers (you have {1}), or with the {2} plan. Earn Embers in "Rewards".
+2939|Unlock this cosmetic for {0} Embers? (you'll have {1} left)
+2940|Cosmetic unlocked
+2941|This pack costs {0} Embers (you have {1}). Earn them in "Rewards".
+2942|Unlock this pack for {0} Embers? All its pieces will be yours. (you'll have {1} left)
+2943|Pack unlocked
+2944|Adjustment by the creator
+2945|Adjustment by the creator{0}
+2946|🔥 Your Embers have been adjusted
+2947|{0} Embers{1}. You have {2} left.
+2948|🎁 You received a gift!
+2949|The creator of Team Manager eSport sent you a gift. Open Team Manager eSport to discover it.
+2950|{0} Event in progress
+2951|Card
+2952|Companion
+2953|Decoration
+2954|Gradient
+2955|Message effect
+2956|Profile effect
+2957|Name effect
+2958|Plate
+2959|Font
+2960|🛠️ Maintenance active: the whole team sees the maintenance screen. You keep going. (Turn it off in the Team Manager eSport Launcher studio)
+2961|🛠️ Team Manager eSport under maintenance
+2962|Team Manager eSport will be back very soon.
+2963|Team Manager eSport under maintenance
+2964|Team Manager eSport is under maintenance
+2965|An update is in progress. Team Manager eSport will be back very soon.
+2966|Team Manager eSport unlocks itself as soon as it's done: no need to restart it.
+2967|⟳ Check again
+2968|Close Team Manager eSport
+2969|✅ Maintenance over
+2970|Team Manager eSport is back. Have fun!
+2971|your team
+2972|You're coach of {0}. Click to switch to coach of {1}: you'll be able to edit everything (schedule, pools, members). Team Manager eSport restarts in 2 seconds.
+2973|⇄ Coach of
+2974|⇄ Coach of {0}
+2975|Switch to {0}?
+2976|Your code (e.g. FIRE-XXXX-XXXX) or your Premium key
+2977|Confirm
+2978|(it's used in the Classic version, without a team code)
+2979|⭐ {0} activated{1}!{2}
+2980|this key has been removed
+2981|key refused
+2982|👑 Admin code accepted{0}: Team Manager eSport is restarting…
+2983|🧪 Dev code accepted{0}: Team Manager eSport is restarting…
+2984|🎓 Coach code for both teams accepted: Team Manager eSport is restarting. The ⇄ button at the top switches from Alpha to Bravo.
+2985|🎓 Coach code for {0} added: in Player stats and Schedule, switch from Alpha to {1} with the top bar.
+2986|✅ Team code accepted: Team Manager eSport is restarting…
+2987|🎓 Coach code accepted: Team Manager eSport is restarting in coach mode…
+2988|🔁 Substitute code accepted: Team Manager eSport is restarting…
+2989|👑 Captain mode enabled: you can accept members, choose roles and manage the schedule.

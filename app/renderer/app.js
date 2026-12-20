@@ -260,17 +260,21 @@
   };
 
   // ---------- Petits outils ----------
+  // Langue : les textes passés à h() sont traduits à l'affichage (voir i18n.js). Le code garde les textes français.
+  const TR = (s) => (window.I18N ? window.I18N.t(s) : s);
+  const TR_ATTR = new Set(['title', 'placeholder', 'aria-label', 'alt', 'data-tip']);
+  try { if (window.I18N && window.fire && window.fire.setLang) window.fire.setLang(window.I18N.lang); } catch (e) { /* version web */ }
   function h(tag, attrs, ...kids) {
     const e = document.createElement(tag);
     if (attrs) for (const [k, v] of Object.entries(attrs)) {
       if (v == null || v === false) continue;
       if (k === 'class') e.className = v;
       else if (k.startsWith('on') && typeof v === 'function') { e.addEventListener(k.slice(2), v); (e.__on || (e.__on = {}))[k.slice(2)] = v; }
-      else e.setAttribute(k, v === true ? '' : String(v));
+      else e.setAttribute(k, v === true ? '' : (TR_ATTR.has(k) ? TR(String(v)) : String(v)));
     }
     for (const kid of kids.flat(Infinity)) {
       if (kid == null || kid === false) continue;
-      e.append(kid instanceof Node ? kid : document.createTextNode(String(kid)));
+      e.append(kid instanceof Node ? kid : document.createTextNode(typeof kid === 'string' ? TR(kid) : String(kid)));
     }
     return e;
   }
@@ -348,7 +352,7 @@
   // Ajouter ou changer un bandeau ne demande pas de nouvelle version de l'app.
   const bandeau = (p) => p.capitaine ? { texte: '👑 Chef d’équipe', theme: 'gold' }
     : p.bandeau && p.bandeau.texte ? { texte: String(p.bandeau.texte).slice(0, 40), theme: ['gold', 'star', 'fire', 'emerald', 'ruby', 'blade'].includes(p.bandeau.theme) ? p.bandeau.theme : 'fire' } : null;
-  const dateFr = (ymd) => { const d = new Date(ymd + 'T00:00:00'); return `${d.getDate() === 1 ? '1er' : d.getDate()} ${d.toLocaleDateString('fr-FR', { month: 'long' })}`; };
+  const dateFr = (ymd) => { const d = new Date(ymd + 'T00:00:00'); return `${d.getDate() === 1 && !(window.I18N && I18N.lang !== 'fr') ? '1er' : d.getDate()} ${d.toLocaleDateString((window.I18N ? I18N.loc : 'fr-FR'), { month: 'long' })}`; };
   // Games obligatoires ajoutées par le coach à un joueur pour la semaine en cours (lundi → dimanche).
   const bonusFor = (slug, mon) => (((S.bonus || {})[mon || mondayOf(todayYmd())] || {})[slug]) || 0;
   function objFor(p, d) {
@@ -423,7 +427,7 @@
     if (ownStart(p)) return `depuis le ${dateFr(ownStart(p))} ${ownStart(p).slice(0, 4)}`;
     if (S.period === 'debut' && S.debut) return `depuis le ${dateFr(S.debut)}`;
     if (S.period === 'obj' && S.obj) return `cette semaine (depuis le ${dateFr(S.obj.debut)})`;
-    if (S.period === 'since' && S.since) { const d = new Date(S.since + 'T00:00:00'); return `depuis le ${d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })}`; }
+    if (S.period === 'since' && S.since) { const d = new Date(S.since + 'T00:00:00'); return `depuis le ${d.toLocaleDateString((window.I18N ? I18N.loc : 'fr-FR'), { day: 'numeric', month: 'long' })}`; }
     if (S.period === '1') return "aujourd'hui";
     if (S.period === 'annee') return `depuis le 1er janvier ${new Date().getFullYear()}`;
     if (S.period === 'tout') return 'sur tout l’historique';
@@ -511,7 +515,11 @@
     inp.onkeydown = (e) => { $('code-err').hidden = true; if (e.key === 'Enter') go(); };
     if (!$('lock-basic')) $('code-ok').parentElement.after(h('div', { id: 'lock-basic', class: 'lock-basic' },
       h('button', { class: 'btn-ghost', onclick: () => { save('fire.basique', true); enterBasic(); } }, 'Continuer en version Classique'),
-      h('small', { class: 'muted' }, 'Sans code d’équipe : Kiting, Listen, tes clips, la boutique de base, l’e-sport et les patchs LoL. Une clé Premium Joueur débloque l’apprentissage.')));
+      h('small', { class: 'muted' }, 'Sans code d’équipe : TMe Kiting, TMe Listen, tes clips, la boutique de base, l’e-sport et les patchs LoL. Une clé Premium Joueur débloque l’apprentissage.')));
+    // Choix de la langue dès le premier écran (la langue de Windows est prise par défaut).
+    if (!$('lock-lang') && window.I18N) $('lock-basic').after(h('div', { id: 'lock-lang', class: 'lock-lang no-i18n', role: 'group', 'aria-label': 'Langue · Language' },
+      window.I18N.langs.map((x) => h('button', { class: 'btn-ghost small-btn' + (x.code === window.I18N.lang ? ' on' : ''), 'aria-pressed': String(x.code === window.I18N.lang),
+        onclick: () => { if (x.code !== window.I18N.lang) { window.I18N.set(x.code); location.reload(); } } }, (x.code === window.I18N.lang ? '✓ ' : '') + x.name))));
   }
 
   function showApp() {
@@ -1165,13 +1173,49 @@
 
   // ----- Overlay en jeu (2.0.102) : réglages envoyés au processus principal, qui gère la fenêtre transparente -----
   const OVC = { cfg: null, loading: false, demo: false };
+  // Langue de l'app. Le choix est gardé sur ce PC ; au premier lancement, c'est la langue de Windows.
+  // Changer de langue recharge l'app (tout est retraduit d'un coup, comme au démarrage).
+  function langCard() {
+    const L = window.I18N;
+    if (!L) return h('div', { class: 'card settings-card' }, h('p', null, 'Langue indisponible.'));
+    const pick = (code) => { if (code === L.lang) return; L.set(code); location.reload(); };
+    return h('div', { class: 'card settings-card' },
+      h('h2', null, '🌐 Langue · Language'),
+      h('p', { class: 'muted small no-i18n' }, 'Choisis la langue de Team Manager eSport. · Choose the language of Team Manager eSport.'),
+      h('div', { class: 'row no-i18n', role: 'radiogroup', 'aria-label': 'Langue · Language' }, L.langs.map((x) =>
+        h('button', { class: x.code === L.lang ? 'btn-fire small-btn' : 'btn-ghost small-btn', role: 'radio', 'aria-checked': x.code === L.lang ? 'true' : 'false', disabled: L.has(x.code) ? null : true, onclick: () => pick(x.code) }, x.name))),
+      h('p', { class: 'muted small no-i18n' }, 'Les guides, cours et quiz restent en français pour l’instant. · Guides, lessons and quizzes are still in French for now.'));
+  }
+  // ----- Rubrique « Overlay en jeu » : ce que montre l'overlay à chaque moment de la partie, et tous ses réglages -----
+  const ovRedraw = () => { if (S.section === 'overlay') renderOverlay(); else if (S.section === 'settings') renderSettings(); };
+  function renderOverlay() {
+    const api = window.fire.overlay;
+    const c = OVC.cfg || {};
+    if (api && !OVC.cfg && !OVC.loading) { OVC.loading = true; api.get().then((x) => { OVC.cfg = x; OVC.loading = false; ovRedraw(); }).catch(() => { OVC.loading = false; }); }
+    const key = (k) => String(k || '').replace(/Shift/g, (window.I18N && window.I18N.lang !== 'fr' ? 'Shift' : 'Maj'));
+    const state = (on) => h('span', { class: 'ovp-st' + (c.on && on ? ' on' : '') }, c.on && on ? '● Affiché' : '○ Masqué');
+    const moment = (n, ico, title, text, on, extra) => h('div', { class: 'card ovp-m' },
+      h('div', { class: 'ovp-mh' }, h('span', { class: 'ovp-n' }, n), h('span', { class: 'ovp-ico', 'aria-hidden': 'true' }, ico), h('b', null, title), api ? state(on) : null),
+      h('p', { class: 'muted small' }, text), extra || null);
+    $('view').replaceChildren(
+      h('header', { class: 'sec-hero' }, h('div', { class: 'sec-ico' }, '🎮'), h('div', null, h('h1', { class: 'title' }, 'Overlay en jeu'),
+        h('p', { class: 'muted' }, 'Les infos utiles par-dessus League of Legends, sans Alt+Tab : ta draft et tes runes, puis ton build complet en partie, et le rang des joueurs. Transparent, il laisse passer tes clics.'))),
+      api && OVC.cfg && !c.on ? h('div', { class: 'card ovp-off' }, h('b', null, 'L’overlay est désactivé.'), h('span', { class: 'muted small' }, 'Active-le dans les réglages ci-dessous : il s’affichera à ta prochaine partie.')) : null,
+      h('div', { class: 'ovp-grid' },
+        moment('1', '⚡', 'Sélection des champions', 'Ton vis-à-vis, les deux équipes, tes sorts et les pages de runes conseillées par Riot, à importer en un clic.', c.draft),
+        moment('2', '⏳', 'Écran de chargement', 'Un bandeau discret en haut au centre : ta rune principale, tes runes et tes sorts.', c.draft),
+        moment('3', '🛒', 'En partie', 'Ton build complet, du premier au sixième objet, contre ton vis-à-vis, avec le % de choix et de victoire de chaque objet (LoLalytics).', c.game),
+        moment('4', '👥', 'Joueurs de la partie', 'À partir du chargement : le rang de chacun et ses dernières parties sur son champion.', c.scout,
+          h('p', { class: 'small' }, h('kbd', null, key(c.keyScout || 'Alt+Shift+S')), ' ouvre ou ferme le tableau.'))),
+      overlayCard());
+  }
   function overlayCard() {
     const api = window.fire.overlay;
     if (!api) return uxCard('🎮 Overlay en jeu', 'L’overlay est disponible dans la version Windows de Team Manager eSport.');
-    if (!OVC.cfg) { if (!OVC.loading) { OVC.loading = true; api.get().then((c) => { OVC.cfg = c; OVC.loading = false; if (S.section === 'settings') renderSettings(); }).catch(() => { OVC.loading = false; }); } return uxCard('🎮 Overlay en jeu', 'Chargement…'); }
+    if (!OVC.cfg) { if (!OVC.loading) { OVC.loading = true; api.get().then((c) => { OVC.cfg = c; OVC.loading = false; ovRedraw(); }).catch(() => { OVC.loading = false; }); } return uxCard('🎮 Overlay en jeu', 'Chargement…'); }
     const c = OVC.cfg;
-    const set = async (patch) => { OVC.cfg = Object.assign({}, c, patch); renderSettings(); const r = await api.set(patch).catch(() => null); if (r) { OVC.cfg = r; renderSettings(); } };
-    const key = (k) => String(k || '').replace(/Shift/g, 'Maj');
+    const set = async (patch) => { OVC.cfg = Object.assign({}, c, patch); ovRedraw(); const r = await api.set(patch).catch(() => null); if (r) { OVC.cfg = r; ovRedraw(); } };
+    const key = (k) => String(k || '').replace(/Shift/g, (window.I18N && window.I18N.lang !== 'fr' ? 'Shift' : 'Maj'));
     const tog = (k, label) => h('button', { class: 'chip', 'aria-pressed': String(!!c[k]), onclick: () => set({ [k]: !c[k] }) }, (c[k] ? '✓ ' : '') + label);
     const range = h('input', { type: 'range', min: 30, max: 100, step: 5, value: c.opacity, class: 'ov-range', 'aria-label': 'Opacité du fond de l’overlay' });
     const pct = h('b', null, c.opacity + ' %');
@@ -1195,8 +1239,8 @@
         h('p', null, h('kbd', null, key(c.keyHide)), ' cache ou réaffiche l’overlay.', c.keysOk && !c.keysOk.hide ? h('span', { class: 'bad' }, ' ⚠ Raccourci déjà pris par une autre appli.') : null),
         c.scout ? h('p', null, h('kbd', null, key(c.keyScout || 'Alt+Shift+S')), ' ouvre ou ferme le tableau des joueurs de la partie (dès l’écran de chargement) : leur rang et leurs dernières parties sur leur champion.',
           c.keysOk && c.keysOk.scout === false ? h('span', { class: 'bad' }, ' ⚠ Raccourci déjà pris par une autre appli.') : null) : null,
-        h('div', { class: 'row' }, h('button', { class: 'btn-fire', disabled: OVC.demo ? true : null, onclick: () => { OVC.demo = true; renderSettings(); api.demo().catch(() => {}); setTimeout(() => { OVC.demo = false; if (S.section === 'settings') renderSettings(); }, 10000); } }, OVC.demo ? 'Aperçu affiché (10 s)…' : '👁 Voir un aperçu (10 s)'),
-          c.scout && api.scoutDemo ? h('button', { class: 'btn-ghost', disabled: OVC.demo ? true : null, onclick: () => { OVC.demo = true; renderSettings(); api.scoutDemo().catch(() => {}); setTimeout(() => { OVC.demo = false; if (S.section === 'settings') renderSettings(); }, 10000); } }, '👥 Aperçu du tableau des joueurs') : null),
+        h('div', { class: 'row' }, h('button', { class: 'btn-fire', disabled: OVC.demo ? true : null, onclick: () => { OVC.demo = true; ovRedraw(); api.demo().catch(() => {}); setTimeout(() => { OVC.demo = false; ovRedraw(); }, 10000); } }, OVC.demo ? 'Aperçu affiché (10 s)…' : '👁 Voir un aperçu (10 s)'),
+          c.scout && api.scoutDemo ? h('button', { class: 'btn-ghost', disabled: OVC.demo ? true : null, onclick: () => { OVC.demo = true; ovRedraw(); api.scoutDemo().catch(() => {}); setTimeout(() => { OVC.demo = false; ovRedraw(); }, 10000); } }, '👥 Aperçu du tableau des joueurs') : null),
         h('div', { class: 'card ov-note' },
           h('p', null, h('b', null, 'Important : '), 'règle League of Legends en « Plein écran fenêtré » (Paramètres du jeu › Vidéo › Mode fenêtre). Aucun overlay ne peut s’afficher par-dessus le plein écran classique.'),
           h('p', { class: 'muted small' }, 'L’overlay respecte les règles de Riot : il montre seulement des infos connues avant la partie (draft, runes, build conseillé d’après LoLalytics, rang et historique des joueurs), sans timers adverses ni alertes pendant le jeu. Les joueurs ne sont jamais montrés pendant la sélection des champions, où Riot les cache. Rien n’est injecté dans le jeu : c’est une fenêtre posée par-dessus.'),
@@ -1207,7 +1251,7 @@
   // Comme Discord : des groupes (titres gris) et leurs sous-menus ; certaines pages ont des onglets en haut.
   const SET_GROUPS = [
     ['Paramètres utilisateur', [['compte', '🪪', 'Mon compte'], ['profil', '👤', 'Profil'], ['confid', '🔒', 'Confidentialité'], ['appareils', '💻', 'Mes appareils']]],
-    ['Application', [['rapide', '⚡', 'Préréglages'], ['apparence', '🎨', 'Apparence'], ['texte', '🔤', 'Polices et taille'], ['access', '♿', 'Accessibilité'], ['voix', '🎙️', 'Voix et vidéo'],
+    ['Application', [['rapide', '⚡', 'Préréglages'], ['apparence', '🎨', 'Apparence'], ['langue', '🌐', 'Langue · Language'], ['texte', '🔤', 'Polices et taille'], ['access', '♿', 'Accessibilité'], ['voix', '🎙️', 'Voix et vidéo'],
       ['notifs', '🔔', 'Notifications'], ['menu', '🧭', 'Menu'], ['raccourcis', '⌨️', 'Raccourcis clavier'], ['overlay', '🎮', 'Overlay en jeu'], ['streamer', '📺', 'Mode streamer'], ['ouverture', '🚀', 'Ouverture de Team Manager eSport'],
       ['stockage', '💾', 'Stockage'], ['modifs', '📝', 'Réglages modifiés'], ['avance', '⚙️', 'Avancé']]],
     ['Team Manager eSport', [['nouveautes', '🆕', 'Nouveautés'], ['maj', '🔄', 'Mises à jour'], ['reparer', '🩺', 'Réparer Team Manager eSport'], ['bug', '🐞', 'Signaler un bug'], ['apropos', 'ℹ️', 'À propos']]],
@@ -1735,7 +1779,7 @@
   function advancedCards(extra) {
     const A = window.fire.adv;
     if (A && ADV.gpu == null) { A.gpu().then((g) => { ADV.gpu = g; renderSettings(); }).catch(() => {}); A.cacheSize().then((n) => { ADV.cache = n; renderSettings(); }).catch(() => {}); ADV.gpu = {}; }
-    const mb = (n) => `${(Number(n || 0) / 1048576).toLocaleString('fr-FR', { maximumFractionDigits: 1 })} Mo`;
+    const mb = (n) => `${(Number(n || 0) / 1048576).toLocaleString((window.I18N ? I18N.loc : 'fr-FR'), { maximumFractionDigits: 1 })} Mo`;
     const imp = h('input', { type: 'file', accept: '.json,application/json', hidden: true, onchange: (e) => { const f = e.target.files && e.target.files[0]; if (f) importPrefs(f); } });
     return [
       uxCard('💾 Sauvegarder mes réglages', 'Thème, polices, notifications, vocal, profil… dans un fichier, pour tout retrouver sur un autre PC. Le code d’équipe n’est jamais dedans.',
@@ -2106,7 +2150,7 @@
     uxCard('⏪ Revenir à une version précédente', 'Si une mise à jour te pose problème : Team Manager eSport télécharge l’installeur officiel de la version choisie, vérifie qu’il est intact, puis se réinstalle. Les mises à jour automatiques se mettent alors en pause.',
       UPP.p.hold ? h('div', { class: 'row upd-hold' }, h('span', null, `⏸ Mises à jour en pause : tu es revenu à la ${UPP.p.hold}.`), h('button', { class: 'btn-fire small-btn', onclick: () => set({ resume: true }) }, '▶ Reprendre les mises à jour')) : null,
       older.length ? h('div', { class: 'row' },
-        h('select', { class: 'inp', style: 'max-width:260px', onchange: (e) => { UPP.pick = e.target.value; } }, h('option', { value: '' }, 'Choisis une version…'), older.map((x) => h('option', { value: x.v, selected: UPP.pick === x.v ? true : null }, `${x.v} (${new Date(x.at).toLocaleDateString('fr-FR')})${x.beta ? ' · bêta' : ''}`))),
+        h('select', { class: 'inp', style: 'max-width:260px', onchange: (e) => { UPP.pick = e.target.value; } }, h('option', { value: '' }, 'Choisis une version…'), older.map((x) => h('option', { value: x.v, selected: UPP.pick === x.v ? true : null }, `${x.v} (${new Date(x.at).toLocaleDateString((window.I18N ? I18N.loc : 'fr-FR'))})${x.beta ? ' · bêta' : ''}`))),
         h('button', { class: 'btn-ghost small-btn', disabled: UPP.busy || !UPP.pick ? null : null, onclick: async () => {
           if (!UPP.pick) { UPP.msg = 'Choisis d’abord une version.'; renderSettings(); return; }
           if (!confirm(`Revenir à la version ${UPP.pick} ? Team Manager eSport va se fermer pour s’installer (tes réglages, messages et codes restent).`)) return;
@@ -2153,7 +2197,7 @@
   function repairCard() {
     const R = REP.r;
     const bad = R ? R.items.filter((x) => x.ok === false) : [];
-    const report = () => R ? `Diagnostic Team Manager eSport ${R.version} (${new Date(R.at || Date.now()).toLocaleString('fr-FR')})\n` + R.items.map((x) => (x.ok ? '✅ ' : '⚠ ') + x.txt).join('\n') : '';
+    const report = () => R ? `Diagnostic Team Manager eSport ${R.version} (${new Date(R.at || Date.now()).toLocaleString((window.I18N ? I18N.loc : 'fr-FR'))})\n` + R.items.map((x) => (x.ok ? '✅ ' : '⚠ ') + x.txt).join('\n') : '';
     return uxCard('🩺 Réparer Team Manager eSport', 'Team Manager eSport vérifie ta connexion, l’équipe, dpm.lol, ton micro, l’espace disque et la version, puis te dit quoi faire en une phrase.',
       h('div', { class: 'row' }, h('button', { class: 'btn-fire small-btn', disabled: REP.busy ? true : null, onclick: repairRun }, REP.busy ? 'Vérification…' : R ? '⟳ Vérifier à nouveau' : '🩺 Lancer la vérification'),
         bad.some((x) => ['cache', 'reload'].includes(x.fix)) ? h('button', { class: 'btn-ghost small-btn', disabled: REP.busy ? true : null, onclick: async () => {
@@ -2252,7 +2296,9 @@
         h('h2', null, 'ℹ️ À propos'),
         h('p', { class: 'small' }, 'Team Manager eSport · ', h('a', { href: 'https://toka120.github.io/fire-team-lol/', target: '_blank' }, 'page de téléchargement'), ' · ',
           h('a', { href: 'https://github.com/Toka120/fire-team-lol/releases', target: '_blank' }, 'toutes les versions'), ' · ',
+          h('a', { href: 'https://toka120.github.io/fire-team-lol/conditions.html', target: '_blank' }, 'conditions d’utilisation'), ' · ',
           h('a', { href: 'https://toka120.github.io/fire-team-lol/confidentialite.html', target: '_blank' }, 'confidentialité')),
+        h('p', { class: 'muted small', lang: 'en' }, "Team Manager eSport isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc."),
         h('p', { class: 'muted small' }, "Team Manager eSport n'est pas approuvé par Riot Games et ne reflète pas les opinions de Riot Games ni de quiconque officiellement impliqué dans la production ou la gestion des propriétés de Riot Games. Riot Games et toutes les propriétés associées sont des marques commerciales ou des marques déposées de Riot Games, Inc."));
     // Comme Discord : plein écran, groupes et sous-menus à gauche, la page à droite, « Échap » pour fermer.
     const tab = SET_TABS.some(([k]) => k === S.setTab) ? S.setTab : 'compte';
@@ -2272,6 +2318,7 @@
       notifs: () => ({ alertes: [notifCard()], dnd: [nDnd], son: [nSon] }[sub]),
       raccourcis: () => shortcutCards(),
       overlay: () => [overlayCard()],
+      langue: () => [langCard()],
       streamer: () => [cStream],
       ouverture: () => [startCard(), lolAutoCard(), C.v2],
       avance: () => advancedCards([C.content]),
@@ -2652,7 +2699,7 @@
     const ia = g.ia;
     const tchip = (t) => h('button', { class: 'chip', onclick: () => { rvSeek(Math.max(0, t - 5)); window.scrollTo({ top: 0, behavior: 'smooth' }); } }, '⏱ ' + mmss(t));
     const headRow = h('div', { class: 'row rv-iah' }, h('h3', null, '🤖 Analyse IA de la partie'),
-      ia ? h('small', { class: 'muted' }, `par ${vocalName(ia.par) || 'le coach'} · ${new Date(ia.at).toLocaleDateString('fr-FR')} · ${ia.images ? ia.images + ' images de la vidéo' : 'sans vidéo'}`) : null,
+      ia ? h('small', { class: 'muted' }, `par ${vocalName(ia.par) || 'le coach'} · ${new Date(ia.at).toLocaleDateString((window.I18N ? I18N.loc : 'fr-FR'))} · ${ia.images ? ia.images + ' images de la vidéo' : 'sans vidéo'}`) : null,
       canRun ? h('button', { class: ia ? 'btn-ghost' : 'btn-fire small-btn', disabled: RV.ia ? '' : null, onclick: () => rvRunIa(g) }, RV.ia ? RV.ia : ia ? '↻ Refaire l’analyse' : '🤖 Lancer l’analyse') : null);
     const kids = [headRow];
     if (RV.iaErr) kids.push(h('p', { class: 'bad small' }, '⚠ ' + RV.iaErr));
@@ -2926,7 +2973,7 @@
     const v = rvVid(); if (v && !v.error) { try { v.currentTime = Math.max(0, RV.t - (RV.g.vod.gt0 || 0)); } catch {} }
     rvPaint();
   }
-  const rvTitle = (g) => { const me = (g.players || []).find((p) => p.n === g.me) || {}; return { me, when: new Date(g.start).toLocaleString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) }; };
+  const rvTitle = (g) => { const me = (g.players || []).find((p) => p.n === g.me) || {}; return { me, when: new Date(g.start).toLocaleString((window.I18N ? I18N.loc : 'fr-FR'), { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) }; };
   function renderRevue() {
     const view = $('view');
     if (MOBILE) RV.tab = 'team';
@@ -2939,7 +2986,7 @@
       return h('button', { class: 'card rv-card' + (win ? ' win' : lose ? ' lose' : ''), onclick: () => rvOpen(x.id, src) },
         me.c ? champIcon(me.c, 44) : h('span', { class: 'rv-q' }, '?'),
         h('div', { class: 'rv-ci' }, h('b', null, `${me.c ? FC.champName(me.c) : 'Partie'} · ${gameModeLabel(x)}`),
-          h('small', { class: 'muted' }, [new Date(x.start).toLocaleString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }), mmss(x.duration || 0), src === 'team' && x.par ? 'partagée par ' + vocalName(x.par) : null, x.notes ? `${x.notes} note${x.notes > 1 ? 's' : ''}` : null].filter(Boolean).join(' · '))),
+          h('small', { class: 'muted' }, [new Date(x.start).toLocaleString((window.I18N ? I18N.loc : 'fr-FR'), { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }), mmss(x.duration || 0), src === 'team' && x.par ? 'partagée par ' + vocalName(x.par) : null, x.notes ? `${x.notes} note${x.notes > 1 ? 's' : ''}` : null].filter(Boolean).join(' · '))),
         h('span', { class: 'rv-res' }, win ? 'Victoire' : lose ? 'Défaite' : ''));
     };
     const list = RV.tab === 'team' ? (RV.team || []) : (RV.list || []);
@@ -3208,7 +3255,7 @@
   const SC = { list: null, rv: null, err: '', edit: null, busy: false };
   const scIsScrim = (x) => x && x.mode === 'CLASSIC' && x.queue && (x.queue.custom || Number(x.queue.id) <= 0);
   const scDay = (t) => { const d = new Date(t); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
-  const scDateFr = (ymd) => new Date(ymd + 'T12:00:00').toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' });
+  const scDateFr = (ymd) => new Date(ymd + 'T12:00:00').toLocaleDateString((window.I18N ? I18N.loc : 'fr-FR'), { weekday: 'short', day: 'numeric', month: 'short' });
   async function scLoad() {
     if (!window.fire.scrims) return;
     const [a, b] = await Promise.all([window.fire.scrims.list().catch((e) => ({ ok: false, error: String(e), list: [] })), window.fire.revues.list().catch(() => ({ list: [] }))]);
@@ -3715,7 +3762,7 @@
     return h('div', { class: 'pt-game' },
       h('div', { class: 'row pt-gh' }, h('button', { class: 'btn-ghost', onclick: () => { PT.game = null; renderParties(); } }, '← Les games'),
         champIcon(p.championName, 48), h('div', null, h('h2', null, `${FC.champName(p.championName)}${p.opponentChampionName ? ' contre ' + FC.champName(p.opponentChampionName) : ''}`),
-          h('small', { class: 'muted' }, `${gameModeLabel({ queue: { id: g.q } })} · ${mmss(g.d)} · ${new Date(g.t).toLocaleString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })}`)),
+          h('small', { class: 'muted' }, `${gameModeLabel({ queue: { id: g.q } })} · ${mmss(g.d)} · ${new Date(g.t).toLocaleString((window.I18N ? I18N.loc : 'fr-FR'), { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })}`)),
         h('span', { class: 'pt-res ' + (p.win ? 'win' : 'lose') }, p.win ? 'Victoire' : 'Défaite')),
       h('div', { class: 'pt-two' },
         h('div', { class: 'card' }, h('h3', null, '🏅 Note de la partie'),
@@ -3835,7 +3882,7 @@
     STF.loading = false;
     if (S.section === 'carnet' && !typing()) renderCarnet();
   }
-  const dayFrT = (t) => new Date(t).toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' });
+  const dayFrT = (t) => new Date(t).toLocaleDateString((window.I18N ? I18N.loc : 'fr-FR'), { weekday: 'short', day: 'numeric', month: 'short' });
   const ago = (t) => { if (!t) return 'jamais'; const m = Math.round((Date.now() - t) / 60000); return m < 2 ? 'à l’instant' : m < 60 ? `il y a ${m} min` : m < 1440 ? `il y a ${Math.round(m / 60)} h` : `il y a ${Math.round(m / 1440)} j`; };
   // Temps passé dans Team Manager eSport sur une période : écarts de moins de 10 min entre deux actions.
   function timeIn(evts, since) { let ms = 0, prev = null; for (const e of evts) { if (e.t < since) { prev = e.t; continue; } if (prev && e.t - prev < 600000) ms += e.t - prev; prev = e.t; } return ms; }
@@ -4663,7 +4710,7 @@
     for (const d of Object.keys(S.plan.jours).filter((x) => x >= todayYmd() && x <= addDays(todayYmd(), 2))) {
       const st = capStart(d), dt = st - now, mine = (S.plan.reponses[d] || {})[me];
       const quand = d === todayYmd() ? 'aujourd’hui' : dayFr(d, { weekday: 'long' });
-      if (dt > 20 * 3600000 && dt < 26 * 3600000 && !mine && !done[d + ':j1']) { done[d + ':j1'] = now; notifyDesk('plan', '📅 Tu n’as pas répondu au planning', `Séance ${quand} à ${new Date(st).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })} : dis si tu viens.`, 'planning'); }
+      if (dt > 20 * 3600000 && dt < 26 * 3600000 && !mine && !done[d + ':j1']) { done[d + ':j1'] = now; notifyDesk('plan', '📅 Tu n’as pas répondu au planning', `Séance ${quand} à ${new Date(st).toLocaleTimeString((window.I18N ? I18N.loc : 'fr-FR'), { hour: '2-digit', minute: '2-digit' })} : dis si tu viens.`, 'planning'); }
       const absent = mine && mine.statut === 'absent';
       if (dt > 40 * 60000 && dt < 80 * 60000 && !absent && !done[d + ':h1']) { done[d + ':h1'] = now; const pl = (cap.plans || {})[d]; notifyDesk('plan', '⏰ Séance dans 1 h', pl && pl.objectif ? '🎯 ' + pl.objectif : 'Prépare-toi, la séance commence bientôt.', 'seances'); }
     }
@@ -5316,7 +5363,7 @@
     if (!m) return null;
     const dt = new Date(m.t);
     const today = FC.ymd(dt) === FC.ymd(new Date());
-    const quand = today ? `aujourd'hui à ${hm(m.t)}` : `${dt.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })} à ${hm(m.t)}`;
+    const quand = today ? `aujourd'hui à ${hm(m.t)}` : `${dt.toLocaleDateString((window.I18N ? I18N.loc : 'fr-FR'), { day: 'numeric', month: 'short' })} à ${hm(m.t)}`;
     return `Dernière game : ${FC.champName(m.championName)} ${m.win ? '✓' : '✗'}, ${quand}`;
   }
 
@@ -5379,6 +5426,7 @@
     else if (S.section === 'train') renderTrain();
     else if (S.section === 'vocal') renderVocal();
     else if (S.section === 'draft') renderDraft();
+    else if (S.section === 'overlay') renderOverlay();
     else if (S.section === 'guides') { if (S.theme) renderTheme(); else renderGuides(); }
     else if (S.section === 'coach') { if (S.ficheId) renderFicheView(); else renderCoach(); }
     else if (S.statsTeam && statsTeamsOk() && !S.statsOtherView) renderStatsOther();
@@ -5574,7 +5622,7 @@
 
   // ===== Accueil : toutes les rubriques, rangées par catégorie, avec une phrase pour chacune =====
   const ACC_CATS = [['Équipe', '👥', 'Vos stats, vos pools et votre planning', ['stats', 'pool', 'planning', 'seances', 'scrims']],
-    ['Jeu', '🎮', 'Avant, pendant et entre les games', ['draft', 'train', 'jeux']],
+    ['Jeu', '🎮', 'Avant, pendant et entre les games', ['draft', 'overlay', 'train', 'jeux']],
     ['Apprendre', '🎓', 'Progresser en jouant, à ton rythme', ['parcours', 'apprendre', 'puzzle', 'puzdraft', 'guides', 'coach', 'worlds', 'lolpatch']],
     ['Outils', '🧰', 'Revoir et analyser vos parties', ['revue', 'parties', 'outils', 'reunion', 'annonces', 'capitaine', 'carnet']],
     ['Social', '💬', 'Parler, jouer et regarder ensemble', ['chat', 'idees', 'vocal', 'clips', 'stream', 'boutique']],
@@ -5585,7 +5633,7 @@
     seances: 'Avant, pendant et après chaque séance : objectif, exercices et débrief du coach.',
     boutique: 'Effets de profil, pseudos animés et packs, tout gratuit.',
     stats: 'Les stats de chaque joueur et de l’équipe, les games en direct.', pool: 'Les champions de chacun : obligatoires, maîtrisés, à travailler.', planning: 'Qui joue quand, et les créneaux de coaching individuel.',
-    scrims: 'Vos scrims : adversaires, résultats, notes.', draft: 'Tier list, matchups, one-tricks et la draft en direct.', train: 'Esquive, skillshots, last hit : ta mécanique.',
+    scrims: 'Vos scrims : adversaires, résultats, notes.', draft: 'Tier list, matchups, one-tricks et la draft en direct.', overlay: 'Runes, build et joueurs de la partie par-dessus le jeu, sans Alt+Tab.', train: 'Esquive, skillshots, last hit : ta mécanique.',
     jeux: 'Devine le champion, quiz, League of Listen…', parcours: 'La carte des compétences de macro, étape par étape.', apprendre: 'Lis la wave, le jungler, les trades : des situations de vraies parties.',
     puzzle: 'Une situation par jour, plusieurs bonnes réponses selon ton style.', puzdraft: 'Trouve le meilleur duo contre la compo adverse.', guides: 'Les principes de chaque lane.',
     idees: 'Propose des idées pour l’équipe ou pour Team Manager eSport, vote et commente.',
@@ -6287,7 +6335,7 @@
         h('p', { class: 'muted small' }, n
           ? `${pl(n, 'game', 'games')} avec au moins 2 joueurs de FIRE · bonnes et mauvaises actions, stratégie, points forts`
           : (S.teamState === 'loading' ? 'Recherche sur dpm.lol…' : (q === 710 ? 'Jouez un 5c5 classé à 2 ou plus : il apparaîtra ici.' : 'Jouez une flex à 2 ou plus : elle apparaîtra ici.'))),
-        last.length ? h('div', { class: 'team-dots' }, last.map((g) => h('span', { class: 'tdot ' + (g.win ? 'w' : 'l'), title: `${new Date(g.t).toLocaleDateString('fr-FR')} · ${g.win ? 'Victoire' : 'Défaite'} à ${g.size}` }, g.win ? 'V' : 'D'))) : null,
+        last.length ? h('div', { class: 'team-dots' }, last.map((g) => h('span', { class: 'tdot ' + (g.win ? 'w' : 'l'), title: `${new Date(g.t).toLocaleDateString((window.I18N ? I18N.loc : 'fr-FR'))} · ${g.win ? 'Victoire' : 'Défaite'} à ${g.size}` }, g.win ? 'V' : 'D'))) : null,
         A.bad[0] ? h('div', { class: 'hp bad' }, '⚠️ ' + A.bad[0].titre) : null),
       n ? box : null,
       h('span', { class: 'team-go' }, n ? 'Voir l’analyse →' : ''));
@@ -6308,7 +6356,7 @@
     const A = teamAnalysis();
     const k = A.k || {};
     const n = A.all.n;
-    const since = n ? new Date(A.games[n - 1].t).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' }) : '';
+    const since = n ? new Date(A.games[n - 1].t).toLocaleDateString((window.I18N ? I18N.loc : 'fr-FR'), { day: 'numeric', month: 'long' }) : '';
     const ringBox = h('div', { class: 'ring' });
     const state = S.teamState === 'loading' ? '⟳ Lecture des nouvelles games sur dpm.lol…' : S.teamState === 'error' ? `⚠ dpm.lol n'a pas répondu (${S.teamErr}) : parties déjà connues affichées` : S.teamAt ? `✓ À jour à ${hm(S.teamAt)}` : '';
     view.replaceChildren(h('header', { class: 'hero' },
@@ -6394,7 +6442,7 @@
         const m = Math.round(g.dur / 60);
         return h('div', { class: 'card tgame ' + (g.win ? 'w' : 'l') },
           h('div', { class: 'tg-head' }, h('span', { class: 'tg-q q' + g.q }, g.q === 710 ? '🏆 5c5' : '🔁 Flex'), h('span', { class: 'tg-res' }, g.win ? 'Victoire' : 'Défaite'),
-            h('span', { class: 'muted small' }, `${dt.toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' })} à ${hm(g.t)} · ${m} min · ${g.size} joueurs de FIRE`)),
+            h('span', { class: 'muted small' }, `${dt.toLocaleDateString((window.I18N ? I18N.loc : 'fr-FR'), { weekday: 'short', day: 'numeric', month: 'short' })} à ${hm(g.t)} · ${m} min · ${g.size} joueurs de FIRE`)),
           h('div', { class: 'tg-mem' }, g.members.map((x) => h('span', { class: 'tg-p' }, champIcon(champIdFromName(x.c), 26), `${shortName(x.pseudo)} · ${FC.champName(x.c)} `, h('b', null, `${x.k}/${x.d}/${x.a}`)))),
           h('div', { class: 'tg-obj' },
             h('span', null, `⚔️ ${g.us.k}–${g.them.k}`), h('span', null, `🐉 ${g.us.drag}–${g.them.drag}`), h('span', null, `🪱 ${g.us.grubs}–${g.them.grubs}`),
@@ -6767,7 +6815,7 @@
     // Historique et badges
     if ((st.badges || []).length || (st.hist || []).length) parts.push(h('div', { class: 'card rw-hist' }, h('h2', null, '📜 Derniers gains'),
       (st.badges || []).length ? h('p', { class: 'small' }, '🏅 Badges : ', `Régulier × ${(st.badges || []).filter((b) => b.id === 'regulier').length}`) : null,
-      (st.hist || []).slice(0, 8).map((x) => h('div', { class: 'row rw-h' }, h('span', { class: 'rw-gain' }, '+' + x.n + ' 🔥'), h('span', null, x.txt), h('small', { class: 'muted' }, new Date(x.t).toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' }))))));
+      (st.hist || []).slice(0, 8).map((x) => h('div', { class: 'row rw-h' }, h('span', { class: 'rw-gain' }, '+' + x.n + ' 🔥'), h('span', null, x.txt), h('small', { class: 'muted' }, new Date(x.t).toLocaleDateString((window.I18N ? I18N.loc : 'fr-FR'), { weekday: 'short', day: 'numeric', month: 'short' }))))));
     parts.push(h('div', { class: 'card rw-shop' }, h('b', null, '🛍️ Dépense tes Braises'), h('p', { class: 'muted small' }, 'Rare 100 à 150 (polices, dégradés, cartes) · Épique 250 à 400 (plaques, effets de pseudo, décorations) · Légendaire 500 à 800 (bannières, effets de profil, compagnons) · Mythique 1 000 et plus (packs et Collection Braises, exclusive même pour Alpha).'),
       h('button', { class: 'btn-ghost small-btn', onclick: () => go('boutique') }, 'Ouvrir la boutique')));
     view.replaceChildren(...parts);
@@ -7199,7 +7247,7 @@
       rwAdminSave({ gifts: A.gifts || [], events: [...(A.events || []), { id: 'e' + Date.now().toString(36), ico: E.ico || '🎉', t: E.t.trim(), d: E.d.trim(), kind: E.kind, goal: +E.goal || 1, gain: +E.gain || 0, mult: +E.mult || 2, start, end }] }, '✅ Événement publié pour tout le monde.');
       RWA.ev = { ...E, t: '', d: '' };
     };
-    const when = (t) => new Date(t).toLocaleString('fr-FR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+    const when = (t) => new Date(t).toLocaleString((window.I18N ? I18N.loc : 'fr-FR'), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
     const KN = { login: 'Se connecter', games: 'Jouer N parties classées', wins: 'Gagner N parties classées', defis: 'Réussir N défis du jour', mult: 'Braises des défis multipliées' };
     return h('div', { class: 'adm-sec' },
       h('p', { class: 'muted small' }, 'Offre des Braises ou un objet de la boutique, et crée des événements. Tout est signé par ta clé de créateur et vaut pour toutes les formules, Classique compris.'),
@@ -7915,7 +7963,7 @@
   // ================= Rubriques « Lanes et principes » et « Parole du coach » =================
   const typing = () => { const a = document.activeElement; return !!(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && $('view').contains(a)); };
   const CIBLES = ["Toute l'équipe", 'Top', 'Jungle', 'Mid', 'ADC', 'Support'];
-  const dateLong = (t) => { const d = new Date(t); return `${d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })} à ${hm(t)}`; };
+  const dateLong = (t) => { const d = new Date(t); return `${d.toLocaleDateString((window.I18N ? I18N.loc : 'fr-FR'), { weekday: 'long', day: 'numeric', month: 'long' })} à ${hm(t)}`; };
   const themeOf = (id) => (S.guides || []).find((t) => t.id === id) || null;
   const unseen = () => (S.fiches || []).filter((f) => !S.seen.has(f.id));
   const pourLabel = (p) => (!p || p === 'tous') ? "Toute l'équipe" : String(p).split(/\s+/).map((r) => (FC.ROLES[r] ? FC.ROLES[r].label : r)).join(' et ');
@@ -8200,7 +8248,7 @@
   }
   // Les 20 dernières erreurs de l'affichage, jointes au rapport de bug (rien n'est envoyé sans rapport).
   const TECH = { errs: [] };
-  const techErr = (m) => { const t = String(m || '').slice(0, 300); if (!t || /ResizeObserver|Script error\.?$/.test(t)) return; TECH.errs.push(new Date().toLocaleTimeString('fr-FR') + ' · ' + (S.section || '?') + ' · ' + t); TECH.errs = TECH.errs.slice(-20); };
+  const techErr = (m) => { const t = String(m || '').slice(0, 300); if (!t || /ResizeObserver|Script error\.?$/.test(t)) return; TECH.errs.push(new Date().toLocaleTimeString((window.I18N ? I18N.loc : 'fr-FR')) + ' · ' + (S.section || '?') + ' · ' + t); TECH.errs = TECH.errs.slice(-20); };
   window.addEventListener('error', (e) => techErr((e.message || 'erreur') + (e.filename ? ` (${String(e.filename).split('/').pop()}:${e.lineno})` : '')));
   window.addEventListener('unhandledrejection', (e) => techErr('promesse : ' + String((e.reason && (e.reason.message || e.reason)) || 'rejet')));
   // Après un plantage ou un gel, Team Manager eSport propose une fois de le signaler (avec le journal technique déjà prêt).
@@ -8214,7 +8262,7 @@
     const close = () => { el.classList.add('out'); setTimeout(() => el.remove(), 300); };
     const el = h('div', { class: 'popup crash-pop', role: 'alert' },
       h('div', { class: 'popup-body' }, h('b', null, '😬 Team Manager eSport a eu un problème'),
-        h('p', null, `${c.reason}, ${new Date(c.at).toLocaleString('fr-FR', { weekday: 'long', hour: '2-digit', minute: '2-digit' })}. Tu veux le signaler ? Le journal technique est joint tout seul.`),
+        h('p', null, `${c.reason}, ${new Date(c.at).toLocaleString((window.I18N ? I18N.loc : 'fr-FR'), { weekday: 'long', hour: '2-digit', minute: '2-digit' })}. Tu veux le signaler ? Le journal technique est joint tout seul.`),
         h('div', { class: 'row' }, h('button', { class: 'btn-fire small-btn', onclick: () => { close(); S.bug.texte = `Team Manager eSport a eu un problème (${c.reason}).\nCe que je faisais à ce moment-là : `; openBug(); } }, '🐞 Signaler'),
           h('button', { class: 'btn-ghost small-btn', onclick: close }, 'Non merci'))),
       h('button', { class: 'popup-x', title: 'Fermer', 'aria-label': 'Fermer', onclick: close }, '✕'));
@@ -8663,7 +8711,7 @@
   const VKEY_DEF = { join: 'Ctrl+Alt+V', mute: 'Ctrl+Alt+M', deaf: 'Ctrl+Alt+D', cam: 'Ctrl+Alt+C', screen: 'Ctrl+Alt+S', clip: 'Ctrl+Alt+X' };
   const VKEY_LAB = { join: 'Rejoindre / quitter le salon', mute: 'Couper / rallumer le micro', deaf: 'Couper / rallumer le son (casque)', cam: 'Allumer / couper la caméra', screen: 'Partager / arrêter ton écran', clip: 'Enregistrer un clip' };
   const vkeys = () => ({ ...VKEY_DEF, ...load('fire.vocal.keys', {}) });
-  const keyTxt = (a) => (a ? a.replace(/\+/g, ' + ').replace('Ctrl', 'Ctrl').replace('Shift', 'Maj') : '—');
+  const keyTxt = (a) => (a ? a.replace(/\+/g, ' + ').replace('Ctrl', 'Ctrl').replace('Shift', (window.I18N && window.I18N.lang !== 'fr' ? 'Shift' : 'Maj')) : '—');
   function syncKeys(force) {
     if (!window.fire.keys) return;
     const k = vkeys();
@@ -9340,7 +9388,7 @@
     const me = vocalMe();
     const list = (CF.list || []).filter(cfVisible);
     const sel = list.find((x) => x.id === CF.sel);
-    const when = (t) => new Date(t).toLocaleString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+    const when = (t) => new Date(t).toLocaleString((window.I18N ? I18N.loc : 'fr-FR'), { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
     const thumb = (c) => {
       if (CF.thumbs[c.id] === undefined) { CF.thumbs[c.id] = null; window.fire.clips.thumb(c.id).then((t) => { CF.thumbs[c.id] = t || ''; const img = document.querySelector(`.cf-th[data-id="${c.id}"]`); if (img && t) img.style.backgroundImage = `url("${t}")`; }).catch(() => {}); }
       return h('div', { class: 'clb-thumb cf-th', 'data-id': c.id, style: CF.thumbs[c.id] ? `background-image:url("${CF.thumbs[c.id]}")` : '' },
@@ -9497,7 +9545,7 @@
       && (!q || qn([clipTitle(x), x.meta && x.meta.champ && FC.champName(x.meta.champ), x.meta && x.meta.mode, x.meta && x.meta.from].filter(Boolean).join(' ')).includes(q)));
     const sel = CL.list.find((x) => x.path === CL.sel);
     const mb = (b) => (b / 1048576).toFixed(1).replace('.', ',') + ' Mo';
-    const when = (t) => new Date(t).toLocaleString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+    const when = (t) => new Date(t).toLocaleString((window.I18N ? I18N.loc : 'fr-FR'), { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
     const hero = h('header', { class: 'sec-hero' }, h('div', { class: 'sec-ico' }, '🎬'), h('div', null, h('h1', { class: 'title' }, 'Clips'),
       h('p', { class: 'muted' }, 'Tes meilleurs moments, enregistrés par Team Manager eSport pendant tes games. Rangés dans Vidéos › Team Manager eSport Clips, sur ton PC. Partage les meilleurs avec l’équipe.')));
     const nNew = cfUnseen();
@@ -9595,7 +9643,7 @@
     const others = v.on && v.members.some((m) => m.ok);
     const sel = CL.list.find((c) => c.path === CL.sel) || CL.list[0];
     const mb = (b) => (b / 1048576).toFixed(1).replace('.', ',') + ' Mo';
-    const when = (t) => new Date(t).toLocaleString('fr-FR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+    const when = (t) => new Date(t).toLocaleString((window.I18N ? I18N.loc : 'fr-FR'), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
     el.replaceChildren(h('div', { class: 'clips-box' },
       h('div', { class: 'clips-head' }, h('h2', null, vi('clip'), 'Mes clips'),
         h('span', { class: 'muted small' }, st.on ? `Enregistrement continu · ${keyTxt(vkeys().clip)} pour garder les ${clipCfg().seconds} dernières secondes · ` + (st.snd ? '🔊 son du PC capté' : '⚠ sans le son du PC (Windows a refusé la capture du son)') : 'Clips désactivés : Vocal › Paramètres › Clips instantanés'),
@@ -10099,7 +10147,7 @@
           h('div', { class: 'mu-top' },
             h('div', { class: 'mu-wr ' + verdict[0] }, h('b', null, pct(M.wr)), h('small', null, 'de victoires')),
             h('div', { class: 'mu-sum' }, h('b', null, verdict[1]),
-              h('small', { class: 'muted' }, `${(M.games || 0).toLocaleString('fr-FR')} parties · `,
+              h('small', { class: 'muted' }, `${(M.games || 0).toLocaleString((window.I18N ? I18N.loc : 'fr-FR'))} parties · `,
                 // Choix de l'elo : seul ce rang est chargé (winrate, runes, build et ordre des compétences suivent).
                 h('select', { class: 'inp mu-elo', title: 'Rang des parties analysées', onchange: (e) => { MU.elo = e.target.value; save('fire.mu.elo', MU.elo); renderMatchups(); } },
                   [['all', 'Tous les elos'], ...TL_RANKS.flatMap((r) => [r, ...TL_PLUS.filter(([id]) => id === r[0] + '_plus')])].map(([id, l]) => h('option', { value: id, selected: elo === id ? true : null }, l))),
@@ -10111,7 +10159,7 @@
           h('details', { class: 'mu-more' }, h('summary', null, 'Plus de détails'),
             h('div', { class: 'mu-grid2' },
               ...[['Kills', st.k], ['Morts', st.d], ['Assists', st.a], ['Dégâts', st.dmg], ['Dégâts subis', st.taken], ['Soins', st.heal], ['Golds', st.gold], ['Sbires', st.cs]]
-                .filter(([, x]) => x != null).map(([l, x]) => h('div', { class: 'mu-kv' }, h('small', { class: 'muted' }, l), h('b', null, x >= 1000 ? Math.round(x).toLocaleString('fr-FR') : fr(x, 1))))),
+                .filter(([, x]) => x != null).map(([l, x]) => h('div', { class: 'mu-kv' }, h('small', { class: 'muted' }, l), h('b', null, x >= 1000 ? Math.round(x).toLocaleString((window.I18N ? I18N.loc : 'fr-FR')) : fr(x, 1))))),
             h('p', { class: 'muted small' }, `Moyennes de ${A} par partie dans ce matchup.`,
               M.norm ? ` Une fois corrigé du niveau des deux champions : ${sign(M.norm.v)} pts.` : '', M.avg ? ` Taux de victoire moyen à cet elo : ${pct(M.avg)}.` : '')));
       }
@@ -10147,7 +10195,7 @@
   function muAlts(more, b) {
     const v = (S.champList && S.champList.version) || '';
     const nm = (id) => ((((J.data && J.data.items) || []).find((x) => x.id === String(id))) || {}).name || '';
-    const it = (x) => h('span', { class: 'mu-alt', title: `${nm(x.id)} · ${fr(x.wr, 1)} % sur ${(x.games || 0).toLocaleString('fr-FR')} parties` },
+    const it = (x) => h('span', { class: 'mu-alt', title: `${nm(x.id)} · ${fr(x.wr, 1)} % sur ${(x.games || 0).toLocaleString((window.I18N ? I18N.loc : 'fr-FR'))} parties` },
       h('img', { class: 'ot-i', src: `https://ddragon.leagueoflegends.com/cdn/${v}/img/item/${x.id}.png`, width: 30, height: 30, alt: '', onerror: (e) => { e.target.style.visibility = 'hidden'; } }),
       h('small', { class: x.wr >= 55 ? 'good' : x.wr < 50 ? 'bad' : 'muted' }, `${fr(x.wr, 0)} %`));
     const rows = [['Bottes', more.boots], ['4e objet', more.i4], ['5e objet', more.i5], ['6e objet', more.i6]].filter(([, l]) => Array.isArray(l) && l.length);
@@ -10299,7 +10347,7 @@
       champIcon(id, 52), h('b', { class: 'sc-n' }, FC.champName(id) || id), h('span', { class: 'sc-v ' + bigCls }, big),
       line1 ? h('small', { class: 'sc-l1' }, line1) : null, h('small', { class: 'muted' }, line2));
     const pct = (v, d) => `${v > 0 ? '+' : ''}${fr(v, d == null ? 1 : d)} %`;
-    const nb = (n) => (n || 0).toLocaleString('fr-FR') + ' parties';
+    const nb = (n) => (n || 0).toLocaleString((window.I18N ? I18N.loc : 'fr-FR')) + ' parties';
     const grid = (title, list, more) => h('div', { class: 'sc-sec' }, h('h4', null, title), h('div', { class: 'sc-grid' }, list), more || null);
     const showAll = !!C.all;
     const cut = (l, n) => (showAll ? l : l.slice(0, n));
@@ -10411,7 +10459,7 @@
             h('span', { class: 'tl-wr ' + (r.wr >= 51 ? 'good' : r.wr < 49 ? 'bad' : '') }, `${fr(r.wr, 1)} %`, r.d != null ? h('small', null, `${r.d > 0 ? '+' : ''}${fr(r.d, 1)}`) : null),
             h('span', null, `${fr(r.pick, 1)} %`),
             h('span', null, `${fr(r.ban, 1)} %`),
-            h('span', { class: 'muted' }, r.games.toLocaleString('fr-FR')))));
+            h('span', { class: 'muted' }, r.games.toLocaleString((window.I18N ? I18N.loc : 'fr-FR'))))));
       }
     }
     // Synergies et counters d'un champion, comme sur sa page dpm.lol : je choisis un champion et son rôle,
@@ -10478,7 +10526,7 @@
     renderPuzzles();
   }
   function pzChamp(c, size) { return champIcon(c.id, size || 36); }
-  const pct = (x) => (Math.round(x * 10) / 10).toLocaleString('fr-FR') + ' %';
+  const pct = (x) => (Math.round(x * 10) / 10).toLocaleString((window.I18N ? I18N.loc : 'fr-FR')) + ' %';
   function renderPuzzles() {
     const view = $('view');
     if (!S.champList) loadChampions();
@@ -10663,7 +10711,7 @@
     if (!LP.cur && list[0]) { setTimeout(() => openLolPatch(list[0].url), 0); }
     const a = LP.cur ? LP.art[LP.cur] : null;
     const it = list.find((x) => x.url === LP.cur) || {};
-    const dateFr = (d) => d ? new Date(d).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
+    const dateFr = (d) => d ? new Date(d).toLocaleDateString((window.I18N ? I18N.loc : 'fr-FR'), { day: 'numeric', month: 'long', year: 'numeric' }) : '';
     const article = !LP.cur ? null
       : !a ? h('div', { class: 'card empty-state' }, 'Chargement du patch…')
         : !a.ok ? h('div', { class: 'card' }, h('p', { class: 'bad' }, '⚠ Impossible de lire ce patch pour le moment' + (a.error ? ` (${a.error})` : '') + '.'),
@@ -10715,7 +10763,7 @@
     const u = S.upd || {};
     const upd = !u.store && ((u.auto && u.state === 'ready') || (u.latest && newer(u.latest, S.version))) ? '1' : null;
     const items = [['accueil', '🏠', 'Accueil'], ['recompenses', '🎁', 'Récompenses', (() => { try { return rwClaimable() || null; } catch (e) { return null; } })()], ['stats', '📊', 'Stats des joueurs', Object.keys(liveAll()).length ? String(Object.keys(liveAll()).length) : null, Object.keys(liveAll()).length ? 'navlive' : null], ['pool', '🧙', 'POOL', newsCount('pool') || null], ['planning', '📅', 'Planning', planTodo() || null], ...(!SUB() && window.fire.cap ? [['seances', '🎯', 'Séances', (() => { try { return seUnseen() || null; } catch (e) { return null; } })()]] : []), ['jeux', '🎮', 'Détente', newsCount('jeux') || null], ['train', '🎯', 'Micro'],
-      ['chat', '💬', 'Discussion', chatUnread() || null], ['idees', '💡', 'Boîte à idées'], ['vocal', '🎙️', 'Vocal', vocalBadge(), vocalLive() ? 'navlive' : null], ['clips', '🎬', 'Clips', cfUnseen() || null], ['boutique', '🛍️', 'Boutique', shopNew() ? 'NEW' : null], ['equipes', '🌐', 'Équipes', pubUnseen() || null], ['stream', '🟣', 'Stream', TWITCH.live ? 'LIVE' : null, TWITCH.live ? 'navlive' : null], ['draft', '⚡', 'Draft', draftBadge()], ['worlds', '🏆', 'E-sport'], ['guides', '📚', 'Lanes et principes', newsCount('guides') || null], ['scrims', '🤝', 'Scrims'], ['parcours', '🗺️', 'Parcours'], ['apprendre', '🎓', 'Apprendre en jouant'], ['puzdraft', '🧩', 'Puzzles de draft', pzDue() ? '!' : null], ['puzzle', '🧩', 'Puzzle du jour', window.FIRE_PUZZLES && !(gpSave().days || {})[gpToday()] ? '!' : null],
+      ['chat', '💬', 'Discussion', chatUnread() || null], ['idees', '💡', 'Boîte à idées'], ['vocal', '🎙️', 'Vocal', vocalBadge(), vocalLive() ? 'navlive' : null], ['clips', '🎬', 'Clips', cfUnseen() || null], ['boutique', '🛍️', 'Boutique', shopNew() ? 'NEW' : null], ['equipes', '🌐', 'Équipes', pubUnseen() || null], ['stream', '🟣', 'Stream', TWITCH.live ? 'LIVE' : null, TWITCH.live ? 'navlive' : null], ['draft', '⚡', 'Draft', draftBadge()], ['overlay', '🎮', 'Overlay en jeu'], ['worlds', '🏆', 'E-sport'], ['guides', '📚', 'Lanes et principes', newsCount('guides') || null], ['scrims', '🤝', 'Scrims'], ['parcours', '🗺️', 'Parcours'], ['apprendre', '🎓', 'Apprendre en jouant'], ['puzdraft', '🧩', 'Puzzles de draft', pzDue() ? '!' : null], ['puzzle', '🧩', 'Puzzle du jour', window.FIRE_PUZZLES && !(gpSave().days || {})[gpToday()] ? '!' : null],
       ['coach', '📣', 'Parole du coach', n || null], ['lexique', '📖', 'Lexique'], ['notes', '📝', 'Mon carnet'], ['revue', '🎞️', 'Revue de parties'], ['parties', '🔬', 'Analyse de parties'], ['outils', '🧰', 'Outils'], ...(meetOk() ? [['reunion', '🧑‍🏫', 'Salle de réunion']] : []), ...(annMine() ? [['annonces', '📢', 'Annonces']] : []), ...(capOk() ? [['capitaine', '👑', 'Capitaine']] : []), ...(isStaff() ? [['carnet', '📒', 'Carnet de bord', pendingCount() || null]] : []), ['patch', '🆕', 'Patch notes', bugRepUnseen() ? String(bugRepUnseen()) : patchUnseen() ? '!' : null], ['lolpatch', '📜', 'Patchs LoL', lolUnseen() ? '!' : null], ['settings', '⚙️', 'Paramètres', upd]];
     if (SUB()) { const keep = items.filter(([id]) => SUB_OK.has(id)); items.length = 0; items.push(...keep); }
     if (basicView()) { const st = items.find((x) => x[0] === 'stats'); if (st) st[2] = 'Mes stats'; }
@@ -12030,7 +12078,7 @@
     if (!id) return h('span', { class: 'cico-l', style: `width:${sz}px;height:${sz}px;font-size:${Math.round(sz / 2.3)}px`, title: name }, (name || '?').charAt(0));
     return h('img', { class: 'w-ico', src: `${DD}/cdn/${J.data.version}/img/champion/${id}.png`, alt: name, title: name, width: sz, height: sz });
   }
-  const wk = (n) => (n >= 1000 ? (n / 1000).toLocaleString('fr-FR', { maximumFractionDigits: 1 }) + ' k' : String(n));
+  const wk = (n) => (n >= 1000 ? (n / 1000).toLocaleString((window.I18N ? I18N.loc : 'fr-FR'), { maximumFractionDigits: 1 }) + ' k' : String(n));
   const wMin = (dur) => { const m = String(dur || '').match(/(\d+):(\d+)/); return m ? +m[1] + +m[2] / 60 : null; };
 
   // Lecture automatique d'une game, tirée des chiffres de fin de partie (pas de la timeline).
@@ -12289,7 +12337,7 @@
   const qRank = (ok) => QRANKS[Math.max(0, Math.min(QRANKS.length - 1, ok - 1))];
   const Q = {};
   const qImg = (kind, img) => `${DD}/cdn/${J.data.version}/img/${kind}/${img}`;
-  const qNum = (n) => Number(n).toLocaleString('fr-FR', { maximumFractionDigits: 2 });
+  const qNum = (n) => Number(n).toLocaleString((window.I18N ? I18N.loc : 'fr-FR'), { maximumFractionDigits: 2 });
   // Stats sans objets, au niveau demandé (formule du jeu : base + croissance × (n−1) × (0,7025 + 0,0175 × (n−1))).
   const QSTATS = [['ms', 'la plus grande vitesse de déplacement', 'Vitesse', null], ['rg', 'la plus grande portée d’attaque', 'Portée', null], ['hp', 'le plus de PV', 'PV', 'hpl'],
     ['ar', 'le plus d’armure', 'Armure', 'arl'], ['mr', 'le plus de résistance magique', 'RM', 'mrl'], ['ad', 'le plus de dégâts d’attaque', 'AD', 'adl'], ['as', 'la meilleure vitesse d’attaque', 'Vit. d’attaque', 'asl']];
@@ -12334,7 +12382,7 @@
         const set = new Set([it.gold]);
         while (set.size < 4) { const d = (1 + Math.floor(Math.random() * 6)) * step * (Math.random() < 0.5 ? -1 : 1); const v = it.gold + d; if (v > 0) set.add(v); }
         const vals = [...set].sort((x, y) => x - y);
-        return { kind: 'choice', q: `Combien coûte ${it.name} ?`, item: it, good: vals.indexOf(it.gold), opts: vals.map((v) => ({ t: v.toLocaleString('fr-FR') + ' po' })) };
+        return { kind: 'choice', q: `Combien coûte ${it.name} ?`, item: it, good: vals.indexOf(it.gold), opts: vals.map((v) => ({ t: v.toLocaleString((window.I18N ? I18N.loc : 'fr-FR')) + ' po' })) };
       }
       if (mode === 'compo') {
         // Objet complet : retrouve TOUS ses composants parmi des composants plausibles.
@@ -12349,7 +12397,7 @@
         if (opts.length < 5) continue;
         const count = {}; it.from.forEach((f) => { count[f] = (count[f] || 0) + 1; });
         return { kind: 'multi', q: `Retrouve tous les composants de ${it.name}`, item: it, good: 1, need, count,
-          opts: opts.map((x) => ({ id: x.id, img: qImg('item', x.img), t: x.name, val: x.gold.toLocaleString('fr-FR') + ' po' })) };
+          opts: opts.map((x) => ({ id: x.id, img: qImg('item', x.img), t: x.name, val: x.gold.toLocaleString((window.I18N ? I18N.loc : 'fr-FR')) + ' po' })) };
       }
       if (mode === 'recette') {
         const byId = Object.fromEntries(items.map((x) => [x.id, x]));
@@ -12366,7 +12414,7 @@
         const wrong = easy ? shuffle(pool).slice(0, 3) : shuffle(pool.slice().sort((x, y) => score(y) - score(x)).slice(0, 6)).slice(0, 3);
         const opts = shuffle([ans, ...wrong]);
         return { kind: 'choice', q: `Quel objet manque dans la recette de ${it.name} ?`, item: it, recipe: it.from.map((f, i) => (i === hide ? null : byId[f])), recipeAns: ans,
-          good: opts.indexOf(ans), opts: opts.map((x) => ({ img: qImg('item', x.img), t: x.name, val: x.gold.toLocaleString('fr-FR') + ' po' })) };
+          good: opts.indexOf(ans), opts: opts.map((x) => ({ img: qImg('item', x.img), t: x.name, val: x.gold.toLocaleString((window.I18N ? I18N.loc : 'fr-FR')) + ' po' })) };
       }
     }
     return null;
@@ -12442,7 +12490,7 @@
           onclick: () => { if (R.sel.has(o.id)) R.sel.delete(o.id); else R.sel.add(o.id); render(); } },
           h('img', { src: o.img, alt: '', width: 40, height: 40 }), h('span', null, o.t, answered && q.count[o.id] > 1 ? ' ×' + q.count[o.id] : ''), answered ? h('small', { class: 'muted' }, o.val) : null))),
         !answered ? h('button', { class: 'btn-fire small-btn qz-val-btn', disabled: R.sel.size ? null : true, onclick: validate }, `Valider (${R.sel.size})`) : null,
-        answered ? h('small', { class: 'muted' }, `${q.item.name} : ${q.item.gold.toLocaleString('fr-FR')} po au total`) : null);
+        answered ? h('small', { class: 'muted' }, `${q.item.name} : ${q.item.gold.toLocaleString((window.I18N ? I18N.loc : 'fr-FR'))} po au total`) : null);
     } else if (q.kind === 'duel') {
       body = h('div', { class: 'qz-duel' }, q.opts.map((o, i) => [i ? h('b', { class: 'qz-vs' }, 'VS') : null,
         h('button', { class: 'qz-opt' + cls(i), disabled: answered ? true : null, onclick: () => choose(i) }, h('img', { src: o.img, alt: '', width: 72, height: 72 }),
@@ -12451,7 +12499,7 @@
       const head = h('div', { class: 'qz-item' }, h('img', { src: qImg('item', q.item.img), alt: '', width: 64, height: 64 }), h('b', null, q.item.name),
         q.recipe ? h('div', { class: 'qz-recipe' }, q.recipe.map((x) => x ? h('img', { src: qImg('item', x.img), alt: x.name, title: x.name, width: 44, height: 44 })
           : answered ? h('img', { class: 'qz-hole ok', src: qImg('item', q.recipeAns.img), alt: q.recipeAns.name, title: q.recipeAns.name, width: 44, height: 44 }) : h('span', { class: 'qz-hole' }, '?'))) : null,
-        answered && q.recipe ? h('small', { class: 'muted' }, `${q.item.name} : ${q.item.gold.toLocaleString('fr-FR')} po au total`) : null);
+        answered && q.recipe ? h('small', { class: 'muted' }, `${q.item.name} : ${q.item.gold.toLocaleString((window.I18N ? I18N.loc : 'fr-FR'))} po au total`) : null);
       body = h('div', null, head, h('div', { class: 'qz-ch' + (q.opts[0].img ? ' img' : '') }, q.opts.map((o, i) => h('button', { class: 'l-btn qz-c' + cls(i), disabled: answered ? true : null, onclick: () => choose(i) },
         o.img ? h('img', { src: o.img, alt: '', width: 36, height: 36 }) : null, h('span', null, o.t), o.val && answered ? h('small', { class: 'muted' }, ' ' + o.val) : null))));
     }
@@ -12557,7 +12605,7 @@
             h('button', { class: 'btn-fire small-btn', onclick: wrNext }, g.i + 1 >= WRN ? 'Voir mon rang ▶' : 'Matchup suivant ▶'))
             : [h('small', { class: 'muted' }, 'Ajuste ton estimation, puis confirme. Clavier : flèches puis Entrée.'), h('button', { class: 'btn-fire small-btn wr-ok', onclick: wrConfirm }, 'Confirmer l’estimation')]),
         h('div', { class: 'wr-champ' }, splash(m.b), h('b', null, B))),
-      h('p', { class: 'muted small' }, `${(m.games || 0).toLocaleString('fr-FR')} parties classées · ${m.elo ? m.elo.replace('EMERALD+', 'Émeraude+') : 'Émeraude+'} · stats LoLalytics du patch.`))];
+      h('p', { class: 'muted small' }, `${(m.games || 0).toLocaleString((window.I18N ? I18N.loc : 'fr-FR'))} parties classées · ${m.elo ? m.elo.replace('EMERALD+', 'Émeraude+') : 'Émeraude+'} · stats LoLalytics du patch.`))];
   }
 
   function jeuxHome() {
@@ -12640,7 +12688,7 @@
     if (!J.r[mode]) { jNew(mode); }
     const r = J.r[mode];
     const st = jstats()[mode];
-    if (st && st.wins) nodes.push(h('p', { class: 'muted small jeu-stats' }, `🏆 ${st.wins} trouvé${st.wins > 1 ? 's' : ''} · ${(st.tries / st.wins).toLocaleString('fr-FR', { maximumFractionDigits: 1 })} essais en moyenne · 🔥 série : ${st.streak} (record ${st.best})`));
+    if (st && st.wins) nodes.push(h('p', { class: 'muted small jeu-stats' }, `🏆 ${st.wins} trouvé${st.wins > 1 ? 's' : ''} · ${(st.tries / st.wins).toLocaleString((window.I18N ? I18N.loc : 'fr-FR'), { maximumFractionDigits: 1 })} essais en moyenne · 🔥 série : ${st.streak} (record ${st.best})`));
     if (!r) { view.replaceChildren(...nodes); return; }
     const wrong = r.guesses.filter((g) => g.id !== r.target.id).length;
     const t = r.target;
@@ -12972,7 +13020,7 @@
   const dOf = (ymd) => { const [y, m, d] = ymd.split('-').map(Number); return new Date(y, m - 1, d, 12); };
   const mondayOf = (ymd) => { const d = dOf(ymd); return addDays(ymd, -((d.getDay() + 6) % 7)); };
   const weekDays = (mon) => [0, 1, 2, 3, 4, 5, 6].map((k) => addDays(mon, k));
-  const dayFr = (ymd, o) => dOf(ymd).toLocaleDateString('fr-FR', o || { weekday: 'long', day: 'numeric', month: 'long' });
+  const dayFr = (ymd, o) => dOf(ymd).toLocaleDateString((window.I18N ? I18N.loc : 'fr-FR'), o || { weekday: 'long', day: 'numeric', month: 'long' });
   const planCanWrite = () => S.planWrite || (S.coachState.coach && S.coachState.github);
   // Accès chef d'équipe : visible seulement pour le joueur qui a le bandeau de chef (et sur le PC où il a mis son code).
   function chefAccess() {
@@ -13729,7 +13777,7 @@
     if (m.k === 'post' && chanType(conv) === 'idees' && staffHere()) notifyDesk('chat', '💡 Nouvelle idée', `${vocalName(from)} : ${String(m.title || '').slice(0, 100)}`, 'chat');
   }
   // ----- Forum et boîte à idées, façon Reddit : votes ▲▼ à gauche, tri Populaires / Nouvelles / Top, fil de commentaires -----
-  const foAgo = (t) => { const m = Math.max(0, Math.round((Date.now() - t) / 60000)); return m < 1 ? 'à l’instant' : m < 60 ? `il y a ${m} min` : m < 1440 ? `il y a ${Math.round(m / 60)} h` : m < 43200 ? `il y a ${Math.round(m / 1440)} j` : new Date(t).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }); };
+  const foAgo = (t) => { const m = Math.max(0, Math.round((Date.now() - t) / 60000)); return m < 1 ? 'à l’instant' : m < 60 ? `il y a ${m} min` : m < 1440 ? `il y a ${Math.round(m / 60)} h` : m < 43200 ? `il y a ${Math.round(m / 1440)} j` : new Date(t).toLocaleDateString((window.I18N ? I18N.loc : 'fr-FR'), { day: 'numeric', month: 'short' }); };
   const foScore = (p) => (p.votes || []).length - (p.down || []).length;
   const foHot = (p) => foScore(p) / Math.pow((Date.now() - (p.last || p.at)) / 3600e3 + 2, 1.5);
   // On tape dans le forum : on ne redessine pas (le clavier resterait perdu). Le rafraîchissement attend la fin de la saisie.
@@ -14005,7 +14053,7 @@
     const d = new Date(t), today = new Date(); const y = new Date(); y.setDate(y.getDate() - 1);
     if (d.toDateString() === today.toDateString()) return "Aujourd'hui";
     if (d.toDateString() === y.toDateString()) return 'Hier';
-    return cap(d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }));
+    return cap(d.toLocaleDateString((window.I18N ? I18N.loc : 'fr-FR'), { weekday: 'long', day: 'numeric', month: 'long' }));
   }
   // Boutique Team Manager eSport (gratuite, comme la boutique d'Orbes de Discord) : pseudo, décoration d'avatar, effet de profil, plaque de nom.
   const LOOK_FONT = { cinzel: "'Cinzel', Georgia, serif", orbitron: "'Orbitron', sans-serif", bangers: "'Bangers', cursive", fredoka: "'Fredoka', sans-serif", press: "'Press Start 2P', monospace", marker: "'Permanent Marker', cursive", bebas: "'Bebas Neue', sans-serif", mono: "'JetBrains Mono', monospace" };
@@ -14093,7 +14141,7 @@
     const t = todayYmd(), pl = ((CAPO.cap && CAPO.cap.plans) || {})[t];
     const cur = (S.navItems || []).find((x) => x[0] === S.section);
     return { moi: me ? vocalName(me) : '', poste: p ? (p.role || '') : '', pool: p ? (p.pool || '') : '', equipe: teamLbl(), page: cur ? cur[2] : S.section,
-      seance: pl && pl.objectif ? pl.objectif : '', pages: (S.navItems || []).filter((x) => !String(x[0]).startsWith('p_')).map((x) => x[0] + '=' + x[2]).join(', ') };
+      seance: pl && pl.objectif ? pl.objectif : '', lang: window.I18N ? I18N.lang : 'fr', pages: (S.navItems || []).filter((x) => !String(x[0]).startsWith('p_')).map((x) => x[0] + '=' + x[2]).join(', ') };
   }
   async function aiSend(text) {
     text = String(text || '').trim();
@@ -15384,7 +15432,7 @@
     const now = new Date();
     const wdg = (ico, big, l, cls, go) => h(go ? 'button' : 'div', { class: 'adm-wdg ' + (cls || ''), onclick: go || null }, h('span', { class: 'adm-wdg-ico' }, ico), h('b', null, big), h('small', null, l));
     return h('div', { class: 'adm-tablet' }, h('div', { class: 'adm-tscreen' },
-      h('div', { class: 'adm-tbar' }, h('b', null, now.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })), h('span', null, '🔥 Team Manager eSport Admin'), h('span', null, '📶 🔋')),
+      h('div', { class: 'adm-tbar' }, h('b', null, now.toLocaleTimeString((window.I18N ? I18N.loc : 'fr-FR'), { hour: '2-digit', minute: '2-digit' })), h('span', null, '🔥 Team Manager eSport Admin'), h('span', null, '📶 🔋')),
       h('div', { class: 'adm-wdgs' },
         wdg(R[0], R[1], R[2], 'me'),
         wdg('📝', String(nDirty), nDirty > 1 ? 'modifications à publier' : 'modification à publier', nDirty ? 'warn' : 'ok'),
@@ -15593,7 +15641,7 @@
       AK.msg ? h('p', { class: 'small' }, AK.msg) : null,
       h('b', null, 'Clés données'),
       AK.list && AK.list.some((k) => !k.dev) ? h('div', { class: 'adm-keys' }, AK.list.filter((k) => !k.dev).map((k) => h('div', { class: 'card adm-key' + (k.revoked ? ' off' : '') },
-        h('div', null, h('b', null, k.who), h('span', { class: 'muted small' }, ` · ${k.dev ? DEV_NAMES[k.dev] : k.plan ? '⭐ ' + (PLAN_NAMES[k.plan] || k.plan) : appsTxt(k.apps)} · ${new Date(k.at).toLocaleDateString('fr-FR')}`), k.revoked ? h('span', { class: 'bad small' }, ' · retirée') : null),
+        h('div', null, h('b', null, k.who), h('span', { class: 'muted small' }, ` · ${k.dev ? DEV_NAMES[k.dev] : k.plan ? '⭐ ' + (PLAN_NAMES[k.plan] || k.plan) : appsTxt(k.apps)} · ${new Date(k.at).toLocaleDateString((window.I18N ? I18N.loc : 'fr-FR'))}`), k.revoked ? h('span', { class: 'bad small' }, ' · retirée') : null),
         h('div', { class: 'row' }, k.key && !k.revoked ? h('button', { class: 'linkbtn small', onclick: () => akCopy(k.key) }, '📋 Copier') : null,
           h('button', { class: 'linkbtn small', onclick: () => revoke(k, !k.revoked) }, k.revoked ? '↺ Rétablir' : '🚫 Retirer'))))) : h('p', { class: 'muted small' }, 'Aucune clé pour l’instant.'),
       h('p', { class: 'muted small' }, 'Les créations de l’admin sont envoyées à l’équipe par Team Manager eSport ouvert sur son PC (il doit être connecté avec le code d’équipe).'));
@@ -15727,7 +15775,7 @@
         return h('div', { class: 'card adm-grp' }, h('b', null, (id === '*' ? '🌐 ' : '👥 ') + name),
           h('div', { class: 'tm-list' }, l.map((c) => h('div', { class: 'tm-row' + (c.revoked ? ' refus' : '') },
             h('span', null, CD_ROLE[c.role] || c.role),
-            c.builtin ? h('span', { class: 'muted small' }, 'code d’origine') : h('span', { class: 'muted small' }, (c.label ? 'pour ' + c.label + ' · ' : '') + (c.at ? new Date(c.at).toLocaleDateString('fr-FR') : '')),
+            c.builtin ? h('span', { class: 'muted small' }, 'code d’origine') : h('span', { class: 'muted small' }, (c.label ? 'pour ' + c.label + ' · ' : '') + (c.at ? new Date(c.at).toLocaleDateString((window.I18N ? I18N.loc : 'fr-FR')) : '')),
             c.code ? h('code', { class: 'cd-code' }, c.code) : null,
             c.revoked ? h('span', { class: 'bad small' }, 'retiré') : null,
             h('span', { class: 'spacer' }),
@@ -15737,7 +15785,7 @@
       (() => { const l = (AK.list || []).filter((k) => k.dev); if (!window.fire.dev) return null;
         return h('div', { class: 'card adm-grp' }, h('b', null, '🧪 Codes dev et admin'),
           l.length ? h('div', { class: 'tm-list' }, l.map((k) => h('div', { class: 'tm-row' + (k.revoked ? ' refus' : '') },
-            h('span', null, k.dev === 'admin' ? '🛡️ Code admin' : '🧪 Code dev'), h('span', { class: 'muted small' }, 'pour ' + k.who + (k.at ? ' · ' + new Date(k.at).toLocaleDateString('fr-FR') : '')),
+            h('span', null, k.dev === 'admin' ? '🛡️ Code admin' : '🧪 Code dev'), h('span', { class: 'muted small' }, 'pour ' + k.who + (k.at ? ' · ' + new Date(k.at).toLocaleDateString((window.I18N ? I18N.loc : 'fr-FR')) : '')),
             k.revoked ? h('span', { class: 'bad small' }, 'retiré') : null, h('span', { class: 'spacer' }),
             k.key && !k.revoked ? h('button', { class: 'linkbtn small', onclick: () => cdCopy(k.key) }, '📋 Copier') : null,
             h('button', { class: 'linkbtn small', onclick: () => devRevoke(k, !k.revoked) }, k.revoked ? '↺ Rétablir' : '🚫 Retirer')))) : h('p', { class: 'muted small' }, 'Aucun code dev ou admin donné pour l’instant : choisis « Code dev » ou « Code admin » dans « Nouveau code ».')); })());
@@ -15889,7 +15937,7 @@
         h('span', { class: 'small muted' }, `${tit.length} titulaire${tit.length > 1 ? 's' : ''} · ${sub.length} remplaçant${sub.length > 1 ? 's' : ''}`)),
       t.erreur ? h('p', { class: 'bad small' }, '⚠ ' + t.erreur) : null,
       !t.edit && t.activable ? h('div', { class: 'rs-warn small' }, h('p', null, `🔒 Tu vois ${t.name} en lecture seule : sa clé n’est pas (ou plus) sur ce PC. Entre le code de l’équipe ${t.name} pour pouvoir retirer, déplacer ou modifier ses joueurs.`), actBox())
-        : !t.edit ? h('p', { class: 'muted small rs-rohint' }, `👁 Lecture seule : seul le staff de ${t.name} (capitaine, coachs, admins) ou le créateur peut la modifier.` + (t.at ? ` État du ${new Date(t.at).toLocaleString('fr-FR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}.` : '')) : null,
+        : !t.edit ? h('p', { class: 'muted small rs-rohint' }, `👁 Lecture seule : seul le staff de ${t.name} (capitaine, coachs, admins) ou le créateur peut la modifier.` + (t.at ? ` État du ${new Date(t.at).toLocaleString((window.I18N ? I18N.loc : 'fr-FR'), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}.` : '')) : null,
       RS.err && RS.err.key.startsWith(t.id) && RS.msg === RS.err.txt ? h('p', { class: 'bad small rs-err' }, RS.err.txt) : null,
       t.edit && (manque.length || double.length) ? h('p', { class: 'small rs-warn' }, [manque.length ? '⚠ Poste sans titulaire : ' + manque.join(', ') + '.' : '', double.length ? ' Deux titulaires au même poste : ' + double.join(', ') + '.' : ''].join('')) : null,
       col('⭐ Titulaires', tit, false, 'Aucun titulaire. Glisse un joueur ici.'),
@@ -15995,7 +16043,7 @@
     const busy = STA.busy === p.id;
     return h('div', { class: 'tm-row rs-row' + (p.revoked ? ' refus' : '') + (busy ? ' rs-busy' : '') },
       h('span', { class: 'rs-ico' }, staRole(p.role).split(' ')[0]),
-      h('div', { class: 'rs-who' }, h('b', null, p.who || 'Code sans nom'), h('span', { class: 'muted small' }, [staRole(p.role).replace(/^\S+ /, ''), p.team && !['admin', 'dev'].includes(p.role) ? staTeamName(p.team) : '', p.at ? 'depuis le ' + new Date(p.at).toLocaleDateString('fr-FR') : '', p.revoked ? 'accès retiré' : ''].filter(Boolean).join(' · '))),
+      h('div', { class: 'rs-who' }, h('b', null, p.who || 'Code sans nom'), h('span', { class: 'muted small' }, [staRole(p.role).replace(/^\S+ /, ''), p.team && !['admin', 'dev'].includes(p.role) ? staTeamName(p.team) : '', p.at ? 'depuis le ' + new Date(p.at).toLocaleDateString((window.I18N ? I18N.loc : 'fr-FR')) : '', p.revoked ? 'accès retiré' : ''].filter(Boolean).join(' · '))),
       h('div', { class: 'rs-acts' },
         p.code && !p.revoked ? h('button', { class: 'linkbtn small', onclick: () => { try { navigator.clipboard.writeText(p.code); STA.msg = '📋 Code copié : envoie-le en message privé.'; } catch (e) { /* */ } renderAdmin(); } }, '📋 Code') : null,
         !p.revoked ? h('select', { class: 'inp rs-sel', disabled: busy ? true : null, onchange: (e) => e.target.value && staSwitch(p, e.target.value) }, opts.map(([v, l]) => h('option', { value: v }, l))) : null,
@@ -16599,7 +16647,7 @@
   }
   async function jrRestore(e) {
     if (devRO()) { JR.msg = '🧪 Mode dev : seuls les admins peuvent revenir en arrière.'; renderAdmin(); return; }
-    if (!confirm(`Revenir à l’état d’AVANT ce changement pour toute l’équipe ?\n\n« ${e.what} » (${new Date(e.at).toLocaleString('fr-FR')})\n\nTout ce qui a été publié après sera remplacé. Ce retour sera lui-même dans le journal : tu pourras l’annuler aussi.`)) return;
+    if (!confirm(`Revenir à l’état d’AVANT ce changement pour toute l’équipe ?\n\n« ${e.what} » (${new Date(e.at).toLocaleString((window.I18N ? I18N.loc : 'fr-FR'))})\n\nTout ce qui a été publié après sera remplacé. Ce retour sera lui-même dans le journal : tu pourras l’annuler aussi.`)) return;
     JR.busy = e.id; JR.msg = ''; renderAdmin();
     const r = await window.fire.journal.restore(e.id, vocalMe() || '').catch((er) => ({ ok: false, error: String(er) }));
     JR.busy = null;
@@ -16619,12 +16667,12 @@
       JR.loading && !JR.list ? h('p', { class: 'muted' }, 'Lecture du journal…') : null,
       JR.list && !list.length ? h('p', { class: 'muted bh-empty' }, 'Rien pour l’instant : chaque publication (personnalisation, annonce, cadeaux, codes, page publique, Discord…) s’ajoutera ici, avec qui l’a faite.') : null,
       h('div', { class: 'jr-list' }, list.map((e) => {
-        const d = new Date(e.at).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+        const d = new Date(e.at).toLocaleDateString((window.I18N ? I18N.loc : 'fr-FR'), { weekday: 'long', day: 'numeric', month: 'long' });
         const head = d !== day ? h('div', { class: 'jr-day' }, cap(d)) : null; day = d;
         const k = JR_KIND[e.kind] || ['•', e.kind];
         return [head, h('div', { class: 'jr-row k-' + e.kind },
           h('span', { class: 'jr-ico', title: k[1] }, k[0]),
-          h('div', { class: 'jr-txt' }, h('b', null, e.what), h('small', { class: 'muted' }, `${new Date(e.at).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })} · par ${e.by || '?'}`)),
+          h('div', { class: 'jr-txt' }, h('b', null, e.what), h('small', { class: 'muted' }, `${new Date(e.at).toLocaleTimeString((window.I18N ? I18N.loc : 'fr-FR'), { hour: '2-digit', minute: '2-digit' })} · par ${e.by || '?'}`)),
           e.kind === 'appcfg' && e.avant ? h('button', { class: 'btn-ghost small-btn', disabled: JR.busy || devRO() ? true : null, title: 'Remet la personnalisation comme juste avant ce changement', onclick: () => jrRestore(e) }, JR.busy === e.id ? 'Retour…' : '↶ Revenir à avant') : null)];
       })),
       h('p', { class: 'muted small' }, '↶ « Revenir à avant » existe pour la personnalisation (thème, menu, pages, textes, bannissements, boutique, options). Une copie signée de chaque état est gardée à chaque publication.')];
@@ -16674,7 +16722,7 @@
       m = h('div', { id: 'nc-panel', class: 'nc-panel', role: 'dialog', 'aria-label': 'Mes notifications' }); document.body.append(m);
       setTimeout(() => document.addEventListener('click', function off(e) { if (!NC.open) { document.removeEventListener('click', off); return; } if (!e.target.closest('#nc-panel, #nc-btn')) { ncPanel(false); document.removeEventListener('click', off); } }), 0);
     }
-    const day = (t) => { const d = new Date(t), n = new Date(); return d.toDateString() === n.toDateString() ? 'Aujourd’hui' : new Date(n - 86400000).toDateString() === d.toDateString() ? 'Hier' : d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }); };
+    const day = (t) => { const d = new Date(t), n = new Date(); return d.toDateString() === n.toDateString() ? 'Aujourd’hui' : new Date(n - 86400000).toDateString() === d.toDateString() ? 'Hier' : d.toLocaleDateString((window.I18N ? I18N.loc : 'fr-FR'), { weekday: 'long', day: 'numeric', month: 'long' }); };
     let cur = '';
     m.replaceChildren(
       h('div', { class: 'nc-head' }, h('b', null, '🔔 Mes notifications'), h('span', { class: 'spacer' }),
@@ -16683,7 +16731,7 @@
       NC.list.length ? h('div', { class: 'nc-list' }, NC.list.map((x) => {
         const d = day(x.at), head = d !== cur ? h('div', { class: 'nc-day' }, cap(d)) : null; cur = d;
         return [head, h('button', { class: 'nc-it' + (fresh.has(x.id) ? ' new' : ''), onclick: () => { ncPanel(false); if (x.s) go(x.s); } },
-          h('div', { class: 'nc-t' }, h('b', null, x.t), h('small', { class: 'muted' }, new Date(x.at).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }))),
+          h('div', { class: 'nc-t' }, h('b', null, x.t), h('small', { class: 'muted' }, new Date(x.at).toLocaleTimeString((window.I18N ? I18N.loc : 'fr-FR'), { hour: '2-digit', minute: '2-digit' }))),
           x.b ? h('p', null, x.b) : null, x.s ? h('span', { class: 'nc-go' }, 'Ouvrir →') : null)];
       })) : h('p', { class: 'muted nc-empty' }, 'Rien pour l’instant. Les annonces, réponses du coach, rappels, retards, cadeaux et messages importants s’afficheront ici, même si tu as fermé le popup.'));
     const b = $('nc-btn'); if (b) { const r = b.getBoundingClientRect(); m.style.top = Math.round(r.bottom + 8) + 'px'; m.style.right = Math.max(8, Math.round(window.innerWidth - r.right - 40)) + 'px'; }
@@ -17311,7 +17359,8 @@
   }
   const lexDef = (w) => LEX[w] || LEX[Object.keys(LEX).find((k) => k.toLowerCase() === String(w).toLowerCase())] || '';
   function lexAnnotate(root) {
-    if (!root || load('fire.lex.off', false)) return;
+    // Le lexique est en français : pas de mots soulignés quand l'app est dans une autre langue.
+    if (!root || load('fire.lex.off', false) || (window.I18N && I18N.lang !== 'fr')) return;
     const re = lexRe(), done = new Set([...root.querySelectorAll('.lexw')].map((x) => String(x.dataset.w).toLowerCase()));
     const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: (t) => (t.textContent.length < 2 || !t.parentElement || t.parentElement.closest(LEX_SKIP) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT) });
     const hits = [];
@@ -17514,7 +17563,7 @@
     if (k) flow(k); else paintList();
   }
   const MOBILE = !!window.FIRE_MOBILE;
-  const MOBILE_OFF = new Set(['train', 'clips', 'parties', 'reunion', 'lolpatch', 'web']);
+  const MOBILE_OFF = new Set(['overlay', 'train', 'clips', 'parties', 'reunion', 'lolpatch', 'web']);
   // ===== Équipes : la page publique, pour les fans (et tout le monde) =====
   // Publiée et signée par le créateur : seulement les joueurs d'accord, leur rang et 3 champions, les actus, les matchs,
   // les résultats et les clips choisis. Suivre une équipe = notifications pour ses actus et ses résultats.
@@ -17542,7 +17591,7 @@
     if (S.section === 'equipes' && !typing()) renderEquipes();
   }
   setTimeout(() => pubLoad(true), 8000); setInterval(() => pubLoad(true), 5 * 60000);
-  const pubWhen = (at) => new Date(at).toLocaleString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+  const pubWhen = (at) => new Date(at).toLocaleString((window.I18N ? I18N.loc : 'fr-FR'), { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
   function renderEquipes() {
     const view = $('view');
     if (!PUB.page && !PUB.at) { pubLoad(false); view.replaceChildren(h('div', { class: 'card' }, h('p', { class: 'muted' }, 'Chargement des équipes…'))); return; }
@@ -17579,7 +17628,7 @@
       h('p', { class: 'muted small' }, 'Les joueurs n’apparaissent ici que s’ils l’ont accepté. Mise à jour par le staff de l’équipe' + (PUB.page && PUB.page.at ? ` le ${dayFr(FC.ymd(new Date(PUB.page.at)))}.` : '.')));
   }
   // ===== Formules : Basique (sans code), Premium Joueur (clé du créateur), Premium Élite (code d'équipe d'Alpha) =====
-  const PLAN_BASIC = new Set(['notes', 'equipes', 'accueil', 'recompenses', 'stats', 'draft', 'clips', 'boutique', 'outils', 'worlds', 'lolpatch', 'stream', 'settings', 'web']);
+  const PLAN_BASIC = new Set(['notes', 'equipes', 'accueil', 'recompenses', 'stats', 'draft', 'overlay', 'clips', 'boutique', 'outils', 'worlds', 'lolpatch', 'stream', 'settings', 'web']);
   const PLAN_JOUEUR = new Set([...PLAN_BASIC, 'lexique', 'guides', 'apprendre', 'puzzle', 'puzdraft', 'parcours', 'train', 'jeux', 'patch']);
   // Premium Équipe (MEJAÏ CLICK et les autres équipes) : l'espace d'équipe, avec leurs propres fiches.
   // « Parole du coach » et « Lanes et principes » : seulement le contenu de LEUR coach et de LEUR capitaine (jamais celui d'Alpha).
@@ -18082,7 +18131,7 @@
     const mine = S.moi === p.slug;
     const head = h('div', { class: 'pc-head' },
       h('div', { class: 'pc-who' }, h('span', { class: 'pc-ico' }, R.ico), h('div', null, h('div', { class: 'pname' }, p.pseudo, mine ? h('span', { class: 'me-tag' }, "C'est toi") : null), h('div', { class: 'muted small' }, p.role || R.label))),
-      raw && raw.par === 'joueur' ? h('span', { class: 'tag' }, `✍️ faite par le joueur${raw.maj ? ' · ' + new Date(raw.maj).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }) : ''}`) : null,
+      raw && raw.par === 'joueur' ? h('span', { class: 'tag' }, `✍️ faite par le joueur${raw.maj ? ' · ' + new Date(raw.maj).toLocaleDateString((window.I18N ? I18N.loc : 'fr-FR'), { day: 'numeric', month: 'short' }) : ''}`) : null,
       !editing && canEdit(p.slug) ? h('button', { class: 'btn-ghost', onclick: () => { S.cardEdit = { slug: p.slug, O: [...(tiers ? tiers.O : [])], M: [...(tiers ? tiers.M : [])], T: [...(tiers && tiers.T ? tiers.T : [])] }; S.pickQ = ''; S.pickRow = 'O'; render(); } }, mine && !S.coachState.coach ? '✏️ Modifier ma tierlist' : '✏️ Modifier') : null);
     if (editing) return h('article', { class: 'card pool-card editing' }, head, cardEditor(p, w));
 

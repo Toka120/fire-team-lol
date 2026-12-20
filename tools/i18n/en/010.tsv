@@ -1,0 +1,339 @@
+3750|Show participants without video
+3751|Show joins and leaves
+3752|Voice and video settings
+3753|Instant clips
+3754|Record continuously
+3755|With the shortcut ({0}), the last seconds become a video: your screen, the game sound, the channel's voices and yours. Nothing is kept until you press it.
+3756|Clip length
+3757|1 minute
+3758|15 seconds
+3759|30 seconds
+3760|1080p · 30 fps (recommended)
+3761|1080p · 60 fps
+3762|720p · 30 fps (modest PC)
+3763|Screen recorded
+3764|Clips go to Videos › Team Manager eSport Clips.
+3765|Problem:
+3766|Running: {0}×{1}, encoded by the graphics card. Clips go to Videos › Team Manager eSport Clips.
+3767|Problem: {0}.
+3768|See my clips
+3769|Device
+3770|Windows default mic
+3771|Mic volume
+3772|Voice detection
+3773|Automatic (recommended)
+3774|Off: mic always open
+3775|Manual threshold
+3776|Threshold
+3777|The bar should go past the orange line when you talk, and stay below it when you type.
+3778|Everything your mic picks up is sent, even between your sentences.
+3779|Team Manager eSport only opens your mic when it recognizes YOUR voice: it learns your level in a few sentences, and ignores voices in the background, the keyboard, the mouse and knocks on the mic or desk. Once open, it stays open as long as you talk.
+3780|Removes keyboard, mouse and fan noise while you talk (RNNoise).
+3781|AI noise suppression
+3782|⏹ Stop the test
+3783|🎧 Test my mic (you hear yourself)
+3784|🔇 During the test, your mic and headset are muted for the channel. They go back to how they were at the end of the test.
+3785|In a call, the test mutes your mic and headset for the channel during the test.
+3786|Input profile
+3787|Voice isolation
+3788|Only your voice: Team Manager eSport removes noise, the keyboard, echo and voices in the background (recommended).
+3789|Pure sound: mic open without any processing (quality mic, quiet room).
+3791|Advanced mode: you set each filter yourself.
+3792|Custom
+3793|Voice processing
+3794|Less room resonance and echo, clearer articulation, steady volume.
+3795|Clear voice
+3796|Anti-keyboard
+3797|Key clicks lose their sharp noise, even while you talk. Your voice is never cut.
+3798|Noise reduction
+3799|Fan, keyboard, background noise.
+3800|Echo cancellation
+3801|Essential with speakers.
+3802|Automatic gain
+3803|Your voice keeps the same volume.
+3804|Cuts very low sounds.
+3805|Anti-hiss filter
+3806|Headset / speakers
+3807|Output
+3808|Windows default output
+3809|Overall channel volume
+3810|When someone joins or leaves.
+3811|Camera and screen
+3812|Camera
+3813|Default camera
+3814|Quality of the streams I watch
+3815|Weak connection: 480p, always smooth, very little delay
+3816|Each viewer gets their own image: quality only drops for you if your connection is weak, not for the others.
+3817|Hear stream sound
+3818|When someone shares their PC's sound. You can also mute it stream by stream (🔊 button on the video).
+3819|My internet connection
+3820|ADSL, 4G or average Wi-Fi
+3821|Auto (recommended)
+3822|Weak connection: everything is lighter
+3823|Weak connection: your voice and screen share use much less bandwidth, the image stays smooth (resolution drops). For voice, it applies the next time you join a channel.
+3824|My screen share
+3825|Smooth and light
+3826|High quality
+3827|Small PC or weak connection
+3828|Text and replays
+3829|{0}p · {1} fps
+3830|Frames per second
+3831|Smooth · 30 fps
+3832|Maximum · 120 fps (120 Hz screen or more, and fiber)
+3833|Sharp · 15 fps (text, replays)
+3834|Ultra smooth · 60 fps
+3835|Resolution
+3836|1080p · the sharpest
+3837|480p · small PC, weak connection
+3838|720p · much lighter on the PC and the connection
+3839|For a game, 60 fps at 720p is better than 15 fps at 1080p: it's smooth and asks less of your PC. It changes right away, even mid-share.
+3840|120 fps: the screen you share must be set to 120 Hz or more in Windows (a 60 Hz screen gives at most 60 fps), and the viewer only sees more than 60 if their own screen is faster too.
+3842|Your screens: {0}.
+3843|Join when Team Manager eSport starts
+3844|You go straight into the channel.
+3845|They work everywhere, even mid-game. A short beep confirms each change. Click a shortcut to change it.
+3846|already used by another app: choose another one
+3847|Press your combination…
+3848|Esc cancels, Backspace clears.
+3849|Reset shortcuts to default
+3850|Camera and streaming
+3851|Headset and sounds
+3853|⚠ The voice module isn't loaded. Reinstall the latest version of Team Manager eSport.
+3854|First choose your name (at the top, "Who are you?") to enter the channel.
+3855|Voice and video settings
+3856|Team Manager eSport voice channels
+3857|Choose your channel: the whole team, a duo, or one-on-one coaching. Voice, camera and screen go directly from one PC to another, encrypted.
+3858|Conference
+3859|{0}{1} online
+3860|Edit this channel
+3861|Full
+3862|↕ Reorder channels
+3863|＋ Create a voice channel
+3864|Ready to join
+3865|Mic test in progress
+3866|Connecting…
+3867|Join "{0}"
+3868|🎧 Test my mic
+3869|to join or leave, even in game
+3876|Tactics board
+3879|{0} is sharing their screen
+3880|Watch
+3882|What your share actually sends to your viewers
+3883|(you)
+3884|Screen of
+3885|{0} (you)
+3886|Hand raised
+3887|Your PC's sound is shared, without the channel's voices
+3888|Your PC's sound is shared, channel voices included (Windows too old to remove them)
+3889|Fullscreen (Esc to exit)
+3891|Mute the stream
+3892|Hear the stream
+3893|Stream options (or right-click)
+3894|Stream sound of
+3895|{0}'s stream sound
+3896|🔇 Mute the stream
+3897|🔊 Hear the stream
+3898|Volume of
+3899|{0}'s volume
+3900|🔇 Mute for me
+3901|🔈 Unmute
+3902|Lower your hand
+3904|Conference: raise your hand to ask for the floor
+3906|Mute
+3907|Unmute
+3908|{0} the mic ({1})
+3909|{0} the sound ({1})
+3910|Turn on
+3911|{0} the camera ({1})
+3912|Stop sharing
+3913|Share your screen
+3914|Close the tactics board (for the whole channel)
+3915|Open the tactics board: a map where the whole channel can draw
+3916|Save a clip: the last {0} seconds ({1})
+3918|Leave the channel ({0})
+3919|⛶ Fullscreen
+3920|All streams in fullscreen, without the menu or background (click a stream to enlarge it, Esc to exit)
+3921|More options
+3922|Side by side: everything is visible
+3923|· click to go there
+3924|· full
+3925|· you're here
+3926|Nobody yet
+3927|you're here
+3928|You're alone for now: invite your teammates with the ⋯ menu at the bottom right.
+3929|{0} participant{1} without video hidden (⋯ menu).
+3930|IN GAME
+3932|✓ Page "{0}" created and selected in the client.
+3933|All your rune pages are taken. Replace the page "{0}"?
+3934|⚠ Could not import
+3935|⚠ Could not import{0}.
+3936|⚡ Live draft
+3941|Choose your champion and your opponent: Team Manager eSport opens free videos of this matchup (YouTube, pro VODs) and its stats.
+3942|Choose
+3943|Search for a champion…
+3944|All lanes
+3945|Opponent
+3946|Your champion
+3948|Clear
+3951|Loading matchup stats…
+3952|. The LoLalytics button below opens the full page.
+3953|Matchup stats unavailable for now
+3954|Matchup stats unavailable for now{0}. The LoLalytics button below opens the full page.
+3955|Even matchup
+3956|{0} wins this matchup
+3957|{0} loses this matchup
+3958|wins
+3959|{0} games ·
+3960|Rank of the analyzed games
+3962|All elos
+3964|· patch {0}
+3965|{0} pts compared to their other matchups
+3966|More details
+3967|Damage
+3968|Damage taken
+3969|Gold
+3970|Healing
+3971|{0}'s averages per game in this matchup.
+3972|Average win rate at this elo: {0}.
+3973|Once adjusted for both champions' strength: {0} pts.
+3974|▶ Matchup videos
+3975|YouTube · games by Challenger and Grandmaster players
+3976|: spells, combos, build, game plan
+3977|▶ Champion guide
+3978|YouTube · a video explaining
+3979|▶ {0} champion guide
+3980|{0} {1} guide
+3981|YouTube · a video explaining {0}: spells, combos, build, game plan
+3982|▶ Pro VODs on
+3983|mid.gg · pro games with build, runes and timeline (choose the matchup on the page)
+3984|▶ Pro VODs on {0}
+3985|📊 Matchup stats and runes
+3986|LoLalytics · win rate, runes and items against
+3987|LoLalytics · win rate, runes and items against {0}
+3988|Videos open in Team Manager eSport, for free. Nothing is downloaded.
+3989|Ability haste
+3990|Adaptive force
+3991|HP
+3992|HP (scales with level)
+3993|Tenacity and slow resistance
+3994|Attack speed
+3995|Movement speed
+3996|Skill order, level by level
+3998|{0} · {1} % over {2} games
+3999|4th item
+4000|5th item
+4001|6th item
+4002|Boots
+4003|More item choices
+4004|Depending on the game: the items that work best at each step (% wins in this matchup)
+4006|Spells
+4007|Starting items
+4008|Core build
+4009|Skill order
+4011|The best specialists of each champion in Korea and Europe: their rank, their stats, their profile, and the build of Master+ players.
+4012|· {0} player{1}
+4013|See {0} in the one-tricks ranking on onetricks.gg
+4014|No ranked one-trick for this champion in this region.
+4015|Loading data…
+4016|Master+ players' build · patch {0}
+4017|🏆 onetricks.gg ranking
+4018|🛠️ One-tricks' build
+4020|Loading one-tricks…
+4021|One-trick data hasn't arrived on this PC yet. Reopen the tab in a moment (Internet needed).
+4022|No data for this champion yet (it comes with the weekly update).
+4024|🇰🇷 Korea
+4025|Click a player: this champion's one-tricks ranking opens on onetricks.gg, with their profile, games and build.
+4026|Data: LoLalytics (Diamond IV and above, at least 50 games and over 50% wins over 90 days), collected on {0}.
+4027|👆 Choose a champion to see its one-tricks.
+4028|Sort
+4029|Silver
+4032|Diamond
+4033|Emerald
+4034|Iron
+4035|Grandmaster
+4036|Master
+4037|Platinum
+4038|Diamond+
+4039|Emerald+
+4040|Master+
+4041|Gold+
+4042|Platinum+
+4043|Korea
+4046|— Choose a champion —
+4047|The role of
+4048|{0}'s role
+4049|🤝 Synergies and counters
+4050|Choose a champion: Team Manager eSport shows the best allies in each role with it (synergies) and the champions that beat it the most (counters).
+4051|🤝 Synergies
+4053|Allies
+4054|Show less
+4055|Show all ({0})
+4057|Reading {0}'s synergies on OP.GG…
+4058|Try again
+4059|Synergies unavailable for now
+4060|Synergies unavailable for now{0}.
+4061|synergy
+4062|{0} % wins together
+4063|OP.GG has no {0} synergy for {1} in {2} at this rank.
+4064|{0} + {1}: {2} ({3} compared to {4} alone), over {5}
+4065|The best {0} with {1}
+4066|To avoid with {0}
+4067|· patch
+4068|Europe West
+4069|({0} % wins)
+4070|The big number: how much more (or less) the duo wins than {0} alone{1}. The allies shown are the most played with {2}. Source: OP.GG · {3} · {4}{5}.
+4071|Loading {0}'s counters…
+4072|Counters unavailable for now
+4073|Counters unavailable for now{0}.
+4074|Not enough {0} games against {1} at this rank.
+4075|{0}{1} vs usual · {2}
+4076|wins against {0}
+4077|The best {0} against {1}
+4078|{0} wins {1} % of their games against {2} ({3}: {4} %), over {5}
+4079|{0} is strong against
+4080|wins for {0}
+4081|{0} wins {1} % of their games against {2}, over {3}
+4082|The counters: the {0} champions that beat {1} the most when it plays {2}, with their win rate against it and the difference from usual (at least 100 games). Source: LoLalytics · {3}{4}.
+4083|{0} synergies and counters
+4084|Meta tier list
+4085|The strongest champions right now, lane by lane, in Korea and Europe. Choose your rank, from Iron to Challenger, to see what works at your level.
+4086|All roles
+4087|and above)
+4088|{0} ({1} and above)
+4089|Show off-meta picks
+4090|Loading the tier list…
+4091|📈 What works in Korea but not yet in Europe
+4092|· 🇪🇺 not listed
+4093|Korean players often find a patch's strong picks before Europe: these champions could rise here.
+4094|No data for this choice yet.
+4096|Games
+4098|Role
+4100|off-meta
+4101|patch {0} in Korea, {1} in Europe
+4102|Data: {0} · {1} · collected on {2}, updated every day.
+4103|This week's puzzles aren't ready yet.
+4104|Puzzles unavailable (offline?)
+4105|Against the enemy comp: the enemy team is known, choose the duo that wins the most against its lane opponents.
+4106|Puzzle rating
+4107|Streak
+4108|Best streak
+4109|Accuracy
+4110|Days in a row
+4111|Loading puzzles…
+4112|No puzzles for now.
+4113|🏆 You've done all {0} puzzles this week!
+4114|New puzzles arrive every Monday with updated stats.
+4115|🔁 Do them again
+4116|Data: LoLalytics · {0} · patch {1} · collected on {2}, updated every Monday.
+4117|The right duo is the one that wins most often against its two direct lane opponents.
+4118|(you)
+4119|BLUE SIDE
+4120|RED SIDE
+4121|Your choice
+4123|YOUR CHOICES
+4124|Eliminate two choices
+4125|rating gain halved
+4126|✅ Well spotted! {0}{1} rating
+4127|❌ Missed: the right answer was {0} ({1} rating)
+4128|{0} wins {1} of their games against {2}, and {3} {4} against {5}.
+4129|Live draft

@@ -1,0 +1,373 @@
+1850|Keep this session to reuse it
+1851|Session template name (e.g. "Vision session", "Scrim prep"):
+1852|— what the team needs to know when they arrive
+1853|🎯 BEFORE THE SESSION
+1854|🎯 Session goal, in one sentence. E.g. "Play around the drake: vision 1:30 before each objective"
+1855|🗓️ Outline, e.g. "8 pm: review · 8:30 pm: 2 scrims · 10 pm: debrief"
+1856|💬 Your message before the session (optional). You can paste your Discord wall of text: lists with "-", titles with "#" and **bold** are kept.
+1857|— to tick at the end: done or not done
+1858|📋 EXERCISES
+1859|📚 Exercise kept in the library.
+1860|Keep in the library
+1861|No exercises. E.g. "10 min of last-hitting without items", "2 games focusing on timers", "review 3 deaths each".
+1862|New exercise…
+1863|➕ Add
+1864|✨ AI-suggested exercises added: remove the ones you don't like.
+1865|✨ Ideas
+1866|📚 Add from the library ({0})
+1867|⚔️ Prepare for the opponent (scrim, match) — optional
+1868|Their favorite champions (e.g. "Jungle: Lee Sin, Viego · Mid: Ahri")
+1869|📝 Our draft plan (bans, first picks, target comp)
+1870|🧠 What to know about them (playstyle, key player, habits)
+1871|The team sees it in 🎯 Sessions, "Before" block.
+1872|🔎 Focus for each player (optional: each sees their own)
+1873|e.g. "ward the pixel bush before 3:15"
+1874|✅ Session prepared: the team sees it in 🎯 Sessions.
+1875|\nEverything is in 🎯 Sessions.
+1876|\n📋 {0} exercise{1} on the program
+1877|🎯 {0} session
+1878|🎯 {0} session{1}{2}\nEverything is in 🎯 Sessions.
+1879|Tell the team in the chat?\n\n
+1880|Tell the team in the chat?\n\n{0}
+1881|📣 Session announced in the chat.
+1882|📣 Save and tell the team
+1883|Done
+1884|Not yet
+1885|Not done
+1886|✅ Exercise done.
+1887|Exercise marked "not done".
+1889|Add a note
+1890|Note on this exercise (optional):
+1891|Great
+1892|OK
+1893|Tired
+1894|Tilted
+1895|🗣️ No player feedback on this session yet.
+1896|🗣️ {0} player reviews · {1} ★
+1897|🙈 Anonymous
+1898|🗣️ Your feedback on the session
+1899|Thanks, the staff received it.
+1900|· 🙈 without your name
+1901|✏️ Edit
+1902|⚠ First choose a rating.
+1903|not sent
+1904|30 seconds, it helps the coach do better
+1905|out of 5
+1906|Rating out of 5
+1907|{0} out of 5
+1908|💡 What I learned, what I missed… (optional)
+1909|🙈 Don't show my name to the staff
+1911|📨 Send my feedback
+1912|Sending…
+1914|🎯 My goals
+1915|📝 After the sessions
+1916|No past session in the last two weeks yet.
+1917|👁 See as the team
+1918|📝 After the sessions: exercises, debriefs and feedback
+1919|✅ debrief by
+1920|no debrief
+1921|✅ debrief by {0}
+1922|✏️ Edit the debrief
+1923|📝 Write the debrief
+1924|— the coach's feedback
+1925|📝 AFTER THE SESSION
+1926|⚖️ Mixed
+1927|🏆 Victory
+1928|💀 Defeat
+1929|✅ What worked (in short)
+1930|🔧 To work on next time (in short)
+1931|**In short:**\n
+1932|✨ Summary added at the top of the debrief: reread it before publishing.
+1933|✨ Summarize my text in 3 points
+1934|**In short:**\n{0}\n\n{1}
+1935|📜 Full debrief (optional): paste your text here. Lists with "-", titles with "#" and **bold** are kept.
+1936|⭐ Player of the session
+1937|💬 A word for each player (optional)
+1938|✅ Debrief published: the team sees it in 🎯 Sessions.
+1939|💾 Publish the debrief
+1940|📌 Captain's word and goals
+1941|Shown on the whole team's Home page
+1942|E.g. "Big week: scrim on Wednesday, we keep the same lineup. Be on time!"
+1943|✅ Word published on Home.
+1944|Word removed.
+1945|Publish
+1946|No word for now.
+1947|✏️ Write a word
+1948|🎯 Team goals
+1949|🎉 Goal reached!
+1950|Reached
+1951|No goals. E.g. "3 scrims this week", "everyone on time", "Top: 60% wins".
+1952|New goal…
+1953|✅ Goal added.
+1954|Absent (notified)
+1955|Said yes, didn't come
+1956|Late
+1957|Unsure, didn't come
+1958|No reply
+1959|Came
+1960|Came late
+1961|Came without saying
+1962|· not seen in voice
+1963|· voice unknown
+1964|· seen in voice
+1965|✅ {0} present · 🕐 {1} late · ❔ {2} unsure · ❌ {3} absent · ⏳ {4} no reply
+1966|❌ Absences announced the day before or earlier: {0} · on the day: {1}
+1967|less than an hour
+1968|· {0} answer{1} less than 2 h before
+1969|⏱️ Usually replies {0} before the session
+1970|⏱️ Usually replies {0} before the session{1}
+1971|· 👻 {0} times "present" without coming
+1972|🎙️ Team Manager eSport voice checked for {0}/{1} session{2}
+1973|🎙️ Team Manager eSport voice checked for {0}/{1} session{2}{3}
+1974|· last time {0}
+1975|📅 Active in Team Manager eSport {0} day{1} out of {2}
+1976|📅 Active in Team Manager eSport {0} day{1} out of {2}{3}
+1977|· ⭐ {0} times player of the session
+1978|🧩 Starter in {0} approved lineup{1}
+1979|🧩 Starter in {0} approved lineup{1}{3}
+1980|💬 Message them
+1981|⚠ Message not sent.
+1982|📩 Send a reminder
+1983|, {0} times "present" without coming
+1984|, {0} session{1} without replying to the schedule
+1985|✅ Message sent to {0}.
+1986|Hi {0}! Quick attendance check: {1} % over the last {2} days{3}{4}. Remember to reply in 📅 Schedule, even if you can't come 🙏
+1987|📊 Attendance
+1988|2 wks
+1989|4 wks
+1990|8 wks
+1991|No past session in this period yet.
+1992|Average attendance
+1993|{0} session{1}
+1994|before the session
+1995|Schedule replies
+1996|"present" but not seen in voice
+1997|No-shows
+1998|Most consistent
+1999|· 🔥 {0} in a row
+2000|📣 To remind
+2001|Said present but didn't come to voice
+2002|Active in Team Manager eSport
+2003|Attendance over the period
+2004|Change between the start and the end of the period
+2005|Player
+2006|Days they opened Team Manager eSport
+2007|Present
+2008|Replies
+2010|Sessions in a row they came to
+2011|Sessions where they said "present" or "late"
+2012|Trend
+2013|Came (checked in Team Manager eSport voice when possible)
+2014|→ stable
+2015|↗ rising
+2016|↘ falling
+2017|"Came" is checked with Team Manager eSport voice: 0 if they said "present" without coming.
+2018|Based on schedule replies (the voice check is turned off in ⚙️ Settings: only useful if the team talks in Team Manager eSport voice).
+2019|Click a player for details.
+2020|today
+2021|today's
+2022|🎯 Prepare
+2023|· {0} exercises
+2024|Session {0} isn't prepared yet (goal, exercises).
+2025|Session {0} prepared: "{1}"{2}
+2026|🧩 Lineup
+2027|Lineup {0} suggested, waiting for the coach.
+2028|Lineup {0} approved.
+2029|No lineup yet for {0}.
+2030|Everyone has replied for {0}.
+2031|📣 Reminder sent.
+2032|📣 Remind
+2033|📣 Reminder: {0}, you haven't replied yet for {1} ({2}). Please reply in 📅 Schedule, thanks!
+2034|⚔️ Prepare
+2035|Match or scrim: the opponent isn't prepared yet.
+2036|notes ready
+2037|Opponent prepared: {0}.
+2038|No sessions planned. Add the week in 📅 Schedule.
+2039|👁 See
+2040|📝 Write
+2041|Debrief for {0} written.
+2042|The debrief for {0} isn't written yet.
+2043|📋 Tick
+2044|{0} exercise{1} from {2} not ticked yet (done / not done).
+2045|Exercises for {0}: {1}/{2} done.
+2046|Read
+2047|· 😤 {0} tilted
+2048|🗣️ {0} player reviews of {1}: {2} ★ on average
+2049|🗣️ {0} player reviews of {1}: {2} ★ on average{3}
+2050|📊 Details
+2051|Attendance: nobody to remind.
+2052|To watch (attendance): {0}.
+2053|🧑 See
+2054|· {0} not read yet
+2055|⚠️ {0} active warning{1}: {3}
+2056|⚠️ {0} active warning{1}: {3}{4}
+2057|See
+2058|{0} request{1} to join the team to handle.
+2059|📰 See and send
+2060|The weekly summary hasn't been sent yet.
+2061|Weekly summary sent ({0}).
+2062|📋 Dashboard
+2063|✓ Everything is ready
+2064|{0} thing{1} to do
+2065|(optional)
+2066|· {0}/5 picks, {1} bans
+2067|🎯 Tonight's draft{0}
+2068|Choose a champion per position and the planned bans. The team sees it in 🎯 Sessions, and you can send it to the chat.
+2069|Loading champions…
+2072|🚫 Bans
+2073|📝 The plan (e.g. "we play early, Lee Sin ganks top at 3:15, we fight at the 2nd drake")
+2074|\nEverything is also in 🎯 Sessions.
+2075|\n🚫 Bans: {0}
+2076|🎯 Draft for {0}\n
+2077|🎯 Draft for {0}\n{1}{2}{3}\nEverything is also in 🎯 Sessions.
+2078|Save the session and send this draft to the chat?\n\n
+2079|Save the session and send this draft to the chat?\n\n{0}
+2080|🎯 Draft saved and sent.
+2081|📣 Save and send the draft
+2082|🎯 Tonight's draft
+2083|Absent without notice
+2084|Other
+2085|Behavior
+2086|Poor attendance
+2087|No reply to the schedule
+2088|Toxic remarks
+2089|Repeated lateness
+2090|Give {0} a warning?\n\n{1} {2}{3}\n\nThey will see it at the top of their Home page.
+2091|⚠️ Warning sent to {0}.
+2092|⚠️ Warning ({0}){1}. You'll find it at the top of your Home page in Team Manager eSport.
+2093|({0} active)
+2094|⚠️ Warnings{0}
+2095|👁 read
+2096|not read yet
+2097|No active warnings.
+2098|Warning removed.
+2099|Remove this warning?
+2100|Remove this warning (it disappears from their Home page)
+2101|Message for them (optional): what happened, what's expected of them…
+2102|Also notify them by direct message
+2103|⚠️ Give the warning
+2104|· removed
+2105|History ({0})
+2106|Warning
+2107|⚠️ {0} from the staff
+2108|✓ read
+2109|Got it
+2110|A question? Write to your coach or your captain.
+2111|the team
+2112|⚠ Could not copy: select the text by hand.
+2113|📋 {0} copied: paste it wherever you want (Discord, message…).
+2114|🔑 Invite someone
+2115|visible only to the staff
+2116|Codes are encrypted for the staff. Enter your coach or captain code once in the 🔒 Staff notes tab, and they will show here.
+2117|🔒 Go there
+2118|📋 Copy
+2119|Join {0} on Team Manager eSport 🔥\n1. Download Team Manager eSport: {1}\n2. Open it, click "🔑 CODE" at the top and enter: {2}\n3. Choose your LoL name, and you're all set!
+2120|✉️ Copy a ready-made invitation message
+2121|Team code
+2122|Invitation message
+2123|For a new player of
+2124|For a new player of {0}
+2125|Limited access: schedule and stats
+2126|Substitute code
+2127|Also add the substitute code (only once):
+2128|Enter the code to share only once. Team Manager eSport checks that it's correct, then keeps it encrypted for the staff:
+2129|✓ Saved for the staff.
+2130|refused
+2131|📚 Exercise added to the library.
+2132|📋 Exercises ({0})
+2133|Keep your favorite exercises here. When preparing a session, you add them in one click.
+2134|All
+2135|" from the library?
+2136|No exercises yet.
+2137|Exercise removed.
+2138|Remove "
+2139|Remove from the library
+2140|Remove "{0}" from the library?
+2141|New exercise (e.g. "10 min of last-hitting without items")
+2142|Category (Laning, Macro…)
+2143|✨ AI suggests exercises
+2144|✨ {0} AI-suggested exercises added: remove the ones you don't like.
+2145|📄 Session templates ({0})
+2146|A session that went well? In its preparation, click "💾 Save as a session template". You can then reuse it for any day.
+2147|📋 {0} exercise{1}
+2148|↪ Use for {0}
+2149|No session templates yet.
+2150|Session template deleted.
+2151|Delete the session template "
+2152|Delete the session template "{0}"?
+2153|✨ Coach AI
+2154|Session topic? (e.g. "playing around the drake", "wave management in bot lane")
+2155|Exercise topic? (e.g. "vision", "jungle laning")
+2156|✨ AI is thinking…
+2157|⚠ AI is not enabled: add a Gemini key (free) in 📣 Coach's corner › ⚙️ Coach settings.
+2158|the AI didn't reply
+2159|No players in the team yet.
+2161|💬 Coach's word
+2162|Player of the session
+2163|🗣️ Their feedback
+2164|🎯 Goal added: the player sees it in 🎯 Sessions.
+2165|📈 Attendance (4 wks)
+2166|🔥 Streak
+2167|no no-shows
+2168|👻 {0} no-show{1}
+2169|🧩 Starter
+2170|no result yet
+2171|🎯 Their goals
+2172|No goals. E.g. "fewer than 5 deaths per game", "7 CS/min", "ward before every objective".
+2173|New goal for
+2174|New goal for {0}
+2175|The player sees their goals in 🎯 Sessions and can tick them off themselves.
+2176|🕘 Their history (30 days)
+2177|Nothing yet: their focus points, the coach's words and their feedback will show here.
+2178|🔒 Private staff notes
+2179|Open the 🔒 Staff notes tab once to see them here.
+2180|No private notes on this player.
+2181|Note visible only to the staff…
+2182|🔒 Add
+2183|Update Team Manager eSport for private notes.
+2184|Opening notes…
+2185|These notes are encrypted with a key that only the coach and captain codes open. Players can't read them, even with the team code.
+2186|Enter your coach or captain code once on this PC (the original code, not a code created later):
+2187|COACH-… or CHEF-…
+2188|🔓 Private notes opened on this PC.
+2189|🔓 Open
+2190|code refused
+2191|🔒 Staff log
+2192|encrypted · invisible to players
+2193|To pass information between coaches and the captain: what was said, what was decided, what to watch.
+2194|New note for the staff…
+2195|No notes yet.
+2196|Delete this note?
+2197|🧑 Notes by player
+2198|Add a private note from a player's page (🧑 Players tab).
+2199|📒 {0} old note{1} in the logbook: they can be read with the team code.
+2200|Move the {0} old notes to the private (encrypted) log and remove them from the logbook?
+2201|🔒 {0} note{1} moved to private.
+2202|🔒 Make them private
+2203|🧩 Lineups and results
+2204|Stats come with debriefs: when a session has an approved lineup and a result (🏆 / ⚖️ / 💀), it counts here.
+2205|{0} session{1} with a result · victory = 100 %, mixed = 50 %.
+2206|Most played lineups
+2207|By player (starter)
+2208|{0} session{1}{2}
+2209|Duos that win the most (2 sessions or more)
+2210|🗣️ Player feedback
+2211|After each session, players can rate it in 🎯 Sessions. Their feedback shows here.
+2212|on average out of {0} reviews
+2213|📰 Weekly summary ({0} → {1})
+2214|📅 {0} session{1}
+2215|📋 Exercises: {0}/{1} done
+2216|🏆 {0} win(s) · ⚖️ {1} · 💀 {2}
+2217|⭐ Player(s) of the session:
+2218|⭐ Player(s) of the session: {0}
+2219|· 👏 great: {0}
+2220|📈 Team attendance: {0} %
+2221|📈 Team attendance: {0} %{1}
+2222|🗣️ Your feedback: {0} ★ on average ({1} reviews)
+2223|📈 Biggest progress of the week: {0} in {1} (+{2})
+2224|➡️ Next session: {0}
+2225|➡️ Next session: {0}{1}
+2226|Have a great week everyone 🔥
+2227|📰 Weekly summary
+2228|Sent automatically to the chat on Sunday evening (around 8 pm) by the first staff PC turned on. You can also send it yourself.
+2229|The automatic sending is turned off (⚙️ Settings tab).

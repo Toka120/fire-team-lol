@@ -1,0 +1,161 @@
+1|Last 14 days
+2|Last 30 days
+3|Last 90 days
+4|This year
+5|Access code
+6|Team code or coach code. You only need to enter it once on this computer.
+7|Since…
+8|ENTER YOUR CODE
+9|Enter a team, captain or coach code, or a Premium key
+11|Full history
+12|Update everything now
+13|LoL news
+14|Notes and coach
+15|Learn
+16|Talk
+18|To check
+19|What's new
+20|All sections
+21|To check in other sections
+22|New in other sections
+23|Click a section to open it, or its ☆ to add it to your dock ({0} max).
+24|More
+25|Add to dock
+26|Remove from dock
+27|Your dock is full ({0}): first remove a section with its ★.
+28|★ Favorites
+29|Sections you have never opened yet
+30|Pin to the top of the menu
+31|Remove from favorites
+32|Something new inside
+33|Expand:
+34|Collapse
+35|Expand: {0}
+36|(page open, category collapsed)
+37|{0} (page open, category collapsed)
+38|Put everything back in the menu
+136|Test my mic
+139|Drag to widen or shrink the menu (double-click: original size)
+141|Glowing pink and cyan, like an arcade at night
+142|Retro sunset, grid on the horizon
+144|Futuristic
+145|Spaceship interface: grid, cyan and techno font
+146|Brawl
+147|Blood red and yellow: for games where it gets heated
+148|Cozy café
+149|Latte, caramel and rounded corners: easygoing
+151|Zaun and Piltover: neon pink, chemical green, gold
+153|The gold and blue of the LoL client
+154|Pale pink and lavender, soft and bright
+157|Ice, frost and frosted glass
+158|Abyss
+159|Deep-sea turquoise, bubbles and light
+160|The Void: deep purple and magenta
+163|Terminal green, machine font, lines of code
+164|Animated rainbow, like a gaming keyboard
+166|The little puppet theater: velvet curtains, a spotlight and wooden puppets on their strings
+167|Puppets
+168|Haunted forest
+169|Almost black, with mist and eyes opening in the shadows
+170|Deep black and blood red, with rising embers
+171|Darkness
+172|Abyss
+173|The darkest: a purple black with floating dust
+174|Northern lights
+175|Green and purple curtains of light in a starry sky
+176|Moon, twinkling stars and shooting stars
+177|Starry night
+178|Storm
+179|Pouring rain and lightning in the night
+180|Fireflies
+181|A forest at night, with fireflies lighting up
+182|Galaxy
+183|A spiral galaxy turning slowly
+184|Blue
+185|The base theme, in the logo's colors
+186|Fox
+187|Red
+188|Grey
+189|Yellow
+190|Black
+191|Green
+201|Lantern fox
+203|Orb mage (chibi)
+205|Mechanic (chibi)
+206|Bubble
+209|Lexend (very readable)
+213|Depends on the theme
+216|Fredoka (rounded)
+221|Rajdhani (gamer)
+226|Audiowide (neon)
+230|Cinzel (LoL)
+232|Orbitron (futuristic)
+234|Bebas Neue (poster)
+236|Permanent Marker (felt pen)
+238|Press Start 2P (retro)
+242|Same as the text
+254|Open Team Manager eSport to see the details (streamer mode).
+259|👑 Captain
+260|1st
+262|Bonus {0}{1} game(s) for {2}
+263|could not send
+264|🧑‍🏫 Coach: required games this week
+265|🧑‍🏫 Required games
+267|reached ✓
+269|{0}{1} from the coach
+270|🎯 Weekly goal: {0} / {1} required games
+271|over the last 30 days
+272|since {0} {1}
+273|since {0}
+274|this week (since {0})
+275|since January 1, {0}
+276|over the full history
+277|the last {0} days
+279|Download and install
+280|🔥 New version {0} available (you have {1}).
+281|· The portable version does not update itself: install FIRE-LoL-Setup.exe instead, which updates automatically.
+282|· offline: using the saved configuration
+283|local copy
+286|Checking…
+287|Enter
+288|Wrong code. Ask your coach for it.
+289|The code could not be checked ({0}). Send this message to Toka120.
+291|Continue with the Classic version
+292|Without a team code: Kiting, Listen, your clips, the basic shop, esports and LoL patches. A Premium Player key unlocks the learning content.
+293|Idea box · Team Manager eSport
+294|Current week (goal)
+295|Since {0} (start)
+296|Coach and staff (notes, requests)
+297|Coaching slots
+298|Team Manager eSport updates
+299|Schedule, late arrivals and appointments
+300|Gifts and rewards
+301|Chat
+302|Direct messages and announcements
+303|News from other teams
+304|Patch notes and what's new
+305|Voice channel
+306|Open →
+307|Close
+308|Version {0} has been downloaded. Open Team Manager eSport and click "Restart and install" in Settings.
+309|Version {0} is available (you have {1}). Open Settings to install it.
+310|🔥 Update available
+311|new day
+312|new days
+313|times changed: {0}
+314|day removed
+315|days removed
+316|. Check your availability.
+317|📅 The schedule has changed
+318|{0}. Check your availability.
+319|{0} at {1}h with {2}
+320|🎓 Slot request
+321|{0} requests {1}.
+322|{0} new requests, including {1} on {2}.
+323|(+{0} other{1})
+324|✅ Slot accepted
+325|{0} accepted your slot on {1}.
+326|{0} accepted your slot on {1}.{2}
+327|❌ Slot declined
+328|{0} declined your slot on {1}.
+329|{0} declined your slot on {1}.{2}

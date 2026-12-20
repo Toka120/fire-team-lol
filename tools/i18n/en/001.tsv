@@ -1,0 +1,335 @@
+330|Practice
+331|Team practice
+333|One-on-one coaching
+334|{0} – {1} · with {2}
+335|in {0} min
+336|in {0} h
+337|in {0} h{1}
+338|{0} {1}: {2}. Click to open the schedule.
+339|in progress
+340|How late?
+341|❔ You haven't said whether you're coming yet.
+342|🕐 Running late
+343|The coaches are notified right away
+344|Reply
+345|See the schedule
+346|⏱ In 5 min
+347|The reminder comes back in 5 minutes
+349|It's time!
+350|⏰ {0}: it's time!
+351|Reminder shown: {0} {1}
+352|{0} new items, including "{1}"
+353|📝 New note from the coach
+354|📣 New from the coach
+355|⬇ New version {0}: downloading… {1} %
+356|Restart now
+357|✓ Version {0} is ready: it will install when you close Team Manager eSport.
+358|Looking for the latest version…
+359|⚠ Could not check:
+360|no connection
+361|⚠ Could not check: {0}
+362|Updates come through the Microsoft Store ✓
+363|You already have the latest version ✓
+364|Version {0} is available: download it with the button below.
+365|The new version is ready: click "Restart and install".
+366|Download already in progress…
+367|Version {0} found: downloading, then installing.
+368|In Team Manager eSport
+369|Everywhere
+370|Nothing
+372|🔇 Silent
+373|🔔 Usual
+376|Windows notification sound
+377|⚠ Pop-ups and Windows notifications are turned off above: nothing will show.
+378|Windows notifications are turned off above: "Windows" will do nothing.
+379|Pop-ups in Team Manager eSport are turned off above: "In Team Manager eSport" will do nothing.
+381|Click a notification to open the right page in Team Manager eSport.
+382|Pop-up at the top of Team Manager eSport (with a cross to close it)
+383|Notification on the Windows desktop (at the bottom of the screen, even if you're in another app)
+385|For each type: where to notify you, and with which sound.
+386|⏰ Appointment reminders
+387|A badge at the top of Team Manager eSport shows your next appointment. Before it starts, a reminder appears at the bottom right and stays until you close it, with a soft sound, a Windows notification and the Team Manager eSport icon flashing in the taskbar. No Windows notification during a game: the reminder waits for you in Team Manager eSport.
+388|🗓️ Team practices (except days when you answered "Absent")
+389|🎓 My confirmed one-on-one coaching slots
+390|Remind me
+391|before it starts
+392|Also a short reminder 1 h before
+393|Soft sound with the reminder
+394|Example · 8pm – 11pm · 🔁 Flex
+395|⏰ See an example reminder
+396|Notifications work ✓
+397|🔔 Send a test notification
+398|⚠ Your computer is blocking notifications. Turn them on in Windows: Settings › System › Notifications.
+399|Get notifications even with the window closed
+400|Team Manager eSport checks the schedule, messages and updates every 10 minutes, but only while it's open.
+401|When I close the window, keep Team Manager eSport running in the background (🔥 icon near the clock, right-click › Quit to really close it)
+402|Start Team Manager eSport in the background when Windows starts
+404|🎮 Chill
+406|🏠 Home
+407|💬 Chat
+408|📅 Schedule
+409|📊 Player stats
+411|🎙️ Voice
+412|🏆 Esports
+413|📚 Lanes and principles
+414|📜 LoL patches
+415|📣 Coach's corner
+416|🚀 Opening Team Manager eSport
+417|Choose the page shown when you open Team Manager eSport, and the screen where the window appears.
+418|Start page
+419|↩️ The last page opened
+420|Startup screen
+421|Where I left it
+422|Same screen, size and position as when it was closed
+423|The one set as main display in Windows
+424|Main display
+425|(main)
+426|Screen {0}
+427|Screen {0}{1}
+428|· Team Manager eSport is here
+429|Only one screen is connected for now. Connect your second screen to choose it here.
+430|🔍 Interface size: {0} %
+431|Smaller (Ctrl + -)
+432|Interface size
+433|Larger (Ctrl + +)
+435|Everywhere in Team Manager eSport: Ctrl + mouse wheel, Ctrl + + and Ctrl + −, Ctrl + 0 to go back to 100 %.
+437|⚙️ Token
+440|Text
+441|Theme
+442|🔤 Fonts
+443|Choose the font for text and for titles. "Depends on the theme" keeps your theme's font. Your choice is kept on this computer.
+444|Titles
+445|↺ Default fonts
+446|Language unavailable.
+447|🎮 In-game overlay
+448|The overlay is available in the Windows version of Team Manager eSport.
+449|Loading…
+450|Overlay background opacity
+451|A small transparent window on top of League of Legends: the draft and your runes during champion select and loading, then the recommended build against your lane opponent in game. Your clicks go through it: you play through it, no Alt+Tab.
+452|On
+453|Off
+454|When to show it
+455|Draft and loading (runes)
+456|In game (build)
+457|Players in the game
+458|Transparency
+459|Background opacity
+460|The lower it is, the more the overlay blends into the game. It becomes easy to read again when you make it clickable.
+462|Middle right
+463|Middle left
+464|Top right
+465|Top left
+466|then drag it by its top bar. The spot is saved (one for the draft and the game, one for the loading strip).
+467|You can also move it wherever you want: press
+468|↺ Put the overlay back in place
+469|Shortcuts
+470|makes the overlay clickable (for example to import a rune page), then transparent again.
+471|⚠ Shortcut already used by another app.
+472|hides or shows the overlay again.
+473|opens or closes the table of players in the game (from the loading screen): their rank and their recent games on their champion.
+474|👁 See a preview (10 s)
+475|Preview shown (10 s)…
+476|👥 Preview of the players table
+477|set League of Legends to "Windowed fullscreen" (game settings › Video › Window mode). No overlay can show on top of classic fullscreen.
+478|The overlay follows Riot's rules: it only shows information known before the game (draft, runes, recommended build from LoLalytics, players' rank and history), with no enemy timers or alerts during the game. Players are never shown during champion select, where Riot hides them. Nothing is injected into the game: it's a window placed on top.
+479|Privacy
+480|My devices
+481|My account
+482|User settings
+483|Profile
+484|Accessibility
+485|Appearance
+487|Fonts and size
+488|Presets
+489|Voice and video
+491|Streamer mode
+493|Opening Team Manager eSport
+494|In-game overlay
+495|Keyboard shortcuts
+496|Advanced
+497|Changed settings
+498|Storage
+499|About
+500|Updates
+501|What's new
+502|Repair Team Manager eSport
+503|Report a bug
+504|Display
+505|Alerts
+506|Profile card
+507|Color and background
+508|Do not disturb
+509|Sound
+510|Status
+512|Move up
+513|Remove
+514|Free
+515|🔎 Type a champion or a skin: "Seductive Malzahar", "Arcade Ahri", "Jinx"…
+516|Loading skins…
+517|✓ Your 3 favorites are chosen. Remove one (✕) to change.
+518|No skin found. Try with just the champion's name.
+519|❤️ Your favorite champions and skins
+520|Later
+521|Choose up to 3 champions with their skin: their splash arts are shown large on your profile card, for the whole team.
+522|✏️ Change my name
+523|👤 Your name
+524|Shown on your profile and in the shop{0}.
+525|👤 Who are you?
+526|Choose your name: Team Manager eSport recognizes you (tier list in POOL, chat, voice).
+527|🟢 Status
+528|What the team sees next to your name. "Busy" also mutes your notifications. "In game" shows automatically during a game.
+529|🎮 You're in game: the team can see it.
+531|🪪 Your profile card
+532|Visible to the team when someone clicks your name in the chat.
+533|Profile picture
+534|🖼️ Change the picture
+535|🖼️ Choose a picture
+536|Unreadable image, try another file.
+537|New profile picture
+538|It replaces your initials everywhere: chat, voice, profile card. It is cropped to a square from the center and shrunk.
+539|✓ Picture saved ({0} KB): it replaces your initials everywhere (circle at the top right, chat, voice, profile card).
+540|Your name in Team Manager eSport (chat, voice, profile)
+541|Your name
+542|At least 2 characters are needed.
+543|This name is already used by another member.
+544|Name reset to default
+545|New name:
+546|New name: {0}
+547|Reset to "
+548|Reset to "{0}"
+549|The whole team will see this name. Your LoL account and your stats don't change.
+550|Short bio (140 characters)
+551|E.g.: Ahri main, I don't flame, promise 😇
+552|Your name color
+553|Normal color
+554|Banner (a LoL skin)
+555|❤️ My 3 favorite champions and skins (shown large on my profile card)
+556|My games (8 max)
+557|Other game… (Enter)
+558|👀 See my card
+559|First choose who you are.
+561|Mute / unmute
+562|🛍️ Go to the shop
+563|↺ Watch again
+564|The Team Manager eSport Shop
+565|Skip ✕
+566|You
+568|Rainbow
+569|On fire
+570|Frost
+572|Solid gold
+573|Neon ring
+574|Crown
+575|Flames
+576|Void
+577|Embers
+578|Hearts
+579|Confetti
+580|Stars
+581|Snow
+582|Petals
+583|Nightmare
+584|The Smile
+585|Blood moon
+586|Manor
+587|✨ New in Team Manager eSport
+588|100 % free
+589|Customize your profile like never before.
+590|Effects, gradients and fonts: everyone sees them in the chat and in voice.
+591|Your name
+592|Animated decorations around your avatar.
+593|Your avatar
+594|Your profile card
+596|Profile effects, name plates, card themes
+597|New · Dark packs
+599|Eyes in the dark, a floating smile…
+600|Gear up.
+601|Over 60 items to try, free, equipped in one click.
+602|Ready?
+604|Part {0}{1}
+608|None
+609|Shine
+610|Dancing flames
+611|Golden and shiny
+612|Icy and sparkling
+613|It beats like a heart
+614|It glows in the dark
+615|The simple name
+616|Pulse
+617|Dark dripping red
+618|Blood
+619|Specter
+620|All the colors, in motion
+621|A bug… on purpose
+622|A passing reflection
+623|A pale flickering glow
+626|Felt pen
+627|Normal
+628|8-bit retro
+629|Dawn
+631|Ice
+632|Lava
+633|Sun
+634|Dark wings
+635|None
+636|Horns
+637|Lightning
+638|Thorns
+639|Black halo
+640|Mist
+641|Bubbles
+642|Bats
+643|Sparks
+644|Shadows
+645|Stares
+646|Smile
+647|Webs
+648|Dawn
+649|Forest
+650|Night
+651|Ocean
+652|Gold
+653|Amber
+654|Purple
+655|👁️ Nightmare
+656|Eyes opening in the dark, dark wings
+657|😁 The Smile
+658|A big smile floating in the shadows
+659|🩸 Blood moon
+660|Horns, blood red and bats
+661|🌑 Abyss
+662|Shadows rising from the depths
+663|🕸️ Manor
+664|Webs, mist and a spider
+665|🌸 Spring
+666|Petals, flowers and softness
+667|🔥 Blaze
+668|All in flames
+669|❄️ Winter
+670|Snow and frost
+671|✓ Equipped
+672|Bought · Equip
+673|Equip
+674|🔒 Premium cosmetic
+675|Premium Elite (Alpha team)
+676|Premium Player or the Alpha team
+677|Your {0} plan gives access to a few cosmetics. The others are reserved for the {1} plan.
+678|🛍️ Team Manager eSport Shop
+679|First choose who you are to customize your profile.
+680|Who are you?
+682|Your profile card, as others see it
+683|✓ What you're wearing
+684|👀 Try-on: click to equip it
+685|In the chat:
+686|Up for a flex? 🔥
+687|In the member list:
+688|In voice:
+689|Like the Discord shop: what's included in your plan is yours, the rest unlocks with your Embers 🔥 (Rare, Epic, Legendary, Mythic). Hover over an item to try it on the preview, click to equip it. Your teammates see what you wear in the chat, in voice and on your profile card.
+690|↺ Unequip everything
+691|▶ Watch the presentation again
+692|· Mythic
+693|Bought · Equip all
+694|🔥 Ember Collection
+695|Exclusive items you can only get with Embers, even in the Alpha team. Earn them in "🎁 Rewards".
+697|A whole style at once: hover to try it on, click to equip it.
+699|Equip all

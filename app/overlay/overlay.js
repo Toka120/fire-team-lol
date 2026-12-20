@@ -14,15 +14,15 @@
       if (v == null || v === false) continue;
       if (k === 'class') el.className = v;
       else if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
-      else el.setAttribute(k, v === true ? '' : v);
+      else el.setAttribute(k, v === true ? '' : (k === 'title' && window.I18N ? window.I18N.t(String(v)) : v));
     }
     for (let i = 2; i < arguments.length; i++) {
       const c = arguments[i];
-      (Array.isArray(c) ? c.flat(Infinity) : [c]).forEach((x) => { if (x != null && x !== false) el.append(x.nodeType ? x : String(x)); });
+      (Array.isArray(c) ? c.flat(Infinity) : [c]).forEach((x) => { if (x != null && x !== false) el.append(x.nodeType ? x : (typeof x === 'string' && window.I18N ? window.I18N.t(x) : String(x))); });
     }
     return el;
   }
-  const keyName = (k) => String(k || '').replace(/Shift/g, 'Maj').replace(/Control|Ctrl/g, 'Ctrl');
+  const keyName = (k) => String(k || '').replace(/Shift/g, (window.I18N && window.I18N.lang !== 'fr' ? 'Shift' : 'Maj')).replace(/Control|Ctrl/g, 'Ctrl');
   const champImg = (id, cls) => (id && D.dd ? h('img', { class: 'ic ' + (cls || ''), src: `https://ddragon.leagueoflegends.com/cdn/${D.dd.v}/img/champion/${id}.png`, alt: '' }) : h('span', { class: 'ic q ' + (cls || '') }, '?'));
 
   function spells() {

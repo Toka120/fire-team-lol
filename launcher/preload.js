@@ -1,6 +1,8 @@
 // Team Manager eSport Launcher : ce que l'interface a le droit de demander au launcher.
 const { contextBridge, ipcRenderer } = require('electron');
 const on = (ch) => (cb) => { const f = (e, m) => cb(m); ipcRenderer.on(ch, f); return () => ipcRenderer.removeListener(ch, f); };
+// Langue de Team Manager eSport sur ce PC : le launcher la suit (sauf si on en choisit une dans ses réglages).
+try { contextBridge.exposeInMainWorld('TME_LANG', ipcRenderer.sendSync('i18n:applang') || ''); } catch (e) { /* */ }
 contextBridge.exposeInMainWorld('fl', {
   state: () => ipcRenderer.invoke('apps:state'),
   play: (id, opts) => ipcRenderer.invoke('apps:play', id, opts || {}),

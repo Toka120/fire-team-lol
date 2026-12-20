@@ -18,6 +18,7 @@ app.on('browser-window-created', (e, w) => { try { w.setContentProtection(captur
 // Le créateur peut couper l'anti capture pour tous, ou l'autoriser à certains membres (menu Admin › Interrupteurs).
 ipcMain.handle('capture:protect', (e, on) => { captureBlock = !!on; for (const w of BrowserWindow.getAllWindows()) { try { w.setContentProtection(captureBlock); } catch (err) { /* */ } } return captureBlock; });
 app.whenReady().then(() => {
+  try { I18.init(app.getPath('userData'), app.getLocale()); } catch (e) { /* français par défaut */ }
   cleanUA();
   // Les sessions déjà créées gardent leur signature : on la nettoie aussi.
   for (const p of ['persist:fire-web', 'persist:dpm']) { try { session.fromPartition(p).setUserAgent(app.userAgentFallback); } catch (e) { /* */ } }
@@ -62,11 +63,14 @@ function showMain() {
 }
 // Nom de l'app pour cette équipe (« FIRE - MEJAÏ CLICK » hors équipe FIRE) : envoyé par la fenêtre, affiché au survol de l'icône près de l'horloge.
 let appLabel = 'Team Manager eSport';
+// Langue des notifications et du menu près de l'horloge (choisie dans l'app : Paramètres › Langue).
+const I18 = require('./i18n-main');
+const T = (s) => I18.t(s);
 ipcMain.on('app:label', (e, l) => {
   const v = String(l || '').replace(/[\r\n]/g, ' ').trim().slice(0, 60) || 'Team Manager eSport';
   if (v === appLabel) return;
   appLabel = v;
-  if (tray) tray.setToolTip(inVoice ? appLabel + ' · en vocal' : appLabel);
+  if (tray) tray.setToolTip(inVoice ? T(appLabel + ' · en vocal') : appLabel);
 });
 function ensureTray() {
   if (tray) return;
@@ -74,7 +78,7 @@ function ensureTray() {
     tray = new Tray(path.join(__dirname, 'assets', process.platform === 'win32' ? 'fire.ico' : 'fire.png'));
     tray.setToolTip(appLabel);
     tray.setContextMenu(trayMenu());
-    if (inVoice) tray.setToolTip(appLabel + ' · en vocal');
+    if (inVoice) tray.setToolTip(T(appLabel + ' · en vocal'));
     tray.on('click', showMain);
   } catch (e) { tray = null; }
 }
@@ -83,15 +87,16 @@ function dropTray() { if (tray) { tray.destroy(); tray = null; } }
 let inVoice = false;
 ipcMain.on('vocal:on', (e, on) => {
   inVoice = !!on;
-  if (tray) tray.setToolTip(inVoice ? appLabel + ' · en vocal' : appLabel);
+  if (tray) tray.setToolTip(inVoice ? T(appLabel + ' · en vocal') : appLabel);
   if (tray) tray.setContextMenu(trayMenu());
 });
+ipcMain.on('i18n:lang', (e, code) => { if (I18.set(String(code || '')) && tray) { tray.setContextMenu(trayMenu()); tray.setToolTip(inVoice ? T(appLabel + ' · en vocal') : appLabel); } });
 function trayMenu() {
   return Menu.buildFromTemplate([
-    { label: 'Ouvrir Team Manager eSport', click: showMain },
-    ...(inVoice ? [{ label: 'Quitter le vocal', click: () => { if (mainWin && !mainWin.isDestroyed()) mainWin.webContents.send('vocal:leave'); } }] : []),
+    { label: T('Ouvrir Team Manager eSport'), click: showMain },
+    ...(inVoice ? [{ label: T('Quitter le vocal'), click: () => { if (mainWin && !mainWin.isDestroyed()) mainWin.webContents.send('vocal:leave'); } }] : []),
     { type: 'separator' },
-    { label: 'Quitter Team Manager eSport', click: () => { quitting = true; app.quit(); } }
+    { label: T('Quitter Team Manager eSport'), click: () => { quitting = true; app.quit(); } }
   ]);
 }
 function notify(title, body, section, silent, flash) {
@@ -100,7 +105,7 @@ function notify(title, body, section, silent, flash) {
     try { mainWin.flashFrame(true); mainWin.once('focus', () => { try { mainWin.flashFrame(false); } catch (e) { /* */ } }); } catch (e) { /* */ }
   }
   if (!Notification.isSupported()) return false;
-  const n = new Notification({ title, body, icon: path.join(__dirname, 'assets', 'fire.png'), silent: !!silent });
+  const n = new Notification({ title: T(title), body: T(body), icon: path.join(__dirname, 'assets', 'fire.png'), silent: !!silent });
   n.on('click', () => {
     showMain();
     if (section && mainWin && !mainWin.isDestroyed()) mainWin.webContents.send('notify:go', section);
@@ -464,7 +469,7 @@ function ovEnsure() {
   ovS.win.setAlwaysOnTop(true, 'screen-saver');
   ovS.win.setIgnoreMouseEvents(true, { forward: true });
   try { ovS.win.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true }); } catch (e) { /* Windows : sans effet */ }
-  ovS.win.loadFile(path.join(__dirname, 'overlay', 'overlay.html'));
+  ovS.win.loadFile(path.join(__dirname, 'overlay', 'overlay.html'), { query: { lang: I18.lang } });
   ovS.win.on('closed', () => { ovS.win = null; });
   ovS.win.on('moved', () => { // le joueur l'a fait glisser (mode clic) : on garde l'endroit
     if (ovS.placing || ovS.scoutShown || !ovS.win || ovS.win.isDestroyed()) return;
@@ -2066,7 +2071,7 @@ ipcMain.handle('storage:info', async () => {
 });
 ipcMain.handle('storage:clipdir', async (e, reset) => {
   if (reset) { try { fs.unlinkSync(clipDirPath()); } catch (err) { /* */ } CLIP_DIR = null; return { ok: true, dir: clipDir() }; }
-  const r = await dialog.showOpenDialog(mainWin, { title: 'Dossier des clips Team Manager eSport', defaultPath: clipDir(), properties: ['openDirectory', 'createDirectory'] }).catch(() => ({ canceled: true }));
+  const r = await dialog.showOpenDialog(mainWin, { title: T('Dossier des clips Team Manager eSport'), defaultPath: clipDir(), properties: ['openDirectory', 'createDirectory'] }).catch(() => ({ canceled: true }));
   if (r.canceled || !r.filePaths || !r.filePaths[0]) return { ok: false };
   const dir = r.filePaths[0];
   try { fs.mkdirSync(dir, { recursive: true }); fs.accessSync(dir, fs.constants.W_OK); } catch (err) { return { ok: false, error: 'Team Manager eSport ne peut pas écrire dans ce dossier' }; }

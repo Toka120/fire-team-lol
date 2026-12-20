@@ -1,6 +1,33 @@
 {
   "versions": [
     {
+      "v": "2.1.3",
+      "date": "2026-12-20",
+      "titre": "L’app en anglais et la rubrique Overlay en jeu",
+      "items": [
+        [
+          "new",
+          "Team Manager eSport existe en anglais : Paramètres › Langue · Language, ou dès le premier écran. Au premier lancement, l’app prend la langue de Windows."
+        ],
+        [
+          "new",
+          "Le launcher, l’overlay en jeu, les notifications Windows et le chibi suivent la langue choisie."
+        ],
+        [
+          "new",
+          "Nouvelle rubrique « Overlay en jeu » dans le menu (catégorie Jeu) : ce que montre l’overlay à chaque moment de la partie, et tous ses réglages."
+        ],
+        [
+          "improve",
+          "Pages « Conditions d’utilisation » et « Confidentialité » refaites, en français et en anglais, avec les liens dans À propos (app et launcher)."
+        ],
+        [
+          "improve",
+          "Les guides, cours, quiz et le lexique restent en français pour l’instant."
+        ]
+      ]
+    },
+    {
       "v": "2.1.2",
       "date": "2026-12-19",
       "titre": "TMe Kiting et TMe Listen",

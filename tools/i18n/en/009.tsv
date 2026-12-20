@@ -1,0 +1,332 @@
+3370|The staff sees it in the bug reports received.
+3371|⚠ Not sent:
+3372|⚠ Not sent: {0}
+3373|📬 Replies to your bug reports
+3374|✅ Fixed
+3375|💬 Reply
+3376|New
+3377|Your report: "
+3378|Your report: "{0}"
+3379|↩ You
+3380|Your reply to the staff (e.g.: it works, thanks! or: the bug came back when…)
+3381|📨 Send my reply
+3382|↩ Reply
+3383|site unavailable
+3407|{0} {1} in voice · {2}
+3408|Join the team
+3409|See the channel
+3410|Team channel
+3411|2 spots
+3414|2 spots · one-on-one
+3415|Personal coaching
+3419|You're excluded from voice until {0}.
+3420|Joined the voice channel
+3421|Joined the voice channel {0}
+3422|{0} is full ({1}).
+3423|🪞 Frozen preview
+3424|: showing it large here would film the image endlessly (mirror effect). Your teammates see your screen live, as normal.
+3425|the Team Manager eSport window
+3426|your screen
+3427|You're sharing
+3428|You're sharing {0}: showing it large here would film the image endlessly (mirror effect). Your teammates see your screen live, as normal.
+3429|Show live anyway
+3430|🔴 My screen
+3431|Exit fullscreen (Esc)
+3432|⊞ All streams
+3433|Close the small window
+3434|live
+3435|· 🔴 {0} live
+3436|Mute the mic
+3437|Unmute the mic
+3438|Deafen
+3439|Undeafen
+3440|Leave the channel
+3442|📺 Sharing follows: {0}
+3443|✕ Cancel
+3444|🖥️ What do you want to show?
+3445|🔊 Also share my PC's sound
+3446|⚠ Your Windows is too old to separate the tracks: voices from the channel will also go into the shared sound. Update Windows (Windows 10 22H2 or Windows 11) to remove them.
+3447|The game's sound, a video's… without the call: voices from the channel and Team Manager eSport sounds are not sent, like on Discord.
+3448|🎯 Follow the app (like OBS)
+3449|For a window: if another window of the same program comes to the front (the game launching from the LoL client, another character on Dofus…), sharing switches to it automatically.
+3450|Looking for screens and windows…
+3451|⚠ No screen found (allow screen capture in Windows if needed).
+3452|Screens
+3453|Windows
+3454|Turn the camera on / off
+3455|Mute / unmute the mic
+3456|Mute / unmute the sound (headset)
+3457|Share / stop your screen
+3458|Join / leave the channel
+3459|Your screen runs at {0} Hz: your share will go up to {1} frames/s, not {2}. For more, you need a faster screen (set to 120 Hz or more in Windows).
+3465|Add Ctrl, Alt or Shift (or use a key from F1 to F24).
+3466|{0} joined the channel
+3467|{0} left the channel
+3468|🎙️ Voice channel
+3469|joined
+3470|joined
+3471|({0} in total)
+3472|{0} {1} the voice channel{2}. Click to join them.
+3473|{0} opened the tactics board
+3474|✋ {0} raises their hand
+3475|· limited connection
+3476|· PC overloaded
+3477|{0}p · {1} fps
+3478|Sent: {0}p · {1} fps
+3479|Sent: {0}p · {1} fps{2}
+3480|🎙️ Voice channel invitation
+3481|{0} invites you to "{1}".
+3483|Stop watching
+3484|Mute
+3485|Stream volume
+3486|Request not possible right now
+3487|Request sent to {0}
+3488|Ask {0} for sound
+3489|{0} isn't sharing their PC's sound.
+3490|Open the stream in a small window
+3491|Fullscreen
+3492|Stream attenuation
+3493|Automatically lowers the stream volume when people talk.
+3494|Stream attenuation strength
+3495|{0} doesn't have Team Manager eSport open: command not received.
+3496|Send a message
+3497|📝 Note
+3498|Your note on {0} (only visible to you):
+3499|User volume
+3500|Turn off video
+3501|✏️ Nickname
+3502|Change the nickname
+3503|{0}'s nickname for you only (empty = normal name):
+3504|Invite to my channel
+3505|Invitation sent to {0}
+3506|Only a coach and the creator choose moderators.
+3507|Command not received (Team Manager eSport closed?)
+3508|Move to
+3509|{0} moved to {1}
+3510|Allow to speak
+3511|Server mute
+3512|{0} is muted
+3513|{0} can speak again
+3514|Server deafen
+3515|Undeafen
+3516|{0} can hear again
+3517|{0} is deafened
+3518|Disconnect
+3519|{0} is disconnected from voice
+3520|{0} is timed out for 10 minutes
+3521|Time out {0} (10 min)
+3522|{0} is kicked for 1 hour
+3523|Kick {0} (1 h)
+3524|{0} is banned for 24 hours
+3525|Ban {0} (24 h)
+3526|Lift the exclusion
+3527|{0}'s exclusion lifted
+3528|🛡️ {0} tried to moderate you: ignored (you're the creator)
+3529|{0} moved you to {1}
+3530|{0} allowed you to speak again
+3531|{0} muted you
+3532|{0} undeafened you
+3533|{0} deafened you
+3534|{0} disconnected you from voice
+3535|⛔ Exclusion
+3536|{0} excluded you from voice and chat for {1}.
+3537|{0} lifted your exclusion
+3538|🎙️ {0} gives you the floor: unmute your mic to speak
+3539|{0} took the floor back
+3540|Received from {0}: {1}
+3541|✋ Hand raised: the staff can give you the floor
+3542|Hand lowered
+3543|Floor given to
+3544|Floor taken from
+3545|has the floor
+3546|Command not received
+3547|no longer has the floor
+3548|· the staff is speaking. Raise your hand ✋ (at the bottom) to ask a question.
+3549|· your hand is raised, the staff will give you the floor.
+3550|· you have the floor: unmute your mic to speak.
+3551|🎙️ Conference
+3552|· you can speak (staff). The others are muted until you give them the floor.
+3553|Give the floor
+3554|Take the floor back
+3556|{0} would like to hear your stream's sound.
+3557|Share the sound
+3558|No clips in custom games
+3559|Instant clip saved
+3560|Clips aren't enabled: Voice › Settings › Instant clips
+3561|Nothing to record for now
+3562|Clip saved · {0} s
+3563|Could not save the clip
+3564|Clip not found
+3565|Clip sent to the channel
+3566|{0} sent you a clip (Voice › My clips)
+3567|mountain
+3568|cloud
+3569|ocean
+3570|stolen
+3572|Elder dragon
+3575|Automatic clip:
+3576|🎬 Auto clip: {0}
+3577|Automatic clip: {0}
+3579|⚡ Automatic
+3580|🎬 Manual
+3581|🏰 Towers
+3582|🐉 Objectives
+3583|📨 Received
+3585|Click the clips to select
+3586|{0} clip{1} selected
+3587|Deselect all
+3588|Select all ({0})
+3589|☆ Stop keeping
+3590|⭐ Keep
+3591|🌐 Publish
+3592|{0} clip{1} deleted
+3593|⚠ The {0} clips will be erased from your PC. Those already published stay in "Team clips".
+3594|🌐 Publish {0} clip{1} to "Team clips"
+3595|🌐 Public: the whole team
+3596|🔒 Private: certain people
+3597|{0} in total. Each clip keeps its automatic title (you'll find them in "Team clips"). They're also marked ⭐ so they aren't deleted.
+3598|Publish the {0}
+3599|Sending {0}/{1}…
+3600|{0} new clips
+3601|{0} clip{1} shared
+3602|{0} clip{1} not sent:
+3603|{0} clip{1} not sent: {3}
+3604|🌐 Clips published
+3606|{0} clip{1} in "Team clips".
+3607|Manual clip
+3608|Clip received
+3609|Clip received{0}
+3610|1 day
+3611|less than a day
+3612|🧹 {0} clip{1} older than {2} days deleted ({4} freed)
+3613|🌐 Share this clip
+3614|Clip title
+3615|only you and the chosen people see it
+3616|the whole team sees it
+3617|{0} · sent encrypted to the team's space: {1} in "Team clips", even when your PC is off.
+3618|Sending…
+3619|Share
+3620|Clip shared:
+3621|Clip shared: {0}
+3622|🌐 Clip shared
+3623|"{0}" is in "Team clips". It's kept on your PC.
+3624|could not share
+3625|🎬 {0} shared a clip: "{1}"
+3626|❤️ {0} likes your clip "{1}"
+3627|💬 {0} commented on your clip "{1}"
+3628|Could not download the clip:
+3629|Could not download the clip: {0}
+3630|🔒 Private
+3631|⏳ Downloading the clip ({0})…
+3632|🌐 public
+3633|🔒 private:
+3634|🔒 private: {0}
+3635|🗑 Remove
+3636|Confirm removal
+3637|Write a comment…
+3638|Send
+3639|No shared clips yet. In "My clips", open a clip and click "🌐 Share".
+3640|See more ({0})
+3641|Loading the clip…
+3642|Start of the excerpt
+3643|End of the excerpt
+3644|⇤ Start here
+3645|End here ⇥
+3646|Use the video's current position
+3647|✂️ Trim the clip
+3648|▶ Preview
+3649|✂️ Save the excerpt
+3650|Trimming… {0} %
+3651|The chosen excerpt becomes a new clip (the full clip stays, you can delete it afterwards). Trimming takes as long as the excerpt.
+3652|your app can't record MP4 on this PC
+3653|unreadable clip
+3654|clip image not found
+3655|trimmed
+3656|{0} trimmed
+3657|could not save
+3658|✂️ Clip trimmed · {0} s
+3659|could not trim:
+3660|could not trim: {0}
+3661|☆ Keep
+3662|⭐ Kept
+3663|✂️ Trim
+3664|🌐 Share
+3665|Game clips
+3666|🎬 Your clips from the game · {0}
+3667|All my clips
+3668|Clips you don't keep go away automatically with the cleanup. Keep the best ones ⭐
+3669|Your best moments, recorded by Team Manager eSport during your games. Stored in Videos › Team Manager eSport Clips, on your PC. Share the best ones with the team.
+3670|🎬 My clips
+3671|🌐 Team clips
+3672|Continuous recording
+3673|Team Manager eSport keeps the last {0} seconds of your screen, game sound and voice in memory. Nothing is written until there's a clip.
+3674|My voice in clips
+3675|Your mic is recorded with the game sound, even when you're not in voice (in voice: your voice as the channel hears it). Your teammates' voices are included too when you're in a call.
+3676|Removes keyboard, mouse and fan noise from your voice in clips, with the same AI as voice. The mic closes by itself when you're not talking. In voice, your voice is already cleaned up by the voice settings.
+3677|Mic noise reduction
+3678|My clips at the end of the game
+3679|When your game ends, Team Manager eSport comes to the front and opens a page with the game's clips: watch them again, keep, trim or share the best ones.
+3680|Automatic clips
+3681|A clip for every kill or assist, every objective you take part in (dragon, Baron, Herald, Voidgrubs, Atakhan) and every tower or inhibitor taken right after a kill or an assist. Not jungle camps, waves, or a TP or ignite without a kill. A whole fight = a single clip.
+3682|Record automatically:
+3683|⚔️ My kills
+3684|🏰 Towers and inhibitors
+3685|🐉 Objectives
+3686|🤝 My assists
+3687|Click to record
+3688|Click to stop recording
+3689|Duration
+3690|1 min
+3691|1 min 30
+3692|Quality
+3693|1080p 30 fps
+3694|1080p 60 fps
+3695|720p 30 fps
+3696|Manual clip: {0}
+3697|○ Paused
+3698|● Recording
+3699|Clips you haven't kept (⭐) are deleted automatically after {0} days, to free up space.
+3700|Your clips: {0}
+3701|All champions
+3702|☑ Select
+3703|Or Ctrl + click on a clip
+3709|🔎 Search for a clip (title, champion, mode…)
+3710|✕ Clear
+3711|This clip will never be deleted automatically
+3712|Keep this clip: it won't be deleted by the automatic cleanup
+3713|📨 Send to the channel
+3714|Sending… {0} %
+3715|Keep only the best moment of the clip
+3716|Show in folder
+3717|Confirm deletion
+3718|⏳ Deleted automatically in {0}: click "☆ Keep" to keep it.
+3720|Kept
+3721|Deleted automatically if not kept
+3722|Turn on continuous recording above so Team Manager eSport records your best moments.
+3723|No clips with this filter.
+3724|your kills, assists and objectives will be recorded automatically, and
+3725|No clips yet. Start a game: {0}{1} keeps the last {2} seconds.
+3726|My clips
+3727|⚠ without PC sound (Windows refused sound capture)
+3728|🔊 PC sound captured
+3729|Clips disabled: Voice › Settings › Instant clips
+3730|Continuous recording · {0} to keep the last {1} seconds ·
+3731|Continuous recording · {0} to keep the last {1} seconds · {2}
+3732|Open the folder
+3733|No clips yet.
+3734|No clips yet. During a game, press {0}: the last {1} seconds (screen, game sound and voice) are saved.
+3735|Send to the channel
+3736|To send it to the team, join the voice channel: those in it receive it directly.
+3737|✓ invited
+3738|already invited
+3739|Team Manager eSport closed
+3740|‹ Invite to the voice channel
+3741|The whole team is already here.
+3742|Invite
+3743|Invite everyone
+3744|They get a Windows notification, if Team Manager eSport is open on their side.
+3745|Invite to the voice channel
+3746|Grid view
+3747|Show my camera
+3748|Green outline on a screen share when its author speaks
+3749|Camera overlaid on the screen share (not in fullscreen)

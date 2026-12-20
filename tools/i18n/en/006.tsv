@@ -1,0 +1,370 @@
+2230|No session this week yet.
+2231|✓ Sent by {0} {1}.
+2232|📰 Summary sent to the chat.
+2233|📰 Send now
+2234|📰 Send again
+2235|Send this summary to the team chat?\n\n
+2236|The summary has already been sent. Send it again?\n\n
+2237|📅 You haven't replied to the schedule
+2238|Session {0} at {1}: say whether you're coming.
+2239|⏰ Session in 1 h
+2240|Get ready, the session starts soon.
+2241|✓ Enabled for the whole team.
+2242|Turned off for the whole team.
+2243|⚙️ Space settings
+2244|⏰ Automatic reminders
+2245|On each player's PC: 24 h before if they haven't replied to the schedule, and 1 h before the session with the coach's goal. Everyone can turn these notifications off in Settings › Notifications (Schedule).
+2246|🎙️ Check attendance with Team Manager eSport voice
+2247|Only tick this if the team talks in Team Manager eSport voice during sessions. A player who says "present" without coming to voice then counts as a 👻 no-show. Leave it unticked if you're on Discord.
+2248|📰 Automatic weekly summary
+2249|On Sunday around 8 pm, in the team chat: sessions, exercises, results, attendance, feedback.
+2250|🎓 The coach prepares sessions and writes debriefs. The captain suggests lineups.
+2251|👑 Your team has no coach: the captain prepares sessions, approves lineups and writes debriefs.
+2252|👑 Captain's space
+2253|Reserved for the captain, coaches and team admins.
+2254|⚙️ Settings
+2255|📅 Sessions
+2257|📚 Library
+2258|🔒 Staff notes
+2259|🧑 Players
+2260|🛡️ Teams
+2261|👑 Captain and coach space
+2262|Everything to run {0}: who's coming, who's playing, what we're aiming for, and who's dropping off.
+2263|🎓 You're a coach: you approve lineups, prepare each session and write the debriefs.
+2264|👑 You're the captain and your team has no coach: you prepare sessions, approve lineups and write debriefs.
+2265|👑 You're the captain: you suggest lineups, the coach ({0}) approves them and prepares sessions.
+2266|🛡️ Roster · {0} starter{1}, {2} subs
+2267|⏳ {0} join request{1}
+2268|⚠ Position without a starter: {0}. Set it in the 🛡️ Teams tab.
+2269|Substitute
+2270|👑 The captain and coach corner
+2271|Manage →
+2272|📝 suggestion, not yet approved by the coach
+2273|🧩 Lineup for {0} ·
+2274|🧩 Lineup for {0} · {1}
+2275|🪑 You're a sub for this session.
+2276|⭐ You're playing {0}.
+2277|The coach prepared the session
+2278|🎯 Session {0}
+2279|🔎 Your focus:
+2280|See the session →
+2281|📋 {0} exercise{1} on the program
+2282|🔎 Your focus: {0}
+2283|📝 Debrief {0}
+2284|📝 Debrief {0}{1}
+2285|The coach wrote the debrief
+2286|⭐ You're the player of the session! 🎉
+2287|💬 The coach has a word for you
+2288|Read the debrief →
+2289|Read all ↓
+2290|Show less ↑
+2291|Mixed
+2292|🔧 To work on
+2293|— you! 🎉
+2294|⭐ Player of the session: {0}
+2295|💬 For you
+2296|💬 The coach's words for each player
+2297|📜 The full debrief
+2298|Debrief for {0} · {1}
+2299|Today
+2301|Exercises
+2302|Goal ready
+2303|🎯 No session yet
+2304|When the schedule has sessions, the coach will add the goal, the exercises and the debrief. You'll find them here.
+2305|TODAY
+2306|NEXT SESSION
+2307|PAST SESSION
+2308|⏳ Reply to the schedule
+2309|🧩 Suggested lineup (not yet approved)
+2310|🧩 The lineup
+2311|🪑 You're a sub.
+2312|🎯 Before the session
+2313|The coach's goal: what we're aiming for
+2314|🗓️ Outline
+2315|🔎 Your focus
+2316|💬 The coach's message
+2317|⚔️ The opponent
+2318|🎯 Their champions:
+2319|⚔️ The opponent{0}
+2320|🎯 Their champions: {0}
+2321|📝 Our draft plan
+2322|🧠 Good to know
+2323|The coach hasn't prepared this session yet. It will show here as soon as they do.
+2324|No written goal for this session.
+2325|Prepared by {0} · {1}
+2326|📋 The exercises
+2327|Ticked at the end: done or not done
+2328|No exercises planned for this session.
+2329|📝 After the session
+2330|The debrief will come after the session.
+2331|The coach's debrief: what happened
+2332|No debrief for this session.
+2333|🎓 You're a coach:
+2334|👑 You're the captain:
+2335|✏️ Prepare / edit this session
+2336|👑 Open the captain's space
+2337|🎯 Sessions
+2338|Before, during and after each session: the coach's goal, the exercises, the debrief, and your feedback.
+2339|Upcoming
+2340|Past
+2341|No sessions in the last 30 days.
+2342|The logbook is reserved for the staff (creator, coaches, captain, moderators).
+2343|👑 Roles
+2344|👥 Everyone's activity
+2345|📒 Staff notes
+2346|📜 Log
+2347|🛡️ Teams and roster
+2348|🛡️ Moderation
+2349|🆕 Requests{0}
+2350|What each member does in Team Manager eSport, staff notes and moderation. Updated every 3 minutes by everyone's app.
+2351|this team
+2352|{0} pending request{1}
+2353|📊 See their dpm.lol profile
+2354|(Substitute)
+2355|{0} (Substitute)
+2356|✅ Accepted
+2357|✅ Accept
+2358|{0} joins {1}.
+2359|❌ Decline
+2360|Decline {0}'s request for {1}?
+2361|The creator, a coach or this team's captain approves it.
+2362|Newcomers who joined Team Manager eSport with the team code. Check their dpm.lol profile, choose their position, then accept: the whole team sees them within 2 minutes.
+2363|In your other teams
+2364|In {0}
+2365|⏳ Pending
+2366|❌ Declined or removed
+2367|✅ Accepted{0}
+2368|Invalid link or Riot ID.
+2369|✏️ Fix the link
+2370|Remove {0} from the team? They disappear from stats, the schedule and pools (they can request again).
+2371|🚪 Remove from the team
+2372|Decline {0}'s request?
+2373|Moderators see the request; the creator, a coach or the captain approves it.
+2374|No requests yet.
+2375|🎮 in game
+2376|Last activity
+2377|7 days
+2378|Messages (7 d)
+2379|Most opened pages:
+2380|Most opened pages: {0}
+2381|No activity received (Team Manager eSport not updated yet, or not open).
+2382|See their full log →
+2383|Everyone
+2384|All actions
+2385|Nothing for this filter.
+2386|🔓 These notes can be read by anyone with the team code. For truly private notes, encrypted for staff only: 👑 Captain's space › 🔒 Staff notes.
+2387|Title (e.g.: Toks: work on wave management)
+2388|Tag (player, scrim, goal…)
+2389|Your note for the staff…
+2390|➕ New note
+2391|Untitled
+2392|🗑 Delete
+2393|No notes yet. Notes are visible to all staff.
+2394|The latest messages in the channels. A deleted message disappears for everyone. Direct messages are not shown here.
+2395|#general
+2396|No messages.
+2397|👑 Roles
+2398|👑 Creator: all rights, only on their PC. 🎓 Coaches: coach code. ⭐ Captain: captain code. 🛡️ Moderators: chosen here by a coach or the creator (logbook, deleting messages, channels).
+2399|👑 You're an admin (code given by the creator): staff and publishing rights.
+2400|👑 You're the creator on this PC: all rights.
+2401|🛡️ Moderators
+2402|Only a coach and the creator can choose moderators.
+2403|Delete this message from {0} for everyone?\n\n"{1}"
+2404|could not delete
+2405|👑 Admin code
+2406|🧪 Dev code
+2407|👑 Admin code{0}: staff rights, Admin menu, announcements, gifts and public page.
+2408|🧪 Dev code{0}: you see all of Team Manager eSport and the Admin menu, without publishing anything.
+2409|Remove the code from this PC
+2410|Remove the dev / admin code from this PC?
+2411|👑 Creator
+2412|👑 You're the creator of Team Manager eSport on this PC: all rights (coach, captain, moderation, logbook).
+2413|👑 Creator role
+2414|All rights, only on YOUR computer. Team Manager eSport creates a key kept by Windows on this PC: it doesn't work on any other.
+2415|This PC's fingerprint:
+2416|✓ Copied
+2417|📋 Copy the key
+2418|Send this key (it isn't secret) to whoever manages Team Manager eSport: it will be added to the list of creators, and this PC will have all rights at the next update.
+2419|👑 Prepare this PC for the creator role
+2420|🆕 Latest changes
+2421|See all release notes
+2422|unknown error
+2423|(old account)
+2424|{0} (old account)
+2425|⚠ GitHub refuses the team token (expired or deleted): nothing is saved anymore (chat, schedule, roster, removals…). Create a new token and paste it into "Team token".
+2426|⚠ Sending to the team no longer works (team token expired). Your messages and replies aren't saved: tell the creator or the coach.
+2427|⏳ The team token expires in {0} day{1}. After that, nothing will be saved: create a new one and paste it into "Team token".
+2428|⚙️ Replace the token
+2429|Loading team stats…
+2430|Stats shared by the team's PCs · {0}{1}
+2431|Updating from dpm.lol… {0}/{1} players
+2432|Stats up to date from dpm.lol at {0} · next automatic update in 10 min
+2433|Stats from the last session (update in progress)
+2434|· dpm.lol didn't respond for {0}: last known stats shown
+2435|today at {0}
+2436|Last game: {0} {1}, {2}
+2437|⟳ Reading dpm.lol…
+2438|⏳ Waiting…
+2439|⚠ dpm.lol unreachable: {0}
+2440|⚠ dpm.lol unreachable · stats from {0}
+2441|✓ Up to date at {0}
+2442|← Team
+2443|← Lanes and principles
+2444|← Coach's corner
+2445|pools unavailable
+2446|Read only.
+2447|Loading pools…
+2452|Back to {0}
+2453|Team shown
+2454|← Back to
+2455|← Back to {0}
+2456|{0} of {1}, read only. Switch between sections: you stay on {2}.
+2457|You're looking at {0}
+2458|{0} is selected at the top
+2459|This section stays {0}'s. From {1}, you can see:
+2460|🛡️ Your teams
+2461|One click opens the team's section. The choice stays at the top of Team Manager eSport (👁️), next to CODE.
+2462|· your team
+2463|· read only
+2464|· ⏳ {0} pending request{1}
+2465|{0} · read only
+2466|This team is no longer available on this PC.
+2467|Members can't be read right now: try again in a moment.
+2468|Loading players…
+2469|coach view
+2470|creator view
+2471|Ranked Solo/Duo · {0} · {1}: the players accepted in {2}.
+2472|⟳ Update their stats
+2473|Reading stats…
+2474|No players accepted in this team yet.
+2475|➕ More details
+2476|➖ Fewer details
+2477|The team
+2478|Ranked Solo/Duo · {0} · click a player to see all the details.
+2479|🎓 Coaches:
+2480|🎯 Goal: {0} games per week (Monday to Sunday) on the required champions, spread however each player wants. This week: from {1} to {2}.
+2481|Team
+2482|Your stats, your pools and your schedule
+2483|Before, during and between games
+2484|Learn
+2485|Improve by playing, at your own pace
+2486|Review and analyze your games
+2487|Talk, play and watch together
+2489|What's new and settings
+2490|LoL and Team Manager eSport words explained simply, from A to Z.
+2491|Your personal notepad: goals, matchups, coach tips, ideas. Kept on your PC.
+2492|Before, during and after each session: the coach's goal, exercises and debrief.
+2493|Profile effects, animated names and packs, all free.
+2494|Each player's champions: required, mastered, to work on.
+2495|Each player's and the team's stats, live games.
+2496|Who plays when, and one-on-one coaching slots.
+2497|Dodging, skillshots, last hits: your mechanics.
+2498|Tier list, matchups, one-tricks and live draft.
+2499|Your scrims: opponents, results, notes.
+2500|Guess the champion, quizzes, League of Listen…
+2501|The macro skills map, step by step.
+2502|Read the wave, the jungler, the trades: situations from real games.
+2503|The principles of each lane.
+2504|Find the best duo against the enemy comp.
+2505|One situation per day, several right answers depending on your style.
+2506|Suggest ideas for the team or for Team Manager eSport, vote and comment.
+2507|Pro competitions, results, teams.
+2508|The coaches' notes and messages.
+2509|The official patch notes.
+2510|Every game reviewed on the map, on video, with AI analysis.
+2511|A player's last 20 games, broken down.
+2512|The best websites to improve.
+2513|The team chat and direct messages.
+2514|Staff tracking and notes.
+2515|The coaches' tools for teaching.
+2516|Voice channels, screen sharing.
+2517|A message to the whole team, with who has read it.
+2518|Toks42o's Twitch stream.
+2519|What's new in Team Manager eSport.
+2520|Your best moments, recorded automatically.
+2521|Your account, appearance, voice, notifications.
+2522|Team clips
+2523|Teammates in game
+2524|Scrolling news
+2525|Weekly goal
+2526|Today's schedule
+2527|Next appointment
+2528|Shortcuts at the bottom
+2529|Good game! And don't forget: the wave doesn't push itself.
+2530|Today, we ward. Yes, really. Even you.
+2531|Friendly reminder: you don't take the drake 3 against 5.
+2532|One well-timed back is worth more than two kills under the tower.
+2533|Breathe, mute if needed, then carry.
+2534|The enemy jungler is definitely top. Or bot. Or mid. In short: ward.
+2535|Your KDA thanks you in advance for not facechecking that bush.
+2536|GL HF! And if it all goes sideways: it was lag.
+2537|Today's goal: zero Flashes into the wall.
+2538|Quick reminder: the "?" ping has never won a game.
+2539|Farm first, flex later.
+2540|Today is pentakill day. Probably. Maybe.
+2541|A good support is an ADC who doesn't die. A good ADC is a support with wards.
+2542|If you tilt, go drink some water. Even champions drink potions.
+2543|"I can 1v1 him": the most dangerous sentence in the game.
+2544|Enemy towers aren't your friends. Yours is.
+2545|Crabs are important. Nobody really knows why, but they are.
+2546|One ward placed is one death avoided. Two wards is a Baron.
+2547|Good game! May your skillshots land and theirs miss.
+2548|Remember to look at the minimap. It feels lonely.
+2549|The best build is the one that wins. The second best is the coach's.
+2550|Recall, buy, come back stronger. Just like in life.
+2551|Tonight we don't chase the Singed. Promise?
+2552|There are two kinds of players: those who ward and those who wonder why they die.
+2553|One more game? We all know it won't be the last.
+2554|It's late: the best macro right now is going to sleep.
+2555|Night games count double. Tilt too.
+2556|Wide awake? The enemies aren't yet.
+2557|Coffee, warm-up, then ranked. In that order.
+2558|Big update v{0}
+2559|New companion
+2560|New in the shop
+2561|New exercise
+2562|New in Team Manager eSport
+2565|🐾 Equip it in the Shop
+2566|🛍️ Open the Shop
+2567|Go
+2568|📜 All patch notes
+2569|See the preview
+2570|🆕 What's new
+2572|A new message every visit
+2573|Good evening
+2574|Hi
+2575|No goal this week
+2576|Your coach can set one for you
+2577|✅ Goal reached, well done!
+2578|{0} more game{1} on your pool by Sunday
+2579|Nothing planned this week
+2580|In progress ·
+2581|All read
+2582|{0} unread message{1}
+2583|Nothing new
+2584|{0} new item{1}
+2585|✅ Done today
+2586|1 minute to practice reading the game
+2587|Come back tomorrow for the next one
+2588|A situation is waiting for you
+2589|Like and comment on your teammates' clips
+2590|No new clips
+2591|Watch the team's clips
+2592|{0} new clip{2}
+2593|Start the channel, your teammates will be notified
+2594|Nobody in voice
+2595|{0} in voice
+2596|Nobody in game
+2597|You'll see here who's playing right now
+2598|{0} in game
+2599|Team Manager eSport Shop
+2600|New dark packs 👁️
+2601|Your style
+2602|✏️ Customize my home page
+2603|Done
+2604|Blocks shown:
+2605|Pinned sections: for now Team Manager eSport shows the ones you open most. Click to choose your own.
+2606|Pinned sections ({0}): click to pin or remove, in the order you want.
+2607|↺ Go back to the most used sections
+2608|✓ Show all blocks
+2609|📌 Pin everything

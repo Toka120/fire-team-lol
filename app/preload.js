@@ -4,6 +4,8 @@ const call = (ch) => (...a) => ipcRenderer.invoke(ch, ...a);
 
 contextBridge.exposeInMainWorld('fire', {
   config: call('config'),
+  // Langue choisie dans l'app : le processus principal l'utilise pour les notifications Windows et le menu près de l'horloge.
+  setLang: (code) => ipcRenderer.send('i18n:lang', String(code || '')),
   // Navigateur intégré : les liens s'ouvrent dans Team Manager eSport.
   web: { load: call('web:load'), bounds: call('web:bounds'), nav: call('web:nav'), hide: call('web:hide'), close: call('web:close'),
     onOpen: (cb) => ipcRenderer.on('web:open', (e, u) => cb(u)), onState: (cb) => ipcRenderer.on('web:state', (e, st) => cb(st)), onEsc: (cb) => ipcRenderer.on('web:esc', () => cb()) },

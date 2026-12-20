@@ -4943,3 +4943,17 @@ body.lite #fire-pet .pet-sign, body.calm #fire-pet .pet-sign { animation: none; 
 .ov-set kbd{display:inline-block;padding:1px 8px;border-radius:6px;background:var(--panel2);font:600 12.5px/20px var(--v2-font, inherit)}
 .ov-note{margin-top:14px;background:var(--panel2)}
 .ov-note p{margin:0 0 6px}
+
+/* Premier écran : choix de la langue */
+.lock-lang { display: flex; gap: 8px; justify-content: center; margin-top: 14px; }
+.lock-lang .on { color: var(--fire1); }
+
+/* Rubrique « Overlay en jeu » */
+.ovp-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; margin: 14px 0; }
+.ovp-m { margin: 0; }
+.ovp-mh { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+.ovp-n { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: var(--fire1); color: #111; font-weight: 800; font-size: 12px; flex-shrink: 0; }
+.ovp-ico { font-size: 18px; }
+.ovp-st { margin-left: auto; font-size: 12px; color: var(--muted, #ada6a0); white-space: nowrap; }
+.ovp-st.on { color: var(--fire1); }
+.ovp-off { display: flex; flex-direction: column; gap: 4px; margin: 12px 0; }

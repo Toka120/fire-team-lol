@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Team Manager eSport · The team management app for League of Legends</title>
+<meta name="description" content="Team Manager eSport: the free app for amateur League of Legends teams. Stats, champion pools, schedule, voice, draft, coaching and an in-game overlay.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="../fire.ico">
+<link rel="apple-touch-icon" href="../logo.png">
+<meta property="og:title" content="Team Manager eSport">
+<meta property="og:description" content="The free app for amateur League of Legends teams.">
+<meta property="og:image" content="https://toka120.github.io/fire-team-lol/logo.png">
+<link rel="alternate" hreflang="fr" href="https://toka120.github.io/fire-team-lol/">
+<link rel="stylesheet" href="../legal.css">
+<style>
+  main { max-width: 980px; }
+  .hero { text-align: center; padding: 26px 0 8px; }
+  .hero .logo { width: 156px; height: 156px; border-radius: 34px; }
+  .hero h1 { font-size: clamp(34px, 7vw, 54px); margin: 18px 0 8px; }
+  .hero h1 b { color: var(--fox); }
+  .tagline { color: var(--muted); max-width: 640px; margin: 0 auto 26px; font-size: 18px; }
+  .cta { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+  .btn { display: inline-block; text-decoration: none; padding: 16px 26px; border-radius: 12px; font-weight: 700; font-size: 18px; background: var(--fox); color: #111; transition: transform .15s ease, background .15s ease; }
+  .btn:hover { color: #111; background: #ff7d33; transform: translateY(-2px); }
+  .alt { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+  .alt a { color: var(--fg); background: var(--panel2); padding: 10px 16px; border-radius: 10px; text-decoration: none; font-size: 15px; }
+  .alt a:hover { background: #222; color: var(--fg); }
+  .free { color: var(--muted); font-size: 14px; margin-top: 6px; }
+  h2.sec { text-align: center; font-size: 28px; margin: 56px 0 18px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+  .feat { background: var(--panel); border-radius: 16px; padding: 18px 20px; }
+  .feat h3 { margin: 0 0 6px; font-size: 17px; }
+  .feat h3 span { margin-right: 8px; }
+  .feat p { margin: 0; color: var(--muted); font-size: 15px; line-height: 1.55; }
+  .apps { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+  .app { background: var(--panel); border-radius: 16px; padding: 18px 20px; display: flex; gap: 14px; align-items: flex-start; }
+  .app img { width: 56px; height: 56px; border-radius: 14px; flex-shrink: 0; }
+  .app h3 { margin: 2px 0 4px; font-size: 17px; }
+  .app p { margin: 0; color: var(--muted); font-size: 15px; }
+  .etapes { margin: 0; padding: 0; list-style: none; counter-reset: e; display: grid; gap: 10px; }
+  .etapes li { counter-increment: e; background: var(--panel); border-radius: 14px; padding: 14px 18px 14px 58px; position: relative; color: var(--muted); }
+  .etapes li::before { content: counter(e); position: absolute; left: 16px; top: 13px; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--fox); color: #111; font-weight: 800; font-size: 14px; }
+  .etapes b { color: var(--fg); }
+  .trust { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+  .trust div { background: var(--panel); border-radius: 16px; padding: 16px 18px; }
+  .trust b { display: block; margin-bottom: 4px; }
+  .trust span { color: var(--muted); font-size: 15px; }
+  @media (prefers-reduced-motion: no-preference) { .btn { transition: transform .15s ease, background .15s ease; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="./"><img src="../logo.png" alt="">Team Manager eSport</a>
+  <span class="lang"><a href="../" hreflang="fr" lang="fr">Français</a></span>
+</header>
+<main>
+  <section class="hero">
+    <img class="logo" src="../logo.png" alt="Team Manager eSport logo: an orange fox on a black background">
+    <h1>Team Manager <b>eSport</b></h1>
+    <p class="tagline">The free app for amateur League of Legends teams. Players, captains and coaches: everything you need to practice and improve together, in one place.</p>
+    <div class="cta">
+      <a class="btn" href="https://github.com/Toka120/fire-team-lol/releases/download/launcher/FIRE-Launcher-Setup.exe">⬇ Download for Windows</a>
+      <div class="alt">
+        <a href="../app/m/?pc">🌐 Use it in your browser</a>
+        <a href="../m/">📱 On your phone</a>
+        <a href="https://github.com/Toka120/fire-team-lol/releases/latest/download/FIRE-LoL-Setup.exe">The app only, without the launcher</a>
+        <a href="https://github.com/Toka120/fire-team-lol/releases/latest/download/FIRE-LoL-Portable.exe">Portable version</a>
+      </div>
+      <p class="free">Free · no ads · no account or password · Windows 10 and 11 · in English and French</p>
+    </div>
+  </section>
+
+  <h2 class="sec">What the app does</h2>
+  <div class="grid">
+    <div class="feat"><h3><span>📈</span>Stats and progress</h3><p>For each player: win rate, ranked games day by day, champions played, strengths and things to work on.</p></div>
+    <div class="feat"><h3><span>🧙</span>Pools and goals</h3><p>Every week, the coach sets the champions to play and a number of games. Each player keeps their tier list and preferences.</p></div>
+    <div class="feat"><h3><span>📅</span>Team schedule</h3><p>Availability, practice sessions, scrims and coaching bookings, with reminders.</p></div>
+    <div class="feat"><h3><span>💬</span>Chat and voice</h3><p>Chat channels, voice and screen sharing between members, without leaving the app.</p></div>
+    <div class="feat"><h3><span>🎯</span>Draft</h3><p>Prepare team compositions, read matchups and, during champion select, import runes in one click.</p></div>
+    <div class="feat"><h3><span>📣</span>Coaching</h3><p>Coach notes and messages, guides on lanes and key principles, learning paths and quizzes.</p></div>
+    <div class="feat"><h3><span>🎮</span>In-game overlay</h3><p>Optional and transparent: runes on the loading screen, full build in game, players' ranks. No timers and no hidden information.</p></div>
+    <div class="feat"><h3><span>🎬</span>Clips</h3><p>Keep your best plays and review them with your team.</p></div>
+    <div class="feat"><h3><span>🛍️</span>Profile and rewards</h3><p>Profile cosmetics unlocked with Embers earned by playing. Nothing to buy.</p></div>
+  </div>
+
+  <h2 class="sec">Three apps, one launcher</h2>
+  <div class="apps">
+    <div class="app"><img src="../logo.png" alt=""><div><h3>Team Manager eSport</h3><p>The team app: stats, pools, schedule, voice, draft and coaching.</p></div></div>
+    <div class="app"><img src="../launcher/assets/kiting.png" alt=""><div><h3>TMe Kiting</h3><p>Practice attack-moving, dodging skill shots and Flash.</p></div></div>
+    <div class="app"><img src="../launcher/assets/listen.png" alt=""><div><h3>TMe Listen</h3><p>Learn to recognize in-game sounds: sound quiz and audio workshop.</p></div></div>
+  </div>
+  <p class="muted" style="text-align:center;margin-top:12px">The launcher installs all three apps, updates them at once and launches them.</p>
+
+  <h2 class="sec">Getting started</h2>
+  <ol class="etapes">
+    <li>Run the downloaded file. If Windows shows "Windows protected your PC", click <b>More info</b> then <b>Run anyway</b>.</li>
+    <li>In the launcher, choose <b>Team Manager eSport</b> then <b>Install</b>. On first launch, <b>enter the code</b> given by your team's staff.</li>
+    <li>That's it: stats, coach notes and new features update every time you open the app.</li>
+  </ol>
+  <p class="muted" style="text-align:center;margin-top:12px">On a phone: open the "On your phone" link, then <b>Share › Add to Home Screen</b> (iPhone) or <b>⋮ › Install app</b> (Android).</p>
+
+  <h2 class="sec">Your data</h2>
+  <div class="trust">
+    <div><b>🔒 Encrypted</b><span>Your team's private content is encrypted with the team key.</span></div>
+    <div><b>🙅 Nothing to hand over</b><span>No password, no email, no payment. Just your team code.</span></div>
+    <div><b>🚫 No ads</b><span>No ads, no trackers, no analytics.</span></div>
+  </div>
+  <p class="muted" style="text-align:center;margin-top:12px">All the details: <a href="../privacy.html">Privacy Policy</a> and <a href="../terms.html">Terms of Service</a>.</p>
+</main>
+<footer class="site">
+  <nav aria-label="Site links">
+    <a href="./">Home</a><a href="../terms.html">Terms of Service</a><a href="../privacy.html">Privacy Policy</a><a href="https://github.com/Toka120/fire-team-lol/releases" rel="noopener">All versions</a><a href="https://github.com/Toka120/fire-team-lol/issues" rel="noopener">Contact</a><a href="../" hreflang="fr" lang="fr">Français</a>
+  </nav>
+  <p class="riot">Team Manager eSport isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.</p>
+</footer>
+</body>
+</html>

@@ -37,9 +37,11 @@
   const ymd = (dt) => `${dt.getFullYear()}-${pad(dt.getMonth() + 1)}-${pad(dt.getDate())}`;
   const JOURS = ['Dimanche', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'];
   const MOIS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
-  const dayLabel = (dt) => `${JOURS[dt.getDay()]} ${dt.getDate() === 1 ? '1er' : dt.getDate()} ${MOIS[dt.getMonth()]}`;
+  // En anglais (ou autre langue), le navigateur formate la date dans la langue choisie.
+  const EN = () => !!(typeof window !== 'undefined' && window.I18N && window.I18N.lang !== 'fr');
+  const dayLabel = (dt) => (EN() ? dt.toLocaleDateString(window.I18N.loc, { weekday: 'long', day: 'numeric', month: 'long' }) : `${JOURS[dt.getDay()]} ${dt.getDate() === 1 ? '1er' : dt.getDate()} ${MOIS[dt.getMonth()]}`);
   const MOIS_C = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
-  const dayShort = (dt) => `${JOURS[dt.getDay()].slice(0, 3)}. ${dt.getDate() === 1 ? '1er' : dt.getDate()} ${MOIS_C[dt.getMonth()]}`;
+  const dayShort = (dt) => (EN() ? dt.toLocaleDateString(window.I18N.loc, { weekday: 'short', day: 'numeric', month: 'short' }) : `${JOURS[dt.getDay()].slice(0, 3)}. ${dt.getDate() === 1 ? '1er' : dt.getDate()} ${MOIS_C[dt.getMonth()]}`);
   const num = (x) => (x == null || x === '' || isNaN(Number(x)) ? null : Number(x));
 
   function toRows(player, matches, start, end) {
@@ -236,7 +238,7 @@
   }
 
   // ---------- Formats ----------
-  const fr = (n, d = 0) => (n == null || isNaN(n) ? '—' : Number(n).toLocaleString('fr-FR', { minimumFractionDigits: d, maximumFractionDigits: d }));
+  const fr = (n, d = 0) => (n == null || isNaN(n) ? '—' : Number(n).toLocaleString((window.I18N ? I18N.loc : 'fr-FR'), { minimumFractionDigits: d, maximumFractionDigits: d }));
   const sg = (n, d = 0) => (n == null || isNaN(n) ? '—' : (n > 0 ? '+' : n < 0 ? '−' : '') + fr(Math.abs(n), d));
   const pl = (n, one, many) => `${fr(n)} ${n > 1 ? many : one}`;
 

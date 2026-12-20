@@ -1,0 +1,339 @@
+5270|Open Team Manager eSport to read it.
+5271|✓ Accept and continue
+5272|Read the announcement… {0} s
+5274|📢 Announcement
+5275|🔒 Private announcement
+5276|This message is just for you
+5277|For you and {0} other person{1} only
+5278|Message from
+5279|Message from {0}
+5280|👁 Preview: nobody else sees this message.
+5281|Announcement read
+5282|🐞 New message on a bug report
+5283|{0} replied: look in Patch notes › Bug reports received.
+5284|Choose at least one recipient.
+5285|📢 Announcement sent: it shows on all open apps, and when the others open theirs.
+5286|🔒 Private announcement sent to {0}: nobody else sees it.
+5287|Private announcement published
+5288|Announcement published
+5289|Announcement removed: those who haven't seen it yet won't see it.
+5290|Not sent:
+5291|Not sent: {0}
+5292|· to unlock with your Embers
+5293|{0} · to unlock with your Embers
+5294|Profile effects, avatar decorations, animated names, complete packs… Hover to try, click to equip.
+5295|🔥 {0} Embers · earn more →
+5296|Your message shows right in the middle of everyone's Team Manager eSport: right away for those who have it open, on opening for the others. It blocks the screen for 5 seconds, then everyone clicks "Accept and continue". Send it to the whole team, or privately to only the members you choose. You see here who has read it.
+5297|Announcements are reserved for the creator, on their PC.
+5298|Write your announcement… (e.g.: Mandatory session tonight at 8 pm, "Team" voice channel.)
+5299|👁 Preview
+5300|📢 Publish the announcement
+5301|🔒 Send privately
+5302|Also send to:
+5303|Recipients
+5304|👥 The whole team
+5305|🔒 Private: chosen members
+5306|Tick the member(s) who will receive this message.
+5307|Only {1} {2} this message. It doesn't replace the current team announcement.
+5308|New announcement
+5309|Every Team Manager eSport will show this message and stay blocked for 5 seconds. Publish?
+5310|Only {1} {2} see this message and stay blocked for 5 seconds. Send?
+5311|Yes, send
+5312|Yes, publish
+5313|A new team announcement replaces the current one.
+5314|⏳ Not read yet
+5315|✅ Read {0}at {1}
+5316|Current announcement
+5317|Published
+5318|Published {0} at {1}
+5319|Remove? Those who haven't seen it won't see it.
+5320|Yes, remove
+5321|🗑 Remove the announcement
+5322|· only to
+5323|Sent
+5324|Sent {0} at {1} · only to {2}
+5325|Remove? If they haven't seen it, they won't.
+5326|Previous announcements
+5327|· {0} / {1} have read it
+5328|No current team announcement.
+5329|🎞️ Game recorded: review it in Tools › Game review
+5330|The app's (Inter)
+5337|My team
+5338|· left
+5339|· substitute
+5340|· pending
+5341|{0} · pending
+5344|🧹 mod
+5345|🧹 mod {0}
+5347|You have been banned from Team Manager eSport
+5348|The creator of Team Manager eSport removed your access.
+5349|If you think it's a mistake, contact the creator or a coach of the team.
+5351|This section is being improved. It'll be back very soon!
+5352|This section
+5353|{0}: under construction
+5354|← Back to home
+5355|". You have normal access to it.
+5356|Under construction for the team.
+5357|Members see "
+5358|Manage
+5359|This page no longer exists.
+5360|Empty page for now.
+5361|✏️ Edit this page (Admin)
+5363|App name, font, main color and default theme.
+5364|Theme and colors
+5366|Menu and sections
+5367|Rename, hide, arrange sections, put them under construction.
+5369|Custom pages
+5370|Your own pages: rules, strategy, links, videos.
+5372|The short sentences under "Hi …" on the home page.
+5373|Welcome sentences
+5374|The short text at the top of each section.
+5375|Section texts
+5376|Advanced CSS
+5378|For experts: change Team Manager eSport's style with CSS.
+5380|Teams and roster
+5381|Positions, starters, subs, add, remove, move from one team to another.
+5382|Admins, devs, captains, coaches and moderators: add, change role, remove.
+5385|Ban or unban someone, with the reason.
+5386|Ban a member
+5387|Anti-screenshot, companions, animated backgrounds.
+5389|App options
+5391|Access codes
+5392|Team, coach, captain, dev and admin codes: create, copy, remove.
+5393|Premium Player key, Kiting and Listen admin keys.
+5395|Premium keys and apps
+5397|Gifts and events
+5398|Give or remove Embers, give an item, create an event.
+5400|Create your own items, choose what the Classic version has.
+5401|Shop items
+5403|A message for the whole team, shown until "Accept".
+5404|What each team's fans see in "Teams".
+5405|Public page
+5409|Patch notes, announcements and events on your server.
+5411|Bugs reported in all your teams: who's handling them, reply, fix.
+5412|Bug reports
+5413|Each member's Team Manager eSport version, and who still needs to update.
+5414|Who's up to date
+5416|Action log
+5418|Who published what and when, with a rollback.
+5419|Choose the name, the font, the color or the theme.
+5420|Click "👁️ Try on my PC" to see the result for yourself only.
+5421|Click "📤 Publish for the whole team".
+5422|Change its category with the list, its order with ↑ ↓. 🚧 puts it under construction.
+5423|Try it on your PC, then publish.
+5424|Type a new name in a section's box, untick "visible" to hide it.
+5425|"➕ New page", then an emoji and a title.
+5426|Add blocks: title, text, list, link, image, video… The preview is at the bottom.
+5427|Publish, then file the page in "Menu and sections".
+5428|Every time the app opens, a sentence is picked at random under "Hi …".
+5429|Write one sentence per line.
+5430|Publish. Leave empty to keep the original sentences.
+5431|Write its new text. Empty: the original text.
+5432|Publish.
+5433|Find the section (the search box helps).
+5434|Click "👁️ Try on my PC". If it breaks: "↶ Undo my changes".
+5435|Write your CSS rules (no JavaScript).
+5436|Publish when it's right.
+5437|It applies right away, without publishing. "Removed" lets you bring someone back.
+5438|Change their position with the list, their pool with 🎯, add someone with their Riot ID, accept ⏳ requests.
+5439|Drag a player between ⭐ Starters and 🪑 Subs, or to another team (or "⇄ Other team…").
+5440|"⇄ Change role…" gives them a new code and removes the old one. "🚫 Remove" cuts their rights.
+5441|"➕ Add someone to the staff": choose the role, the team and their name.
+5442|Copy the code created and send it to them privately: they type it with 🔑 CODE.
+5443|Click "🚫 Ban" next to the member and give the reason.
+5444|To undo: "↺ Unban", then publish.
+5445|Turn each option on or off with its switch.
+5446|"Create the code", then "📋 Copy" and send it by direct message.
+5447|Choose the type of code, the team and who it's for.
+5448|To cut access: "🚫 Remove" next to the code.
+5449|Create it, copy it, send it by direct message.
+5450|Say who the key is for (and the apps for Kiting or Listen).
+5451|To cut access: "🚫 Remove" in "Keys given".
+5452|"🎁 Give": the gift arrives the next time they open Team Manager eSport.
+5453|Choose who (or "Everyone"), the Embers and/or an item.
+5454|Event: name, type, reward, dates, then "🎉 Publish the event".
+5455|Choose the type of item (companion, frame, card…).
+5456|Give it a name and choose the image (1.5 MB max).
+5457|"📤 Publish the public page": fans see it right away.
+5458|Choose the team at the top.
+5459|Fill in the name, the description, the matches, the news and the clips.
+5460|"✉️ Reply / fix": the person gets a notification, the report moves to "Fixed".
+5461|"🔧 I'm on it": the other admins and coaches see it's taken.
+5462|Open "To handle": new reports are at the top, with the team, the version and technical info.
+5463|"Seen … ago" tells when their app was last opened.
+5464|Look at members marked "⚠ To update": they're at the top of each team.
+5465|If they're stuck, tell them to go to Settings › Updates.
+5466|"↶ Go back to before" puts the customization back as it was just before this change.
+5467|Each publication is added automatically, with who made it.
+5468|Filter by type at the top (customization, announcements, codes…).
+5469|Choose what is published with the switches.
+5470|Paste it here and click "🔌 Connect": a test message arrives.
+5471|In your Discord channel, create a webhook and copy its link.
+5472|App appearance
+5473|What the whole team sees
+5474|Teams and members
+5475|Who joins, who leaves, who does what
+5476|Access and security
+5477|Screenshots, codes and keys
+5478|Embers, gifts and items
+5479|Rewards and shop
+5480|What goes out of Team Manager eSport
+5482|Bugs, updates and history
+5483|Tracking and maintenance
+5485|👀 Team
+5486|🔒 You only
+5487|👑 Creator only
+5488|⚡ Immediate
+5489|📝 To publish
+5490|Creator
+5491|You have access to everything.
+5492|Dev code
+5493|You can open and try everything on your PC. Publishing is reserved for admins.
+5494|Admin code
+5495|You can edit and publish. 👑 cards stay with the creator.
+5496|🧪 Dev mode: publishing is reserved for admins. You can try everything on your PC.
+5497|Cards
+5498|Settings
+5499|Wheel
+5500|Tablet
+5501|Control center appearance
+5502|change to publish
+5503|changes to publish
+5504|active codes
+5505|Connected
+5506|Not connected
+5507|bug to handle
+5508|bugs to handle
+5509|applies as soon as you click.
+5510|you prepare, try it on your PC, then publish.
+5511|who sees the change.
+5512|Open the section "
+5513|Reserved for the creator of Team Manager eSport
+5514|Open the section "{0}"
+5515|No setting matches: try another word.
+5516|🔒 Reserved for the creator ·
+5517|Immediate
+5519|Disconnected
+5520|No app matches.
+5522|👑 Reserved for the creator of Team Manager eSport.
+5523|↗ Open the section
+5524|Open ›
+5527|Previous
+5528|Next
+5529|Nothing matches.
+5530|Search for a setting: screenshot, ban, Discord, color…
+5531|Spin the wheel, the middle card explains everything.
+5532|Tap an app to open it.
+5533|Everything you can change in Team Manager eSport, sorted by topic. Click a card to open it.
+5534|Search…
+5535|Choose a setting from the list: it opens on the right.
+5536|✅ Published: the whole team receives it within 10 minutes (or by restarting Team Manager eSport).
+5537|could not publish
+5538|⚠ Could not copy: select the key by hand.
+5539|📋 Key copied: send it by direct message.
+5540|Available on the PC version.
+5543|⚠ Choose a person and at least one app.
+5544|Creating the key…
+5545|⚠ Key created, but the team list couldn't be updated:
+5546|✅ Key created.
+5547|⚠ Key created, but the team list couldn't be updated: {0}
+5548|could not create
+5549|Remove {0}'s key? Their admin menu will close, and their next publications will be refused.
+5550|✅ Key restored.
+5551|✅ Key removed for the whole team.
+5552|A key opens the admin menu of TMe Kiting or TMe Listen (🔧 Admin button): create levels, characters, spells or sounds for the whole team. Each key is signed with your creator key: nobody else can make one, and you can remove it whenever you want.
+5553|🖥️ This PC: admin mode
+5554|✅ Your creator key is placed in TMe Kiting and TMe Listen on this PC: each app's 🔧 Admin button opens directly, nothing to paste. This PC's Team Manager eSport Launcher also switches to admin mode.
+5555|could not place your key
+5556|↻ Recreate and place my key again
+5557|Close Kiting and Listen first, they read the key again when they start.
+5558|🎮 New TMe Kiting or TMe Listen key
+5559|For whom? (name)
+5562|🔑 Create the key
+5563|Key
+5564|Send it by direct message. In Team Manager eSport (Classic version): Home or Settings › "I have a Premium key", then paste the key. You can remove it whenever you want.
+5565|Send it by direct message. In TMe Kiting or TMe Listen: "🔧 Admin" button, then paste the key. Keep it secret: it lets someone publish in this person's name.
+5566|Send it by direct message: the person pastes it with Team Manager eSport's 🔑 CODE button. Keep it secret, especially an admin code: it lets someone publish in Team Manager eSport's name.
+5567|⭐ New Premium Player key
+5568|For a player outside the Alpha team: they open Team Manager eSport without a code, then paste the key with the 🔑 CODE button (or Home, Settings). They get all of Team Manager eSport like Alpha, without being part of it.
+5569|Premium Player: all of Team Manager eSport like the Alpha team (lanes with slideshows and quizzes, all the learning content, full analysis of their stats, live draft, full shop). They don't appear in Alpha and see nothing of the team: no team stats, schedule, chat, voice or coaching.
+5570|⚠ Say who the key is for.
+5571|created.
+5572|✅ Key
+5573|✅ Key {0} created.
+5574|⭐ Create the key
+5575|🧪 Dev and admin codes are in "Access codes", with all the other codes.
+5576|Open the codes →
+5577|Keys given
+5578|· removed
+5579|↺ Restore
+5580|🚫 Remove
+5581|No keys yet.
+5582|The admin's creations are sent to the team by Team Manager eSport open on their PC (it must be connected with the team code).
+5583|Remove {0} from {1}?
+5584|{0} declined.
+5585|{0} removed from {1}.
+5586|✅ {0} accepted into {1}.
+5587|Nobody has asked to join the team yet.
+5588|· accepted by
+5589|· accepted by {0}
+5590|Accept
+5591|📜 Team Manager eSport patch notes
+5592|🚀 New launcher version
+5593|As soon as a new version is announced to players
+5594|When Team Manager eSport Launcher updates
+5595|🎁 Reward events
+5596|💡 Ideas accepted or done
+5597|📢 Public announcements
+5598|The ones you publish from Team Manager eSport (not private ones)
+5599|New Ember events
+5600|When you follow up on an idea from the idea box
+5601|Connect a Discord channel
+5602|On Discord, open the channel settings (⚙️ next to its name) › Integrations › Webhooks.
+5603|"New webhook", give it a name (Team Manager eSport) then "Copy webhook URL".
+5604|Paste the link here and click "Connect". A test message arrives in the channel.
+5605|The link stays encrypted on your PC: it's not sent anywhere else. Keep it secret, it lets someone write in the channel.
+5606|⚠ First paste the webhook link.
+5607|✅ Discord connected: look at the channel, a test message just arrived.
+5608|🔌 Connect
+5609|Last patch published:
+5610|✅ Discord connected
+5611|Last patch published: {0}.
+5612|{0}. Messages are sent from your PC, when Team Manager eSport is open.{1}
+5613|🧪 Send a test
+5614|🧪 Test message sent.
+5615|📜 Latest version's patch notes published.
+5616|📜 Publish the latest patch
+5617|🔌 Disconnect
+5618|Disconnect Discord? Team Manager eSport won't publish anything there anymore.
+5619|Discord disconnected.
+5620|What is published
+5621|✓ Saved.
+5622|🎓 Coach of all teams
+5623|🎓 Coach code
+5624|👑 Captain code
+5625|👥 Team code
+5626|🔁 Substitute code
+5627|🧪 Dev code (read only)
+5628|🛡️ Admin code
+5629|list unavailable
+5630|⚠ Could not copy: select the code by hand.
+5631|📋 Code copied: send it by direct message.
+5632|\n\n⚠ This is the original team code: everyone who used it loses access to the team (except you). Give them a new code first.
+5633|Remove this code?\n{0}\n\nIt will stop working, and the PCs that used it lose what it gave within a few minutes.{1}
+5634|↺ Code restored.
+5635|🚫 Code removed.
+5636|Give an ADMIN code to {0}? They'll be able to publish announcements, gifts and customization in Team Manager eSport's name.
+5637|Creating the code…
+5638|⚠ Code created, but the team list couldn't be updated:
+5639|all teams
+5640|⚠ Code created, but the team list couldn't be updated: {0}
+5641|✅ Code {0} created.
+5642|Remove {0}'s code? Their {1} rights are removed everywhere.
+5643|⚠ Say who the code is for (to remember).
+5644|✅ Code created.
+5645|Alpha + other teams
+5646|All teams
+5647|All Team Manager eSport codes. The original codes stay in your private codes file; those created here are shown and can be copied. A removed code no longer works, and the PCs that used it lose what it gave (your PC always keeps everything).
+5648|➕ New code
+5649|🔐 Create the code

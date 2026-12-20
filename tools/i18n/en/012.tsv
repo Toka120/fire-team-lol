@@ -1,0 +1,346 @@
+4510|These keys stay on this computer, encrypted by Windows. They're never sent to players (except the Mistral key if you turn on the chibi for the team, see below).
+4511|AI that writes the notes
+4512|🆓 Gemini key (free): notes and talking chibi
+4513|Mistral key (optional: its API is now pay-as-you-go)
+4514|💳 Claude API key (paid, notes with web search)
+4515|💬 The chibi talks to the whole team with my key (Gemini first). The key is sent encrypted to team members, and the free quotas are shared between everyone.
+4516|GitHub token (to publish notes)
+4517|· active ✓
+4518|· not enabled yet
+4519|Team token (so each player can edit their tier list) {0}
+4520|How to get these keys?
+4521|, sign in with a Google account, then "Create API key". No credit card. The free tier has per-minute and per-day quotas, and Google may use the requests to improve its models.
+4522|Gemini key (free): on
+4523|→ "API keys". On a free account, you need to enable "API Pay-As-You-Go" (pay per use) in Admin › Subscription.
+4524|Mistral key: on
+4525|, create an account, add credit (Billing), then "Create Key". Each note generated is billed to this account.
+4526|Claude key: on
+4527|, choose "Only select repositories" → Toka120/fire-team-lol, then Permissions → Contents: "Read and write". The repository owner (Toka120) must create it or give the coach access.
+4529|GitHub token: on
+4530|(public, with a README), then a "Fine-grained token" limited to this repository only, with Contents: "Read and write". It's sent encrypted to players and gives no access to the app's code.
+4531|Team token: first create the repository
+4533|E.g.: how to manage your wave in top lane when you're behind; or: explain jungle tempo with Jarvan IV.
+4534|Your message for the team (e.g.: scrim tomorrow at 8 pm, be there 10 min early).
+4535|Title (optional)
+4536|Coach's corner only
+4537|👀 See the preview
+4538|🔄 Redo the note
+4539|🔎 Generate the note
+4541|✍️ Write for the team
+4542|🔎 Note with research and diagrams
+4543|Write your topic: the app searches the web (guides, videos), writes a clear note and draws diagrams. You review the preview before publishing.
+4544|Your message is published as is. For "The whole team", it also shows on each player's home screen. You can use **bold** and lists with "-".
+4545|For
+4546|File in
+4547|Add an AI key (Gemini, free) in the coach settings, just below.
+4548|Ask for a change (e.g.: shorter, add an example with Renekton, simpler diagram…)
+4549|📣 Publish for the team
+4550|Preview: this is what players will see
+4551|Preview: this is what players will see{0}
+4552|Clear everything
+4553|Add the GitHub token in the coach settings to publish.
+4554|Publishing… {0} s
+4555|Searching the web and writing the note… {0} s (allow 1 to 3 minutes)
+4556|Write your message.
+4557|Write a topic.
+4560|{0} web search{1}
+4561|🆓 Written by {0}, without web search: check the details before publishing.
+4562|Published ✓ Players will see it the next time they open the app (or within 10 minutes at most).
+4563|The answers come from the coach's notebooks. Your turn!
+4564|✅ {0} / {1} right answers · 🔥 streak: {2}
+4565|⏱️ Too late!
+4566|✅ Well played!
+4567|❌ Not quite.
+4568|Next question ▶
+4569|results unavailable
+4573|⭐ MVP: {0} on {1}, {2}/{3}/{4}.
+4574|(dragon soul)
+4575|🐉 Dragon control: {0} against {1}{2}.
+4576|🟣 Baron taken{0}: it's what opens the base.
+4577|🪲 {0} Voidgrubs: early pressure on the towers.
+4578|👁️ Herald taken: a free tower and tempo.
+4579|🏰 Map pressure: {0} towers against {1}.
+4580|💰 {0} gold lead at the end: the lead was converted, not wasted.
+4581|🎯 Win with fewer kills ({0} against {1}): objectives win games, not kills.
+4582|⚡ Game wrapped up in {0}: clean snowball, the lead was played right away.
+4583|🐢 Long game ({0}): patience and scaling until the right fight.
+4584|🐉 No dragons taken.
+4585|🏰 Only {0} tower{1} destroyed: little pressure on the map.
+4586|🟣 Baron left to the opponent.
+4587|⚔️ More kills ({0} against {1}) but a loss: kills weren't turned into objectives.
+4588|💰 More gold but a loss: a fight or a Baron turned everything around at the end.
+4589|💀 {0} ({1}) dies {2} times.
+4590|ADC and Jungle notebook: a kill is only useful if it becomes an objective (tower, dragon, Baron).
+4591|Waves serve objectives: pushing your lane before the dragon is what lets you take it.
+4592|Watch the VOD: spot the moments when the winner takes an objective right after a kill. There's always an answer.
+4593|Results, lineups and a read of every game: see what the pros do.
+4594|Esports · Worlds {0}
+4595|🔄 Refresh
+4596|Loading results from Leaguepedia… (the first time, it can take a minute)
+4597|Offline: last saved results.
+4598|· {0} games
+4599|Data: Leaguepedia (lol.fandom.com), CC BY-SA license. Game reads are calculated automatically from end-of-game numbers.
+4600|{0} kills · {1} gold
+4602|👁️ Herald
+4603|🧱 Inhibitors
+4604|🪲 Voidgrubs
+4606|▶ Watch the VOD
+4607|✅ What {0} did well
+4608|Nothing obvious in the numbers: the game came down to details, to watch in the VOD.
+4609|⚠️ What {0} was missing
+4610|🎓 Takeaways for Team Manager eSport
+4611|✨ Ability
+4612|🌑 Shadow
+4614|🎯 Classic
+4615|💬 Quote
+4620|Fighter
+4623|Marksman
+4624|data unavailable
+4626|Unknown champion: choose a name from the list.
+4627|Already guessed.
+4628|Two champions facing each other in the same lane: estimate the matchup's win rate (Emerald+ stats for the patch).
+4629|Guess the champion: each try tells you what's the same, close or different.
+4630|A passive's or spell's icon: which champion? Then: Passive, Q, W, E or R?
+4631|Their passive, as an icon: whose is it?
+4632|A piece of splash art revealed little by little.
+4633|A champion's line: who's speaking?
+4634|The champion in a few emojis.
+4635|The stories of Runeterra's champions and regions.
+4636|The sounds of their spells: by ear!
+4637|Only their silhouette.
+4638|Which way is the wave pushing? Freeze, slow push, crash: read the situation.
+4639|Bot lane situations: what do you do?
+4640|Where's the enemy jungler? Read the clues on the map.
+4641|Is this trade good or bad?
+4642|A game situation: what's the right decision?
+4643|True or false on the game's mechanics.
+4644|⏱️ Cooldowns
+4645|💰 Item prices
+4646|📊 Champion stats
+4647|🧩 All the components
+4648|🧪 Item recipes
+4649|How much does this item cost? To the gold piece.
+4650|Two spells: which has the longest (or shortest) cooldown?
+4651|A component is missing from the recipe: which one?
+4652|Speed, range, HP, armor… which champion has the most, at the given level and without items?
+4653|A completed item: find all its components.
+4654|the longest attack range
+4655|the highest movement speed
+4656|the most HP
+4657|Range
+4658|Speed
+4660|Armor
+4661|the best attack speed
+4662|the most armor
+4663|the most attack damage
+4664|the most magic resist
+4665|MR
+4666|Att. speed
+4667|Which spell has the {0} cooldown (rank {1})?
+4668|at level {0}
+4669|Which champion has {0}{1} (without items)?
+4670|How much does {0} cost?
+4671|Find all the components of {0}
+4672|Which item is missing from {0}'s recipe?
+4673|Items aren't loaded yet. Restart the app with Internet to update the data.
+4674|{0} questions, {1} seconds each. Your score gives your rank: from Iron (0-1) to Challenger (10/10).
+4675|· extra time for you
+4676|⏱ Your average time: {0} s · {1} % of answers too late{2}.
+4677|Your record:
+4678|🏆 New record!
+4679|Your record: {0} ({1}/{2})
+4680|🔁 Play again
+4681|Back
+4682|Not enough data for this quiz.
+4683|(one of the components appears twice)
+4684|{0} different component{1} to find{3}
+4685|Confirm ({0})
+4686|{0}: {1} gold in total
+4687|Question {0} / {1}
+4688|✅ Well spotted!
+4689|❌ Missed.
+4690|See my rank ▶
+4691|s left
+4692|{0} s left
+4693|📊 Who has the better win rate?
+4694|{0} matchups drawn at random from the most played champions in each lane. Move the slider to estimate the win rate of the champion on the left against the one on the right, then confirm ({1} s per matchup). The stats are real, Emerald+, from the current patch.
+4695|🏆 Your record: {0} points
+4696|Game over
+4697|{0} points · {1} / {2} right sides (more or less than 50%)
+4698|↻ Play again
+4699|⏳ Preparing matchups (real LoLalytics stats)…
+4700|⚠ Stats unavailable for now (connection?).
+4701|Matchup {0} of {1} · {2} points
+4702|Who has the better win rate?
+4703|{0} · patch {1}
+4704|Estimate {0}'s win rate
+4705|Answer: {0}
+4706|· wrong side
+4707|Gap {0} pt · +{1} points{2}
+4708|Next matchup ▶
+4709|Adjust your estimate, then confirm. Keyboard: arrows then Enter.
+4710|Confirm the estimate
+4711|{0} ranked games · {1} · LoLalytics stats for the patch.
+4712|🏆 Record: {0} ({1}/{2})
+4713|Play
+4714|🧠 Knowledge quiz
+4715|10 questions, a rank from Iron to Challenger
+4716|📊 The stats
+4717|the real win rate of matchups
+4718|🎮 Guess the champion
+4719|as many games as you want
+4720|Situations from real games: reading the wave, tracking the jungler, handling bot lane, knowing when to trade… Answer, then read the explanation.
+4721|and the
+4722|To go further: the
+4723|Quick games to relax between two matches, and others to improve while playing.
+4724|← All games
+4725|🎓 Learn by playing
+4726|🎧 League of Listen: sounds of each spell (Q W E R)
+4727|🔊 Team Manager eSport version: selection sound effects
+4729|Click in the game then press Q, W, E or R (or click a spell) to listen. Fan-made game by
+4730|, translated into French by Team Manager eSport.
+4731|🏆 {0} found · {2} tries on average · 🔥 streak: {3} (record {4})
+4732|Guess today's champion… well, right now's!
+4733|Suggest a champion: each box tells you if you're getting warmer. 🟩 same · 🟧 partly · 🟥 different · ↑↓ newer or older.
+4734|sharp and lit
+4735|turned the right way
+4736|their colors
+4737|their name
+4738|Which champion does this ability belong to?
+4739|Passive
+4740|Spell
+4741|Spell {0}
+4742|All the clues are here!
+4743|All the info is revealed.
+4744|Next clue after {0} wrong tries ({1} to go): {2}.
+4745|⚠ Sound unavailable: open the LoL client and try again
+4746|Loading the sound…
+4747|⚠ Sound unavailable
+4748|🎧 League of Listen: which champion do these sound effects belong to?
+4749|😊 Easy: all the sound effects
+4750|😈 Hard: a single spell
+4751|Listen to the excerpt
+4752|Listen to the sound effects
+4753|Listen to the excerpt again
+4754|Listen to the sound effects again
+4755|Listen to their voice again
+4756|(you can now listen to everything)
+4757|{0} · the sound effects from their select screen{1}.
+4758|Clue unlocked: listen to their voice.
+4759|Their spells and attacks, without a word.
+4760|A 1.6 s excerpt, roughly a single spell.
+4761|{0} Their voice unlocks after {1} wrong tries ({2} to go).
+4762|Which champion is hiding behind these emojis?
+4763|All the emojis are here!
+4764|All the emojis are revealed.
+4765|One more emoji after {0} wrong tries ({1} to go). They go from the subtlest to the most obvious, sometimes as a rebus.
+4766|Who steps out of the shadows?
+4767|And the skin?
+4768|The light grows with each wrong try.
+4769|Almost broad daylight!
+4770|Which champion does this passive belong to?
+4771|The passive's name appears after 4 tries ({0} to go).
+4772|Who said that?
+4773|Who's being described here?
+4774|🔒 The champion's voice unlocks after 3 wrong tries ({0} to go), or when you've found it.
+4775|🔊 Listen to their voice again
+4776|🔊 Listen to their voice
+4777|The champion's voice says this line.
+4778|🔇 Voice unavailable for now (the sound server is down): open the LoL client and Team Manager eSport will play it from the game.
+4779|unknown region
+4780|Hard
+4782|Which champion does this skin belong to?
+4783|Upside-down image
+4784|, upside down
+4785|Zoomed in on a detail{0}: it zooms out a bit with each try, without ever showing everything.
+4786|Champion name…
+4787|I give up
+4791|Skin name… (e.g.:
+4793|Skin name… (e.g.: {0})
+4794|🎨 Next: which skin?
+4795|their base skin (
+4796|✔ Correct: {0}!
+4797|✘ It was {0}.
+4798|their base skin ({0})
+4799|Write the name of {0}'s skin. {1} attempt{2} left. "Classic" if it's their base skin.
+4800|Classic
+4801|I don't know
+4802|Not that:
+4803|Not that: {0}
+4804|🎨 Skins found: {0} out of {1}
+4805|⭐ And now: was it their passive or which key?
+4807|Well spotted: {0}!
+4808|Missed, it was {0}: {1}.
+4809|· found in {0} attempt{1}
+4810|🎉 Well done! It was {0}
+4811|It was {0}
+4812|▶ Next champion
+4813|📖 Their lore
+4816|Species
+4817|Gender
+4818|Resource
+4819|← All champions
+4820|Released in {0}
+4821|Their region: find it on the official Runeterra map, at the top of the Lore tab.
+4822|See the region and its champions →
+4823|Loading the full biography…
+4824|Their abilities
+4825|Passive ·
+4826|Passive · {0}
+4827|Search for a champion…
+4828|✕ All regions
+4829|All regions
+4830|✕ Close fullscreen
+4831|🗺️ The Runeterra map
+4832|Riot's official interactive map: zoom, hover over regions, click on champions.
+4833|Open in the browser ↗
+4834|Runeterra map
+4838|Absent
+4839|Unsure
+4841|today
+4842|🕐 Lateness reported
+4843|The coaches are notified: you'll be about {0} min late{1}.
+4844|🕐 How late?
+4845|1 h or more
+4846|today
+4847|🕐 {0} will be late
+4848|About {0} min late to practice{1}.
+4851|📌 Other
+4852|👑 Captain mode: you can edit the schedule.
+4853|Leave captain mode
+4854|Captain code
+4855|👑 Captain mode enabled: you can accept members, choose roles and edit the schedule.
+4856|Wrong code.
+4857|👑 I'm the captain: accept members and manage the schedule
+4858|Enable
+4859|Offline: last saved schedule.
+4860|schedule unavailable
+4861|Reply not saved:
+4862|Reply not saved: {0}
+4863|Coach view, read only.
+4864|Creator view, read only.
+4865|: you see this team's schedule and coach availability, without being able to edit them.
+4866|Tick your availability, then approve or decline the slots players request.
+4867|Coaches enter their availability: request a slot, the coach approves it.
+4868|Coach view
+4869|Creator view
+4870|{0}: you see this team's schedule and coach availability, without being able to edit them.
+4871|Tick the days and times to play, then see who will be there.
+4872|Tell the coach if you'll be there: ✅ present · ❔ unsure · ❌ absent.
+4873|🗓️ Team schedule
+4874|🎓 Coach availability
+4875|👁️ {0}'s schedule · read only ({1}).
+4876|↻ Refresh
+4877|👤 I'm
+4878|← choose your name to reply
+4879|👀 Team 1 and coach schedule: you can view it, but you don't reply to it.
+4880|Replies will open as soon as the coach has enabled the team token.
+4881|Week from {0} to {1}
+4882|Today
+4883|✏️ Tick days and times
+4884|Add the GitHub token (or the team token) in the coach settings.
+4885|The coach must first enable the team token.
+4886|The coach hasn't planned anything this week yet.
+4887|Nothing planned this week. Click "Tick days and times" to create the schedule.
+4888|Say how late: the coaches are notified right away
+4889|Click to change their reply

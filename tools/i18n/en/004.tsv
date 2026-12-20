@@ -1,0 +1,328 @@
+1473|Hard
+1475|Easy
+1476|Medium
+1478|{0} new puzzles created (level {1})
+1479|What a pro would do
+1480|Playable, not optimal
+1481|Wrong answer
+1482|Puzzle solved
+1483|Puzzle attempted
+1484|(last known position)
+1485|Opponents
+1486|Last known position
+1488|Your team
+1489|your answer
+1490|🎙 Pro read:
+1491|← Back
+1492|Back to the list without answering (Esc)
+1493|✨ New situation
+1494|🔁 Review
+1495|Level
+1496|Level {0}
+1497|❌ Not this time.
+1498|🔥 Well played, that's a pro answer.
+1499|🟡 Playable, but there was better.
+1500|Only one "pro" answer here: reread the pro read to understand what makes it better.
+1501|{0} answers are "pro" here: {1}. They depend on your style and what your team wants to play.
+1502|Next puzzle →
+1503|Next review →
+1504|Puzzle of the day
+1505|A game situation, you decide. Often several answers are "pro" depending on your style (aggressive, careful, macro…), and there's always at least one trap. After your answer, the pro read explains each choice.
+1506|✅ {0} / {1} puzzles solved
+1507|🔥 Streak: {0} day{1}
+1508|🏆 All done
+1509|✨ {0} new situations created for the team
+1510|📈 Your level: {0} ({1}/5)
+1511|All topics
+1512|🎉 You've done all the puzzles!
+1513|🎯 No more new puzzles in this filter
+1514|New puzzles come with Team Manager eSport updates. Meanwhile, review the ones you missed.
+1515|New level {0} situations ({1}/5) are being prepared: AI creates them on a coach's PC and they arrive here automatically. At level 5, new batches keep coming.
+1516|🔁 Review old puzzles (missed ones first)
+1517|See all topics and roles
+1518|Puzzle of the day · the same for the whole team
+1519|🧩 Play
+1520|{0} Review
+1521|🎯 Free practice
+1522|▶ Next puzzle (from easiest to hardest)
+1523|{0} puzzle{1} in this selection · {2} never done
+1524|Path
+1525|The map of macro skills. Each step: a short lesson, then 4 puzzles. Solve 3 of them to unlock the topic's next level, from Easy to Pro.
+1526|First complete the step above
+1527|🔒 Locked
+1528|To do
+1529|✅ Completed · {0}/4
+1530|← Path map
+1531|📘 The lesson
+1532|▶ Go to the puzzles ({0})
+1533|failed
+1534|solved
+1535|🏅 Step completed!
+1536|😤 Not yet…
+1537|: you need
+1538|to pass.
+1539|: you need {0} to pass.
+1540|Unlocked: {0} {1} ▶
+1541|↻ Try again
+1542|Path map
+1544|✅ Well spotted!
+1545|❌ Missed.
+1546|Next puzzle ▶
+1547|See the result ▶
+1548|🎞️ Review your games
+1549|Built into Team Manager eSport (instead of Replays.lol): every recorded game, reviewed on the map with the fights, and analyzed by AI automatically.
+1550|Built into Team Manager eSport (instead of Invade): scrim summary by opponent and by side, notes for each game; and in the Review, live review with the whole team.
+1551|🗺️ Map and strategy
+1552|Rift map: champions, objectives, timeline, gold and damage graphs, annotations.
+1553|The Rift in 3D with real spell and tower ranges, wards and freeze zones.
+1555|51 macro patterns, each with a video and decision puzzles.
+1556|MOBA Trainer · Pattern map
+1557|📊 Stats and builds
+1558|Player profiles, history and detailed stats (the source of Team Manager eSport's stats).
+1559|Tier list, builds, runes and matchups for every champion, at every elo.
+1560|Pro games with build, runes and timeline.
+1561|👤 Account
+1562|Time spent on LoL, account and skin value.
+1563|Tools
+1564|Everything you need to improve, sorted by topic.
+1565|🔬 Game analysis
+1566|🧑‍🏫 Meeting room (coaches)
+1567|⚡ Draft, matchups and tier list
+1568|Open in Team Manager eSport →
+1580|Impact on the game
+1581|Teamplay
+1583|Laning phase
+1584|Result
+1586|Damage / min
+1588|Deaths
+1589|Gold / min
+1590|Minions / min
+1592|Max CS lead
+1593|Gold difference
+1594|XP difference
+1595|Vision difference
+1596|Damage to objectives
+1597|Share of team damage
+1598|Share of damage taken
+1599|Kill participation
+1600|Objectives stolen
+1601|Buffs stolen
+1602|Enemy camps stolen
+1603|Camps before 10 min
+1604|Scuttle crabs
+1605|Early scuttle crabs
+1606|Picks with an ally
+1607|Could not read dpm.lol ({0}).
+1608|Enter the name and the tag (e.g. Faker # EUW).
+1610|Game analysis
+1611|Every game broken down: the game rating and its details, the ranking among the 10 players, the lane, the build minute by minute, the skill order, vision, and the key takeaways.
+1612|🔥 The team
+1613|🔎 Manual search
+1614|Recent searches
+1615|Region
+1616|Name
+1618|Search
+1619|Searching…
+1620|⏳ Reading the last 20 games on dpm.lol… (20 to 40 seconds)
+1621|Search for a player.
+1622|Choose a player from the team.
+1623|No recent games.
+1624|Last {0} games, all queues
+1625|Average KDA
+1626|Wins
+1628|Average ranking
+1629|dpm.lol game rating
+1630|Average rating
+1631|{0} times 1st · {1} times on the podium
+1632|🧬 Playstyle
+1633|Where their points come from, on average (above 0: they contribute; below: they cost).
+1634|· ⚠️ To work on:
+1635|💪 Strength:
+1636|🧙 Champions played
+1637|{0} game{1} · {2} % · rating {3}
+1638|🎮 The games
+1639|click a game for the full analysis
+1640|Best player of the game (1st out of 10).
+1641|Among the least influential in the game ({0}th out of 10).
+1642|Many deaths ({0}): each death gives gold and time to the opponent.
+1643|Very few deaths ({0}).
+1644|Involved in {0} % of the team's kills.
+1645|Only {0} % kill participation.
+1646|Good farming: {0} minions / min.
+1647|Farming to improve: {0} minions / min (goal 7+).
+1648|Lane won: {0} gold at 15 min.
+1649|Lane lost: {0} gold at 15 min.
+1650|{0} CS difference at 15 min.
+1651|(support: aim for 2+)
+1652|Good vision: {0} / min.
+1653|Weak vision: {0} / min{1}.
+1654|No control wards placed.
+1655|{0} % of the team's damage.
+1657|{0} tower plates taken.
+1658|First level 2 in lane.
+1659|{0} objective{1} stolen.
+1660|No "missing" pings: warn when your opponent leaves the lane.
+1661|← The games
+1662|🏅 Game rating
+1663|{0} out of 10 players · {1} on their team
+1664|Each line: what this part of the game gained (or cost) them in the rating. Click for details.
+1665|🧾 The verdict
+1666|✅ What worked
+1667|⚠️ To work on
+1668|Average game, nothing notable.
+1669|⚔️ Fighting
+1671|Damage share
+1672|Participation
+1673|% team
+1674|Allies saved
+1675|Damage taken
+1677|{0} % team
+1679|Gold at 15 min
+1680|CS at 15 min
+1681|Lane minions (10 min)
+1682|XP at 15 min
+1683|Level 2 first
+1684|Plates taken
+1685|👁️ Vision and objectives
+1686|Control wards
+1687|Wards destroyed
+1688|Wards placed
+1689|Towers
+1690|Steals
+1691|🛒 The build, minute by minute
+1692|Final items
+1693|📈 Skill order
+1696|📣 Communication (pings)
+1697|Help me
+1698|Need vision
+1699|Missing
+1700|On my way
+1701|Enemy vision
+1702|· deaths
+1704|Compared to their 20-game average: rating
+1705|Rift map: load a match or set up a situation with champions, objectives, the scoreboard, the timeline, gold and damage graphs, and annotations.
+1706|The Rift in 3D: place the 10 champions, draw the actions, place wards and camps, and check real spell and tower ranges and freeze zones, at any level and build.
+1707|Built into Team Manager eSport: open a team review and start "Review live": everyone follows your playback and sees your drawings on the map, with the AI game analysis.
+1708|Built into Team Manager eSport: scrim summary by opponent and by side, notes, and every game to review.
+1709|A player's time spent on LoL, account value and skin value.
+1710|The meeting room is reserved for coaches.
+1711|Meeting room
+1712|Tools for teaching. Share your screen in the voice channel to show them to the players.
+1713|🎙️ For a session
+1714|🎙️ Open voice
+1715|Home
+1716|Announcements
+1717|Learn by playing
+1718|Shop
+1719|Chill
+1721|Teams
+1722|Lanes and principles
+1724|Schedule
+1726|Draft puzzles
+1727|Player stats
+1728|Logbook
+1731|Settings
+1732|Coach's corner
+1734|LoL patches
+1736|Voice
+1737|Open Team Manager eSport (v{0})
+1738|Team Manager eSport admin
+1739|Team Manager eSport creator
+1742|Moderator
+1744|Game
+1746|Opening
+1749|Moderation
+1750|Roles
+1751|Channels
+1754|unreadable activity
+1755|just now
+1756|{0} h ago
+1757|{0} d ago
+1758|{0} min ago
+1763|not saved
+1764|⚠ First choose who you are in Team Manager eSport.
+1765|⚠ Message not saved:
+1766|⚠ Message not saved: {0}
+1767|Loading the schedule…
+1768|📅 Upcoming sessions
+1769|✏️ Edit the schedule
+1770|No sessions planned. Add the week in 📅 Schedule: players will be able to reply.
+1771|Today ·
+1772|{0} available ✓
+1773|starters {0}/{1}
+1774|(sub)
+1775|🧩 Lineup:
+1776|🧩 Lineup: {0}
+1777|✅ approved by
+1778|✅ approved by {0}
+1779|📝 suggested by {0} · waiting for the coach
+1780|💡 change suggested by {0}
+1781|· by
+1782|🎓 Plan:
+1783|planned outline
+1784|🎓 Plan: {0} · by {1}
+1785|📣 Captain's reminder: {0}, you haven't replied yet for {1} ({2}). Please reply in 📅 Schedule, thanks!
+1786|Send this message to the team chat?\n\n
+1787|Send this message to the team chat?\n\n{0}
+1788|📣 Reminder sent to {0} player{1}.
+1789|✓ Everyone has replied
+1790|📣 Remind those who haven't replied ({0})
+1791|🧩 Make the lineup
+1792|🧩 Edit the lineup
+1793|🧩 Suggest a change
+1794|🧩 Suggest a lineup
+1795|Close the lineup
+1796|🎓 Edit the plan
+1797|🎓 Session plan
+1798|Close the plan
+1799|this lineup
+1800|a lineup change
+1801|💡 {0} suggests {1}
+1802|✅ Lineup approved: it shows on the team's Home page.
+1803|✅ Approve
+1804|✏️ Edit before approving
+1805|Suggestion declined: the approved lineup stays in place.
+1806|Decline
+1807|— to be found —
+1808|\n🪑 Subs: {0}
+1809|🧩 Lineup for {0} ({1}):\n
+1810|🧩 Lineup for {0} ({1}):\n{2}{3}{4}
+1811|You decide: it shows right away for the team.
+1812|Change a position, then approve or announce the lineup.
+1813|Automatic suggestion: the starters who are present, otherwise a sub for the same position. Change whatever you want.
+1814|The coach decides the lineup ({0}). Prepare your suggestion: they will approve or edit it here.
+1815|— nobody —
+1816|🪑 Subs
+1817|Note for the team (optional), e.g. "we're testing the dive comp"
+1818|✅ Lineup approved: it shows on the whole team's Home page.
+1819|✅ Approve the lineup
+1820|Announce this lineup in the team chat?\n\n
+1821|Announce this lineup in the team chat?\n\n{0}
+1822|📣 Lineup approved and announced in the chat.
+1823|📣 Save and announce
+1824|📣 Approve and announce
+1825|📝 Suggestion sent to the coach. It shows for them in 👑 Captain, ready to approve.
+1826|Notify the coach by direct message?
+1827|\nTo approve in 👑 Captain.
+1828|💡 Lineup suggestion for {0}:\n
+1829|💡 Lineup suggestion for {0}:\n{1}\nTo approve in 👑 Captain.
+1830|📝 Suggestion sent, and the coach has been notified privately.
+1831|📝 Suggest to the coach
+1832|✨ Suggest again
+1833|Lineup deleted.
+1834|Delete
+1835|Delete this day's lineup?
+1836|↺ Reuse the previous session
+1837|Copy the goal, outline, message and exercises from the previous session
+1838|Replace what you wrote with the session of
+1839|Replace what you wrote with the session of {0}?
+1840|📄 Session template…
+1841|Replace what you wrote with the session template "
+1842|Replace what you wrote with the session template "{0}"?
+1843|✨ AI prepares the session
+1844|✨ Session suggested by AI: reread and edit before saving.
+1845|Replace what you wrote with the AI's suggestion?
+1846|💾 Save as a session template
+1847|💾 Session template
+1848|📄 Session template saved in 📚 Library.
+1849|Save

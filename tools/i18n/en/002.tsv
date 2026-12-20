@@ -1,0 +1,370 @@
+700|✨ Name effect
+701|It animates everywhere your name appears.
+702|🎨 Name gradient
+703|Two colors for your name (otherwise, your Profile color).
+704|🔤 Name font
+705|💫 Avatar decoration
+706|Around your avatar in voice and on your card.
+707|🐾 Chibi companion
+708|It lives at the bottom right of your app: it moves, reacts to what happens (messages, games, puzzles…) and when you click it. Only you can see it.
+709|🌠 Profile effect
+710|An animation on your profile card.
+711|🏷️ Name plate
+712|The background behind your name in the member list.
+713|🃏 Profile card theme
+714|💬 Message effect
+716|The background of your messages in the chat, for everyone.
+717|🖼️ Profile banner
+718|At the top of your profile card.
+719|Free
+720|Free · Equip
+721|🌄 App background
+722|Behind all of Team Manager eSport, only for you (blur and darkening in Settings › Appearance).
+723|Preview
+724|Image too large: choose a smaller one.
+725|Video too large (500 MB max).
+726|could not copy the video
+727|waving northern lights
+728|scanning and data streams
+729|red embers in the dark
+730|bubbles and light rays
+731|eyes opening in the mist
+732|hextech sparks
+733|shooting stars and moon
+734|turning galaxy
+735|scrolling grid and retro sun
+736|fireflies in the forest
+737|glowing orbs
+738|puppets swaying under the spotlight
+739|chemical particles
+740|falling cherry blossoms
+741|code rain
+742|rain and lightning
+743|dust pulled in by the Void
+744|purple dust and vignette
+745|steam and golden dust
+746|✨ Background animations
+747|Choose an "ambience" theme (Sakura, Freljord, Matrix…) to get an animated background.
+748|With your theme: {0}. They pause during your games and when Team Manager eSport is hidden.
+749|A lot
+750|Light
+751|Normal
+752|"Reduce animations" is on (Accessibility): the background stays still.
+753|🖌️ Accent color
+754|Your color for buttons, the menu and links, on top of the theme.
+755|Custom color
+756|Theme color
+757|🖼️ Wallpaper
+758|A LoL skin or your own image behind the whole app.
+759|🎨 A LoL skin
+760|🎬 My video
+761|📁 My image
+762|🎬 Change video
+763|Played in a loop, muted, paused during your games.
+764|⏳ Copying the video…
+765|📁 Change image
+766|📐 Display
+767|Compact mode
+768|Less space between elements: more on screen without scrolling.
+770|12-hour clock (AM/PM)
+771|♿ Accessibility
+772|For a Team Manager eSport that is more comfortable to read.
+773|Stops scrolling skins, the RGB rainbow and motion effects.
+774|Reduce animations
+775|High contrast
+776|Stronger secondary text and borders.
+777|Letters that are easier to tell apart. Takes priority over the chosen font.
+778|Dyslexia-friendly font (OpenDyslexic)
+779|Color saturation: {0} %
+780|Normal saturation
+781|🌙 Do not disturb
+782|Windows notifications don't show at these times (they stay in Team Manager eSport).
+783|During a LoL game
+784|Team Manager eSport sees that you're in game and stays quiet until the end.
+785|No Windows notifications during this time.
+786|Quiet hours
+787|From
+788|🔕 Windows notifications are currently muted.
+789|🔊 Notification sound
+790|🔔 Windows sound
+791|🔥 App sound
+793|Mic, headset, filters, camera, screen sharing and clips are in the voice settings.
+794|Join and leave sounds
+795|A short sound when someone joins or leaves the channel.
+796|Lower stream volume when someone speaks
+797|In Team Manager eSport: the sound of a screen share gets quieter while the team talks.
+798|⚙️ Voice and video settings
+799|🔉 Lower the volume of other apps
+800|Windows can lower music, YouTube or the game during a voice call. Choose "Reduce by 80%" in the Communications tab that opens.
+801|🔉 Open the Windows setting
+802|Team Manager eSport can't change the volume of other programs itself: Windows takes care of that.
+803|⌨️ Team Manager eSport shortcuts
+804|They work when the Team Manager eSport window is active.
+805|Quick search: a page, a player, a game, a setting, a direct message…
+806|Esc
+807|Close a window (search, profile, slideshow…)
+808|🔎 Try Ctrl+K
+809|🎮 Voice shortcuts
+810|Mute the mic, the sound, instant clip… They work everywhere, even mid-game.
+811|⌨️ Edit voice shortcuts
+812|📺 Streamer mode
+813|Hides direct messages, notification details and codes when you stream.
+814|🤖 Automatic (OBS, Streamlabs…)
+815|Never
+816|Always
+817|📺 Streamer mode is active right now.
+818|No streaming software open right now.
+819|Streamer mode off.
+820|💬 Direct messages
+821|Who can message you privately in the chat.
+822|Nobody
+823|Only coaches
+824|The whole team
+825|📒 What staff can see
+826|To help the team, your app logs your actions in the app: pages opened, messages in channels, voice, schedule, POOL, quizzes, clips. The creator, coaches, the captain and moderators see them in their logbook. The content of your direct messages is never logged.
+827|🎮 My live game
+828|Champion, score and game time in "Player stats". Uncheck to play discreetly.
+829|Show my live game to the team
+830|FIRE-settings-{0}.json
+831|💾 Settings exported (Downloads folder).
+834|Replace your settings with those from this file ({0} settings)? Team Manager eSport will reload.
+835|⚠ This file is not a Team Manager eSport settings backup.
+836|💾 Back up my settings
+837|Theme, fonts, notifications, voice, profile… in a file, to get everything back on another PC. The team code is never in it.
+838|💾 Export my settings
+839|📂 Import a file
+840|🖥️ Performance
+841|During a game: no animations, no stats loading, and Team Manager eSport gives Windows priority to the game. Voice, screen sharing and clips keep working.
+842|🎮 Game mode
+843|In game, and when Team Manager eSport is not in the foreground (recommended)
+844|Only during a game
+845|Hardware acceleration
+846|Uses the graphics card for display. Turn it off if Team Manager eSport lags or flickers during a game. Team Manager eSport needs to restart.
+847|🔄 Restart Team Manager eSport now
+848|🧹 Clear the cache
+849|🧹 Cache cleared ({0} freed). Your settings and messages are kept.
+850|🎨 Theme
+851|🔍 Interface size
+852|🔤 Title font
+853|🔤 Text font
+854|♿ High contrast
+855|♿ Reduce animations
+856|📏 Compact display
+857|🕐 12-hour clock
+858|♿ Dyslexia-friendly font
+859|🌙 Quiet hours
+860|🌙 Do not disturb during a game
+861|🎨 Color saturation
+862|🎮 Hide my live game
+863|💬 Who can message me privately
+864|🖥️ Light mode
+865|🔔 Notifications by type
+866|🔔 Windows notifications
+867|🔔 Pop-ups in Team Manager eSport
+868|★ Pinned sections
+869|⬇️ Dock menu at the bottom
+870|🧭 Menu order and hidden sections
+871|🧭 Rarely used sections moved to "More"
+872|🧸 Simple mode
+873|🚀 Start page
+874|🎙️ Voice bubbles
+875|🎙️ Follow the shared screen
+876|🎬 Clip settings
+877|📖 Explained words (glossary)
+878|🎙️ Voice mini-window
+879|🎙️ Join voice automatically
+880|🎙️ Video off when joining
+881|🎙️ See my camera
+882|🎙️ Frame around the shared screen
+883|🎙️ Voice layout
+884|🎙️ Screen share sound
+885|🎯 Practice mode
+886|🛠️ Control center appearance
+887|↶ Undo
+888|↶ Setting restored
+889|✔ Setting changed
+890|No notifications during your games, sounds muted, Team Manager eSport light in game and background without animation.
+891|Match night
+892|Streamer mode always on, direct messages limited to coaches, your live game hidden.
+894|Reduced animations, background without animation or image, Team Manager eSport light as soon as it's not in the foreground.
+895|Modest PC
+896|Comfort
+897|Slightly larger interface (110%), light animations, app sound for notifications.
+898|↶ Undo
+899|{0} Preset "{1}" applied
+900|↶ Settings restored to before the preset
+901|⚡ Presets
+902|Changes several settings at once. You can always go back exactly to your previous settings with "Undo".
+903|✓ Active
+904|preset
+905|↶ Undo "{0}"
+906|Puts all your settings back as they were just before.
+907|No
+908|Yes
+909|custom
+910|📝 My changed settings
+911|Everything you've changed from the original Team Manager eSport settings, on this PC. Your profile (bio, banner, status…) is not affected.
+912|↺ Reset
+913|✨ Everything is set to the original settings.
+914|Reset the {0} changed settings to the original ones? Your profile, messages and codes stay the same. You can undo right after.
+915|↺ Settings reset
+916|↺ Reset everything
+917|✅ Settings sent.
+918|could not read
+919|No backup yet: it will be made the next time you change a setting.
+920|☁️ Settings restored from your other PC
+921|✅ Settings restored.
+922|☁️ Your settings from your other PC
+923|Theme, notifications, menu… saved {0}. Use them here too?
+924|Yes, restore them
+925|No, keep this PC's settings
+926|☁️ My settings on all my PCs
+927|Your settings (theme, notifications, menu, voice…) are kept, encrypted, with the team's files. On a new PC, Team Manager eSport offers to restore them. The interface size stays specific to each screen.
+928|First choose who you are in Team Manager eSport (My account).
+929|Last backup
+930|Keep a backup of my settings
+931|No backup yet
+932|Last backup {0}
+933|⬆ Back up now
+934|⬇ Restore my backup
+935|Replace this PC's settings with your latest backup?
+936|🔒 This PC was disconnected from the team from one of your other devices. Enter the team code again to use it.
+937|💻 My devices
+938|Available in Team Manager eSport on PC.
+939|First choose who you are in Team Manager eSport (My account): your device list is stored under your name.
+940|The PCs where Team Manager eSport is open under your name. Disconnect a lent or lost PC: it forgets the team codes as soon as it starts up with internet.
+941|✅ Renamed.
+942|this PC
+943|creator
+944|disconnection pending
+945|right now
+948|✏️ Rename
+949|🔒 Disconnect
+951|🔒 "{0}" will be disconnected.
+952|Disconnect "{0}"? It will forget the team codes as soon as it starts up with internet.
+953|Removed from the list.
+954|Remove from the list
+955|The team code stays the same for everyone: if someone wrote it down elsewhere, they can still enter it. To cut someone's access, ask the creator.
+956|Sections
+957|Other
+958|🧭 Your own menu
+959|Choose your menu type, then arrange the sections in the order you want (drag them or use ↑ ↓), and hide the ones you don't use. A hidden section can still be found with 🔎.
+960|Menu type:
+961|⬇️ Dock at the bottom (up to 12 favorites + All)
+962|⬅️ Column on the left
+963|Menu categories (click their title to collapse them):
+964|▸ Collapse all
+965|▾ Expand all
+966|Move down
+967|always there
+968|Show
+969|↺ Original menu
+970|GB
+971|KB
+972|MB
+973|💾 Storage
+974|🎙️ Voice and sounds
+975|🎞️ Game reviews
+977|📦 Other Team Manager eSport data
+978|🗂️ Cache (images, pages)
+979|💾 What Team Manager eSport takes up
+980|{0} free left on this disk.
+981|⚠ Could not clear the cache.
+982|🧹 Cache cleared: {0} freed.
+983|↻ Recalculate
+984|Folder
+985|📂 Open the folder
+986|. The old ones stay where they are.
+987|✅ The next clips will go to
+988|📁 Change folder
+989|✅ The next clips will go to {0}. The old ones stay where they are.
+990|↺ Default folder
+991|Clips folder reset to default (Videos › Team Manager eSport Clips).
+992|Automatic cleanup
+993|Never delete
+994|Delete after 14 days
+995|Delete after 3 days
+996|Delete after 30 days
+997|Delete after 7 days
+998|Your clips stay until you delete them.
+999|Clips you haven't kept (⭐ in Clips) are removed automatically after {0} days. Kept clips are never deleted.
+1000|🎮 When League of Legends starts
+1001|Team Manager eSport only checks whether LoL is in champion select or in game, using Riot's official local APIs (the same as for the Draft page). Nothing leaves your PC.
+1002|Open Team Manager eSport on "Draft" during champion select
+1003|Team Manager eSport comes to the front, even if it was tucked away near the clock.
+1004|Voice keeps going. Click the Team Manager eSport icon (near the clock) to open it again.
+1005|Tuck Team Manager eSport away near the clock during the game
+1006|⏱️ When to install updates
+1007|Never during a LoL game or a voice call, whatever you choose.
+1008|⚡ As soon as Team Manager eSport is in the background
+1009|🌙 At night, between 3 and 6 am
+1010|🚪 When I close Team Manager eSport (recommended)
+1011|🧪 Get beta versions
+1012|New features before everyone else, sometimes with bugs. For testers and devs.
+1013|⏪ Go back to a previous version
+1014|If an update causes you problems: Team Manager eSport downloads the official installer for the chosen version, checks that it's intact, then reinstalls itself. Automatic updates are then paused.
+1015|▶ Resume updates
+1016|⏸ Updates paused: you went back to {0}.
+1017|· beta
+1018|Choose a version…
+1019|First choose a version.
+1020|Go back to version {0}? Team Manager eSport will close to install it (your settings, messages and codes stay).
+1021|⬇ Downloading version
+1022|⬇ Downloading version {0}…
+1023|✅ Installing version
+1024|✅ Installing version {0}…
+1025|⏪ Go back to this version
+1026|Loading versions…
+1027|Nothing yet: going back works with versions from 2.0.52 (this one) onward. From the next update, you'll be able to come back to this one.
+1028|Downloading…
+1029|Team Manager eSport doesn't know who you are yet: some pages stay empty.
+1030|Team Manager eSport recognizes you:
+1031|Team Manager eSport recognizes you: {0}
+1032|No mic detected: voice won't be able to hear you.
+1033|Mic detected ({0})
+1034|Settings are no longer being saved (disk full?).
+1035|This PC's settings: saving OK
+1036|⟳ Try again
+1037|🔑 Enter my code
+1038|⟳ Reload the team
+1039|💾 See storage
+1040|🔄 Update
+1041|🎙️ Test my mic
+1042|🪪 Say who I am
+1043|Team Manager eSport diagnostics {0} ({1})\n
+1044|Team Manager eSport diagnostics {0} ({1})\n{2}
+1045|🩺 Repair Team Manager eSport
+1046|Team Manager eSport checks your connection, the team, dpm.lol, your mic, disk space and the version, then tells you what to do in one sentence.
+1047|⟳ Check again
+1048|🩺 Run the check
+1049|🛠️ Repair everything
+1050|✨ Everything is fine.
+1051|{0} thing{1} to look at.
+1052|📋 Copy the diagnostics
+1053|📋 Diagnostics copied
+1054|🐞 Attach it to a bug report
+1055|Describe your problem here:\n\n\n
+1056|Describe your problem here:\n\n\n{0}
+1057|Downloading version {0}: {1} %
+1058|Version {0} downloaded, ready to install
+1059|Checking…
+1060|Trying again…
+1061|The last check failed.
+1062|Up to date ✓
+1063|New version available
+1064|Updates through the Microsoft Store ✓
+1065|Portable version: manual update
+1066|🔄 Restart and install now
+1067|⬇ Install the latest version
+1068|🔄 Retry the update
+1069|⬇ Download the installer
+1070|Check
+1071|⬇ Download the latest version
+1072|🔄 App version
+1073|Installed version
+1074|Latest published version
+1075|Status
+1076|Installed from the Microsoft Store: new versions arrive automatically through the Store (Library › Get updates).
+1077|The portable version can't install itself: download FIRE-LoL-Setup.exe, which will then update automatically.
+1078|The app also looks for new versions by itself, every time it opens and every 30 minutes.
+1079|🎨 App theme

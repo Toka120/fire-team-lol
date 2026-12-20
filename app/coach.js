@@ -930,7 +930,9 @@ async function aiChat(req, onDelta) {
   const info = [ctx.moi ? 'Joueur : ' + str(ctx.moi, 60) : '', ctx.poste ? 'Poste : ' + str(ctx.poste, 30) : '', ctx.pool ? 'Champions : ' + str(ctx.pool, 160) : '',
     ctx.equipe ? 'Équipe : ' + str(ctx.equipe, 40) : '', ctx.page ? 'Page ouverte : ' + str(ctx.page, 40) : '', ctx.seance ? 'Objectif de la séance du jour : ' + str(ctx.seance, 200) : '',
     ctx.pages ? 'Rubriques de l’app (ID = nom) : ' + str(ctx.pages, 1500) : ''].filter(Boolean).join('\n');
-  const messages = [{ role: 'system', content: CHIBI_SYS + (info ? '\n\nContexte :\n' + info : '') }, ...hist.slice(-8)];
+  // Langue de l'app du joueur : le chibi répond dans cette langue (français par défaut).
+  const langue = ctx.lang === 'en' ? '\n\nIMPORTANT : le joueur utilise l’app en anglais. Réponds en anglais.' : '';
+  const messages = [{ role: 'system', content: CHIBI_SYS + langue + (info ? '\n\nContexte :\n' + info : '') }, ...hist.slice(-8)];
   // Le plus rapide d'abord : Gemini Flash-Lite sans « réflexion », puis les autres modèles de la clé.
   const ms = Array.isArray(key.ms) ? key.ms : [];
   const list = key.p === 'gemini'

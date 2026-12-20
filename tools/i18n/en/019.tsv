@@ -1,0 +1,465 @@
+7174|Team Manager eSport overlay
+7189|no champion chosen
+7190|page not found
+7191|online
+7192|Gifts and events updated ({0} gift{1}, {2} event{3} in progress)
+7193|removed from the list
+7194|becomes moderator
+7195|is no longer moderator
+7196|pool edited
+7197|settings erased
+7198|put back in the team
+7199|added{0}
+7200|{0} moves from {1} to {2}
+7201|Member accepted
+7202|Member declined
+7203|Member removed
+7204|Code {0} created for {1} ({2})
+7205|Code restored
+7206|Code removed
+7215|no details
+7216|you're already in game
+7217|open the League of Legends client (signed in) then try again
+7218|game not found
+7219|not in a game
+7220|champion select
+7221|according to the LoL client, {0} isn't in a game right now ({1}).
+7224|in a lobby
+7225|in queue
+7226|in champion select
+7227|your LoL client is {0}: leave it, then try again. Details: {1}
+7228|{0} has no game Riot lets you watch (custom, practice, or too recent). Details: {1}
+7229|Riot only lets its own client start spectating. Your LoL client just opened: in your friends list, right-click {0} › "Spectate". (Technical details: {1})
+7230|(they're not in your LoL client friends list)
+7231|Riot refuses spectating for {0}{1}. Details: {2}
+7232|the LoL client didn't start spectating. Details: {0}
+7234|frozen ({0}) {1} ms, {2} s after launch
+7235|Team Manager eSport core
+7236|internal error:
+7237|Team Manager eSport internal error
+7238|internal error: {0}
+7239|rejected promise:
+7240|rejected promise: {0}
+7241|{0} (on {1}, v{2})
+7242|(+{0} screen)
+7243|{0} GB ({1} GB free)
+7244|invalid clip
+7247|clip not found
+7248|). Check "Controlled folder access" in Windows Security.
+7249|Windows refuses to create the folder (
+7250|Windows refuses to create the folder ({0}). Check "Controlled folder access" in Windows Security.
+7251|champion missing
+7259|OP.GG replied
+7260|OP.GG replied {0}
+7261|synergy table not found on OP.GG
+7272|dpm.lol table empty or not loaded yet
+7274|unreadable page
+7275|invalid link
+7276|content not found
+7277|App key created for {0}
+7278|Key or dev code restored
+7279|Key or dev code removed
+7280|Public page published
+7281|Public page published{0}
+7282|Code {0} created for {1}
+7283|Announcement to the whole team
+7284|Announcement removed
+7285|Private announcement ({0} person{1})
+7286|unsupported format (MP4 or WebM)
+7287|empty file
+7288|video too large (500 MB max)
+7289|Discord connected
+7290|Discord disconnected
+7291|🧪 **Team Manager eSport** test: the channel receives the app's messages.
+7292|history unavailable (
+7293|history unavailable ({0}{1})
+7294|dpm.lol: light pages failed, back to full pages
+7296|profile not found on dpm.lol
+7299|Windows or the antivirus is blocking the update file: retrying automatically ({0}/3)…
+7300|The automatic update couldn't get ready (file blocked by Windows or the antivirus). Download the installer with the button below, or restart the computer then try again.
+7301|No connection to GitHub right now: retrying automatically later.
+7302|The check failed: retrying automatically later.
+7303|Team Manager eSport clips folder
+7304|Team Manager eSport can't write to this folder
+7305|unknown version
+7306|versions before 2.0.52 would update themselves again
+7307|only possible with Team Manager eSport installed on Windows (not the portable or Store version)
+7308|fingerprint of this version not found
+7309|could not download (
+7310|could not download ({0})
+7311|the downloaded file doesn't match the official version: nothing was installed
+7312|Internet and Team Manager eSport servers: OK
+7313|No response from the Team Manager eSport servers (GitHub): check your internet connection.
+7314|dpm.lol isn't responding right now: stats will come back on their own.
+7315|dpm.lol responds: stats can update
+7316|Team code saved on this PC
+7317|No team code on this PC.
+7318|Team files readable (schedule, chat…)
+7319|The team files can't be read:
+7320|The team files can't be read: {0}
+7321|No team token: nothing can be saved.
+7322|GitHub is blocking the team's uploads for now.
+7323|GitHub refuses the team token (expired or deleted): nothing is saved anymore (chat, schedule, roster…). The creator must add a new one.
+7324|The team token only allows reading: nothing can be saved.
+7325|Uploads to the team: OK
+7326|Uploads to the team: OK (token valid for {0} more days)
+7327|The team token expires in {0} day{1}: the creator must renew it.
+7328|Uploads to the team are failing (GitHub {0}).
+7329|Disk space: {0} GB free
+7330|Little space left on the disk ({0} GB): updates and clips may fail.
+7331|A new version ({0}) exists: you have {1}.
+7332|The cache is large ({0} MB): clearing it can make Team Manager eSport faster.
+7336|token copied to:
+7337|token copied to: {0}
+7338|suggested to the coach
+7339|approved
+7340|Lineup for
+7341|Debrief for
+7342|Captain's space edited
+7343|Exercise ticked (
+7344|Captain's word
+7345|Team goals edited
+7346|Session plan for
+7347|published
+7348|Lineup for {0}{1}
+7349|Debrief for {0}
+7350|Exercise ticked ({0})
+7351|Captain's word {0}
+7352|Session plan for {0}
+7355|New version {0}: downloading…
+7356|Downloading version {0}… {1} %
+7357|Installing version {0}… Team Manager eSport restarts by itself.
+7358|Opening Team Manager eSport…
+7360|Team Manager eSport Launcher only exists on Windows
+7361|installation already in progress
+7362|could not download (HTTP
+7363|could not download (HTTP {0})
+7364|the installation didn't complete (code {0})
+7367|Recommended build
+7368|Build against
+7369|Build against {0}
+7370|Reading the build…
+7371|Build unavailable for this champion.
+7373|Build unavailable.
+7374|Abilities
+7375|From LoLalytics
+7376|over {0} games
+7377|From LoLalytics · {0} % wins{1}
+7378|Import
+7379|could not import
+7380|✓ Page "{0}" put in the client
+7381|Unranked
+7382|{0} % · {1} games
+7383|this champion
+7384|1st of {0}
+7385|· KDA
+7386|· KDA {0}
+7387|not played in their last {0}
+7390|{0} to close
+7391|Reading the players in the game…
+7392|Enemy team
+7393|Ranked solo/duo rank · % on the champion based on each player's last 50 games (LoL client history)
+7395|Drag to move the overlay
+7396|Loading the game
+7398|Click mode: click in the overlay or drag it by its top bar.
+7400|click them in the enemy team
+7401|not known yet
+7402|Lane opponent?
+7405|Your runes
+7406|Reading your rune page…
+7407|the players
+7408|Recommended runes
+7409|During a real draft, the recommended rune pages for your champion show here, with a button to import them.
+7410|Choose or hover your champion.
+7411|Reading runes…
+7412|The client didn't give any recommended runes.
+7413|: players
+7414|· {0}: players
+7415|{0}: click · {1}: hide{2}
+7417|White
+7419|Pencil
+7420|Freehand
+7421|Arrow
+7422|Token
+7423|Place a token (then drag it to move it)
+7424|Draw an arrow
+7425|Click a drawing to erase it, or a tower to mark it destroyed (again to restore it)
+7426|Eraser
+7427|Place a ward
+7428|Us
+7429|Them
+7430|Yellow ward (stealth ward)
+7431|Control ward (pink)
+7433|Show towers, inhibitors and Nexus on the map (just for you)
+7434|Put all towers back up, for the whole channel
+7435|Restore towers ({0})
+7436|Board background
+7437|Rift map
+7438|{0}'s screen
+7439|Undo your last drawing
+7440|Clear the whole board, for the whole channel
+7441|Close the board for the whole channel
+7442|video encoder unavailable
+7443|video encoder error
+7444|audio encoder error
+7447|network
+7450|your PC doesn't allow recording
+7451|screen not found
+7452|could not capture the screen
+7474|against their lane opponent
+7475|on their lane opponent
+7476|against the enemy jungler
+7477|on the enemy jungler
+7478|against the enemy ADC
+7479|on the enemy ADC
+7480|against the enemy support
+7481|on the enemy support
+7482|Sunday
+7483|Thursday
+7484|Monday
+7485|Tuesday
+7486|Wednesday
+7487|Saturday
+7488|Friday
+7494|TO WORK ON
+7495|Mastered
+7496|MASTERED
+7497|Required
+7498|Not played yet
+7499|Few games
+7500|Solid
+7501|Decent
+7502|{0} (required): {1} W – {2} L. To work on first.
+7503|{0} (required) works very well: {1} out of {2} games.
+7504|{0} is marked mastered but wins {1} of its {2} games.
+7505|{0} confirms their mastery: {1} out of {2} games.
+7506|{0} (to work on) is improving: {1} out of {2} games.
+7507|{0} (to work on): {1} W – {2} L over {3} games, keep going.
+7508|Required{0} not played yet{1}: {2}.
+7509|{0} on other champions ({1} %): {2}.
+7510|No games outside their required, mastered and to-work-on champions.
+7511|Candidate for mastered: {0}, {1} % wins over {2} games this split.
+7512|Goal reached
+7513|{0} games on their required champions this week, since Monday {1} (goal: {2}).
+7514|{0} {1} on their required champions this week (since {2}): {3} left to play by Sunday.
+7515|No games
+7516|Die less
+7517|{0} deaths per game on average, for a KDA of {1}.
+7518|They die little
+7519|Behind in gold at 15 min in {0} {1} out of {2} ({3} on average {4}).
+7520|Yet they have a {0} CS difference at 15 min: the deficit comes from fights and deaths, not farming.
+7521|They also lose on farm ({0} CS at 15 min).
+7522|Early game
+7523|{0} gold @15
+7524|Their lane
+7525|Their early game
+7526|and {0} CS
+7527|On average a {0} gold{1} difference {2} at 15 min.
+7528|pink placed
+7529|pinks placed
+7530|{0} in {1} games ({2} per game) and {3} vision score per game.
+7531|Vision
+7532|{0} in {1} games.
+7534|{0} CS per minute on average (benchmark ≥ {1}).
+7536|🎯 {0} required · ⭐ {2} mastered · ❔ {4} other
+7537|Champions off pool
+7538|Required not played: {0}.
+7539|{0} {1} on champions neither required nor mastered ({2}).{3}
+7540|They play their pool
+7541|All their games are on their required or mastered champions.{0}
+7542|{0} W – {1} L in the period with this required champion.
+7543|game played
+7544|games played
+7545|{0} {1} outside their role ({2}).
+7546|Only {0} in the period: take the averages with caution.
+7547|They win more than they lose
+7548|{0} for {1} in the period.
+7549|Good KDA
+7550|There for the team
+7551|They take part in {0} % of their team's kills on average.
+7552|Good farming
+7553|They place their pinks
+7554|Their champion that brings them the most wins in the period (KDA {0}).
+7555|Their anchor: {0}
+7556|Improving
+7557|They die less in their latest games than in the first ones of the period.
+7558|{0} → {1} deaths
+7559|Their KDA is rising in their latest games.
+7561|They win more in their latest games than in the first ones of the period.
+7562|Their best game
+7563|{0}, {1}, win in {2}: proof of what they can do.
+7564|ranked game played
+7565|ranked games played
+7566|They never give up
+7567|{0} in the period: every game is a chance to improve.
+7568|{0}, {1} ({2} %), KDA {3}.
+7569|On average {0} gold at 15 min {1}.
+7570|On average a {0} gold lead at 15 min {1}.
+7571|{0} {1} outside their required and mastered champions.
+7572|🔥 Big carry
+7573|🛡️ Almost untouchable
+7574|💀 Lots of deaths
+7575|⏱️ Big early game
+7576|🐢 Tough early game
+7577|🌾 Good farming
+7578|👁️ Map control
+7579|🔦 Big vision
+7580|👁️ Pink placed
+7581|🤝 Assist king
+7582|⚔️ Solo kill king
+7583|🏰 Plates taken
+7584|🐉 Drake hunter
+7585|🔁 Played as {0}
+7588|Solo kills / game
+7589|XP difference at 15 min
+7590|CS difference at 15 min
+7591|Gold difference at 15 min
+7593|Farm and gold
+7594|Gold / min
+7595|Dragons / game
+7596|Voidgrubs / game
+7597|Plates / game
+7598|Pinks placed
+7599|Vision score
+7600|Survival
+7601|Team impact
+7602|Damage share %
+7603|Kill participation %
+7604|Strengths tree
+7605|{0}: {1} (rating {2}/100)
+7606|out of 100
+7607|You lose games where you were ahead
+7608|game lost
+7609|games lost
+7610|{0} with more than a {1} gold lead at 15 min (win in {2} % of the games where you're ahead).
+7611|After an advantage: group up and take an objective (dragon, Voidgrubs, tower), not one more kill.
+7612|No more chases into the enemy jungle without vision: back off as soon as 2 opponents disappear.
+7613|Before Baron: wards and pinks around the pit, and side lanes pushed.
+7614|One call at a time: the shotcaller says "we do X", the others follow.
+7615|Tough early game
+7616|You're at {0} gold at 15 min on average, and behind by more than {1} gold in {2} % of games.
+7617|More careful levels 1 to 3: don't force without lane priority.
+7618|Ward in the river around 2:45, before the enemy jungler arrives.
+7619|The jungler starts on the side of the strongest lane and makes their first gank there.
+7620|Trade: if they take an objective, take something else on the other side.
+7621|Dragons go to the opponent
+7622|{0} dragon per game for you against {1} for them. When they have more dragons, you win {2} % of the time.
+7623|1 minute before the dragon: bot and mid push their wave.
+7624|The support and the jungler place wards and a pink around the pit.
+7625|The jungler saves their Smite for the end of the dragon.
+7626|If you can't contest: take Voidgrubs, Herald or a top tower instead.
+7627|The Voidgrubs slip away from you
+7628|{0} Voidgrubs per game for you against {1} for them.
+7629|At 7:30, top and mid push their wave so the jungler can go with them.
+7630|Ward the top pit side around 7:00.
+7631|If the enemy jungler is seen bot: free Voidgrubs.
+7632|Too many deaths in losses
+7633|{0} deaths on average when you lose, against {1} when you win.
+7634|No 4v5 fights: wait for the 5th or back off.
+7635|In a side lane: ward ahead of you, and back off if 2 opponents disappear.
+7636|After a lost fight: give up the objective and farm safely.
+7637|You see less than the opponent
+7638|Team vision score: {0} per minute against {1} for them; {2} pinks per game against {3}.
+7639|A pink bought on every back, by everyone.
+7640|The support and the jungler switch to the sweeper trinket in mid game.
+7641|Before each objective: light it up first, go in after.
+7642|Late games slip away from you
+7643|Win in {0} % of games longer than {1} min ({2} out of {3}).
+7644|In the late game: play grouped around the next objective, a single side lane.
+7645|Nobody dies alone before a Baron or an Elder Dragon: one death = objective lost.
+7646|With an advantage: end the game with Baron instead of waiting.
+7647|First blood often goes to them
+7648|You only take first blood in {0} % of games (win in {1} % of games without first blood).
+7649|At level 1: no invade without all 5, and always a ward at the entrance of your jungle.
+7650|In lane: don't trade at level 2 if the opponent gets there first.
+7651|You lose more towers than you take
+7652|{0} towers taken per game against {1} lost.
+7653|After each kill or objective: push a tower before backing.
+7654|The Herald is for taking a tower: release it on the lane where your team is.
+7655|Keep playing for objectives right after an advantage.
+7656|You close it out when you're ahead
+7657|Win in {0} % of games where you have more than a {1} gold lead at 15 min ({2} out of {3}).
+7658|Stay calm when the start goes badly: the game is never over at 15 min.
+7659|You never give up
+7660|{0} while behind by more than {1} gold at 15 min.
+7661|Keep the same ritual before each dragon: waves pushed, vision, Smite.
+7662|You control the dragons
+7663|{0} dragons per game for you against {1} for them; win in {2} % of the games where you have more.
+7664|The Voidgrubs are yours
+7665|Use the Voidgrubs to take the top towers early.
+7666|{0} Voidgrubs per game against {1} for them.
+7667|Use this vision to catch isolated opponents.
+7668|You see better than the opponent
+7669|Team vision: {0} per minute against {1}.
+7670|Turn this first advantage into an objective: dragon or Voidgrubs right after.
+7671|You take first blood
+7672|First blood in {0} % of games (win in {1} % of these games).
+7673|Speed up: the faster you take objectives, the less the opponent can come back.
+7674|Good early game
+7675|On average {0} gold at 15 min for the team.
+7676|Play to end early: Herald, towers, then Baron as soon as it spawns.
+7677|You win fast games
+7678|Win in {0} % of games shorter than {1} min.
+7679|No need to force early: farm, keep vision, and wait for your power spikes.
+7680|You're strong in the late game
+7681|Win in {0} % of games longer than {1} min.
+7682|That's the key: when nobody dies for nothing, you win.
+7683|Few deaths when you win
+7684|{0} deaths on average in your wins.
+7685|Win in {0} % of the games where you have more dragons, {1} % when they have more ({2} games).
+7686|Dragons decide your games, and they take more
+7687|1 minute before each dragon: bot and mid push, wards and a pink around the pit.
+7688|Everyone arrives together; the jungler saves their Smite for the end.
+7689|Dragon impossible? Take Voidgrubs, Herald or a top tower, but call it beforehand.
+7690|Dragons win your games
+7691|Baron decides the game
+7692|Win in {0} % of the games where you take Baron, {1} % when they take it ({2} games).
+7693|From 20 min: wards and pinks around Baron before each back.
+7694|Nobody goes alone into a side lane when Baron is up and the opponent is grouped.
+7695|If they start Baron: go there all together, or take two towers on the other side.
+7696|Behind at 15 min, you don't come back
+7697|Only {0} win{1} out of {2} games where you were behind by more than {3} gold at 15 min.
+7698|When behind: stop looking for fights, farm and keep vision on your side.
+7699|Give up the dragon if it's lost in advance, and take something on the other side.
+7700|Wait for the enemy mistake: an opponent alone in a side lane, a badly prepared Baron.
+7701|First blood gets you nothing
+7702|You take first blood in {0} % of games, but you only win {1} % of these games.
+7703|After an early kill: take something right away (plates, dragon, Voidgrubs), not a 2nd kill.
+7704|The player with the kill doesn't stay on the map with their gold: they back and buy.
+7705|Bad streak right now
+7706|{0} win{1} in your last {2} games together.
+7707|A 10-minute break after 2 losses in a row, then start again with a clear head.
+7708|Watch 2 minutes of replay together on a key moment of the last loss.
+7709|A single team instruction for the next session (for example: play every dragon).
+7710|{0} % wins together ({1} out of {2}).
+7711|Best duo: {0}
+7712|{0} % wins with {1} FIRE players ({2} games).
+7713|Best: play as {0}
+7714|{0} % wins as a team ({1} out of {2}).
+7715|{0} % kill participation as a team.
+7716|{0} is in every fight
+7717|{0} dies the least
+7718|{0} deaths per game as a team.
+7719|Dragons
+7720|{0} per game against {1}.
+7721|Pressure on towers
+7722|{0} towers taken per game against {1}.
+7723|You're an early-game team: play Voidgrubs, the Herald and the first dragons, and look to end before 30 min.
+7724|You're a late-game team: no forced fights before your items, keep vision, and play objectives from 20 min.
+7725|No clear early or late profile: play around the next objective, each time with waves pushed and vision.
+7726|This week's priority: {0}. {1}
+7727|With {0} FIRE players you win little ({1} %): aim for games with {2} instead.
+7728|Play with {0} as often as possible.
+7730|Your PC was struggling to send your screen: Team Manager eSport switched to {0}p to keep the image smooth.
+7731|Your PC is struggling to send your screen: choose a lower resolution (720p or 480p) in Settings › Camera and screen.
+7733|camera access denied (Windows › Privacy › Camera)
+7734|no camera found
+7735|camera unavailable
+7736|could not share the screen
+7737|voice module missing
+7738|connection server unreachable
+7739|you're already in the channel from another PC or another window
+7740|mic access denied (Windows › Settings › Privacy › Microphone)
+7741|no mic found
+7742|this mic isn't responding
+7743|mic unavailable

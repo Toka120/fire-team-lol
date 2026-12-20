@@ -1,0 +1,337 @@
+4890|Late {0}.
+4891|Pending
+4892|Declined
+4893|Approved
+4894|Not saved:
+4895|Not saved: {0}
+4896|Your coach name (e.g.: Dream)
+4897|🎓 You're on the coach list: add your availability to the schedule.
+4898|🎓 You're coach of
+4899|🎓 You're coach of {0}
+4900|Add yourself to the coach list: your availability will show in the schedule, and players will be able to request a slot.
+4901|Add me as a coach
+4902|A coach enters their code with the 🔑 CODE button, then adds themselves here.
+4903|No coach in the team for now.
+4904|No coach in the team for now.{0}
+4905|🎓 To add your availability and approve requests, enable the coach code on this PC ("Coach's corner" tab).
+4906|🎓 To add your availability and approve requests, enter your team's coach code with the 🔑 CODE button.
+4907|⏳ Your request is waiting for the coach
+4908|✅ Approved for you
+4909|Withdraw
+4910|❌ Declined
+4911|Request again
+4912|🙋 I'll take this slot
+4913|✓ Approve
+4914|✕ Decline
+4915|Delete this request on the player's behalf (forgotten, no longer relevant). It's not a refusal: the slot becomes free again.
+4916|(it was approved)
+4917|Delete {0}'s request for {1}? The slot becomes free again{2}.
+4918|⏳ {0} request{1}
+4919|{0} hasn't added availability this week yet.
+4920|✏️ My availability
+4921|✏️ {0}'s availability
+4922|👤 Choose your name in "I'm" to request a slot.
+4923|Enter a start and end time.
+4924|The start and end are the same.
+4925|Note (optional)
+4926|⏱️ Exact time:
+4927|Remove this range
+4928|8pm–11pm
+4929|2pm–6pm
+4930|Clear
+4931|Coach availability published
+4932|Schedule week published
+4933|Availability published ✓ Players can request a slot.
+4934|Schedule published ✓ Players can reply.
+4935|📣 Publish the schedule
+4936|📣 Publish my availability
+4937|Publishing…
+4938|Days and times to play
+4939|{0}'s availability
+4940|Week of {0}.
+4941|Week of {0}. {1}
+4942|Click (or drag) on the boxes to tick the hours you're available: each hour becomes a slot players can request.
+4943|Click (or drag) on the boxes to tick full hours, or set an exact time below the grid (3:30 pm, 6:45 pm…).
+4944|⚠ If you remove an hour already requested by a player, their request disappears.
+4945|New POOL week created automatically
+4946|Offline: last saved pools.
+4947|Remove
+4948|Remove {0}
+4949|＋ Add a champion
+4950|No champion found
+4951|— choose —
+4952|🎓 {0} (coach)
+4953|idea-box
+4954|Suggest an idea for the team or for Team Manager eSport, and vote for the best ones
+4955|Lineups, drafts, game plans, takeaways from games
+4956|general
+4957|strategy
+4958|The whole team, all topics
+4959|chill
+4960|Memes, music, anything and everything
+4961|Up for a game? Results, clips, invitations
+4962|Conference: raise your hand to speak
+4963|Unlimited spots
+4965|Channel name
+4966|What is this channel for?
+4967|Short description
+4968|Spots
+4969|Unlimited
+4970|⚙️ Manage channels
+4971|The whole team's channels. #general and the Team channel are always there. Messages from a deleted channel stay hidden.
+4972|💬 Text channels
+4973|# general · always there
+4974|➕ Add a text channel
+4975|🔊 Voice channels
+4976|🔊 Team channel · always there
+4977|➕ Add a voice channel
+4978|✅ Channels saved
+4979|The whole team sees them at the next update (2 minutes at most).
+4980|💾 Save for the team
+4981|Messages, links, opinions: the classic chat
+4982|Voice, camera and screen sharing
+4983|Topics with a title and their replies, to organize discussions
+4985|Only the staff writes, the whole team reads
+4986|Everyone suggests, everyone votes, the staff follows up
+4987|The staff speaks; the others listen and raise their hand to speak
+4988|substitute
+4989|Give the channel a name.
+4990|Channel created: {0}
+4991|Channel edited: {0}
+4992|Channel deleted: {0}
+4993|✅ Channel created
+4994|✅ Channel edited
+4995|🗑 Channel deleted
+4996|The whole team sees it within 2 minutes at most.
+4997|Create a channel
+4998|Edit "{0}"
+4999|Channel type
+5000|New channel
+5001|Channel emoji
+5003|🔒 Private channel
+5004|Only the chosen roles and members see it. The staff always sees everything.
+5005|Coaches
+5006|Subs
+5007|Starters
+5008|And these members:
+5009|Those inside stay connected until they change channels.
+5010|Its messages will no longer be shown.
+5011|Delete "{0}" for the whole team?
+5012|Yes, delete
+5013|Create the channel
+5014|Under review
+5015|Accepted
+5016|Done
+5017|New
+5018|Declined
+5019|new post "
+5020|new post "{0}"
+5021|💡 New idea
+5022|Suggest an idea for the team or for Team Manager eSport, vote ▲▼ and comment. The staff follows up on every idea.
+5023|⧉ Pop out
+5024|Open the idea box in its own window
+5025|4 images max per message.
+5026|Image too large (30 MB max before shrinking).
+5027|This image couldn't be read.
+5028|Attached image
+5029|Remove this image
+5031|Add an image (you can also paste it with Ctrl+V or drag it here)
+5032|or paste it (Ctrl+V), or drag it here
+5033|Enlarge
+5034|Previous
+5035|Next
+5036|idea
+5037|Good idea
+5038|Remove my vote
+5039|Not convinced
+5040|Add a comment… (you can paste an image)
+5042|ideas
+5043|← All {0}
+5044|🛡️ Staff reply{0}
+5045|💬 {0} comment{1}
+5046|📌 Unpin
+5047|📌 Pin
+5048|⚠ Confirm deletion
+5049|🛡️ Follow-up (staff)
+5050|A word to explain (optional)
+5051|Comment
+5052|👤 Choose who you are to comment
+5053|No comments yet: give your opinion!
+5054|Title
+5055|Your idea in one sentence
+5056|Your message (optional)
+5057|＋ New topic
+5058|Give your post a title
+5059|Publish the idea
+5060|Give your {0} a title.
+5061|＋ Create
+5062|💡 Suggest
+5063|Start a discussion…
+5064|Suggest an idea…
+5066|🔥 Popular
+5067|🆕 New
+5068|All
+5069|No topics yet: start the first one.
+5070|No ideas with this status.
+5071|No ideas yet: suggest the first one!
+5072|🖼️ {0} image{1}
+5073|(private)
+5074|({0} messages)
+5075|Offline: last saved messages.
+5076|chat unavailable
+5077|You're excluded from the chat until {0}.
+5078|Direct message to {0}
+5079|): only those with Team Manager eSport open received it.
+5080|Message not saved (
+5081|Message not saved ({0}): only those with Team Manager eSport open received it.
+5082|Yesterday
+5091|Go team! 🔥
+5092|Back when your wave crashes 😉
+5093|Hey there!
+5094|GG to you!
+5096|I'm here!
+5097|Shall we farm? 🌾
+5098|Up for a game?
+5099|Remember to ward 👁️
+5100|Want a puzzle?
+5101|💬 New message!
+5102|💬 Someone's talking to you!
+5103|Well played!
+5104|Good game! 🔥
+5107|I'm watching you play 👀
+5108|Another one? 😄
+5109|🔥 Pro answer!
+5110|Well spotted! 🧠
+5111|The next one will be it!
+5112|Oops… 😅
+5113|Not bad!
+5114|Almost!
+5115|So good!
+5116|🎬 Nice clip!
+5117|🎬 New team clip!
+5118|Ah, you're back! 👋
+5119|That suits you ✨
+5120|You have to keep that one ⭐
+5121|Huh? I wasn't sleeping!
+5122|Stylish! 😎
+5123|: click me!
+5124|Companion
+5125|{0}: click me!
+5126|Companion {0}
+5127|Hey
+5128|Hi! 👋
+5129|Hey {0}!
+5130|@_@ It's spinning…
+5131|Talk to the chibi
+5132|no reply
+5133|{0} Open {1} →
+5134|Talk to the companion
+5136|Your companion
+5137|Ask {0} your question…
+5138|How can I manage my wave better?
+5139|Give me a 10-min exercise for my position
+5140|I'm tilting, any tips?
+5141|Where do I find the schedule?
+5142|Hi! I'm {0} 👋 Ask me a question about LoL or Team Manager eSport.
+5143|AI
+5144|✨ New
+5145|New conversation (the current one is archived)
+5146|Archived conversations
+5148|🔑 For me to talk, add a Gemini key (free) in 📣 Coach's corner › ⚙️ Coach settings, and tick "The chibi talks to the whole team" so everyone benefits.
+5149|😴 I can't talk yet: the coach must enable the chibi's AI in their settings.
+5150|⚙️ Open coach settings
+5151|Waking up…
+5152|Answers generated by AI: they can be wrong.
+5154|🔎 Search my conversations
+5155|No archived conversations. When you click "✨ New", the old conversation is stored here: you can reread it or pick it up later.
+5156|No conversation matches.
+5157|{0} · {1} messages
+5158|↩ Resume
+5159|📝 Added to My notebook
+5160|📝 Notebook
+5161|Copy to 📝 My notebook
+5162|Open
+5163|📋 Conversation copied
+5165|Sure? 🗑
+5166|to read!
+5167|📅 Tonight?
+5168|Reply to the schedule
+5169|📢 Announcements channel: only the staff writes here.
+5170|{0} doesn't receive direct messages.
+5171|Write in {0}… (Enter to send)
+5172|Direct message to {0}…
+5173|💡 The idea box
+5174|🗂️ This forum
+5175|{0} opens full size on the Chat page.
+5176|See their profile card (right-click: more options)
+5177|Delete this message (moderation)
+5178|No messages in {0} yet. Start the conversation 👋
+5179|No direct messages with {0}. Only the two of you see them in Team Manager eSport.
+5180|🔒 Private conversation with {0}
+5181|👤 Choose who you are to write
+5182|Private channel
+5183|Direct message with
+5184|Direct message with {0}
+5185|Direct messages
+5186|Reorder all channels
+5187|💬 Team chat
+5188|read only
+5189|· 🔒 direct messages
+5190|Online
+5191|Offline
+5193|Busy
+5194|In game
+5210|My profile and settings
+5211|See my profile
+5212|🎮 In game
+5213|Edit my profile
+5214|Appearance and theme
+5215|All settings
+5216|Help for this page
+5217|Replay the guided tour
+5218|I have a problem
+5219|Simple mode
+5220|Simple mode: on
+5221|Update available
+5223|Ranked solo · this split
+5224|Most played champion
+5225|{0} games · ≈ {1} of play
+5226|Best KDA
+5227|{0} games (5 minimum)
+5228|Best win rate
+5229|{0} % over {1}
+5230|{0} games (20 minimum)
+5231|No champion with 20 games this split
+5232|· {0} % wins
+5233|{0} ranked solo games this split
+5234|{0} ranked solo games this split{1}
+5235|{0}: {1} games, {2} % wins, KDA {3}
+5236|No ranked games this split yet.
+5238|❤️ My favorites
+5239|❤️ Their favorites
+5240|Their games
+5241|📝 Your note (only visible to you)
+5242|💬 Direct message
+5243|🔒 Doesn't receive direct messages
+5244|📊 All their stats
+5245|✏️ Edit my profile
+5246|🛍️ Shop
+5247|Simple mode: turn on (the essentials, bigger)
+5248|Simple mode: turn off
+5249|🚀 Done
+5250|🚀 Not possible here
+5251|This version of Team Manager eSport can't start with Windows.
+5252|Team Manager eSport will start with Windows (in the background): reminders always arrive.
+5253|Column menu on the left
+5254|Dock menu at the bottom
+5255|Full menu (show everything)
+5256|Simplified menu (put away sections never opened)
+5257|Control center
+5259|See
+5260|See {0}
+5264|Often opened
+5265|Nothing found.
+5266|Where do you want to go? A page, a player, a setting, an action…
+5267|↑↓ to choose · Enter to open · Esc to close · Ctrl+1 to 9: menu pages
+5268|📢 Announcement from
+5269|🔒 Direct message from

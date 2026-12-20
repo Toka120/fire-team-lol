@@ -3,118 +3,116 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Team Manager eSport · L'app de gestion d'équipe pour League of Legends</title>
+<meta name="description" content="Team Manager eSport : l'app gratuite des équipes amateurs de League of Legends. Stats, pools, planning, vocal, draft, coaching et overlay en jeu.">
 <meta name="robots" content="noindex">
-<title>Team Manager eSport — Télécharger Team Manager eSport Launcher</title>
 <link rel="icon" href="fire.ico">
 <link rel="apple-touch-icon" href="logo.png">
+<meta property="og:title" content="Team Manager eSport">
+<meta property="og:description" content="L'app gratuite des équipes amateurs de League of Legends.">
 <meta property="og:image" content="https://toka120.github.io/fire-team-lol/logo.png">
+<link rel="alternate" hreflang="en" href="https://toka120.github.io/fire-team-lol/en/">
+<link rel="stylesheet" href="legal.css">
 <style>
-  :root {
-    --bg: #0f0d0c;
-    --panel: #1a1614;
-    --line: #2e2622;
-    --fg: #f5ede6;
-    --muted: #a8988c;
-    --fire1: #ffb347;
-    --fire2: #ff5e3a;
-    --fire3: #c81d25;
-  }
-  * { box-sizing: border-box; }
-  body {
-    margin: 0;
-    min-height: 100vh;
-    display: grid;
-    place-items: center;
-    background:
-      radial-gradient(1000px 520px at 50% -10%, rgba(255, 94, 58, .25), transparent 70%),
-      var(--bg);
-    color: var(--fg);
-    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
-  }
-  .wrap { width: 100%; max-width: 560px; padding: 48px 24px; text-align: center; }
-  .logo { width: 200px; height: 200px; border-radius: 28px; box-shadow: 0 16px 50px rgba(255, 94, 58, .25); animation: flamme 3s ease-in-out infinite; }
-  @keyframes flamme { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.03); } }
-  @media (prefers-reduced-motion: reduce) { .logo { animation: none; } }
-  h1 {
-    margin: 12px 0 6px;
-    font-size: clamp(2.6rem, 8vw, 3.6rem);
-    letter-spacing: .04em;
-    background: linear-gradient(90deg, var(--fire1), var(--fire2) 55%, var(--fire3));
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-  }
-  .tagline { color: var(--muted); margin: 0 0 32px; line-height: 1.5; }
-  a.btn {
-    display: block;
-    text-decoration: none;
-    padding: 16px 20px;
-    border-radius: 12px;
-    font-weight: 700;
-    font-size: 1.1rem;
-    background: linear-gradient(90deg, var(--fire2), var(--fire3));
-    color: #fff;
-    box-shadow: 0 10px 30px rgba(255, 94, 58, .25);
-    transition: transform .15s ease, filter .15s ease;
-  }
-  a.btn:hover { transform: translateY(-2px); filter: brightness(1.1); }
-  a.sec {
-    display: inline-block;
-    margin-top: 14px;
-    color: var(--fg);
-    text-decoration: none;
-    border: 1px solid var(--line);
-    border-radius: 10px;
-    padding: 10px 16px;
-    font-size: .95rem;
-  }
-  a.sec:hover { border-color: var(--muted); }
-  .etapes {
-    margin: 32px 0 0;
-    padding: 18px 20px;
-    list-style: none;
-    background: var(--panel);
-    border: 1px solid var(--line);
-    border-radius: 14px;
-    text-align: left;
-    color: var(--muted);
-    font-size: .92rem;
-    line-height: 1.55;
-    counter-reset: e;
-  }
-  .etapes li { counter-increment: e; padding-left: 34px; position: relative; margin: 8px 0; }
-  .etapes li::before {
-    content: counter(e);
-    position: absolute; left: 0; top: 0;
-    width: 24px; height: 24px; border-radius: 50%;
-    display: grid; place-items: center;
-    background: var(--line); color: var(--fg); font-weight: 700; font-size: .8rem;
-  }
+  main { max-width: 980px; }
+  .hero { text-align: center; padding: 26px 0 8px; }
+  .hero .logo { width: 156px; height: 156px; border-radius: 34px; }
+  .hero h1 { font-size: clamp(34px, 7vw, 54px); margin: 18px 0 8px; }
+  .hero h1 b { color: var(--fox); }
+  .tagline { color: var(--muted); max-width: 640px; margin: 0 auto 26px; font-size: 18px; }
+  .cta { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+  .btn { display: inline-block; text-decoration: none; padding: 16px 26px; border-radius: 12px; font-weight: 700; font-size: 18px; background: var(--fox); color: #111; transition: transform .15s ease, background .15s ease; }
+  .btn:hover { color: #111; background: #ff7d33; transform: translateY(-2px); }
+  .alt { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+  .alt a { color: var(--fg); background: var(--panel2); padding: 10px 16px; border-radius: 10px; text-decoration: none; font-size: 15px; }
+  .alt a:hover { background: #222; color: var(--fg); }
+  .free { color: var(--muted); font-size: 14px; margin-top: 6px; }
+  h2.sec { text-align: center; font-size: 28px; margin: 56px 0 18px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+  .feat { background: var(--panel); border-radius: 16px; padding: 18px 20px; }
+  .feat h3 { margin: 0 0 6px; font-size: 17px; }
+  .feat h3 span { margin-right: 8px; }
+  .feat p { margin: 0; color: var(--muted); font-size: 15px; line-height: 1.55; }
+  .apps { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+  .app { background: var(--panel); border-radius: 16px; padding: 18px 20px; display: flex; gap: 14px; align-items: flex-start; }
+  .app img { width: 56px; height: 56px; border-radius: 14px; flex-shrink: 0; }
+  .app h3 { margin: 2px 0 4px; font-size: 17px; }
+  .app p { margin: 0; color: var(--muted); font-size: 15px; }
+  .etapes { margin: 0; padding: 0; list-style: none; counter-reset: e; display: grid; gap: 10px; }
+  .etapes li { counter-increment: e; background: var(--panel); border-radius: 14px; padding: 14px 18px 14px 58px; position: relative; color: var(--muted); }
+  .etapes li::before { content: counter(e); position: absolute; left: 16px; top: 13px; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--fox); color: #111; font-weight: 800; font-size: 14px; }
   .etapes b { color: var(--fg); }
-  footer { margin-top: 28px; color: var(--muted); font-size: .8rem; }
+  .trust { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+  .trust div { background: var(--panel); border-radius: 16px; padding: 16px 18px; }
+  .trust b { display: block; margin-bottom: 4px; }
+  .trust span { color: var(--muted); font-size: 15px; }
+  @media (prefers-reduced-motion: no-preference) { .btn { transition: transform .15s ease, background .15s ease; } }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <img class="logo" src="logo.png" alt="Logo Team Manager eSport">
-  <h1>Team Manager eSport Launcher</h1>
-  <p class="tagline">Toutes les apps Team Manager eSport au même endroit : <b>Team Manager eSport</b> (l'app de l'équipe), <b>TMe Kiting</b> et <b>TMe Listen</b>.<br>Le launcher les installe, les met à jour d'un coup et les lance.</p>
+<header class="top">
+  <a class="brand" href="./"><img src="logo.png" alt="">Team Manager eSport</a>
+  <span class="lang"><a href="en/" hreflang="en" lang="en">English</a></span>
+</header>
+<main>
+  <section class="hero">
+    <img class="logo" src="logo.png" alt="Logo de Team Manager eSport : un renard orange sur fond noir">
+    <h1>Team Manager <b>eSport</b></h1>
+    <p class="tagline">L'app gratuite des équipes amateurs de League of Legends. Joueurs, capitaines et coachs : tout ce qu'il faut pour s'entraîner et progresser ensemble, au même endroit.</p>
+    <div class="cta">
+      <a class="btn" href="https://github.com/Toka120/fire-team-lol/releases/download/launcher/FIRE-Launcher-Setup.exe">⬇ Télécharger pour Windows</a>
+      <div class="alt">
+        <a href="app/m/?pc">🌐 Utiliser dans le navigateur</a>
+        <a href="m/">📱 Sur téléphone</a>
+        <a href="https://github.com/Toka120/fire-team-lol/releases/latest/download/FIRE-LoL-Setup.exe">L'app seule, sans launcher</a>
+        <a href="https://github.com/Toka120/fire-team-lol/releases/latest/download/FIRE-LoL-Portable.exe">Version portable</a>
+      </div>
+      <p class="free">Gratuit · sans publicité · sans compte ni mot de passe · Windows 10 et 11 · en français et en anglais</p>
+    </div>
+  </section>
 
-  <a class="btn" href="https://github.com/Toka120/fire-team-lol/releases/download/launcher/FIRE-Launcher-Setup.exe">⬇ Télécharger Team Manager eSport Launcher pour Windows</a>
-  <a class="sec" href="https://github.com/Toka120/fire-team-lol/releases/latest/download/FIRE-LoL-Setup.exe">Team Manager eSport seule (sans launcher)</a> · <a class="sec" href="https://github.com/Toka120/fire-team-lol/releases/latest/download/FIRE-LoL-Portable.exe">version portable</a>
+  <h2 class="sec">Ce que fait l'app</h2>
+  <div class="grid">
+    <div class="feat"><h3><span>📈</span>Stats et progression</h3><p>Pour chaque joueur : win rate, parties classées jour par jour, champions joués, points forts et points à travailler.</p></div>
+    <div class="feat"><h3><span>🧙</span>Pools et objectifs</h3><p>Chaque semaine, le coach fixe les champions à jouer et un objectif de parties. Chacun suit sa tierlist et ses envies.</p></div>
+    <div class="feat"><h3><span>📅</span>Planning d'équipe</h3><p>Disponibilités, entraînements, scrims et réservations de coaching, avec rappels.</p></div>
+    <div class="feat"><h3><span>💬</span>Discussion et vocal</h3><p>Salons de discussion, vocal et partage d'écran entre membres, sans quitter l'app.</p></div>
+    <div class="feat"><h3><span>🎯</span>Draft</h3><p>Préparer les compositions, lire les matchups et, pendant la sélection des champions, importer les runes en un clic.</p></div>
+    <div class="feat"><h3><span>📣</span>Coaching</h3><p>Fiches et messages du coach, guides des lanes et des grands principes, parcours d'apprentissage et quiz.</p></div>
+    <div class="feat"><h3><span>🎮</span>Overlay en jeu</h3><p>Facultatif et transparent : runes à l'écran de chargement, build complet en partie, rang des joueurs. Sans minuteur ni info cachée.</p></div>
+    <div class="feat"><h3><span>🎬</span>Clips</h3><p>Garder ses meilleures actions et les revoir avec l'équipe.</p></div>
+    <div class="feat"><h3><span>🛍️</span>Profil et récompenses</h3><p>Apparences de profil à débloquer avec des Braises gagnées en jouant. Rien à acheter.</p></div>
+  </div>
 
-  <a class="btn" href="app/m/?pc" style="margin-top:12px;background:none;border:1px solid currentColor">🌐 Utiliser Team Manager eSport dans le navigateur (sans installer)</a>
-  <p class="tagline" style="font-size:13px;margin-top:6px">Sur ordinateur, Mac compris : stats, POOL, planning, discussion, draft, tierlists… Le vocal, les clips et le draft en direct pendant une partie restent réservés à la version Windows.</p>
-  <a class="sec" href="m/" style="display:block;margin-top:10px">📱 Sur téléphone (iPhone et Android) : ouvrir Team Manager eSport</a>
-  <p class="tagline" style="font-size:13px;margin-top:6px">Sur téléphone : ouvre ce lien, puis <b>Partager › Sur l'écran d'accueil</b> (iPhone, Safari) ou <b>⋮ › Installer l'application</b> (Android, Chrome).</p>
+  <h2 class="sec">Trois apps, un launcher</h2>
+  <div class="apps">
+    <div class="app"><img src="logo.png" alt=""><div><h3>Team Manager eSport</h3><p>L'app de l'équipe : stats, pools, planning, vocal, draft et coaching.</p></div></div>
+    <div class="app"><img src="launcher/assets/kiting.png" alt=""><div><h3>TMe Kiting</h3><p>Entraîne l'attaque-déplacement, l'esquive des sorts et le Flash.</p></div></div>
+    <div class="app"><img src="launcher/assets/listen.png" alt=""><div><h3>TMe Listen</h3><p>Apprends à reconnaître les sons du jeu : quiz sonore et atelier audio.</p></div></div>
+  </div>
+  <p class="muted" style="text-align:center;margin-top:12px">Le launcher installe les trois apps, les met à jour d'un coup et les lance.</p>
 
+  <h2 class="sec">Pour commencer</h2>
   <ol class="etapes">
     <li>Lance le fichier téléchargé. Si Windows affiche « Windows a protégé votre ordinateur », clique sur <b>Informations complémentaires</b> puis <b>Exécuter quand même</b>.</li>
-    <li>Dans le launcher, choisis <b>Team Manager eSport</b> puis <b>Installer</b>. Au premier lancement, <b>entre le code</b> donné par le coach.</li>
-    <li>C'est tout : les stats, les fiches du coach et les nouveautés se mettent à jour à chaque ouverture, et le launcher installe tout seul les nouvelles versions.</li>
+    <li>Dans le launcher, choisis <b>Team Manager eSport</b> puis <b>Installer</b>. Au premier lancement, <b>entre le code</b> donné par le staff de ton équipe.</li>
+    <li>C'est tout : les stats, les fiches du coach et les nouveautés se mettent à jour à chaque ouverture.</li>
   </ol>
+  <p class="muted" style="text-align:center;margin-top:12px">Sur téléphone : ouvre le lien « Sur téléphone », puis <b>Partager › Sur l'écran d'accueil</b> (iPhone) ou <b>⋮ › Installer l'application</b> (Android).</p>
 
-  <footer>Team Manager eSport, TMe Kiting, TMe Listen · Windows 10 et 11 · iPhone et Android (web app)</footer>
-</div>
+  <h2 class="sec">Tes données</h2>
+  <div class="trust">
+    <div><b>🔒 Chiffré</b><span>Les contenus privés de l'équipe sont chiffrés avec la clé de l'équipe.</span></div>
+    <div><b>🙅 Rien à donner</b><span>Ni mot de passe, ni e-mail, ni paiement. Juste le code de ton équipe.</span></div>
+    <div><b>🚫 Zéro pub</b><span>Pas de publicité, pas de traqueur, pas de mesure d'audience.</span></div>
+  </div>
+  <p class="muted" style="text-align:center;margin-top:12px">Tous les détails : <a href="confidentialite.html">politique de confidentialité</a> et <a href="conditions.html">conditions d'utilisation</a>.</p>
+</main>
+<footer class="site">
+  <nav aria-label="Liens du site">
+    <a href="./">Accueil</a><a href="conditions.html">Conditions d'utilisation</a><a href="confidentialite.html">Confidentialité</a><a href="https://github.com/Toka120/fire-team-lol/releases" rel="noopener">Toutes les versions</a><a href="https://github.com/Toka120/fire-team-lol/issues" rel="noopener">Contact</a><a href="en/" hreflang="en" lang="en">English</a>
+  </nav>
+  <p class="riot" lang="en">Team Manager eSport isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.</p>
+</footer>
 </body>
 </html>

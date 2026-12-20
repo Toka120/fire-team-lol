@@ -2,6 +2,9 @@
 (() => {
   const fl = window.fl;
   const $ = (id) => document.getElementById(id);
+  // Langue : textes traduits à l'affichage (i18n.js), le code garde le français.
+  const TR = (x) => (window.I18N ? window.I18N.t(x) : x);
+  const TRA = new Set(['title', 'placeholder', 'aria-label', 'alt']);
   function h(tag, attrs, ...kids) {
     const el = document.createElement(tag);
     for (const [k, v] of Object.entries(attrs || {})) {
@@ -9,9 +12,9 @@
       if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
       else if (k === 'class') el.className = v;
       else if (k === 'html') el.innerHTML = v;
-      else el.setAttribute(k, v === true ? '' : v);
+      else el.setAttribute(k, v === true ? '' : (TRA.has(k) ? TR(String(v)) : v));
     }
-    for (const c of kids.flat(Infinity)) if (c != null && c !== false) el.append(c instanceof Node ? c : document.createTextNode(String(c)));
+    for (const c of kids.flat(Infinity)) if (c != null && c !== false) el.append(c instanceof Node ? c : document.createTextNode(typeof c === 'string' ? TR(c) : String(c)));
     return el;
   }
   const svg = (d) => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('viewBox', '0 0 24 24'); s.innerHTML = d; return s; };
@@ -286,7 +289,10 @@
     modal(h('h2', null, a.name), h('p', { style: 'color:var(--mute)' }, (C().tag || {})[id] || a.tag),
       ((C().news || {})[id] || []).map((n) => h('div', { class: 'pn cpn' }, n.img ? pic(n.img, 'pn-img') : null, h('h3', null, (n.emoji ? n.emoji + ' ' : '') + n.title), n.text ? h('p', { style: 'margin:0;color:#fffd' }, n.text) : null, n.url ? h('button', { class: 'gbtn', style: 'margin-top:8px', onclick: () => fl.open(n.url) }, 'En savoir plus ↗') : null)),
       a.news.filter((x, i) => !hidden(id, 'b' + i)).map(([e, t, d]) => h('div', { class: 'pn' }, h('h3', null, e + ' ' + t), h('p', { style: 'margin:0;color:#fffd' }, d))),
-      h('div', { class: 'pn' }, h('h3', null, '💻 Configuration'), h('p', { style: 'margin:0;color:#fffd' }, 'Windows 64 bits et Microsoft Edge WebView2 (déjà présent sur Windows 10 et 11). Pas besoin du client League. Tes réglages et records restent sur ton PC, même après une mise à jour.')));
+      h('div', { class: 'pn' }, h('h3', null, '💻 Configuration'), h('p', { style: 'margin:0;color:#fffd' }, 'Windows 64 bits et Microsoft Edge WebView2 (déjà présent sur Windows 10 et 11). Pas besoin du client League. Tes réglages et records restent sur ton PC, même après une mise à jour.')),
+      h('div', { class: 'pn' }, h('h3', null, '📄 Mentions'),
+        h('p', { style: 'margin:0 0 8px;color:#fffd' }, h('button', { class: 'wbtn', onclick: () => fl.open('https://toka120.github.io/fire-team-lol/conditions.html') }, 'Conditions d’utilisation ↗'), ' ', h('button', { class: 'wbtn', onclick: () => fl.open('https://toka120.github.io/fire-team-lol/confidentialite.html') }, 'Confidentialité ↗')),
+        h('p', { lang: 'en', style: 'margin:0;color:var(--mute);font-size:12px' }, "Team Manager eSport isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.")));
   }
   // ---------- Mode admin (PC du créateur) : studio du launcher ----------
   // Tout ce qui est changé ici est un brouillon sur ce PC (aperçu possible), puis « Publier » l'envoie à Team Manager eSport,
@@ -427,6 +433,8 @@
         seg('onPlay', [['min', 'Se réduire'], ['stay', 'Rester ouvert'], ['close', 'Se fermer']])),
       PREFS.store ? null : h('div', { class: 'set-row' }, h('div', null, h('b', null, 'Démarrer avec Windows'), h('p', null, 'Le launcher s’ouvre réduit au démarrage du PC et prépare les mises à jour.')),
         h('button', { class: 'sw' + (PREFS.autostart ? ' on' : ''), 'aria-pressed': String(!!PREFS.autostart), onclick: async () => { PREFS = { ...PREFS, ...(await fl.prefs.set({ autostart: !PREFS.autostart })) }; settingsModal(); } })),
+      window.I18N ? h('div', { class: 'set-row' }, h('div', null, h('b', null, 'Langue · Language'), h('p', null, window.I18N.lang === 'fr' ? 'Par défaut, celle de Team Manager eSport.' : 'By default, the one of Team Manager eSport.')),
+        h('div', { class: 'seg' }, window.I18N.langs.map((x) => h('button', { class: x.code === window.I18N.lang ? 'on' : '', onclick: () => { if (x.code !== window.I18N.lang) { window.I18N.set(x.code); location.reload(); } } }, x.name)))) : null,
       h('div', { class: 'set-row' }, h('div', null, h('b', null, 'Team Manager eSport Launcher'), h('p', null, `Version ${PREFS.version || '?'} · ` + (PREFS.store ? 'mis à jour par le Microsoft Store.' : 'se met à jour tout seul.'))),
         h('button', { class: 'gbtn', onclick: () => fl.open('https://github.com/Toka120/fire-team-lol/releases/download/launcher/FIRE-Launcher-Setup.exe') }, 'Lien de téléchargement')));
   }
