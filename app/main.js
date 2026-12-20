@@ -444,13 +444,13 @@ async function ovDD() { // versions Data Dragon (icônes officielles de Riot, ja
   return ovS.dd;
 }
 const OV_WIDE = 680;
-const { positionKey, clampPosition } = require('./overlay/position');
+const { positionKey, clampPosition, scoutMode } = require('./overlay/position');
 function ovPlace() {
   if (!ovS.win || ovS.win.isDestroyed() || ovS.drag) return;
   const b = screen.getPrimaryDisplay().bounds;
   const h = Math.max(48, Math.min(ovS.h, b.height - 40));
   const wide = ovS.phase === 'Loading';
-  const w = ovS.scoutShown ? 880 : wide ? OV_WIDE : OV_W;
+  const w = ovS.scoutShown ? 880 : ovS.scoutInline ? 560 : wide ? OV_WIDE : OV_W;
   const saved = OV[positionKey(ovS.phase, ovS.scoutShown)];
   let point;
   if (saved && Number.isFinite(saved.x) && Number.isFinite(saved.y)) {
@@ -516,15 +516,29 @@ function ovKeys() { // appelé aussi après chaque « keys:set » (qui efface to
   const reg = (acc, fn) => { try { return acc && /^[A-Za-z0-9+]{1,40}$/.test(acc) && !globalShortcut.isRegistered(acc) && globalShortcut.register(acc, fn) ? acc : null; } catch (e) { return null; } };
   ovS.kc = reg(OV.keyClick, () => { ovSetClick(!ovS.click); ovTick(); });
   ovS.kh = reg(OV.keyHide, () => { ovS.hidden = !ovS.hidden; if (ovS.hidden) ovSetClick(false); ovTick(); });
-  ovS.ks = OV.scout ? reg(OV.keyScout, () => { ovS.scout.open = !ovS.scout.open; if (ovS.scout.open) { ovS.hidden = false; ovScoutLoad(); } ovS.lastSig = ''; ovTick(); }) : null;
+  ovS.ks = OV.scout ? reg(OV.keyScout, () => {
+    if (ovS.phase === 'InProgress') {
+      ovS.scoutHidden = !ovS.scoutHidden;
+      if (!ovS.scoutHidden) { ovS.hidden = false; ovScoutLoad(true); }
+    } else {
+      ovS.scout.open = !ovS.scout.open;
+      if (ovS.scout.open) { ovS.hidden = false; ovScoutLoad(true); }
+    }
+    ovS.lastSig = ''; ovTick().catch(() => {});
+  }) : null;
   return { click: !!ovS.kc, hide: !!ovS.kh, scout: !OV.scout || !!ovS.ks };
 }
 // Joueurs de la partie : lus une fois par partie (dès le chargement), à la demande avec Alt+Maj+S.
 async function ovScoutLoad(force) {
   const S2 = ovS.scout;
-  if (S2.busy) return;
+  if (S2.busy || (!force && Date.now() < (S2.retryAt || 0))) return;
   S2.busy = true;
-  try { const r = await lcu.scout(); if (r && (force || r.gameId !== S2.gameId || !S2.data)) { S2.data = r; S2.gameId = r.gameId; } } catch (e) { /* client occupé : on réessaiera */ }
+  try {
+    const r = await lcu.scout();
+    if (r && Array.isArray(r.allies) && r.allies.length && Array.isArray(r.enemies) && r.enemies.length) {
+      S2.data = r; S2.gameId = r.gameId; S2.failed = false; S2.retryAt = r.partial ? Date.now() + 60000 : 0;
+    } else { S2.failed = true; S2.retryAt = Date.now() + 15000; }
+  } catch (e) { S2.failed = true; S2.retryAt = Date.now() + 15000; }
   S2.busy = false; ovS.lastSig = ''; ovTick().catch(() => {});
 }
 function ovScoutDemo() {
@@ -553,7 +567,11 @@ async function ovTick() {
   // Chargement : la partie est lancée mais l'API de la partie ne répond pas encore (écran de chargement).
   const loading = d && !d.demo && ((raw === 'InProgress' && !d.game) || raw === 'GameStart');
   const phase = loading ? 'Loading' : raw;
-  const want = d && (((phase === 'ChampSelect' || phase === 'Loading') && (OV.draft || d.demo)) || (phase === 'InProgress' && OV.game));
+  if (phase !== 'InProgress') ovS.scoutHidden = false;
+  if (phase === 'ChampSelect' && ['Loading', 'InProgress'].includes(ovS.phase)) {
+    ovS.scout = { open: false, data: null, gameId: null, busy: false, demo: false };
+  }
+  const want = d && (((phase === 'ChampSelect' || phase === 'Loading') && (OV.draft || d.demo)) || (phase === 'InProgress' && (OV.game || (OV.scout && !ovS.scoutHidden))));
   if (!['ChampSelect', 'Loading', 'InProgress'].includes(phase)) { ovS.cur = null; ovS.opp = {}; ovS.meCS = null; ovS.oppCS = null; if (!ovS.scout.demo) ovS.scout = { open: false, data: null, gameId: null, busy: false, demo: false }; }
   if (!want || ovS.hidden) {
     if (ovS.win && !ovS.win.isDestroyed() && ovS.win.isVisible()) ovS.win.hide();
@@ -562,8 +580,14 @@ async function ovTick() {
   const out = { phase, demo: !!d.demo, timer: d.timer || null, game: d.game || null, allies: d.allies || [], enemies: d.enemies || [], me: d.me || null,
     click: ovS.click, opacity: OV.opacity, keys: { click: OV.keyClick, hide: OV.keyHide }, dd: await ovDD() };
   if (phase === 'Loading') out.me = ovS.meCS || null; // pendant le chargement, on reprend le champion choisi en draft
-  if (!d.demo && (phase === 'Loading' || phase === 'InProgress') && OV.scout && !ovS.scout.data && !ovS.scout.busy) ovScoutLoad();
-  if (ovS.scout.open && (phase === 'Loading' || phase === 'InProgress' || ovS.scout.demo)) out.scout = ovS.scout.demo ? ovScoutDemo() : (ovS.scout.data || { loading: true });
+  if (!d.demo && (phase === 'Loading' || phase === 'InProgress') && OV.scout && (!ovS.scout.data || (ovS.scout.data.partial && Date.now() >= (ovS.scout.retryAt || 0))) && !ovS.scout.busy) ovScoutLoad();
+  const mode = scoutMode(phase, OV.scout, ovS.scoutHidden, ovS.scout.open);
+  if (!d.demo && mode !== 'none') {
+    out.scout = ovS.scout.data || (ovS.scout.failed && !ovS.scout.busy ? { unavailable: true } : { loading: true });
+    out.scoutInline = mode === 'inline';
+    out.showBuild = !!OV.game;
+  }
+  if (ovS.scout.demo && (phase === 'Loading' || d.demo)) out.scout = ovScoutDemo();
   if (ovS.positionDemo === 'scout') out.scout = ovScoutDemo();
   out.keys.scout = OV.scout ? OV.keyScout : '';
   const me = out.me || {};
@@ -573,7 +597,7 @@ async function ovTick() {
   out.opp = phase === 'Loading' ? (ovS.oppCS || null) : (pick && out.enemies.find((e) => e.champ === pick)) || (me.pos ? out.enemies.find((e) => e.champ && e.pos === me.pos) : null) || null;
   if (phase === 'ChampSelect' && !d.demo) { if (me.champ) ovS.meCS = me; ovS.oppCS = out.opp; }
   // Build conseillé (page publique LoLalytics) : contre le vis-à-vis s'il est connu, sinon le build général du champion.
-  if (me.champ && !d.demo) {
+  if (me.champ && !d.demo && (phase !== 'InProgress' || OV.game)) {
     const sl = (id) => (id === 'MonkeyKing' ? 'wukong' : String(id || '').toLowerCase().replace(/[^a-z0-9]/g, ''));
     const LN = { top: 'top', jungle: 'jungle', middle: 'middle', bottom: 'bottom', utility: 'support' }[me.pos] || '';
     const url = out.opp && out.opp.champ ? `https://lolalytics.com/lol/${sl(me.champ)}/vs/${sl(out.opp.champ)}/build/${LN ? '?lane=' + LN : ''}` : `https://lolalytics.com/lol/${sl(me.champ)}/build/${LN ? '?lane=' + LN : ''}`;
@@ -627,8 +651,10 @@ async function ovTick() {
     }
   } // En partie : seulement le matchup et le build (les runes sont déjà choisies).
   const w = ovEnsure();
-  const sc = !!out.scout;
-  if (ovS.phase !== phase || ovS.scoutShown !== sc) { ovDragEnd(); ovS.phase = phase; ovS.scoutShown = sc; ovPlace(); }
+  const sc = !!out.scout && !out.scoutInline, inline = !!out.scoutInline;
+  if (ovS.phase !== phase || ovS.scoutShown !== sc || ovS.scoutInline !== inline) {
+    ovDragEnd(); ovS.phase = phase; ovS.scoutShown = sc; ovS.scoutInline = inline; ovPlace();
+  }
   const sig = JSON.stringify(out);
   if (sig !== ovS.lastSig) { ovS.lastSig = sig; try { w.webContents.send('ov:data', out); } catch (e) { /* page en chargement */ } }
   if (!w.isVisible()) { ovPlace(); w.showInactive(); w.setAlwaysOnTop(true, 'screen-saver'); }

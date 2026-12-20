@@ -89,3 +89,17 @@ body { font: 13px/1.35 "Segoe UI", system-ui, sans-serif; color: #FFF4EA; user-s
 .srk.t-master b, .srk.t-grandmaster b, .srk.t-challenger b { color: #E58CFF; } .srk.t-none b { color: #8F857D; }
 .sc.good b { color: #7EE2B0; } .sc.bad b { color: #FF9AA2; } .sc.first b { color: #FFB27F; }
 .strip .kh { display: flex; flex-direction: column; align-items: center; margin-left: 8px; font-size: 11px; }
+
+/* Statistiques affichées avec le build pendant la partie. */
+.compact-scout { margin-top: 8px; }
+.compact-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+.compact-cols > div { min-width: 0; }
+.compact-cols > div > .mut { margin: 0 0 4px; }
+.csr { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 2px 6px; align-items: center; padding: 5px 6px; margin-bottom: 4px; border-radius: 7px; background: rgba(255,255,255,.05); }
+.csr .ic { grid-row: span 2; }
+.csr-info { display: flex; flex-direction: column; min-width: 0; }
+.csr-info b, .csr-info small, .csr-rate { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.csr-info b { font-size: 12px; }
+.csr-info small { color: #B8ADA3; font-size: 10px; }
+.csr-rate { grid-column: 2; color: #7EE2B0; font-size: 10.5px; font-weight: 700; }
+.csr-rate.bad { color: #FF9AA2; }

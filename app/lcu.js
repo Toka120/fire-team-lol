@@ -224,7 +224,7 @@ async function scout() {
   try { m = await champMap(); } catch (e) { /* noms facultatifs */ }
   const one = async (p) => {
     const c = m.byKey[String(p.championId)];
-    const out = { me: !!myP && p.puuid === myP, champ: c ? c.id : '', champName: c ? c.name : '', pos: POS[String(p.selectedPosition || '').toLowerCase()] || '', name: '' };
+    const out = { me: !!myP && p.puuid === myP, champ: c ? c.id : '', champName: c ? c.name : '', pos: POS[String(p.selectedPosition || '').toLowerCase()] || '', name: p.riotId || p.summonerName || '', statsAvailable: false };
     if (!p.puuid) return out;
     const [sm, rk, mh] = await Promise.all([
       lcu(`/lol-summoner/v2/summoners/puuid/${p.puuid}`),
@@ -234,6 +234,7 @@ async function scout() {
     if (sj) out.name = sj.gameName ? sj.gameName + (sj.tagLine ? '#' + sj.tagLine : '') : (sj.displayName || '');
     const q = rk && rk.json && rk.json.queueMap && rk.json.queueMap.RANKED_SOLO_5x5;
     if (q && q.tier && !['NONE', 'UNRANKED', ''].includes(q.tier)) out.rank = { tier: q.tier, div: q.division || '', lp: q.leaguePoints || 0, w: q.wins || 0, l: q.losses || 0 };
+    out.statsAvailable = !!(mh && mh.status === 200 && mh.json && mh.json.games && Array.isArray(mh.json.games.games));
     const games = (mh && mh.json && mh.json.games && mh.json.games.games) || [];
     const onC = games.filter((g) => g.participants && g.participants[0] && g.participants[0].championId === p.championId);
     out.recent = games.length;
@@ -245,9 +246,18 @@ async function scout() {
     }
     return out;
   };
-  const allies = []; for (const p of mine) allies.push(await one(p)); // l'un après l'autre : le client reste fluide
-  const enemies = []; for (const p of other) enemies.push(await one(p));
-  return { gameId: gd.gameId || 0, allies, enemies };
+  // Limite le nombre de lectures simultanées tout en accélérant l’affichage.
+  const players = [...mine, ...other], results = new Array(players.length);
+  let index = 0;
+  const worker = async () => {
+    while (index < players.length) {
+      const i = index++;
+      results[i] = await one(players[i]);
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(3, players.length) }, worker));
+  const allies = results.slice(0, mine.length), enemies = results.slice(mine.length);
+  return { gameId: gd.gameId || 0, allies, enemies, partial: results.some((p) => !p.statsAvailable) };
 }
 
 module.exports = { draft, runes, importPage, champMap, currentPage, scout };

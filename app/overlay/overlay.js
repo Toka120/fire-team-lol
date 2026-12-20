@@ -84,13 +84,33 @@
       h('span', { class: 'sc ' + cl }, !cg ? h('b', null, `1ʳᵉ sur ${champ}`) : h('b', null, `${pct(p.champWins, cg)} % sur ${champ}`),
         h('small', { class: 'mut' }, cg ? `${cg} partie${cg > 1 ? 's' : ''}${p.kda != null ? ' · KDA ' + String(p.kda).replace('.', ',') : ''}` : `pas joué sur ses ${p.recent || 0} dernières`)));
   }
+  function compactScoutRow(p) {
+    const r = p.rank, games = r ? (r.w || 0) + (r.l || 0) : 0;
+    const rank = r ? [TIER[r.tier] || r.tier, r.div, r.lp != null ? r.lp + ' LP' : ''].filter(Boolean).join(' · ') : 'Rang indisponible';
+    const champRate = p.champGames ? pct(p.champWins || 0, p.champGames) + ' % · ' + p.champGames + ' parties' : 'Win rate champion indisponible';
+    const rankedRate = games ? pct(r.w || 0, games) + ' % en classée' : '';
+    return h('div', { class: 'csr', title: [p.name, p.champName, rank, rankedRate, p.kda != null ? 'KDA ' + p.kda : ''].filter(Boolean).join(' · ') },
+      champImg(p.champ, 'sm'),
+      h('span', { class: 'csr-info' }, h('b', null, (p.name || '').split('#')[0] || p.champName || 'Joueur'),
+        h('small', null, rank, rankedRate ? ' · ' + rankedRate : '')),
+      h('span', { class: 'csr-rate' + (p.champGames && pct(p.champWins || 0, p.champGames) < 45 ? ' bad' : '') }, champRate));
+  }
+  function compactScout(X) {
+    return h('div', { class: 'compact-scout' }, h('p', { class: 'sec' }, 'Joueurs de la partie'),
+      X.unavailable ? h('p', { class: 'mut' }, 'Statistiques indisponibles pour le moment. Nouvelle tentative automatique.') :
+      X.loading || !X.allies ? h('p', { class: 'mut' }, 'Chargement des statistiques des joueurs…') :
+      h('div', { class: 'compact-cols' },
+        h('div', null, h('p', { class: 'mut' }, 'Ton équipe'), X.allies.map(compactScoutRow)),
+        h('div', null, h('p', { class: 'mut' }, 'En face'), (X.enemies || []).map(compactScoutRow))));
+  }
   function renderScout() {
     const X = D.scout;
     root.className = 'ov scout' + (D.click ? ' click' : '');
     root.style.setProperty('--a', D.click ? '.96' : String(Math.max(.25, Math.min(1, (Number(D.opacity) || 80) / 100)) * .9));
     const hd = h('div', { class: 'hd' }, h('img', { src: '../assets/fire.png', alt: '' }), h('b', null, 'Joueurs de la partie'), X.demo ? h('span', { class: 'tag' }, 'Aperçu') : null, h('span', { class: 'sp' }),
       h('span', { class: 'mut' }, `${keyName(D.keys && D.keys.scout)} pour fermer`), D.click ? h('button', { class: 'btn gh', onclick: () => window.ov.closeClick() }, 'Terminé') : null);
-    if (X.loading || !X.allies) { root.replaceChildren(hd, h('p', { class: 'mut' }, 'Lecture des joueurs de la partie…')); }
+    if (X.unavailable) { root.replaceChildren(hd, h('p', { class: 'mut' }, 'Statistiques indisponibles pour le moment. Nouvelle tentative automatique.')); }
+    else if (X.loading || !X.allies) { root.replaceChildren(hd, h('p', { class: 'mut' }, 'Lecture des joueurs de la partie…')); }
     else root.replaceChildren(hd, h('div', { class: 'scols' },
       h('div', null, h('p', { class: 'sec' }, 'Ton équipe'), X.allies.map(scoutRow)),
       h('div', null, h('p', { class: 'sec' }, 'En face'), X.enemies.map(scoutRow))),
@@ -100,7 +120,7 @@
 
   function render() {
     if (!D) { root.hidden = true; return; }
-    if (D.scout) { root.hidden = false; renderScout(); return; }
+    if (D.scout && !D.scoutInline) { root.hidden = false; renderScout(); return; }
     const me = D.me || {};
     const opp = D.opp || null;
     const inGame = D.phase === 'InProgress';
@@ -110,7 +130,7 @@
     root.style.setProperty('--a', D.click ? '.96' : String(Math.max(.25, Math.min(1, (Number(D.opacity) || 80) / 100)) * .85));
     const parts = [];
     parts.push(h('div', { class: 'hd', title: D.click ? 'Fais glisser pour déplacer l’overlay' : null }, h('img', { src: '../assets/fire.png', alt: '' }), h('span', { class: 'live' }),
-      h('b', null, inGame ? buildTitle() : loading ? 'Chargement de la partie' : 'Draft en direct'), D.demo ? h('span', { class: 'tag' }, 'Aperçu') : null, h('span', { class: 'sp' }),
+      h('b', null, inGame ? (D.showBuild === false ? 'Joueurs de la partie' : buildTitle()) : loading ? 'Chargement de la partie' : 'Draft en direct'), D.demo ? h('span', { class: 'tag' }, 'Aperçu') : null, h('span', { class: 'sp' }),
       !inGame && D.timer && D.timer.left ? h('span', { class: 't' }, `${D.timer.left} s`) : null));
     if (D.click) parts.push(h('div', { class: 'clickbar' }, h('span', null, 'Mode clic : clique dans l’overlay ou fais-le glisser par sa barre du haut.'), h('button', { class: 'btn gh', onclick: () => window.ov.closeClick() }, 'Terminé')));
     // Vis-à-vis : en draft et au chargement seulement (en partie, on le connaît déjà)
@@ -146,7 +166,8 @@
       else R.pages.slice(0, 2).forEach((pg, i) => parts.push(page(pg, i)));
       if (msg) parts.push(h('p', { class: 'msg ' + (msg.ok ? 'ok' : 'bad') }, msg.t));
     } else {
-      parts.push(build()); // en partie : le build seulement, les runes sont déjà choisies
+      if (D.showBuild !== false) parts.push(build());
+      if (D.scout && D.scoutInline) parts.push(compactScout(D.scout));
     }
     parts.push(h('p', { class: 'ft' }, `${keyName(D.keys && D.keys.click)} : cliquer · ${keyName(D.keys && D.keys.hide)} : cacher${D.keys && D.keys.scout && (inGame || loading) ? ' · ' + keyName(D.keys.scout) + ' : joueurs' : ''}`));
     root.replaceChildren(...parts.flat().filter(Boolean));

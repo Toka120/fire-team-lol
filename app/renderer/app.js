@@ -1240,7 +1240,7 @@
         h('p', null, h('kbd', null, key(c.keyClick)), ' rend l’overlay cliquable (par exemple pour importer une page de runes), puis transparent à nouveau.',
           c.keysOk && !c.keysOk.click ? h('span', { class: 'bad' }, ' ⚠ Raccourci déjà pris par une autre appli.') : null),
         h('p', null, h('kbd', null, key(c.keyHide)), ' cache ou réaffiche l’overlay.', c.keysOk && !c.keysOk.hide ? h('span', { class: 'bad' }, ' ⚠ Raccourci déjà pris par une autre appli.') : null),
-        c.scout ? h('p', null, h('kbd', null, key(c.keyScout || 'Alt+Shift+S')), ' ouvre ou ferme le tableau des joueurs de la partie (dès l’écran de chargement) : leur rang et leurs dernières parties sur leur champion.',
+        c.scout ? h('p', null, h('kbd', null, key(c.keyScout || 'Alt+Shift+S')), ' affiche ou masque les statistiques des joueurs en partie. Elles apparaissent automatiquement avec le build quand elles sont activées.',
           c.keysOk && c.keysOk.scout === false ? h('span', { class: 'bad' }, ' ⚠ Raccourci déjà pris par une autre appli.') : null) : null,
         h('div', { class: 'row' }, h('button', { class: 'btn-fire', disabled: OVC.demo ? true : null, onclick: () => { OVC.demo = true; ovRedraw(); api.demo().catch(() => {}); setTimeout(() => { OVC.demo = false; ovRedraw(); }, 10000); } }, OVC.demo ? 'Aperçu affiché (10 s)…' : '👁 Voir un aperçu (10 s)'),
           c.scout && api.scoutDemo ? h('button', { class: 'btn-ghost', disabled: OVC.demo ? true : null, onclick: () => { OVC.demo = true; ovRedraw(); api.scoutDemo().catch(() => {}); setTimeout(() => { OVC.demo = false; ovRedraw(); }, 10000); } }, '👥 Aperçu du tableau des joueurs') : null),
