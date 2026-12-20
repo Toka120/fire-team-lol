@@ -72,9 +72,10 @@ body { font: 13px/1.35 "Segoe UI", system-ui, sans-serif; color: #FFF4EA; user-s
 .bits.full { align-items: flex-start; }
 .bits.full .arr { margin-top: 9px; }
 .leg { margin: 0; font-size: 10px; color: #8F857D; }
-/* Mode clic : on fait glisser l'overlay par sa barre du haut */
-.ov.click .hd, .ov.wide.click .strip { -webkit-app-region: drag; cursor: move; }
-.ov.click button, .ov.click .pk { -webkit-app-region: no-drag; }
+/* Mode clic : déplacer l’overlay en saisissant sa barre du haut. */
+.ov.click .hd, .ov.wide.click .strip { cursor: grab; }
+.ov.click.dragging, .ov.click.dragging .hd, .ov.click.dragging .strip { cursor: grabbing; }
+.ov img { -webkit-user-drag: none; }
 /* Joueurs de la partie */
 .ov.scout { padding: 14px 16px 12px; }
 .scols { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }

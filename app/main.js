@@ -444,42 +444,67 @@ async function ovDD() { // versions Data Dragon (icônes officielles de Riot, ja
   return ovS.dd;
 }
 const OV_WIDE = 680;
+const { positionKey, clampPosition } = require('./overlay/position');
 function ovPlace() {
-  if (!ovS.win || ovS.win.isDestroyed()) return;
+  if (!ovS.win || ovS.win.isDestroyed() || ovS.drag) return;
   const b = screen.getPrimaryDisplay().bounds;
   const h = Math.max(48, Math.min(ovS.h, b.height - 40));
-  if (ovS.scoutShown) { const sw = 880; ovS.placing = true; ovS.win.setBounds({ x: Math.round(b.x + (b.width - sw) / 2), y: Math.round(b.y + Math.max(20, (b.height - h) / 2)), width: sw, height: h }); setTimeout(() => { ovS.placing = false; }, 300); return; }
-  const wide = ovS.phase === 'Loading'; const w = wide ? OV_WIDE : OV_W;
-  const saved = wide ? OV.posLoad : OV.pos;
-  let x, y;
+  const wide = ovS.phase === 'Loading';
+  const w = ovS.scoutShown ? 880 : wide ? OV_WIDE : OV_W;
+  const saved = OV[positionKey(ovS.phase, ovS.scoutShown)];
+  let point;
   if (saved && Number.isFinite(saved.x) && Number.isFinite(saved.y)) {
-    const a = screen.getDisplayMatching({ x: saved.x, y: saved.y, width: w, height: h }).bounds; // reste dans un écran visible
-    x = Math.min(Math.max(saved.x, a.x), a.x + a.width - w); y = Math.min(Math.max(saved.y, a.y), a.y + a.height - Math.min(h, 120));
-  } else if (wide) { x = Math.round(b.x + (b.width - OV_WIDE) / 2); y = b.y + 14; }
-  else { x = /l$/.test(OV.corner) ? b.x + 16 : b.x + b.width - OV_W - 16; y = /^t/.test(OV.corner) ? b.y + 90 : Math.round(b.y + (b.height - h) / 2); }
-  ovS.placing = true;
-  ovS.win.setBounds({ x: Math.round(x), y: Math.round(y), width: w, height: h });
-  setTimeout(() => { ovS.placing = false; }, 300);
+    const display = screen.getDisplayNearestPoint({ x: Math.round(saved.x), y: Math.round(saved.y) }).bounds;
+    point = clampPosition(saved, display, w, h);
+  } else {
+    const x = ovS.scoutShown ? b.x + (b.width - w) / 2 : wide ? b.x + (b.width - w) / 2 : /l$/.test(OV.corner) ? b.x + 16 : b.x + b.width - w - 16;
+    const y = ovS.scoutShown ? b.y + (b.height - h) / 2 : wide ? b.y + 14 : /^t/.test(OV.corner) ? b.y + 90 : b.y + (b.height - h) / 2;
+    point = clampPosition({ x, y }, b, w, h);
+  }
+  ovS.win.setBounds({ ...point, width: w, height: h });
+}
+function ovDragEnd() {
+  const d = ovS.drag;
+  if (!d) return;
+  clearInterval(d.timer); ovS.drag = null;
+  if (ovS.win && !ovS.win.isDestroyed()) {
+    const b = ovS.win.getBounds();
+    OV[d.key] = { x: b.x, y: b.y };
+    try { fs.writeFileSync(ovPath(), JSON.stringify(OV)); } catch (e) { /* gardé pour la session */ }
+    ovPlace();
+  }
+}
+function ovDragStart() {
+  if (!ovS.click || !ovS.win || ovS.win.isDestroyed() || ovS.drag) return;
+  const cursor = screen.getCursorScreenPoint(), bounds = ovS.win.getBounds();
+  const d = { key: positionKey(ovS.phase, ovS.scoutShown), cursor, bounds, started: Date.now() };
+  ovS.drag = d;
+  d.timer = setInterval(() => {
+    if (!ovS.win || ovS.win.isDestroyed() || !ovS.click || Date.now() - d.started > 60000) { ovDragEnd(); return; }
+    const p = screen.getCursorScreenPoint(), display = screen.getDisplayNearestPoint(p).bounds;
+    const next = clampPosition({ x: bounds.x + p.x - cursor.x, y: bounds.y + p.y - cursor.y }, display, bounds.width, bounds.height);
+    ovS.win.setPosition(next.x, next.y);
+  }, 16);
 }
 function ovEnsure() {
   if (ovS.win && !ovS.win.isDestroyed()) return ovS.win;
   ovS.win = new BrowserWindow({ width: OV_W, height: ovS.h, transparent: true, frame: false, resizable: false, movable: true, minimizable: false, maximizable: false,
-    skipTaskbar: true, focusable: false, alwaysOnTop: true, hasShadow: false, show: false, backgroundColor: '#00000000', title: 'Overlay Team Manager eSport',
+    skipTaskbar: true, focusable: !!ovS.click, alwaysOnTop: true, hasShadow: false, show: false, backgroundColor: '#00000000', title: 'Overlay Team Manager eSport',
     webPreferences: { preload: path.join(__dirname, 'overlay', 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true, backgroundThrottling: false } });
   ovS.win.setAlwaysOnTop(true, 'screen-saver');
-  ovS.win.setIgnoreMouseEvents(true, { forward: true });
+  ovS.win.setIgnoreMouseEvents(!ovS.click, { forward: true });
   try { ovS.win.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true }); } catch (e) { /* Windows : sans effet */ }
   ovS.win.loadFile(path.join(__dirname, 'overlay', 'overlay.html'), { query: { lang: I18.lang } });
   ovS.win.on('closed', () => { ovS.win = null; });
-  ovS.win.on('moved', () => { // le joueur l'a fait glisser (mode clic) : on garde l'endroit
-    if (ovS.placing || ovS.scoutShown || !ovS.win || ovS.win.isDestroyed()) return;
-    const bd = ovS.win.getBounds(); OV[ovS.phase === 'Loading' ? 'posLoad' : 'pos'] = { x: bd.x, y: bd.y };
-    try { fs.writeFileSync(ovPath(), JSON.stringify(OV)); } catch (e) { /* gardé pour la session */ }
-  });
+  ovS.win.on('closed', () => { if (ovS.drag) { clearInterval(ovS.drag.timer); ovS.drag = null; } });
   ovPlace();
   return ovS.win;
 }
 function ovSetClick(on) {
+  if (!on) {
+    ovDragEnd();
+    if (ovS.positionDemo) { ovS.positionDemo = false; ovS.demo = 0; }
+  }
   ovS.click = !!on;
   if (ovS.win && !ovS.win.isDestroyed()) { ovS.win.setIgnoreMouseEvents(!ovS.click, { forward: true }); ovS.win.setFocusable(ovS.click); }
   ovS.lastSig = '';
@@ -519,7 +544,10 @@ function ovDemo() { // aperçu sans partie, pour régler la position et la trans
 async function ovTick() {
   if (!OV.on && !ovS.demo) { if (ovS.win && !ovS.win.isDestroyed()) ovS.win.hide(); return; }
   let d = null;
-  if (ovS.demo && Date.now() < ovS.demo) d = ovDemo();
+  if (ovS.demo && Date.now() < ovS.demo) {
+    d = ovDemo();
+    if (ovS.positionDemo === 'loading' || ovS.positionDemo === 'scout') d.phase = 'Loading';
+  }
   else { ovS.demo = 0; try { d = await lcu.draft(); } catch (e) { d = null; } }
   const raw = d && d.phase;
   // Chargement : la partie est lancée mais l'API de la partie ne répond pas encore (écran de chargement).
@@ -534,8 +562,9 @@ async function ovTick() {
   const out = { phase, demo: !!d.demo, timer: d.timer || null, game: d.game || null, allies: d.allies || [], enemies: d.enemies || [], me: d.me || null,
     click: ovS.click, opacity: OV.opacity, keys: { click: OV.keyClick, hide: OV.keyHide }, dd: await ovDD() };
   if (phase === 'Loading') out.me = ovS.meCS || null; // pendant le chargement, on reprend le champion choisi en draft
-  if ((phase === 'Loading' || phase === 'InProgress') && OV.scout && !ovS.scout.data && !ovS.scout.busy) ovScoutLoad();
+  if (!d.demo && (phase === 'Loading' || phase === 'InProgress') && OV.scout && !ovS.scout.data && !ovS.scout.busy) ovScoutLoad();
   if (ovS.scout.open && (phase === 'Loading' || phase === 'InProgress' || ovS.scout.demo)) out.scout = ovS.scout.demo ? ovScoutDemo() : (ovS.scout.data || { loading: true });
+  if (ovS.positionDemo === 'scout') out.scout = ovScoutDemo();
   out.keys.scout = OV.scout ? OV.keyScout : '';
   const me = out.me || {};
   ovS.lastMe = me;
@@ -591,12 +620,15 @@ async function ovTick() {
   } else if (phase === 'Loading') {
     // Écran de chargement : la page de runes et les sorts vraiment choisis.
     out.spells = ovS.spells;
-    if (!ovS.cur || Date.now() - ovS.curAt > 30000) { ovS.curAt = Date.now(); try { ovS.cur = await lcu.currentPage(); } catch (e) { ovS.cur = null; } }
-    out.cur = ovS.cur;
+    if (d.demo) out.cur = { perks: [{ name: 'Runes conseillées' }], primary: { name: 'Sorcellerie' }, sub: { name: 'Précision' } };
+    else {
+      if (!ovS.cur || Date.now() - ovS.curAt > 30000) { ovS.curAt = Date.now(); try { ovS.cur = await lcu.currentPage(); } catch (e) { ovS.cur = null; } }
+      out.cur = ovS.cur;
+    }
   } // En partie : seulement le matchup et le build (les runes sont déjà choisies).
   const w = ovEnsure();
   const sc = !!out.scout;
-  if (ovS.phase !== phase || ovS.scoutShown !== sc) { ovS.phase = phase; ovS.scoutShown = sc; ovPlace(); }
+  if (ovS.phase !== phase || ovS.scoutShown !== sc) { ovDragEnd(); ovS.phase = phase; ovS.scoutShown = sc; ovPlace(); }
   const sig = JSON.stringify(out);
   if (sig !== ovS.lastSig) { ovS.lastSig = sig; try { w.webContents.send('ov:data', out); } catch (e) { /* page en chargement */ } }
   if (!w.isVisible()) { ovPlace(); w.showInactive(); w.setAlwaysOnTop(true, 'screen-saver'); }
@@ -610,13 +642,13 @@ function ovStart() {
 ipcMain.handle('overlay:get', () => Object.assign({}, OV, { keysOk: { click: !OV.on || !!ovS.kc, hide: !OV.on || !!ovS.kh, scout: !OV.on || !OV.scout || !!ovS.ks } }));
 ipcMain.handle('overlay:set', (e, cfg) => {
   const c = cfg || {};
-  if ('on' in c) OV.on = !!c.on;
+  if ('on' in c) { OV.on = !!c.on; if (!OV.on && ovS.positionDemo) ovSetClick(false); }
   if ('draft' in c) OV.draft = !!c.draft;
   if ('game' in c) OV.game = !!c.game;
   if ('scout' in c) OV.scout = !!c.scout;
   if (Number.isFinite(Number(c.opacity))) OV.opacity = Math.max(30, Math.min(100, Math.round(Number(c.opacity))));
   if (['tl', 'tr', 'ml', 'mr'].includes(c.corner)) { OV.corner = c.corner; delete OV.pos; }
-  if (c.resetPos) { delete OV.pos; delete OV.posLoad; }
+  if (c.resetPos) { delete OV.pos; delete OV.posLoad; delete OV.posScout; OV.corner = 'mr'; }
   for (const k of ['keyClick', 'keyHide', 'keyScout']) if (typeof c[k] === 'string' && /^[A-Za-z0-9+]{1,40}$/.test(c[k])) OV[k] = c[k];
   try { fs.writeFileSync(ovPath(), JSON.stringify(OV)); } catch (err) { /* réglage gardé pour la session */ }
   ovS.lastSig = ''; ovStart(); ovPlace();
@@ -625,6 +657,12 @@ ipcMain.handle('overlay:set', (e, cfg) => {
 ipcMain.handle('overlay:scoutDemo', () => { ovS.demo = Date.now() + 10000; ovS.hidden = false; ovS.scout.demo = true; ovS.scout.open = true; ovS.lastSig = ''; ovTick().catch(() => {});
   setTimeout(() => { ovS.scout.demo = false; ovS.scout.open = false; ovS.lastSig = ''; ovTick().catch(() => {}); }, 10200); return { ok: true }; });
 ipcMain.handle('overlay:demo', () => { ovS.demo = Date.now() + 10000; ovS.hidden = false; ovS.lastSig = ''; ovTick().catch(() => {}); setTimeout(() => { ovS.lastSig = ''; ovTick().catch(() => {}); }, 10200); return { ok: true }; });
+ipcMain.handle('overlay:positionDemo', (e, kind) => {
+  ovS.positionDemo = ['main', 'loading', 'scout'].includes(kind) ? kind : 'main'; ovS.demo = Infinity; ovS.hidden = false; ovSetClick(true);
+  ovTick().catch(() => {}); return { ok: true };
+});
+ipcMain.on('ov:drag-start', (e) => { if (ovS.win && e.sender === ovS.win.webContents) ovDragStart(); });
+ipcMain.on('ov:drag-end', (e) => { if (ovS.win && e.sender === ovS.win.webContents) ovDragEnd(); });
 ipcMain.on('ov:size', (e, h) => { const n = Math.round(Number(h) || 0); if (n > 40 && Math.abs(n - ovS.h) > 2) { ovS.h = n; ovPlace(); } });
 ipcMain.on('ov:opp', (e, champ) => { const me = ovS.lastMe || {}; ovS.opp[me.pos || '?'] = String(champ || ''); ovS.lastSig = ''; ovTick().catch(() => {}); });
 ipcMain.handle('ov:import', async (e, i) => {

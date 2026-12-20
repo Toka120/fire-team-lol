@@ -7,6 +7,7 @@
   let D = null;
   let msg = null;
   let busy = false;
+  let dragging = null;
 
   function h(tag, attrs) {
     const el = document.createElement(tag);
@@ -88,7 +89,7 @@
     root.className = 'ov scout' + (D.click ? ' click' : '');
     root.style.setProperty('--a', D.click ? '.96' : String(Math.max(.25, Math.min(1, (Number(D.opacity) || 80) / 100)) * .9));
     const hd = h('div', { class: 'hd' }, h('img', { src: '../assets/fire.png', alt: '' }), h('b', null, 'Joueurs de la partie'), X.demo ? h('span', { class: 'tag' }, 'Aperçu') : null, h('span', { class: 'sp' }),
-      h('span', { class: 'mut' }, `${keyName(D.keys && D.keys.scout)} pour fermer`));
+      h('span', { class: 'mut' }, `${keyName(D.keys && D.keys.scout)} pour fermer`), D.click ? h('button', { class: 'btn gh', onclick: () => window.ov.closeClick() }, 'Terminé') : null);
     if (X.loading || !X.allies) { root.replaceChildren(hd, h('p', { class: 'mut' }, 'Lecture des joueurs de la partie…')); }
     else root.replaceChildren(hd, h('div', { class: 'scols' },
       h('div', null, h('p', { class: 'sec' }, 'Ton équipe'), X.allies.map(scoutRow)),
@@ -127,7 +128,8 @@
           h('span', { class: 'perks' }, (c.perks || []).slice(1).map((p) => (p.icon ? h('img', { src: p.icon, alt: p.name, title: p.name }) : null)))]
           : h('span', { class: 'mut' }, 'Lecture de ta page de runes…'),
         sp.length ? h('span', { class: 'spells' }, sp.map((x) => h('img', { src: x.icon, alt: x.name, title: x.name }))) : null,
-        D.keys && D.keys.scout ? h('span', { class: 'kh' }, h('b', null, keyName(D.keys.scout)), h('small', { class: 'mut' }, 'les joueurs')) : null));
+        D.keys && D.keys.scout ? h('span', { class: 'kh' }, h('b', null, keyName(D.keys.scout)), h('small', { class: 'mut' }, 'les joueurs')) : null,
+        D.click ? h('button', { class: 'btn gh', onclick: () => window.ov.closeClick() }, 'Terminé') : null));
       requestAnimationFrame(() => window.ov.size(Math.ceil(root.getBoundingClientRect().height) + 2));
       return;
     } else if (!inGame) {
@@ -151,6 +153,31 @@
     requestAnimationFrame(() => window.ov.size(Math.ceil(root.getBoundingClientRect().height) + 2));
   }
 
-  window.ov.onData((d) => { if (!D || d.phase !== D.phase || (d.me && D.me && d.me.champ !== D.me.champ)) msg = null; D = d; render(); });
+  // Le mode clic permet de saisir la barre du haut et de la déplacer.
+  root.addEventListener('pointerdown', (e) => {
+    if (!D || !D.click || e.button !== 0 || !e.target.closest('.hd, .strip') || e.target.closest('button')) return;
+    e.preventDefault();
+    dragging = e.pointerId;
+    try { root.setPointerCapture(e.pointerId); } catch (err) { dragging = null; return; }
+    root.classList.add('dragging');
+    window.ov.dragStart();
+  });
+  const endDrag = (e) => {
+    if (dragging == null || (e.pointerId != null && e.pointerId !== dragging)) return;
+    const id = dragging; dragging = null;
+    window.ov.dragEnd();
+    try { if (root.hasPointerCapture(id)) root.releasePointerCapture(id); } catch (err) { /* déjà relâché */ }
+    root.classList.remove('dragging');
+    render();
+  };
+  root.addEventListener('pointerup', endDrag);
+  root.addEventListener('pointercancel', endDrag);
+  root.addEventListener('lostpointercapture', endDrag);
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && D && D.click) { if (dragging != null) endDrag(e); window.ov.closeClick(); } });
+  window.ov.onData((d) => {
+    if (!D || d.phase !== D.phase || (d.me && D.me && d.me.champ !== D.me.champ)) msg = null;
+    D = d;
+    if (!dragging && dragging !== 0) render();
+  });
 })();
 
