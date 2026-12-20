@@ -1,13 +1,12 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { scoutMode } = require('../app/overlay/position');
-test('affiche les statistiques en partie si elles sont activées', () => {
-  assert.equal(scoutMode('InProgress', true, false, false), 'inline');
-  assert.equal(scoutMode('InProgress', false, false, true), 'none');
-  assert.equal(scoutMode('InProgress', true, true, true), 'none');
+const { teamVisible } = require('../app/overlay/team-summary');
+test('affiche l’équipe pendant la sélection seulement', () => {
+  assert.equal(teamVisible('ChampSelect', true, false, false), true);
+  assert.equal(teamVisible('ChampSelect', true, true, false), false);
+  for (const phase of ['Loading', 'InProgress', null]) assert.equal(teamVisible(phase, true, false, false), false);
 });
-test('ne montre pas les joueurs pendant la sélection', () => {
-  assert.equal(scoutMode('ChampSelect', true, false, true), 'none');
-  assert.equal(scoutMode('Loading', true, false, false), 'none');
-  assert.equal(scoutMode('Loading', true, false, true), 'panel');
+test('l’aperçu reste disponible sur demande', () => {
+  assert.equal(teamVisible(null, true, false, true), true);
+  assert.equal(teamVisible('ChampSelect', false, false, false), false);
 });

@@ -118,8 +118,33 @@
     requestAnimationFrame(() => window.ov.size(Math.ceil(root.getBoundingClientRect().height) + 2));
   }
 
+  function renderTeam() {
+    root.className = 'ov team-view' + (D.click ? ' click' : '');
+    const roles = { top: 'Top', jungle: 'Jungle', mid: 'Mid', adc: 'ADC', support: 'Support' };
+    const rate = (w, n) => n > 0 ? Math.round(w * 100 / n) + ' %' : '—';
+    const rows = (D.teamPlayers || []).map(p => h('div', { class: 'team-stat-row' },
+      h('div', { class: 'team-stat-head' }, h('span', { class: 'team-role' }, roles[p.role] || p.role),
+        h('b', { class: 'team-name' }, p.name || 'Joueur')),
+      h('div', { class: 'team-stat-metrics' },
+        h('span', null, p.rank || 'Rang indisponible', p.record ? ' · ' + p.record : ''),
+        h('b', { class: 'team-wr' }, rate(p.wins, p.games), p.games ? ' · ' + p.games + ' parties' : '')),
+      p.champs.length ? h('div', { class: 'team-champs' }, p.champs.map(c =>
+        h('span', null, c.id, ' ', h('b', null, rate(c.wins, c.games))))) :
+        h('div', { class: 'team-champs' }, 'Statistiques indisponibles')));
+    root.replaceChildren(
+      h('div', { class: 'hd', title: D.click ? 'Fais glisser pour déplacer l’overlay' : null },
+        h('img', { src: '../assets/fire.png', alt: '' }), h('span', { class: 'live' }),
+        h('b', null, 'Statistiques de mon équipe'), h('span', { class: 'sp' })),
+      ...(D.click ? [h('div', { class: 'clickbar' }, h('span', null, 'Glisse la barre du haut pour déplacer le panneau.'), h('button', { class: 'btn gh', onclick: () => window.ov.closeClick() }, 'Terminé'))] : []),
+      ...rows,
+      h('p', { class: 'ft' }, 'Équipe configurée · Classé Solo/Duo · dpm.lol',
+        (() => { const at = Math.min(...(D.teamPlayers || []).map(p => p.at).filter(Boolean)); return Number.isFinite(at) ? ' · ' + new Date(at).toLocaleDateString() : ''; })()));
+    requestAnimationFrame(() => window.ov.size(Math.ceil(root.getBoundingClientRect().height) + 2));
+  }
+
   function render() {
     if (!D) { root.hidden = true; return; }
+    if (D.teamView) { root.hidden = false; renderTeam(); return; }
     if (D.scout && !D.scoutInline) { root.hidden = false; renderScout(); return; }
     const me = D.me || {};
     const opp = D.opp || null;

@@ -20,7 +20,7 @@ contextBridge.exposeInMainWorld('fire', {
   screen: { sources: call('screen:sources'), pick: call('screen:pick'), ownAudio: call('screen:ownAudio'), proc: call('screen:proc'), follow: call('screen:follow'), onFg: (cb) => ipcRenderer.on('screen:fg', (e, x) => cb(x)) },
   keys: { set: call('keys:set'), on: (cb) => ipcRenderer.on('keys:hit', (e, a) => cb(a)) },
   lcu: { draft: call('lcu:draft'), runes: call('lcu:runes'), import: call('lcu:import'), stats: call('lcu:stats') },
-  overlay: { get: call('overlay:get'), set: call('overlay:set'), demo: call('overlay:demo'), scoutDemo: call('overlay:scoutDemo'), positionDemo: call('overlay:positionDemo') },
+  overlay: { get: call('overlay:get'), set: call('overlay:set'), demo: call('overlay:demo'), scoutDemo: call('overlay:scoutDemo'), positionDemo: call('overlay:positionDemo'), teamStats: (players) => ipcRenderer.send('overlay:team-stats', players) },
   bugs: { send: call('bug:send'), list: call('bug:list'), close: call('bug:close'), reply: call('bug:reply'), replies: call('bug:replies'), crash: call('bug:crash'), crashSeen: call('bug:crashSeen'), hub: call('bug:hub'), statut: call('bug:statut'), answer: call('bug:answer') },
   journal: { get: call('journal:get'), restore: call('journal:restore') },
   actOf: call('act:of'),

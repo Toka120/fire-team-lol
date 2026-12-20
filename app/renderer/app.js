@@ -442,6 +442,7 @@
     S.players = (S.cfg && S.cfg.joueurs) || [];
     membresMerge(load('fire.membres', []));
     banFilter();
+    publishTeamOverlay();
     S.coachs = (S.cfg && Array.isArray(S.cfg.coachs) && S.cfg.coachs) || [];
     S.cfgObj = (S.cfg && S.cfg.objectif && S.cfg.objectif.debut) ? S.cfg.objectif : null;
     S.obj = weeklyObj(S.cfgObj);
@@ -666,6 +667,7 @@
         S.players = c.joueurs.slice();
         membresMerge(load('fire.membres', []));
         banFilter();
+        publishTeamOverlay();
         try { markDuoFlex(); } catch (e) { /* données pas encore là */ }
         S.coachs = Array.isArray(c.coachs) ? c.coachs : [];
         setTimeout(() => { try { teamCoachsLoad(); } catch (e) { /* */ } }, 0);
@@ -1225,25 +1227,25 @@
       uxSeg([['on', 'Activé'], ['off', 'Désactivé']], c.on ? 'on' : 'off', (v) => set({ on: v === 'on' })),
       c.on ? h('div', { class: 'ov-set' },
         h('h3', { class: 'th-gt' }, 'Quand l’afficher'),
-        h('div', { class: 'row ux-seg' }, tog('draft', 'Draft et chargement (runes)'), tog('game', 'En partie (build)'), tog('scout', 'Joueurs de la partie')),
+        h('div', { class: 'row ux-seg' }, tog('draft', 'Draft et chargement (runes)'), tog('game', 'En partie (build)'), tog('scout', 'Statistiques de mon équipe en champ select')),
         h('h3', { class: 'th-gt' }, 'Transparence'),
         h('label', { class: 'row ov-op' }, h('span', null, 'Opacité du fond'), range, pct),
         h('p', { class: 'muted small' }, 'Plus c’est bas, plus l’overlay se fond dans le jeu. Il redevient bien lisible quand tu le rends cliquable.'),
         h('h3', { class: 'th-gt' }, 'Position'),
-        h('p', { class: 'muted small' }, 'Saisis la barre du haut et glisse l’overlay où tu veux. Sa position est mémorisée pour la draft et la partie, la bande de chargement et le tableau des joueurs.'),
+        h('p', { class: 'muted small' }, 'Saisis la barre du haut et glisse l’overlay où tu veux. Sa position est mémorisée pour la draft et la partie, la bande de chargement et le panneau de ton équipe.'),
         h('div', { class: 'row' }, h('button', { class: 'btn-fire', onclick: () => api.positionDemo('main').catch(() => {}) }, 'Déplacer l’overlay'),
           h('button', { class: 'btn-ghost', onclick: () => api.positionDemo('loading').catch(() => {}) }, 'Déplacer les runes au chargement'),
-          h('button', { class: 'btn-ghost', onclick: () => api.positionDemo('scout').catch(() => {}) }, 'Déplacer le tableau des joueurs'),
-          h('button', { class: 'btn-ghost', onclick: () => set({ resetPos: true, pos: undefined, posLoad: undefined, posScout: undefined }) }, '↺ Remettre la position par défaut')),
+          h('button', { class: 'btn-ghost', onclick: () => api.positionDemo('scout').catch(() => {}) }, 'Déplacer les statistiques de l’équipe'),
+          h('button', { class: 'btn-ghost', onclick: () => set({ resetPos: true, pos: undefined, posLoad: undefined, posScout: undefined, posTeam: undefined }) }, '↺ Remettre la position par défaut')),
         h('p', { class: 'muted small' }, 'En jeu, appuie sur ', h('kbd', null, key(c.keyClick)), ' pour activer le déplacement, puis sur Terminé.'),
         h('h3', { class: 'th-gt' }, 'Raccourcis'),
         h('p', null, h('kbd', null, key(c.keyClick)), ' rend l’overlay cliquable (par exemple pour importer une page de runes), puis transparent à nouveau.',
           c.keysOk && !c.keysOk.click ? h('span', { class: 'bad' }, ' ⚠ Raccourci déjà pris par une autre appli.') : null),
         h('p', null, h('kbd', null, key(c.keyHide)), ' cache ou réaffiche l’overlay.', c.keysOk && !c.keysOk.hide ? h('span', { class: 'bad' }, ' ⚠ Raccourci déjà pris par une autre appli.') : null),
-        c.scout ? h('p', null, h('kbd', null, key(c.keyScout || 'Alt+Shift+S')), ' affiche ou masque les statistiques des joueurs en partie. Elles apparaissent automatiquement avec le build quand elles sont activées.',
+        c.scout ? h('p', null, h('kbd', null, key(c.keyScout || 'Alt+Shift+S')), ' affiche ou masque les statistiques de ton équipe pendant la sélection des champions.',
           c.keysOk && c.keysOk.scout === false ? h('span', { class: 'bad' }, ' ⚠ Raccourci déjà pris par une autre appli.') : null) : null,
         h('div', { class: 'row' }, h('button', { class: 'btn-fire', disabled: OVC.demo ? true : null, onclick: () => { OVC.demo = true; ovRedraw(); api.demo().catch(() => {}); setTimeout(() => { OVC.demo = false; ovRedraw(); }, 10000); } }, OVC.demo ? 'Aperçu affiché (10 s)…' : '👁 Voir un aperçu (10 s)'),
-          c.scout && api.scoutDemo ? h('button', { class: 'btn-ghost', disabled: OVC.demo ? true : null, onclick: () => { OVC.demo = true; ovRedraw(); api.scoutDemo().catch(() => {}); setTimeout(() => { OVC.demo = false; ovRedraw(); }, 10000); } }, '👥 Aperçu du tableau des joueurs') : null),
+          c.scout && api.scoutDemo ? h('button', { class: 'btn-ghost', disabled: OVC.demo ? true : null, onclick: () => { OVC.demo = true; ovRedraw(); api.scoutDemo().catch(() => {}); setTimeout(() => { OVC.demo = false; ovRedraw(); }, 10000); } }, '👥 Aperçu des statistiques de l’équipe') : null),
         h('div', { class: 'card ov-note' },
           h('p', null, h('b', null, 'Important : '), 'règle League of Legends en « Plein écran fenêtré » (Paramètres du jeu › Vidéo › Mode fenêtre). Aucun overlay ne peut s’afficher par-dessus le plein écran classique.'),
           h('p', { class: 'muted small' }, 'L’overlay respecte les règles de Riot : il montre seulement des infos connues avant la partie (draft, runes, build conseillé d’après LoLalytics, rang et historique des joueurs), sans timers adverses ni alertes pendant le jeu. Les joueurs ne sont jamais montrés pendant la sélection des champions, où Riot les cache. Rien n’est injecté dans le jeu : c’est une fenêtre posée par-dessus.'),
@@ -5256,7 +5258,16 @@
     for (const [k, v] of Object.entries(d || {})) out[k] = v && Array.isArray(v.matches) ? { ...v, matches: v.matches.filter((m) => m && m.t >= min) } : v;
     return out;
   }
-  function saveData() { save('fire.data', ARCHV ? slimData(S.data) : S.data); }
+  function publishTeamOverlay() {
+    const api = window.fire.overlay;
+    if (!api || !api.teamStats) return;
+    api.teamStats((S.players || []).map(p => {
+      const d = S.data[p.slug] || {};
+      return { pseudo: p.pseudo, role: p.role, role_id: p.role_id, remplacant: !!p.remplacant,
+        stats: { rank: d.rank, record: d.record, at: d.at, champs: (d.champs || []).map(c => ({ id: c.id, games: c.games, wins: c.wins })) } };
+    }));
+  }
+  function saveData() { save('fire.data', ARCHV ? slimData(S.data) : S.data); publishTeamOverlay(); }
   const ARCH = { loaded: false, syncAt: 0 };
   async function archInit() {
     if (!ARCHV || ARCH.loaded) return;

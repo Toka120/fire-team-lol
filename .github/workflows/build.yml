@@ -21,7 +21,7 @@ jobs:
         with:
           node-version: 20
       - name: Tester les positions de l’overlay
-        run: node --test ../tests/overlay-position.test.js ../tests/scout-visibility.test.js ../tests/overlay-scout-render.test.js
+        run: node --test ../tests/overlay-position.test.js ../tests/scout-visibility.test.js ../tests/overlay-scout-render.test.js ../tests/team-overlay.test.js
       - run: npm install
       - run: npm run dist
         env:
