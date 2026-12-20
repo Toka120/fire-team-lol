@@ -22,8 +22,8 @@ const OUT_DIR = path.join(os.homedir(), 'FIRE Launcher');
 const APPS_DIR = process.env.FIRE_LAUNCHER_APPS || (STORE_BOX ? path.join(OUT_DIR, 'apps') : path.join(LOCAL, 'FIRE Launcher', 'apps'));
 // Valeurs de secours si le manifeste en ligne est injoignable au tout premier lancement.
 const DEFAULT_APPS = {
-  kiting: { name: 'TMe Kiting', exe: 'FIRE Kiting.exe', url: 'https://github.com/Toka120/fire-team-lol/releases/download/apps/FIRE-Kiting.exe', sha256: '', version: '' },
-  listen: { name: 'TMe Listen', exe: 'FIRE Listen.exe', url: 'https://github.com/Toka120/fire-team-lol/releases/download/apps/FIRE-Listen.exe', sha256: '', version: '' },
+  kiting: { name: 'TMe Kiting', exe: 'TMe Kiting.exe', url: 'https://github.com/Toka120/fire-team-lol/releases/download/apps/FIRE-Kiting.exe', sha256: '', version: '' },
+  listen: { name: 'TMe Listen', exe: 'TMe Listen.exe', url: 'https://github.com/Toka120/fire-team-lol/releases/download/apps/FIRE-Listen.exe', sha256: '', version: '' },
 };
 
 // Version Microsoft Store : c'est le Store qui met le launcher à jour, et le démarrage avec Windows se règle dans Windows.
@@ -73,7 +73,9 @@ async function getJson(name) {
 async function manifest() {
   const m = await getJson('launcher/apps.json');
   const apps = {};
-  for (const id of Object.keys(DEFAULT_APPS)) apps[id] = { ...DEFAULT_APPS[id], ...((m && m.apps && m.apps[id]) || {}) };
+  for (const id of Object.keys(DEFAULT_APPS)) {
+    apps[id] = { ...DEFAULT_APPS[id], ...((m && m.apps && m.apps[id]) || {}), exe: DEFAULT_APPS[id].exe };
+  }
   return { ...(m || {}), apps };
 }
 
@@ -167,6 +169,13 @@ function running() {
 }
 const appDir = (id) => path.join(APPS_DIR, id);
 const recPath = (id) => path.join(appDir(id), 'installe.json');
+const { migrateAppNames } = require('./rename-apps');
+function migrateNames() {
+  if (process.platform !== 'win32') return;
+  let desktop = '';
+  try { desktop = app.getPath('desktop'); } catch (e) { /* bureau indisponible */ }
+  migrateAppNames({ appsDir: APPS_DIR, desktop, shell });
+}
 
 // ---------- Mode admin (PC du créateur) ----------
 // Team Manager eSport pose ce repère seulement là où la clé du créateur existe, avec sa clé Kiting + Listen dans les deux apps.
@@ -224,6 +233,7 @@ async function imageData(name) {
 const draftPath = () => path.join(app.getPath('userData'), 'admin', 'brouillon.json');
 let preview = false;
 async function stateAll() {
+  migrateNames();
   const [m, latest, run, team] = await Promise.all([manifest(), teamLatest(), running(), teamInstall()]);
   const apps = {
     team: { installed: !!team, version: (team && team.version) || '', latest, running: run.has(TEAM_EXE.toLowerCase()), available: true,
@@ -233,9 +243,9 @@ async function stateAll() {
     const a = m.apps[id];
     const exe = path.join(appDir(id), a.exe);
     const rec = readJson(recPath(id), null);
-    const inst = fs.existsSync(exe);
+    const inst = fs.existsSync(exe) || fs.existsSync(path.join(appDir(id), `FIRE ${a.name.replace(/^TMe /, '')}.exe`));
     apps[id] = { installed: inst, version: (rec && rec.version) || '', latest: a.version || '', running: run.has(String(a.exe).toLowerCase()), available: !!a.url,
-      update: !!(inst && a.sha256 && (!rec || rec.sha256 !== a.sha256)), size: a.size || 0 };
+      update: !!(inst && (!fs.existsSync(exe) || (a.sha256 && (!rec || rec.sha256 !== a.sha256)))), size: a.size || 0 };
   }
   const admin = adminState();
   const cc = await customCfg();
@@ -368,13 +378,18 @@ async function playTeam(P, opts) {
   return { ok: true, already: isRun && !need, updated: need };
 }
 async function playExe(id, P, opts) {
+  migrateNames();
   const a = (await manifest()).apps[id];
   if (!a.url) throw new Error(`${a.name} n'est pas encore disponible`);
   const exe = path.join(appDir(id), a.exe);
   const rec = readJson(recPath(id), null);
-  const isRun = (await running()).has(String(a.exe).toLowerCase());
+  const run = await running();
+  const legacyExe = `FIRE ${a.name.replace(/^TMe /, '')}.exe`;
+  const isRun = run.has(String(a.exe).toLowerCase());
+  const legacyRun = run.has(legacyExe.toLowerCase());
   const need = !fs.existsSync(exe) || opts.repair || (a.sha256 && (!rec || rec.sha256 !== a.sha256));
-  if (isRun && !need) return { ok: true, already: true };
+  if (isRun && !need && !legacyRun) return { ok: true, already: true };
+  if (legacyRun) { P(`Fermeture de l’ancienne version de ${a.name}…`); await killExe(legacyExe); }
   if (need) {
     if (isRun) { P(`Fermeture de ${a.name} pour la mise à jour…`); await killExe(a.exe); }
     const t = fs.existsSync(exe) ? `Mise à jour de ${a.name}…` : `Téléchargement de ${a.name}…`;
@@ -382,6 +397,7 @@ async function playExe(id, P, opts) {
     const sum = await download(a.url, exe, (pct, got, total) => P(pctTxt(t, pct, got, total), pct), a.sha256);
     writeJson(recPath(id), { sha256: sum, version: a.version || '', at: Date.now() });
   }
+  migrateNames();
   P(`Lancement de ${a.name}…`);
   launchOut(exe, []);
   return { ok: true };
@@ -527,6 +543,6 @@ else {
   if (process.platform === 'win32') app.setAppUserModelId('lol.fire.launcher');
   app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(); win.show(); win.focus(); } });
   Menu.setApplicationMenu(null);
-  app.whenReady().then(() => { createWindow(); selfUpdate(); setTimeout(storeFixShortcut, 4000); });
+  app.whenReady().then(() => { migrateNames(); setInterval(migrateNames, 60000); createWindow(); selfUpdate(); setTimeout(storeFixShortcut, 4000); });
   app.on('window-all-closed', () => app.quit());
 }

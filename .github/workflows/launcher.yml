@@ -23,6 +23,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
+      - name: Tester la migration des noms
+        run: node --test ../tests/rename-apps.test.js
       - run: npm install --no-audit --no-fund
       - run: npm run dist
         env:

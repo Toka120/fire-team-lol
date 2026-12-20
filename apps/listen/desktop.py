@@ -28,7 +28,7 @@ def configure_assets():
     bundle = Path(__file__).resolve().parent
     server.DIST = bundle / 'dist'
     executable = Path(sys.executable).resolve() if getattr(sys, 'frozen', False) else bundle / 'desktop.py'
-    # Bibliothèque vocale facultative : un dossier « voicelines » à côté de FIRE Listen.exe (ou un ou deux niveaux au-dessus).
+    # Bibliothèque vocale facultative : un dossier « voicelines » à côté de TMe Listen.exe (ou un ou deux niveaux au-dessus).
     for candidate in (executable.parent / 'voicelines', executable.parent.parent / 'voicelines', executable.parent.parent.parent / 'voicelines'):
         if (candidate / 'ecouter.html').is_file():
             server.VOICES = candidate
@@ -69,7 +69,7 @@ def main():
                 webview.create_window('TMe Listen · Bibliothèque vocale', address + 'voicelines/ecouter.html', width=1100, height=800,
                                       min_size=(360, 640), background_color='#100b18')
             else:
-                webview.create_window('TMe Listen · Bibliothèque vocale', html='<html><body style="background:#100b18;color:#eee;font:16px sans-serif;padding:32px"><h1>Bibliothèque vocale facultative</h1><p>Le quiz et ses sons sont déjà inclus.</p><p>Pour les répliques FR/EN, placez le dossier voicelines à côté de FIRE Listen.exe.</p></body></html>',
+                webview.create_window('TMe Listen · Bibliothèque vocale', html='<html><body style="background:#100b18;color:#eee;font:16px sans-serif;padding:32px"><h1>Bibliothèque vocale facultative</h1><p>Le quiz et ses sons sont déjà inclus.</p><p>Pour les répliques FR/EN, placez le dossier voicelines à côté de TMe Listen.exe.</p></body></html>',
                                       width=600, height=300)
 
     api = Api('listen', (args.self_test.parent / 'listen-test-data') if args.self_test else data_root, team_files)
