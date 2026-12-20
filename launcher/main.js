@@ -71,7 +71,12 @@ async function getJson(name) {
   return readJson(cache, null);
 }
 async function manifest() {
-  const m = await getJson('launcher/apps.json');
+  let m = null;
+  try {
+    const r = await net.fetch(RAW + 'launcher/apps.json?t=' + Date.now(), { cache: 'no-store' });
+    if (r.ok) m = await r.json();
+  } catch (e) { /* repli sur le site et le cache */ }
+  if (!m) m = await getJson('launcher/apps.json');
   const apps = {};
   for (const id of Object.keys(DEFAULT_APPS)) {
     apps[id] = { ...DEFAULT_APPS[id], ...((m && m.apps && m.apps[id]) || {}), exe: DEFAULT_APPS[id].exe };

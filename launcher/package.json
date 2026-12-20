@@ -1,7 +1,7 @@
 {
   "name": "fire-launcher",
   "productName": "FIRE Launcher",
-  "version": "2.0.22",
+  "version": "2.0.23",
   "description": "Team Manager eSport Launcher : installe, met à jour et lance Team Manager eSport, TMe Kiting et TMe Listen",
   "main": "main.js",
   "author": "Toka120",
