@@ -26,6 +26,8 @@ jobs:
       - run: npm run dist
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      - name: Vérifier les fichiers de l’application embarquée
+        run: node check-package.js
       - name: Vérifier les fichiers de mise à jour automatique
         shell: bash
         run: |
