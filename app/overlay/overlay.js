@@ -121,24 +121,25 @@
   function renderTeam() {
     root.className = 'ov team-view' + (D.click ? ' click' : '');
     const roles = { top: 'Top', jungle: 'Jungle', mid: 'Mid', adc: 'ADC', support: 'Support' };
-    const rate = (w, n) => n > 0 ? Math.round(w * 100 / n) + ' %' : '—';
-    const rows = (D.teamPlayers || []).map(p => h('div', { class: 'team-stat-row' },
-      h('div', { class: 'team-stat-head' }, h('span', { class: 'team-role' }, roles[p.role] || p.role),
-        h('b', { class: 'team-name' }, p.name || 'Joueur')),
-      h('div', { class: 'team-stat-metrics' },
-        h('span', null, p.rank || 'Rang indisponible', p.record ? ' · ' + p.record : ''),
-        h('b', { class: 'team-wr' }, rate(p.wins, p.games), p.games ? ' · ' + p.games + ' parties' : '')),
-      p.champs.length ? h('div', { class: 'team-champs' }, p.champs.map(c =>
-        h('span', null, c.id, ' ', h('b', null, rate(c.wins, c.games))))) :
-        h('div', { class: 'team-champs' }, 'Statistiques indisponibles')));
+    const rows = (D.teamPlayers || []).map((p, i) => {
+      const r = p.rank;
+      const rank = r ? (TIER[r.tier] || r.tier) + (r.div && !['MASTER', 'GRANDMASTER', 'CHALLENGER'].includes(r.tier) ? ' ' + r.div : '') + ' · ' + r.lp + ' LP' :
+        p.available ? 'Non classé' : 'Rang indisponible';
+      const total = r ? r.w + r.l : 0;
+      return h('div', { class: 'team-stat-row' },
+        h('div', { class: 'team-stat-head' }, h('span', { class: 'team-role' }, roles[p.role] || 'Poste libre'),
+          h('b', { class: 'team-name' }, p.name || 'Joueur ' + (i + 1)), p.me ? h('span', { class: 'tag' }, 'Toi') : null),
+        h('div', { class: 'team-stat-metrics' }, h('span', null, rank),
+          h('b', { class: 'team-wr' }, total ? Math.round(r.w * 100 / total) + ' % · ' + total + ' parties' : '—')),
+        p.champ ? h('div', { class: 'team-champs' }, p.champ) : null);
+    });
     root.replaceChildren(
       h('div', { class: 'hd', title: D.click ? 'Fais glisser pour déplacer l’overlay' : null },
         h('img', { src: '../assets/fire.png', alt: '' }), h('span', { class: 'live' }),
-        h('b', null, 'Statistiques de mon équipe'), h('span', { class: 'sp' })),
+        h('b', null, 'Équipe de la draft'), h('span', { class: 'sp' }), D.teamPreview ? h('span', { class: 'tag' }, 'Aperçu') : null),
       ...(D.click ? [h('div', { class: 'clickbar' }, h('span', null, 'Glisse la barre du haut pour déplacer le panneau.'), h('button', { class: 'btn gh', onclick: () => window.ov.closeClick() }, 'Terminé'))] : []),
-      ...rows,
-      h('p', { class: 'ft' }, 'Équipe configurée · Classé Solo/Duo · dpm.lol',
-        (() => { const at = Math.min(...(D.teamPlayers || []).map(p => p.at).filter(Boolean)); return Number.isFinite(at) ? ' · ' + new Date(at).toLocaleDateString() : ''; })()));
+      ...(rows.length ? rows : [h('p', { class: 'mut' }, 'Chargement des joueurs…')]),
+      h('p', { class: 'ft' }, 'Classé Solo/Duo · Partie en cours'));
     requestAnimationFrame(() => window.ov.size(Math.ceil(root.getBoundingClientRect().height) + 2));
   }
 

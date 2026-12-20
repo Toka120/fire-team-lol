@@ -143,6 +143,7 @@ async function draft() {
     return { champ: c ? c.id : '', name: c ? c.name : '', pos: POS[String(p.assignedPosition || '').toLowerCase()] || '', key: k, locked: !!p.championId, me: mine, hover: !p.championId && !!p.championPickIntent, spells: mine ? [p.spell1Id || 0, p.spell2Id || 0] : undefined };
   };
   const me = s.json.localPlayerCellId;
+  out.draftId = s.json.gameId || s.json.id || '';
   out.allies = (s.json.myTeam || []).map((p) => map(p, p.cellId === me));
   out.enemies = (s.json.theirTeam || []).map((p) => map(p, false));
   out.me = out.allies.find((x) => x.me) || null;
@@ -260,4 +261,6 @@ async function scout() {
   return { gameId: gd.gameId || 0, allies, enemies, partial: results.some((p) => !p.statsAvailable) };
 }
 
-module.exports = { draft, runes, importPage, champMap, currentPage, scout };
+const { createDraftTeamReader } = require('./draft-team');
+const draftTeamStats = createDraftTeamReader(lcu, champMap);
+module.exports = { draft, runes, importPage, champMap, currentPage, scout, draftTeamStats };

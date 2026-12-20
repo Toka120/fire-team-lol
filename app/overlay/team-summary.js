@@ -1,17 +1,20 @@
-// Résumé des titulaires déjà chargés par Team Manager eSport.
+// Seuls les cinq emplacements alliés de la draft courante sont affichés.
 function teamRows(players) {
-  return (Array.isArray(players) ? players : []).filter(p => p && !p.remplacant && !/rempla|bench|suppl/i.test(p.role || '')).slice(0, 5).map(p => {
-    const s = p.stats || {}, champs = (Array.isArray(s.champs) ? s.champs : [])
-      .filter(c => c && typeof c.id === 'string' && Number(c.games) > 0 && Number.isFinite(Number(c.wins)))
-      .map(c => ({ id: c.id.slice(0, 60), games: Math.max(0, Math.round(Number(c.games))), wins: Math.max(0, Math.min(Math.round(Number(c.games)), Math.round(Number(c.wins)))) }))
-      .sort((a, b) => b.games - a.games);
-    const games = champs.reduce((n, c) => n + c.games, 0), wins = champs.reduce((n, c) => n + c.wins, 0);
-    return { name: String(p.pseudo || '').slice(0, 80), role: String(p.role_id || p.role || '').slice(0, 20),
-      rank: String(s.rank || '').slice(0, 60), record: String(s.record || '').slice(0, 60),
-      games, wins, champs: champs.slice(0, 3), at: Number(s.at) || 0 };
+  return (Array.isArray(players) ? players : []).filter(Boolean).slice(0, 5).map((p, i) => {
+    const r = p.rank;
+    const rank = r && typeof r.tier === 'string' ? { tier: r.tier.slice(0, 20), div: String(r.div || '').slice(0, 5),
+      lp: Number(r.lp) || 0, w: Math.max(0, Number(r.w) || 0), l: Math.max(0, Number(r.l) || 0) } : null;
+    return { name: String(p.name || '').slice(0, 80), role: String(p.role || '').slice(0, 20),
+      champ: String(p.champ || '').slice(0, 60), me: !!p.me, available: !!p.available, rank };
   });
 }
 function teamVisible(phase, enabled, hidden, preview) {
   return !!enabled && (!!preview || (phase === 'ChampSelect' && !hidden));
 }
-module.exports = { teamRows, teamVisible };
+function teamPreviewRows() {
+  return ['top', 'jungle', 'mid', 'adc', 'support'].map((role, i) => ({
+    role, name: '', champ: '', me: i === 2, available: true,
+    rank: { tier: ['GOLD', 'PLATINUM', 'EMERALD', 'GOLD', 'SILVER'][i], div: 'II', lp: 30, w: 60 + i, l: 45 + i }
+  }));
+}
+module.exports = { teamRows, teamVisible, teamPreviewRows };

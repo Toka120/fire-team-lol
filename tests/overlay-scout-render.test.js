@@ -18,12 +18,12 @@ test('affiche les statistiques dans le panneau indépendant', () => {
   const document = { getElementById() { return root; }, createElement() { return new Element(); }, addEventListener() {} };
   const source = fs.readFileSync(path.join(__dirname, '../app/overlay/overlay.js'), 'utf8');
   vm.runInNewContext(source, { window, document, requestAnimationFrame() {} });
-  receive({ teamView: true, teamPlayers: [{ name: 'Alice', role: 'top', rank: 'Gold', record: '', games: 10, wins: 6, champs: [{ id: 'Ahri', games: 10, wins: 6 }] }] });
+  receive({ teamView: true, teamPlayers: [{ name: 'Alice', role: 'top', rank: { tier: 'GOLD', div: 'II', lp: 20, w: 60, l: 40 }, champ: 'Ahri' }] });
   const text = x => typeof x === 'string' ? x : x && x.children ? x.children.map(text).join(' ') : '';
   const rendered = text(root);
-  assert.match(rendered, /Statistiques de mon équipe/);
+  assert.match(rendered, /Équipe de la draft/);
   assert.match(rendered, /Alice/);
   assert.match(rendered, /60 %/);
   receive({ phase: 'InProgress', showBuild: true, dd: { v: '1', items: {} }, build: { ok: true, items: [{ id: 1001 }], skills: [] } });
-  assert.doesNotMatch(text(root), /Alice|Statistiques de mon équipe/);
+  assert.doesNotMatch(text(root), /Alice|Équipe de la draft/);
 });

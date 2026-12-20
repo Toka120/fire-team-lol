@@ -442,7 +442,6 @@
     S.players = (S.cfg && S.cfg.joueurs) || [];
     membresMerge(load('fire.membres', []));
     banFilter();
-    publishTeamOverlay();
     S.coachs = (S.cfg && Array.isArray(S.cfg.coachs) && S.cfg.coachs) || [];
     S.cfgObj = (S.cfg && S.cfg.objectif && S.cfg.objectif.debut) ? S.cfg.objectif : null;
     S.obj = weeklyObj(S.cfgObj);
@@ -667,8 +666,7 @@
         S.players = c.joueurs.slice();
         membresMerge(load('fire.membres', []));
         banFilter();
-        publishTeamOverlay();
-        try { markDuoFlex(); } catch (e) { /* données pas encore là */ }
+            try { markDuoFlex(); } catch (e) { /* données pas encore là */ }
         S.coachs = Array.isArray(c.coachs) ? c.coachs : [];
         setTimeout(() => { try { teamCoachsLoad(); } catch (e) { /* */ } }, 0);
         S.cfgObj = (c.objectif && c.objectif.debut) ? c.objectif : null;
@@ -1227,7 +1225,7 @@
       uxSeg([['on', 'Activé'], ['off', 'Désactivé']], c.on ? 'on' : 'off', (v) => set({ on: v === 'on' })),
       c.on ? h('div', { class: 'ov-set' },
         h('h3', { class: 'th-gt' }, 'Quand l’afficher'),
-        h('div', { class: 'row ux-seg' }, tog('draft', 'Draft et chargement (runes)'), tog('game', 'En partie (build)'), tog('scout', 'Statistiques de mon équipe en champ select')),
+        h('div', { class: 'row ux-seg' }, tog('draft', 'Draft et chargement (runes)'), tog('game', 'En partie (build)'), tog('scout', 'Statistiques de la draft en champ select')),
         h('h3', { class: 'th-gt' }, 'Transparence'),
         h('label', { class: 'row ov-op' }, h('span', null, 'Opacité du fond'), range, pct),
         h('p', { class: 'muted small' }, 'Plus c’est bas, plus l’overlay se fond dans le jeu. Il redevient bien lisible quand tu le rends cliquable.'),
@@ -1242,7 +1240,7 @@
         h('p', null, h('kbd', null, key(c.keyClick)), ' rend l’overlay cliquable (par exemple pour importer une page de runes), puis transparent à nouveau.',
           c.keysOk && !c.keysOk.click ? h('span', { class: 'bad' }, ' ⚠ Raccourci déjà pris par une autre appli.') : null),
         h('p', null, h('kbd', null, key(c.keyHide)), ' cache ou réaffiche l’overlay.', c.keysOk && !c.keysOk.hide ? h('span', { class: 'bad' }, ' ⚠ Raccourci déjà pris par une autre appli.') : null),
-        c.scout ? h('p', null, h('kbd', null, key(c.keyScout || 'Alt+Shift+S')), ' affiche ou masque les statistiques de ton équipe pendant la sélection des champions.',
+        c.scout ? h('p', null, h('kbd', null, key(c.keyScout || 'Alt+Shift+S')), ' affiche ou masque les statistiques des alliés de la draft en cours.',
           c.keysOk && c.keysOk.scout === false ? h('span', { class: 'bad' }, ' ⚠ Raccourci déjà pris par une autre appli.') : null) : null,
         h('div', { class: 'row' }, h('button', { class: 'btn-fire', disabled: OVC.demo ? true : null, onclick: () => { OVC.demo = true; ovRedraw(); api.demo().catch(() => {}); setTimeout(() => { OVC.demo = false; ovRedraw(); }, 10000); } }, OVC.demo ? 'Aperçu affiché (10 s)…' : '👁 Voir un aperçu (10 s)'),
           c.scout && api.scoutDemo ? h('button', { class: 'btn-ghost', disabled: OVC.demo ? true : null, onclick: () => { OVC.demo = true; ovRedraw(); api.scoutDemo().catch(() => {}); setTimeout(() => { OVC.demo = false; ovRedraw(); }, 10000); } }, '👥 Aperçu des statistiques de l’équipe') : null),
@@ -5258,16 +5256,7 @@
     for (const [k, v] of Object.entries(d || {})) out[k] = v && Array.isArray(v.matches) ? { ...v, matches: v.matches.filter((m) => m && m.t >= min) } : v;
     return out;
   }
-  function publishTeamOverlay() {
-    const api = window.fire.overlay;
-    if (!api || !api.teamStats) return;
-    api.teamStats((S.players || []).map(p => {
-      const d = S.data[p.slug] || {};
-      return { pseudo: p.pseudo, role: p.role, role_id: p.role_id, remplacant: !!p.remplacant,
-        stats: { rank: d.rank, record: d.record, at: d.at, champs: (d.champs || []).map(c => ({ id: c.id, games: c.games, wins: c.wins })) } };
-    }));
-  }
-  function saveData() { save('fire.data', ARCHV ? slimData(S.data) : S.data); publishTeamOverlay(); }
+  function saveData() { save('fire.data', ARCHV ? slimData(S.data) : S.data); }
   const ARCH = { loaded: false, syncAt: 0 };
   async function archInit() {
     if (!ARCHV || ARCH.loaded) return;

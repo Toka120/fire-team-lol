@@ -534,6 +534,22 @@ function ovDemo() { // aperçu sans partie, pour régler la position et la trans
     allies: [['Garen', 'top'], ['LeeSin', 'jungle'], ['Ahri', 'middle', 1], ['Jinx', 'bottom'], ['Thresh', 'utility']].map(([c, p, me]) => ({ champ: c, name: c === 'LeeSin' ? 'Lee Sin' : c, pos: p, me: !!me })),
     enemies: [['Darius', 'top'], ['Vi', 'jungle'], ['Zed', 'middle'], ['Caitlyn', 'bottom'], ['', 'utility']].map(([c, p]) => ({ champ: c, name: c, pos: p })) };
 }
+function ovTeamRefresh(d, draftId) {
+  const roles = { top: 'top', jungle: 'jungle', middle: 'mid', bottom: 'adc', utility: 'support' };
+  const signature = JSON.stringify((d.allies || []).map(p => [p.pos, p.key, p.me]));
+  if (!ovS.teamSignature) teamOverlay.setRows((d.allies || []).map(p => ({
+    role: roles[p.pos] || '', champ: p.name || '', me: p.me, available: false
+  })));
+  if (ovS.teamBusy || (signature === ovS.teamSignature && Date.now() < (ovS.teamNext || 0))) return;
+  const epoch = ovS.teamEpoch;
+  ovS.teamBusy = true; ovS.teamSignature = signature;
+  lcu.draftTeamStats(draftId).then(rows => {
+    if (ovS.teamEpoch !== epoch || ovS.teamPhase !== 'ChampSelect') return;
+    if (rows) teamOverlay.setRows(rows);
+    ovS.teamNext = Date.now() + (rows ? 20000 : 5000);
+  }).catch(() => { if (ovS.teamEpoch === epoch) ovS.teamNext = Date.now() + 5000; })
+    .finally(() => { if (ovS.teamEpoch === epoch) ovS.teamBusy = false; });
+}
 async function ovTick() {
   if (!OV.on && !ovS.demo && !(Date.now() < (ovS.teamPreviewUntil || 0))) { teamOverlay.update({ visible: false, click: ovS.click }); if (ovS.win && !ovS.win.isDestroyed()) ovS.win.hide(); return; }
   let d = null;
@@ -546,10 +562,17 @@ async function ovTick() {
   // Chargement : la partie est lancée mais l'API de la partie ne répond pas encore (écran de chargement).
   const loading = d && !d.demo && ((raw === 'InProgress' && !d.game) || raw === 'GameStart');
   const phase = loading ? 'Loading' : raw;
+  const draftId = d && d.draftId || '';
+  if (ovS.teamPhase !== phase || (phase === 'ChampSelect' && ovS.teamDraftId !== draftId)) {
+    ovS.teamEpoch = (ovS.teamEpoch || 0) + 1;
+    ovS.teamBusy = false; ovS.teamNext = 0; ovS.teamSignature = ''; ovS.teamDraftId = draftId;
+    teamOverlay.setRows([]);
+  }
   ovS.teamPhase = phase;
   if (phase !== 'ChampSelect') ovS.teamHidden = false;
+  if (phase === 'ChampSelect' && d && !d.demo && OV.on && OV.scout) ovTeamRefresh(d, draftId);
   const teamPreview = Date.now() < (ovS.teamPreviewUntil || 0);
-  teamOverlay.update({ visible: teamVisible(phase, (OV.on && OV.scout) || teamPreview, ovS.teamHidden, teamPreview) && !ovS.hidden && (!d || !d.demo || teamPreview), click: ovS.click });
+  teamOverlay.update({ visible: teamVisible(phase, (OV.on && OV.scout) || teamPreview, ovS.teamHidden, teamPreview) && !ovS.hidden && (!d || !d.demo || teamPreview), click: ovS.click, preview: teamPreview });
   const want = d && (((phase === 'ChampSelect' || phase === 'Loading') && (OV.draft || d.demo)) || (phase === 'InProgress' && OV.game));
   if (!['ChampSelect', 'Loading', 'InProgress'].includes(phase)) { ovS.cur = null; ovS.opp = {}; ovS.meCS = null; ovS.oppCS = null; }
   if (!want || ovS.hidden) {
@@ -657,7 +680,6 @@ ipcMain.handle('overlay:positionDemo', (e, kind) => {
   ovS.positionDemo = ['main', 'loading', 'scout'].includes(kind) ? kind : 'main'; ovS.demo = Infinity; ovS.hidden = false; ovSetClick(true);
   ovTick().catch(() => {}); return { ok: true };
 });
-ipcMain.on('overlay:team-stats', (e, players) => teamOverlay.setRows(players));
 ipcMain.on('ov:drag-start', (e) => { if (teamOverlay.handle(e.sender, 'start')) return; if (ovS.win && e.sender === ovS.win.webContents) ovDragStart(); });
 ipcMain.on('ov:drag-end', (e) => { if (teamOverlay.handle(e.sender, 'end')) return; if (ovS.win && e.sender === ovS.win.webContents) ovDragEnd(); });
 ipcMain.on('ov:size', (e, h) => { if (teamOverlay.handle(e.sender, 'size', h)) return; const n = Math.round(Number(h) || 0); if (n > 40 && Math.abs(n - ovS.h) > 2) { ovS.h = n; ovPlace(); } });
