@@ -1,6 +1,21 @@
 {
   "versions": [
     {
+      "v": "2.1.4",
+      "date": "2026-12-19",
+      "titre": "Builds OneTricks dans l’overlay",
+      "items": [
+        [
+          "improve",
+          "L’overlay privilégie le chemin d’objets du n°1 du classement principal OneTricks. Les objets sont indicatifs."
+        ],
+        [
+          "info",
+          "Si OneTricks est indisponible, le build LoLalytics reste disponible avec sa source indiquée."
+        ]
+      ]
+    },
+    {
       "v": "2.1.3",
       "date": "2026-12-20",
       "titre": "L’app en anglais et la rubrique Overlay en jeu",
