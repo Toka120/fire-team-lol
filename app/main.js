@@ -548,7 +548,17 @@ async function ovTick() {
     const sl = (id) => (id === 'MonkeyKing' ? 'wukong' : String(id || '').toLowerCase().replace(/[^a-z0-9]/g, ''));
     const LN = { top: 'top', jungle: 'jungle', middle: 'middle', bottom: 'bottom', utility: 'support' }[me.pos] || '';
     const url = out.opp && out.opp.champ ? `https://lolalytics.com/lol/${sl(me.champ)}/vs/${sl(out.opp.champ)}/build/${LN ? '?lane=' + LN : ''}` : `https://lolalytics.com/lol/${sl(me.champ)}/build/${LN ? '?lane=' + LN : ''}`;
-    if (!ovS.build || ovS.build.url !== url) { ovS.build = { url, loading: true }; muFetch(url, !(out.opp && out.opp.champ)).then((r) => { if (ovS.build && ovS.build.url === url) ovS.build = Object.assign({ url }, r); ovS.lastSig = ''; }).catch(() => {}); }
+    if (!ovS.build || ovS.build.url !== url || (ovS.build.retryAt && Date.now() >= ovS.build.retryAt)) {
+      ovS.build = { url, loading: true };
+      (async () => {
+        let r = await require('./onetricks').getBuild(me.champ, out.dd && out.dd.v);
+        if (!r.ok) {
+          r = { ...(await muFetch(url, !(out.opp && out.opp.champ))), source: 'LoLalytics', retryAt: Date.now() + 15 * 60 * 1000 };
+        }
+        if (ovS.build && ovS.build.url === url) ovS.build = Object.assign({ url }, r);
+        ovS.lastSig = '';
+      })().catch(() => { if (ovS.build && ovS.build.url === url) ovS.build = { url, ok: false }; });
+    }
     const B = ovS.build;
     // Build complet, du 1er au 6e objet : pour chaque étape, l'objet le plus joué qui n'est pas déjà dans le build.
     // Sous chaque objet : pick = à quel point il est choisi, wr = son % de victoires.
@@ -564,7 +574,9 @@ async function ovTick() {
       if (out.length < 6) (b.i4 || []).forEach((id) => { if (out.length < 6) fromCore(id); });
       return out.slice(0, 6);
     };
-    out.build = B.loading ? { loading: true } : B.ok && B.build ? { ok: true, vs: !!(out.opp && out.opp.champ), items: fullBuild(B.build, B.more, B.games || B.total), skills: B.build.skills || [], wr: B.wr || null, games: B.games || null } : { ok: false };
+    out.build = B.loading ? { loading: true } : B.ok && B.source === 'OneTricks'
+      ? { ok: true, source: 'OneTricks', url: B.sourceUrl, vs: false, items: B.items, skills: B.build.skills || [] }
+      : B.ok && B.build ? { ok: true, source: 'LoLalytics', vs: !!(out.opp && out.opp.champ), items: fullBuild(B.build, B.more, B.games || B.total), skills: B.build.skills || [], wr: B.wr || null, games: B.games || null } : { ok: false };
   }
   else if (d.demo) out.build = { ok: true, vs: true, items: [['6655', 64, 53], ['3020', 58, 52], ['4645', 41, 55], ['3089', 37, 58], ['3157', 22, 61], ['3135', 14, 57]].map(([id, pick, wr]) => ({ id, pick, wr })), skills: ['Q', 'W', 'E'], wr: 52.4, games: 18342 };
   if (phase === 'ChampSelect') {
@@ -2422,3 +2434,4 @@ if (!single) {
   app.whenReady().then(() => { lockPermissions(); blockAds(); screenShare(); launcher().catch(() => { if (!mainWin || mainWin.isDestroyed()) createMainWindow(); setupUpdater(true); }); });
   app.on('window-all-closed', () => { if ((!bgPrefs().bg && !inVoice) || quitting) app.quit(); });
 }
+

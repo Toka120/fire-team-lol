@@ -48,7 +48,7 @@
         return [k ? h('span', { class: 'arr' }, '›') : null, h('span', { class: 'itc' }, it(o.id), h('small', { class: 'ip' }, o.pick != null ? o.pick + ' %' : ''), h('small', { class: 'iw' }, o.wr != null ? o.wr + ' %' : ''))]; })) : h('p', { class: 'mut' }, 'Build indisponible.'),
       items.some((x) => x && (x.pick != null || x.wr != null)) ? h('p', { class: 'leg' }, h('span', { class: 'ip' }, '■'), ' choisi  ', h('span', { class: 'iw' }, '■'), ' victoires') : null,
       B.skills && B.skills.length ? h('div', { class: 'bits' }, h('span', { class: 'mut' }, 'Compétences'), B.skills.map((k, n) => [n ? h('span', { class: 'arr' }, '›') : null, h('span', { class: 'sk' }, k)])) : null,
-      h('p', { class: 'src' }, B.wr ? `D’après LoLalytics · ${String(B.wr).replace('.', ',')} % de victoires${B.games ? ' sur ' + Number(B.games).toLocaleString('fr-FR') + ' parties' : ''}` : 'D’après LoLalytics'))];
+      h('p', { class: 'src' }, B.source === 'OneTricks' ? 'D’après le n°1 du classement principal OneTricks · objets indicatifs' : B.wr ? `D’après LoLalytics · ${String(B.wr).replace('.', ',')} % de victoires${B.games ? ' sur ' + Number(B.games).toLocaleString('fr-FR') + ' parties' : ''}` : 'D’après LoLalytics'))];
   }
   function page(pg, i) {
     const key = pg.perks && pg.perks[0];
@@ -153,3 +153,4 @@
 
   window.ov.onData((d) => { if (!D || d.phase !== D.phase || (d.me && D.me && d.me.champ !== D.me.champ)) msg = null; D = d; render(); });
 })();
+
