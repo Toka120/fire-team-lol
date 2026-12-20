@@ -9,7 +9,7 @@ function teamRows(players) {
   });
 }
 function teamVisible(phase, enabled, hidden, preview) {
-  return !!enabled && (!!preview || (phase === 'ChampSelect' && !hidden));
+  return !!enabled && (!!preview || (['ChampSelect', 'Loading'].includes(phase) && !hidden));
 }
 function teamPreviewRows() {
   return ['top', 'jungle', 'mid', 'adc', 'support'].map((role, i) => ({

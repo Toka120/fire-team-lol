@@ -3,7 +3,7 @@ const { clampPosition } = require('./position');
 const { teamPreviewRows } = require('./team-summary');
 
 function createTeamOverlay({ BrowserWindow, screen, getPosition, savePosition, language }) {
-  let win = null, visible = false, click = false, preview = false, rows = [], drag = null, height = 300, last = '';
+  let win = null, visible = false, click = false, preview = false, phase = '', rows = [], drag = null, height = 300, last = '';
   const width = 420;
   function place() {
     if (!win || win.isDestroyed() || drag) return;
@@ -14,7 +14,7 @@ function createTeamOverlay({ BrowserWindow, screen, getPosition, savePosition, l
   }
   function send() {
     if (!win || win.isDestroyed() || win.webContents.isLoading()) return;
-    const data = { teamView: true, teamPlayers: preview ? teamPreviewRows() : rows, teamPreview: preview, click, keys: {} };
+    const data = { teamView: true, teamPlayers: preview ? teamPreviewRows() : rows, teamPreview: preview, teamPhase: phase, click, keys: {} };
     const sig = JSON.stringify(data);
     if (sig !== last) { last = sig; win.webContents.send('ov:data', data); }
   }
@@ -50,6 +50,7 @@ function createTeamOverlay({ BrowserWindow, screen, getPosition, savePosition, l
   function update(state) {
     visible = !!state.visible;
     preview = !!state.preview;
+    phase = state.phase || '';
     setClick(!!state.click);
     if (!visible) { end(); if (win && !win.isDestroyed()) win.hide(); return; }
     ensure(); send();

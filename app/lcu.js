@@ -121,17 +121,20 @@ async function liveGame() {
 
 async function draft() {
   const out = { client: false, phase: 'None', allies: [], enemies: [], me: null, game: null };
-  const game = await liveGame();
-  if (game) {
-    out.phase = 'InProgress'; out.game = { time: game.time };
-    out.allies = game.allies; out.enemies = game.enemies; out.me = game.allies.find((x) => x.me) || null;
-    out.client = true;
-    return out;
-  }
   const ph = await lcu('/lol-gameflow/v1/gameflow-phase');
-  if (!ph) return out;
-  out.client = true;
-  out.phase = typeof ph.json === 'string' ? ph.json : 'None';
+  out.client = !!ph;
+  out.phase = ph && typeof ph.json === 'string' ? ph.json : 'None';
+  // Le client de jeu peut répondre avant la fin du chargement. La phase du client
+  // reste prioritaire pour conserver le panneau jusqu'au début de la partie.
+  if (!ph || out.phase === 'InProgress') {
+    const game = await liveGame();
+    if (game) {
+      out.phase = 'InProgress'; out.game = { time: game.time };
+      out.allies = game.allies; out.enemies = game.enemies;
+      out.me = game.allies.find(x => x.me) || null; out.client = true;
+      return out;
+    }
+  }
   if (out.phase !== 'ChampSelect') return out;
   const s = await lcu('/lol-champ-select/v1/session');
   if (!s || s.status !== 200 || !s.json) return out;
@@ -143,7 +146,7 @@ async function draft() {
     return { champ: c ? c.id : '', name: c ? c.name : '', pos: POS[String(p.assignedPosition || '').toLowerCase()] || '', key: k, locked: !!p.championId, me: mine, hover: !p.championId && !!p.championPickIntent, spells: mine ? [p.spell1Id || 0, p.spell2Id || 0] : undefined };
   };
   const me = s.json.localPlayerCellId;
-  out.draftId = s.json.gameId || s.json.id || '';
+  out.draftId = s.json.gameId || '';
   out.allies = (s.json.myTeam || []).map((p) => map(p, p.cellId === me));
   out.enemies = (s.json.theirTeam || []).map((p) => map(p, false));
   out.me = out.allies.find((x) => x.me) || null;

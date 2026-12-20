@@ -127,7 +127,7 @@
     const rows = (D.teamPlayers || []).map((p, i) => {
       const r = p.rank;
       const rank = r ? (TIER[r.tier] || r.tier) + (r.div && !['MASTER', 'GRANDMASTER', 'CHALLENGER'].includes(r.tier) ? ' ' + r.div : '') + ' · ' + r.lp + ' LP' :
-        p.available ? 'Non classé' : 'Rang indisponible';
+        p.available ? 'Non classé' : D.teamPhase === 'ChampSelect' ? 'Rang non communiqué par le client' : 'Rang indisponible';
       const total = r ? r.w + r.l : 0;
       return h('div', { class: 'team-stat-row' },
         h('div', { class: 'team-stat-head' }, h('span', { class: 'team-role' }, roles[p.role] || 'Poste libre'),
@@ -139,7 +139,7 @@
     root.replaceChildren(
       h('div', { class: 'hd', title: D.click || D.runeClickable ? 'Fais glisser pour déplacer l’overlay' : null },
         h('img', { src: '../assets/fire.png', alt: '' }), h('span', { class: 'live' }),
-        h('b', null, 'Équipe de la draft'), h('span', { class: 'sp' }), D.teamPreview ? h('span', { class: 'tag' }, 'Aperçu') : null),
+        h('b', null, D.teamPhase === 'Loading' ? 'Équipe au chargement' : 'Équipe de la draft'), h('span', { class: 'sp' }), D.teamPreview ? h('span', { class: 'tag' }, 'Aperçu') : null),
       ...(D.click ? [h('div', { class: 'clickbar' }, h('span', null, 'Glisse la barre du haut pour déplacer le panneau.'), h('button', { class: 'btn gh', onclick: () => window.ov.closeClick() }, 'Terminé'))] : []),
       ...(rows.length ? rows : [h('p', { class: 'mut' }, 'Chargement des joueurs…')]),
       h('p', { class: 'ft' }, 'Classé Solo/Duo · Partie en cours'));

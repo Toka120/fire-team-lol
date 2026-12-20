@@ -528,7 +528,7 @@ function ovKeys() { // appelé aussi après chaque « keys:set » (qui efface to
   ovS.kc = reg(OV.keyClick, () => { ovSetClick(!ovS.click); ovTick(); });
   ovS.kh = reg(OV.keyHide, () => { ovS.hidden = !ovS.hidden; if (ovS.hidden) ovSetClick(false); ovTick(); });
   ovS.ks = OV.scout ? reg(OV.keyScout, () => {
-    if (ovS.teamPhase !== 'ChampSelect') return;
+    if (!['ChampSelect', 'Loading'].includes(ovS.teamPhase)) return;
     ovS.teamHidden = !ovS.teamHidden;
     if (!ovS.teamHidden) ovS.hidden = false;
     ovTick().catch(() => {});
@@ -540,20 +540,21 @@ function ovDemo() { // aperçu sans partie, pour régler la position et la trans
     allies: [['Garen', 'top'], ['LeeSin', 'jungle'], ['Ahri', 'middle', 1], ['Jinx', 'bottom'], ['Thresh', 'utility']].map(([c, p, me]) => ({ champ: c, name: c === 'LeeSin' ? 'Lee Sin' : c, pos: p, me: !!me })),
     enemies: [['Darius', 'top'], ['Vi', 'jungle'], ['Zed', 'middle'], ['Caitlyn', 'bottom'], ['', 'utility']].map(([c, p]) => ({ champ: c, name: c, pos: p })) };
 }
-function ovTeamRefresh(d, draftId) {
+function ovTeamRefresh(d, draftId, phase) {
   const roles = { top: 'top', jungle: 'jungle', middle: 'mid', bottom: 'adc', utility: 'support' };
-  const signature = JSON.stringify((d.allies || []).map(p => [p.pos, p.key, p.me]));
-  if (!ovS.teamSignature) teamOverlay.setRows((d.allies || []).map(p => ({
+  const signature = phase + ':' + JSON.stringify((d.allies || []).map(p => [p.pos, p.key, p.me]));
+  if (phase === 'ChampSelect' && !ovS.teamSignature) teamOverlay.setRows((d.allies || []).map(p => ({
     role: roles[p.pos] || '', champ: p.name || '', me: p.me, available: false
   })));
   if (ovS.teamBusy || (signature === ovS.teamSignature && Date.now() < (ovS.teamNext || 0))) return;
   const epoch = ovS.teamEpoch;
   ovS.teamBusy = true; ovS.teamSignature = signature;
-  lcu.draftTeamStats(draftId).then(rows => {
-    if (ovS.teamEpoch !== epoch || ovS.teamPhase !== 'ChampSelect') return;
-    if (rows) teamOverlay.setRows(rows);
-    ovS.teamNext = Date.now() + (rows ? 20000 : 5000);
-  }).catch(() => { if (ovS.teamEpoch === epoch) ovS.teamNext = Date.now() + 5000; })
+  const read = phase === 'Loading' ? lcu.draftTeamStats.loading(draftId) : lcu.draftTeamStats(draftId);
+  read.then(rows => {
+    if (ovS.teamEpoch !== epoch || ovS.teamPhase !== phase) return;
+    if (rows && rows.length) teamOverlay.setRows(rows);
+    ovS.teamNext = Date.now() + (rows && rows.length ? 20000 : 4000);
+  }).catch(() => { if (ovS.teamEpoch === epoch) ovS.teamNext = Date.now() + 4000; })
     .finally(() => { if (ovS.teamEpoch === epoch) ovS.teamBusy = false; });
 }
 async function ovTick() {
@@ -566,19 +567,20 @@ async function ovTick() {
   else { ovS.demo = 0; try { d = await lcu.draft(); } catch (e) { d = null; } }
   const raw = d && d.phase;
   // Chargement : la partie est lancée mais l'API de la partie ne répond pas encore (écran de chargement).
-  const loading = d && !d.demo && ((raw === 'InProgress' && !d.game) || raw === 'GameStart');
+  const loading = d && !d.demo && ((raw === 'InProgress' && (!d.game || d.game.time <= 0)) || raw === 'GameStart' || raw === 'Reconnect');
   const phase = loading ? 'Loading' : raw;
-  const draftId = d && d.draftId || '';
+  const draftId = d && d.draftId || (phase === 'Loading' ? ovS.teamDraftId : '') || '';
   if (ovS.teamPhase !== phase || (phase === 'ChampSelect' && ovS.teamDraftId !== draftId)) {
+    const keepDraft = ovS.teamPhase === 'ChampSelect' && phase === 'Loading';
     ovS.teamEpoch = (ovS.teamEpoch || 0) + 1;
     ovS.teamBusy = false; ovS.teamNext = 0; ovS.teamSignature = ''; ovS.teamDraftId = draftId;
-    teamOverlay.setRows([]);
+    if (!keepDraft) teamOverlay.setRows([]);
   }
   ovS.teamPhase = phase;
-  if (phase !== 'ChampSelect') ovS.teamHidden = false;
-  if (phase === 'ChampSelect' && d && !d.demo && OV.on && OV.scout) ovTeamRefresh(d, draftId);
+  if (!['ChampSelect', 'Loading'].includes(phase)) ovS.teamHidden = false;
+  if (['ChampSelect', 'Loading'].includes(phase) && d && !d.demo && OV.on && OV.scout) ovTeamRefresh(d, draftId, phase);
   const teamPreview = Date.now() < (ovS.teamPreviewUntil || 0);
-  teamOverlay.update({ visible: teamVisible(phase, (OV.on && OV.scout) || teamPreview, ovS.teamHidden, teamPreview) && !ovS.hidden && (!d || !d.demo || teamPreview), click: ovS.click, preview: teamPreview });
+  teamOverlay.update({ visible: teamVisible(phase, (OV.on && OV.scout) || teamPreview, ovS.teamHidden, teamPreview) && !ovS.hidden && (!d || !d.demo || teamPreview), click: ovS.click, preview: teamPreview, phase });
   const want = d && (((phase === 'ChampSelect' || phase === 'Loading') && (OV.draft || d.demo)) || (phase === 'InProgress' && OV.game));
   if (!['ChampSelect', 'Loading', 'InProgress'].includes(phase)) { ovS.cur = null; ovS.opp = {}; ovS.meCS = null; ovS.oppCS = null; }
   if (!want || ovS.hidden) {
